@@ -13,6 +13,15 @@
    TUDO está neste único arquivo enlace.c.
    ============================================================ */
 
+/* -std=c11 esconde clock_gettime/ucontext/alloca nos cabeçalhos POSIX; no macOS, usar
+   ucontext sem _XOPEN_SOURCE dá um ucontext_t de tamanho errado. Precisa vir antes de
+   qualquer #include. */
+#ifndef _WIN32
+#define _XOPEN_SOURCE 700
+#define _DEFAULT_SOURCE 1
+#define _DARWIN_C_SOURCE 1
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1465,7 +1474,7 @@ static char *valor_para_texto(Value v) {
    'args[j]' é consumido em exatamente um destino — se um posicional sobra sem ter pra onde
    ir (função não variádica recebendo demais), é liberado (o checador cobre a contagem
    quando os tipos são conhecidos; isso é só a rede de segurança em runtime). */
-#ifdef __GNUC__
+#if defined(__GNUC__) && !defined(__clang__)
 __attribute__((optimize("O0")))
 #endif
 static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nomes, int nargs) {
@@ -1932,6 +1941,10 @@ static Value builtin_arredondar(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("arredondar() espera 1 argumento numérico");
     return v_int((long long)round(to_double(args[0])));
 }
+static Value builtin_decimal(Value *args, int nargs) {
+    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("decimal() espera 1 argumento numérico");
+    return v_dec(to_double(args[0]));
+}
 static Value builtin_raiz(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("raiz() espera 1 argumento numérico");
     return v_dec(sqrt(to_double(args[0])));
@@ -2066,6 +2079,7 @@ static BuiltinDef BUILTINS[] = {
     {"piso", bc_int, builtin_piso},
     {"teto", bc_int, builtin_teto},
     {"arredondar", bc_int, builtin_arredondar},
+    {"decimal", bc_decimal, builtin_decimal},
     {"raiz", bc_decimal, builtin_raiz},
     {"potencia", bc_decimal, builtin_potencia},
     {"minimo", bc_mesmo_arg0, builtin_minimo},
@@ -2094,7 +2108,7 @@ static BuiltinDef *achar_builtin(const char *nome) {
    'retornar'/'?' early-return de dentro de um bloco pula, via longjmp, a linha de
    env_release() correspondente àquele bloco (e só àquele — blocos de iterações já concluídas
    já foram liberados normalmente) — ver LINGUAGEM.md. */
-#ifdef __GNUC__
+#if defined(__GNUC__) && !defined(__clang__)
 __attribute__((optimize("O0")))
 #endif
 static void executar(Node *n, Env *env) {
@@ -2276,6 +2290,12 @@ static char *ler_arquivo(const char *caminho) {
     size_t lido = fread(buf, 1, tam, f);
     buf[lido] = 0;
     fclose(f);
+    /* CRLF -> LF: arquivo salvo por editor do Windows vale igual. Só código-fonte passa por
+       aqui — ler_arquivo_texto() devolve o conteúdo intacto. */
+    char *dst = buf;
+    for (const char *src = buf; *src; src++)
+        if (!(src[0] == '\r' && src[1] == '\n')) *dst++ = *src;
+    *dst = 0;
     return buf;
 }
 

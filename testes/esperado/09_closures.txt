@@ -1,0 +1,12 @@
+dobro(21) = 42
+soma10(5) = 15
+escalados: [3, 6, 9, 12]
+Olá, Maria
+Oi, João
+E aí, Pedro
+somar_tudo(1,2,3,4,5) = 15
+somar_tudo() = 0
+Ponto: 10, 20
+--- erros
+
+--- codigo 0

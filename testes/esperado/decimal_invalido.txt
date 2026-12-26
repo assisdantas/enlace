@@ -1,0 +1,4 @@
+
+--- erros
+erro: decimal() espera 1 argumento numérico
+--- codigo 1

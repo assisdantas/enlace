@@ -1,0 +1,5 @@
+Média: 25
+Falha: divisão por zero
+--- erros
+
+--- codigo 0

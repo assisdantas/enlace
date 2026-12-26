@@ -1,0 +1,23 @@
+ok 0: linha 6: índice fora dos limites
+ok 1: linha 6: índice fora dos limites
+ok 2: linha 6: índice fora dos limites
+ok 3: linha 6: índice fora dos limites
+ok 4: linha 6: índice fora dos limites
+ok 5: linha 6: índice fora dos limites
+ok 6: linha 6: índice fora dos limites
+ok 7: linha 6: índice fora dos limites
+ok 8: linha 6: índice fora dos limites
+ok 9: linha 6: índice fora dos limites
+ok 10: linha 6: índice fora dos limites
+ok 11: linha 6: índice fora dos limites
+ok 12: linha 6: índice fora dos limites
+ok 13: linha 6: índice fora dos limites
+ok 14: linha 6: índice fora dos limites
+ok 15: linha 6: índice fora dos limites
+ok 16: linha 6: índice fora dos limites
+ok 17: linha 6: índice fora dos limites
+ok 18: linha 6: índice fora dos limites
+ok 19: linha 6: índice fora dos limites
+--- erros
+
+--- codigo 0

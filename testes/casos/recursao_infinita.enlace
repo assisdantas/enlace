@@ -1,0 +1,5 @@
+func r(n: inteiro64) -> inteiro64:
+    retornar r(n + 1) + 1
+
+func principal():
+    imprimir(r(0))

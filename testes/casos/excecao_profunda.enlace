@@ -1,0 +1,30 @@
+tipo P(x: inteiro64)
+
+func desce(self: P, n: inteiro64) -> inteiro64 em P:
+    se n == 0:
+        var l := [1]
+        retornar l[9]
+    para cada i em [1]:
+        enquanto verdadeiro:
+            se verdadeiro:
+                retornar self.desce(n - 1) + 1
+    retornar 0
+
+func f(n: inteiro64) -> inteiro64:
+    se n == 0:
+        retornar 0
+    tentar:
+        var l := [1]
+        imprimir(l[n + 5])
+    capturar err:
+        retornar f(n - 1) + 1
+    retornar 0
+
+func principal():
+    var k := 0
+    enquanto k < 20:
+        tentar:
+            imprimir(P(1).desce(480))
+        capturar err:
+            imprimir("ok {k}: {err}")
+        k = k + 1

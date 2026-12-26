@@ -1,0 +1,16 @@
+depois de adicionar: [30, 10, 50, 20, 40]
+removido: 30
+depois de remover: [10, 50, 20, 40]
+depois de atribuir por índice: [999, 50, 20, 40]
+ordenado: [20, 40, 50, 999]
+invertido: [999, 50, 40, 20]
+precos e carrinho compartilham a mesma lista: [999, 50, 40, 20, 1] == [999, 50, 40, 20, 1]
+[arroz, feijao, macarrao]
+arroz | feijao | macarrao
+ARROZ
+verdadeiro
+abs(-7) = 7, raiz(81.0) = 9, minimo(4, 9) = 4
+Café custa 1200
+--- erros
+
+--- codigo 0

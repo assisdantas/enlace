@@ -1,0 +1,5 @@
+a + b = (4, 6)
+área do retângulo 5x3 = 15
+--- erros
+
+--- codigo 0

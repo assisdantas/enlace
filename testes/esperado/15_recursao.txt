@@ -1,0 +1,5 @@
+soma de 1 a 500: 125250
+erro vindo de 500 chamadas abaixo: linha 10: índice fora dos limites
+--- erros
+
+--- codigo 0

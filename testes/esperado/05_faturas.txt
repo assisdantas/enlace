@@ -1,0 +1,7 @@
+cobrança enviada: fatura 1 valor 15000
+falha: valor inválido na fatura 2
+cobrança enviada: fatura 4 valor 4200
+resumo: 2 cobradas, 1 falharam
+--- erros
+
+--- codigo 0

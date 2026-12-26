@@ -1,0 +1,2 @@
+func principal():
+    imprimir(decimal("3"))

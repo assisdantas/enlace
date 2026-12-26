@@ -1,0 +1,5 @@
+Encontrado: Padaria Bom Pão (codigo 4521)
+Cliente 9999 não existe na base
+--- erros
+
+--- codigo 0

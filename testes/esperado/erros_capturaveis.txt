@@ -1,0 +1,7 @@
+indice: linha 6: índice fora dos limites
+remover: remover(): índice fora dos limites
+cada: linha 14: 'para cada' requer uma lista
+combinar: linha 19: 'combinar' não exaustivo
+--- erros
+
+--- codigo 0

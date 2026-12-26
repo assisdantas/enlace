@@ -1,0 +1,18 @@
+func fundo(n: inteiro64) -> inteiro64:
+    se n == 0:
+        var l := [1]
+        retornar l[9]
+    tentar:
+        retornar fundo(n - 1) + 1
+    capturar err:
+        relancar
+    retornar 0
+
+func principal():
+    var k := 0
+    enquanto k < 30:
+        tentar:
+            imprimir(fundo(200))
+        capturar err:
+            k = k + 1
+    imprimir("fim {k}")

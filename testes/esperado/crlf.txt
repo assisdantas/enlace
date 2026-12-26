@@ -1,0 +1,4 @@
+Total vencido: 19200
+--- erros
+
+--- codigo 0

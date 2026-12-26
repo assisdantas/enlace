@@ -1,0 +1,15 @@
+func r(n: inteiro64) -> inteiro64:
+    se n == 0:
+        ceder
+        retornar 0
+    retornar r(n - 1) + 1
+
+func principal():
+    var i := 0
+    enquanto i < 200:
+        tarefa imprimir(r(400))
+        i = i + 1
+    ceder
+    ceder
+    ceder
+    imprimir("fim")

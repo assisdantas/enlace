@@ -1,0 +1,23 @@
+tipo P(x: inteiro64)
+
+func principal():
+    var l := [1]
+    tentar:
+        imprimir(l[5])
+    capturar e1:
+        imprimir("indice: {e1}")
+    tentar:
+        remover(l, 9)
+    capturar e2:
+        imprimir("remover: {e2}")
+    tentar:
+        para cada i em 5:
+            imprimir(i)
+    capturar e3:
+        imprimir("cada: {e3}")
+    tentar:
+        combinar 3:
+            caso 1:
+                imprimir("um")
+    capturar e4:
+        imprimir("combinar: {e4}")

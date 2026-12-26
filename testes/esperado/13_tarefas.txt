@@ -1,0 +1,12 @@
+produziu 0
+consumiu 0
+produziu 10
+consumiu 10
+produziu 20
+consumiu 20
+produziu 30
+consumiu 30
+fila terminou com 0 item(ns) sobrando
+--- erros
+
+--- codigo 0

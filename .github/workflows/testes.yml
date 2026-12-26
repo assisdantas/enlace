@@ -1,0 +1,38 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: ${{ matrix.nome }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: linux-x64, sistema: ubuntu-latest, flags: "-lm" }
+          - { nome: macos-arm64, sistema: macos-latest, flags: "-lm" }
+          - { nome: windows-x64, sistema: windows-latest, flags: "-static", ext: ".exe" }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          gcc --version
+          gcc -std=c11 -Wall -Wextra -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
+      - name: Testar (80 repetições)
+        run: testes/rodar.sh -n 80 ./enlace${{ matrix.ext }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enlace-${{ matrix.nome }}
+          path: enlace${{ matrix.ext }}

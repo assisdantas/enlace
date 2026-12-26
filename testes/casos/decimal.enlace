@@ -1,0 +1,8 @@
+func media(total: inteiro64, qtd: inteiro64) -> decimal(10, 2):
+    retornar decimal(total) / decimal(qtd)
+
+func principal():
+    imprimir(media(7, 2))
+    imprimir(decimal(3) + 0.5)
+    imprimir(decimal(2.5))
+    imprimir(7 / 2)

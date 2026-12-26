@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 3: índice fora dos limites
+--- codigo 1

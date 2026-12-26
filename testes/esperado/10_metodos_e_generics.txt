@@ -1,0 +1,6 @@
+a + b = (3, 4)
+distancia_quad(a, b) = 25
+topo da pilha: 30
+--- erros
+
+--- codigo 0

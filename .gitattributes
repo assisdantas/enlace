@@ -1,2 +1,6 @@
 # o lexador não aceita CR: sem isso, checkout no Windows quebra os programas
 *.enlace text eol=lf
+# de propósito em CRLF: testa se o interpretador aceita
+testes/casos/crlf.enlace text eol=crlf
+*.sh text eol=lf
+testes/esperado/*.txt text eol=lf
