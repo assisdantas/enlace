@@ -6,6 +6,7 @@ on:
     tags: ["v*"]
     paths-ignore: ["docs/**", "**.md"]   # site e textos não precisam de teste (tags sempre rodam)
   pull_request:
+  workflow_dispatch:   # manual: testa e monta os pacotes, sem criar release
 
 permissions:
   contents: read
@@ -43,22 +44,41 @@ jobs:
           name: enlace-${{ matrix.nome }}
           path: enlace${{ matrix.ext }}
 
-  # Só em tags v*: monta os pacotes e abre a release como RASCUNHO, pra revisão manual.
+  pacotes:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: enlace-*
+          path: binarios
+      - run: testes/empacotar.sh "$VERSAO" binarios pacotes
+        env:
+          VERSAO: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'teste' }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacotes
+          path: pacotes
+          retention-days: 5
+          if-no-files-found: error
+
+  # Só em tags v*: abre a release como RASCUNHO, pra revisão manual.
   rascunho-release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: testes
+    needs: pacotes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          path: binarios
-      - name: Empacotar
-        run: testes/empacotar.sh "$GITHUB_REF_NAME" binarios pacotes
-      - name: Criar rascunho
-        run: gh release create "$GITHUB_REF_NAME" pacotes/* --draft --generate-notes --title "Enlace $GITHUB_REF_NAME"
+          name: pacotes
+          path: pacotes
+      - run: gh release create "$GITHUB_REF_NAME" pacotes/* --draft --generate-notes --title "Enlace $GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
