@@ -12,8 +12,8 @@ Palavras-chave e mensagens de erro são em português; os exemplos funcionais fi
 ## 1. Estrutura de um programa
 
 Um arquivo `.enlace` é uma sequência de declarações de topo, cada uma sendo `func` ou
-`tipo`. Não há `import`/módulos — tudo fica em um único arquivo, que deve conter uma
-função `principal()`, o ponto de entrada:
+`tipo`, opcionalmente precedidas de `importar` (módulos, ver seção 14). O arquivo
+executado deve conter uma função `principal()`, o ponto de entrada:
 
 ```enlace
 tipo Cliente(codigo: inteiro64, nome: texto)
@@ -51,6 +51,7 @@ encontrada` antes mesmo de rodar o checador de tipos.
 func  funcao  var  tipo  escopo  se  senao  senaose
 combinar  caso  retornar  enquanto  para  cada  em
 tarefa  verdadeiro  falso  e  ou  nao
+importar  como  tentar  capturar  ceder  relancar  privado
 ```
 
 `func` e `funcao` são sinônimos.
@@ -61,7 +62,7 @@ tarefa  verdadeiro  falso  e  ou  nao
 ->  :=  ==  !=  <=  >=
 +  -  *  /  %  =
 <  >  (  )  [  ]
-,  :  .  ?  !
+,  :  .  ?  !  ...
 ```
 
 `!` e `nao` são sinônimos como operador unário de negação lógica; `-` é negação
@@ -105,19 +106,18 @@ func nome(param1: Tipo1, param2: Tipo2) -> TipoRetorno:
 - Parâmetros são obrigatoriamente tipados; retorno é opcional (sem `->`, o checador
   trata o tipo de retorno como desconhecido, e nada valida chamadas de `retornar` sem
   valor).
-- Sintaxe `func nome(...) em algumEscopo:` é aceita pelo parser (o identificador depois
-  de `em` é apenas consumido) — **mas não tem efeito semântico algum** hoje; é sintaxe
-  reservada para uma feature futura de escopo nomeado.
-- Corpo de função pode ser um bloco indentado ou uma única instrução na mesma linha
-  (`parse_corpo` aceita ambos), embora nenhum exemplo do repositório use a forma de
-  linha única.
-- Chamadas de função são posicionais; não há argumentos nomeados, default, nem varargs
-  definidos pelo usuário (`imprimir` é variádica, mas é builtin, não uma função Enlace).
-- Recursão é suportada via `chamar_funcao`/`setjmp`, limitada a 4096 frames
-  (`MAX_PROFUNDIDADE`); estourar isso é erro fatal ("pilha de chamadas excedida").
+- `func nome(self: Tipo, ...) em Tipo:` declara um **método** de `Tipo` (ver seção 14). O
+  nome depois de `em` precisa ser um `tipo` conhecido — senão é erro de tipo.
+- Corpo de função é sempre um bloco indentado. A forma de instrução única na mesma linha
+  só vale para blocos de controle de fluxo (`se x: imprimir(x)`).
+- Chamadas aceitam argumentos posicionais e nomeados; parâmetros podem ter valor default e
+  o último pode ser variádico (`...ns: inteiro64`) — ver seção 14.
+- Recursão tem limite nominal de 512 chamadas por tarefa (`MAX_PROFUNDIDADE`), com erro
+  fatal "pilha de chamadas excedida". **Na prática a pilha C de 256 KB acaba antes**, e o
+  processo cai sem mensagem — ver seção 14, "Limite real de recursão".
 - Funções são valores de primeira classe (`V_FUNC`, com `closure`), então podem ser
-  passadas/armazenadas em variáveis, mas a linguagem não tem sintaxe de função anônima/
-  lambda — só se referencia uma função já declarada pelo nome.
+  passadas/armazenadas em variáveis, pelo nome ou como função anônima
+  (`func(x: inteiro64): x + 1`, ver seção 14).
 
 ## 6. Tipos compostos (`tipo`)
 
@@ -126,15 +126,16 @@ tipo Cliente(codigo: inteiro64, nome: texto)
 ```
 
 Declara um "tipo nomeado" (equivalente a struct/record). Instâncias são criadas
-chamando o nome como construtor posicional: `Cliente(4521, "Padaria Bom Pão")`.
+chamando o nome como construtor, com campos posicionais ou nomeados:
+`Cliente(4521, "Padaria Bom Pão")`.
 Campos são acessados com `.`: `cliente.nome`. Campos podem ser reatribuídos:
 `cliente.nome = "outro"`.
 
 `tipo escopo Nome(...)` também é aceito (a palavra `escopo` é opcional e simplesmente
 ignorada pelo parser) — reservado para semântica futura, sem efeito hoje.
 
-Não existem métodos, herança, interfaces, nem genéricos definidos pelo usuário em
-`tipo` — os únicos tipos genéricos da linguagem são os três embutidos abaixo.
+`tipo` aceita métodos (`func ... em Tipo:`) e parâmetros genéricos (`tipo Pilha<T>(...)`),
+estes sem checagem real de `T` — ver seção 14. Não existem herança nem interfaces.
 
 ## 7. `Lista<T>`
 
@@ -148,9 +149,9 @@ var faturas = [
 ```
 
 Indexação: `lista[0]` (inteiro, sem suporte a índice negativo; fora dos limites é erro
-fatal em runtime). Não há slicing, `append`/`push`, remoção, nem literais de lista
-vazia tipados explicitamente — `[]` tem tipo de elemento "desconhecido" até o checador
-inferir pelo uso.
+capturável com `tentar`, fatal se ninguém capturar). Slicing: `lista[ini:fim]`. Mutação
+in-place: `lista[i] = v`, `adicionar`, `remover`, `ordenar`, `inverter` (seção 12).
+`[]` tem tipo de elemento "desconhecido", compatível com qualquer anotação.
 
 `tamanho(lista)` retorna o número de elementos.
 
@@ -198,8 +199,8 @@ enquanto i < 3:
 
 ### `para cada ... em ...`
 
-Itera apenas sobre `Lista<T>` — usar em outro tipo é erro fatal em runtime
-("'para cada' requer uma lista").
+Itera apenas sobre `Lista<T>` — usar em outro tipo é erro capturável em
+runtime ("'para cada' requer uma lista").
 
 ```enlace
 para cada f em faturas:
@@ -227,14 +228,26 @@ Padrões suportados (`parse_padrao`):
 - construtor com sub-padrões (`caso Algo(x):`, `caso Ok(v):`)
 - guarda opcional: `caso Algo(x) se x > 10:`
 
-Em runtime, se nenhum `caso` casar, é **erro fatal** ("'combinar' não exaustivo") — mas
-isso só deveria acontecer se o checador de tipos deixar passar (ver seção 11), já que a
-exaustividade de `Opcional`/`Resultado` é verificada estaticamente.
+Em runtime, se nenhum `caso` casar, é **erro capturável** ("'combinar' não exaustivo").
+Para `Opcional`/`Resultado` a exaustividade já é verificada estaticamente (ver seção 13);
+para outros valores, não.
 
 ### `retornar`
 
 `retornar` sem valor ou `retornar expressao`. Implementado via `longjmp` para o frame da
 chamada atual (mesmo mecanismo do `?`).
+
+### `tentar` / `capturar` / `relancar`
+
+```enlace
+tentar:
+    imprimir(lista[99])
+capturar erro:
+    imprimir("falhou: {erro}")
+```
+
+`erro` é uma mensagem `texto`. `relancar`, só dentro de `capturar`, repassa o erro ao
+`tentar` externo. A seção 14 lista quais erros são capturáveis e quais são sempre fatais.
 
 ### `tarefa` / `ceder` — concorrência cooperativa
 
@@ -266,8 +279,9 @@ rodar — `ceder` é o único ponto onde o controle passa pra outra tarefa.
 
 Limitações conhecidas:
 - Profundidade de chamada por tarefa é `MAX_PROFUNDIDADE = 512` (cada tarefa tem sua
-  própria pilha de retorno/exceção alocada à parte — ver seção 14 —, então isso é por
-  tarefa, não do programa inteiro; antes da Fase 6 era 4096 compartilhado globalmente).
+  própria pilha de retorno/exceção alocada à parte, então isso é por tarefa, não do
+  programa inteiro), mas a pilha C de 256 KB costuma estourar antes — ver seção 14,
+  "Limite real de recursão".
 - Cada tarefa aloca sua própria pilha C de 256 KB (fiber/ucontext) — spawnar dezenas de
   milhares de tarefas simultâneas pendentes consumiria memória proporcional a isso; não há
   pool/reciclagem de pilhas.
@@ -301,7 +315,7 @@ e
 + -
 * / %
 unários: - nao !
-postfixos: chamada() .campo [indice] ?
+postfixos: chamada() .campo [indice] [ini:fim] ?
 ```
 
 - `e`/`ou` fazem **curto-circuito** (avaliam o lado direito só se necessário).
@@ -322,7 +336,7 @@ tipos quanto pelo runtime — adicionar uma nova é uma linha nessa tabela, nada
 | `imprimir(...)` | variádica | imprime os argumentos separados por espaço + quebra de linha; aceita qualquer tipo |
 | `tamanho(x)` | 1 argumento | tamanho de `Lista` ou `texto`; erro fatal para qualquer outro tipo |
 | `adicionar(lista, valor)` | 2 argumentos | acrescenta `valor` ao fim de `lista`, **mutando in-place** (visível em todo alias da mesma lista) |
-| `remover(lista, indice)` | 2 argumentos | remove e devolve o item em `indice`, mutando `lista` in-place; erro fatal se fora dos limites |
+| `remover(lista, indice)` | 2 argumentos | remove e devolve o item em `indice`, mutando `lista` in-place; erro capturável se fora dos limites |
 | `ordenar(lista)` | 1 argumento | ordena `lista` in-place, ascendente (numérico por valor, texto por `strcmp`) |
 | `inverter(lista)` | 1 argumento | inverte `lista` in-place |
 | `ler_arquivo_texto(caminho)` | 1 argumento texto | -> `texto`; lança erro capturável se não conseguir abrir |
@@ -386,8 +400,9 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   checador de tipos já inferia (`v_int(a.ival / b.ival)`, truncamento em direção a zero,
   como em C/Pascal). Tipo estático e valor real não divergem mais nessa operação —
   `dividir(a, b)` em `examples/03_resultado.enlace` devolve um `V_INT` de verdade dentro
-  do `Resultado<inteiro64, texto>`. Para divisão real, converta um dos lados com
-  `decimal(x)` antes de dividir.
+  do `Resultado<inteiro64, texto>`. Para divisão real, os dois lados precisam ser `decimal`
+  (`3.0 / 2.0`). Não existe função de conversão `decimal(x)`; para um `inteiro` em
+  variável, o contorno atual é `potencia(x, 1)`, que devolve `decimal`.
 - **Reference counting**: `Value` não tem mais um único `free`-nunca-chamado. As partes
   que vivem no heap (`V_STR`, e o bloco `RcList` compartilhado por `V_LISTA`/tagged
   payload/campos de struct, e `Env` — inclusive o encadeamento de escopo) são
@@ -397,10 +412,10 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   **consome** a referência recebida. Escopos de bloco (`se`/`enquanto`/`para
   cada`/`combinar`) são criados e liberados a cada iteração/uso, não só no fim da função
   — é isso que garante que um laço de milhões de iterações não cresce em memória sem
-  limite. **Duas lacunas conhecidas, aceitas conscientemente**: (1) ciclos de referência
-  (ex.: uma estrutura que referencia a si mesma via closure) nunca são coletados — só
-  `globais` tem esse tipo de auto-referência hoje, e como ele vive o processo inteiro,
-  não é um leak observável na prática; (2) um `retornar`/`?` que interrompe a execução
+  limite. **Duas lacunas conhecidas, aceitas conscientemente**: (1) ciclos de
+  referência indiretos (ex.: uma estrutura cuja closure captura outra que captura a
+  primeira) nunca são coletados — só o ciclo direto de auto-captura é tratado, ver
+  "Fecho guardado na própria variável" abaixo; (2) um `retornar`/`?` que interrompe a execução
   de dentro de blocos aninhados pula, via `longjmp`, a liberação dos escopos daqueles
   blocos especificamente ativos no momento do retorno antecipado (blocos de iterações já
   concluídas antes do retorno já foram liberados normalmente) — um leak limitado pela
@@ -417,10 +432,13 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   alias são visíveis em todos os outros. Campos de struct continuam com a mesma
   semântica de referência documentada antes (mutação de campo visível em cópias
   superficiais).
-- `func ... em algumEscopo:` e `tipo escopo Nome(...)` são sintaxe válida sem efeito
-  semântico (placeholders para features futuras — candidatos naturais a virar a base de
-  namespace de módulo).
-- `tarefa` executa de forma síncrona; não implementa concorrência real ainda.
+- `tipo escopo Nome(...)` é sintaxe válida sem efeito semântico (placeholder).
+- **Limite real de recursão**: cada tarefa, inclusive `principal`, roda numa pilha C de
+  256 KB (`TAREFA_TAM_PILHA`), que se esgota antes de `MAX_PROFUNDIDADE` (512). Medido no
+  Windows com GCC em `-O2`: `retornar r(n - 1)` dentro de função simples aguenta 149
+  níveis; `retornar 1 + (2 * (r(n - 1) + 1))`, só 41. Passando disso o processo cai com
+  estouro de pilha (`0xC00000FD`), **sem mensagem de erro e sem `tentar` capturar**. É um
+  defeito conhecido, não uma escolha de design.
 - `decimal(P, E)` não aplica a precisão/escala declaradas — é sempre `double`.
 - `inteiro`, `inteiro32`, `inteiro64` são idênticos em runtime.
 - Listas vazias (`[]`) e valores sem inferência suficiente ficam com tipo
@@ -428,10 +446,8 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   checador (nenhum erro é emitido, mesmo que o uso real depois seja incompatível).
 - `imprimir_valor` de `V_DEC` usa `%g` — pode imprimir em notação científica para
   valores muito grandes/pequenos.
-- Não há tratamento de exceção genérica além do mecanismo `Resultado`/`?`: qualquer erro
-  fora do fluxo esperado (índice fora dos limites, campo inexistente, tipo não chamável,
-  `combinar` não exaustivo em runtime) é `erro_fatal`, que imprime na stderr e chama
-  `exit(1)` — não há como capturar isso dentro do próprio programa Enlace.
+- Erro capturável sem nenhum `tentar` ativo se comporta como fatal: imprime na stderr e sai
+  com código 1 (ver "Tratamento de erro genérico" abaixo).
 - `maiusculo`/`minusculo` operam byte a byte (via `toupper`/`tolower` da libc, locale
   "C") — só afetam ASCII; acentos em UTF-8 (bytes ≥ 0x80) passam intocados, consistente
   com o resto do lexador/runtime não fazer validação real de UTF-8.
@@ -483,7 +499,7 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   parâmetros genéricos quando chega no método. Pra generics reais (unificação,
   especialização por instanciação, propagação pra métodos) seria preciso generalizar
   `Tipo.p1/p2` (dois slots fixos) pra uma lista de parâmetros de verdade — não feito
-  ainda, ver seção 13.
+  ainda, ver seção 15.
 
 - **Módulos**: `importar "caminho/arquivo.enlace" como apelido` no topo do arquivo — lê,
   lexa e parseia o arquivo importado imediatamente (recursivo, o próprio arquivo importado
@@ -580,7 +596,7 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
 
 - Generics de usuário com checagem real (unificação, propagação pra métodos) — `T` em
   `tipo Pilha<T>(...)` ainda é frouxo (`TB_DESCONHECIDO`), não um parâmetro de tipo de
-  verdade (ver seção 13 e seção 14, "Generics de usuário em `tipo`").
+  verdade (ver seção 14, "Generics de usuário em `tipo`").
 - Herança/interfaces.
 - Namespace de verdade entre módulos (`privado` distingue público/privado dentro de UM
   arquivo, mas declarações privadas de arquivos diferentes ainda podem colidir por nome

@@ -7,8 +7,7 @@ da libc padrão. Compila com `gcc`/`clang`/MSVC e roda como binário nativo
 **Decisão de design**: Enlace permanece uma linguagem **interpretada** (não
 compilada pra binário nativo por programa). Isso garante portabilidade de
 verdade — o mesmo `.enlace` roda idêntico em qualquer SO onde exista o
-interpretador, sem passo de build por plataforma. Veja a seção 7 de
-`enlace-especificacao.md` pro raciocínio completo.
+interpretador, sem passo de build por plataforma.
 
 ## Build
 
@@ -122,9 +121,7 @@ dentro de parênteses. Veja `examples/06_lista_multilinha.enlace`.
   de execução quanto no checador de tipos (antes o valor real era `decimal` mas o tipo
   inferido dizia `inteiro`).
 
-Isso é a Fase 1 de um roadmap maior rumo a uma linguagem mais completa (closures,
-módulos, tratamento de erro genérico, concorrência real). Fases futuras ficam para
-sessões seguintes.
+Isso é a Fase 1 de um roadmap maior; as Fases 2 a 7 estão descritas a seguir.
 
 ## Funções de primeira classe (Fase 2 do roadmap)
 
@@ -168,10 +165,8 @@ Ver `examples/11_modulos.enlace` + `examples/lib_geometria.enlace`.
   exaustivo, `'para cada'` sobre não-lista, valor não chamável, e divisão/módulo inteiro
   por zero (bug novo corrigido — antes disso podia derrubar o processo com `SIGFPE`).
   Erros de contrato de builtin e do próprio interpretador continuam sempre fatais.
-  **Limitação real**: uma exceção que atravessa N chamadas de função aninhadas vaza um
-  `Env` por chamada no meio do caminho (o `longjmp` pula a limpeza normal) — bem mais
-  visível que o leak já documentado do `retornar` antecipado. Ver seção 14 de
-  `LINGUAGEM.md`.
+  O vazamento de `Env` por chamada atravessada, que existia nesta fase, foi corrigido na
+  Fase 7.
 
 Ver `examples/12_tentar_capturar.enlace`.
 
@@ -203,8 +198,9 @@ Ver `examples/13_tarefas.enlace`.
 - **`privado`**: `privado func`/`privado tipo` não é exportado por `importar` (continua
   chamável por nome comum dentro do próprio arquivo).
 
-Roadmap restante (generics reais, coletor de ciclos, paralelismo com threads do SO,
-herança/interfaces) documentado em detalhe pra sessões futuras — cada um é, sozinho, do
+Roadmap restante: generics reais (Fase 8), coletor de ciclos (Fase 9), paralelismo com
+threads do SO (Fase 10) e herança/interfaces (Fase 11). O desenho detalhado ainda precisa
+ser refeito — cada um é, sozinho, do
 tamanho de uma fase inteira anterior, com risco alto o suficiente pra merecer sessão
 dedicada e bateria de stress test própria.
 
