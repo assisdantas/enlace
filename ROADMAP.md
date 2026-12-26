@@ -20,11 +20,11 @@ As Fases 1 a 7, já concluídas, formam a base da v0.7 e estão descritas no [hi
 
 - [x] Memória, closures, métodos, módulos, exceções e tarefas cooperativas (Fases 1 a 7)
 - [x] Erro claro quando a recursão passa do limite
-- [ ] Conversão `decimal(x)`, que o checador já sugere mas ainda não existe
-- [ ] Aceitar arquivos com quebra de linha do Windows (CRLF)
-- [ ] Testes automatizados, com repetição para falhas intermitentes
-- [ ] Validação em Linux e macOS
-- [ ] Binários prontos para baixar
+- [x] Conversão `decimal(x)`
+- [x] Aceitar arquivos com quebra de linha do Windows (CRLF)
+- [x] Testes automatizados, com repetição para falhas intermitentes
+- [x] Validação em Linux e macOS
+- [ ] Binários prontos para baixar (geração automática pronta; saem com a primeira release)
 
 **Pronta quando:** todos os exemplos passarem nos três sistemas, automaticamente.
 

@@ -36,6 +36,7 @@ encontrada` antes mesmo de rodar o checador de tipos.
 - Dentro de `(...)` ou `[...]`, quebras de linha **não** fecham a linha lógica e não
   disparam regras de indentação — permite listas e chamadas multi-linha
   (`examples/06_lista_multilinha.enlace`).
+- Quebras de linha podem ser LF ou CRLF (Windows).
 - Comentários: `// até o fim da linha`. Não há comentários de bloco.
 - Identificadores aceitam acentuação (qualquer byte ≥ 0x80 é tratado como parte de
   identificador — não há validação de UTF-8 real, é um teste de byte alto).
@@ -286,9 +287,8 @@ Limitações conhecidas:
 - Sem cancelamento, sem `aguardar`/join explícito numa tarefa específica, sem valor de
   retorno acessível de uma tarefa depois que ela termina (o valor da chamada é
   simplesmente descartado).
-- O backend POSIX (`ucontext.h`) segue a mesma lógica do backend Windows (Fiber API) mas
-  ainda não foi executado (o desenvolvimento foi feito em Windows) — implementado
-  por simetria com o backend testado, não validado em Linux/macOS ainda.
+- O backend POSIX (`ucontext.h`) é testado em Linux (x64) e macOS (ARM) a cada envio ao
+  GitHub. No macOS, o compilador avisa que `ucontext` está obsoleto; ainda funciona.
 
 ## 10. Interpolação de texto
 
@@ -351,6 +351,7 @@ tipos quanto pelo runtime — adicionar uma nova é uma linha nessa tabela, nada
 | `unir_texto(lista, sep)` | 2 argumentos | -> `texto`, juntando os elementos de `lista` (convertidos via `valor_para_texto`) com `sep` entre eles |
 | `abs(x)` | 1 argumento numérico | valor absoluto, preserva `inteiro`/`decimal` |
 | `piso(x)` / `teto(x)` / `arredondar(x)` | 1 argumento numérico | -> `inteiro` |
+| `decimal(x)` | 1 argumento numérico | converte `inteiro` em `decimal` (um `decimal` passa sem mudança); não converte texto |
 | `raiz(x)` | 1 argumento numérico | -> `decimal` |
 | `potencia(base, exp)` | 2 argumentos numéricos | -> `decimal` |
 | `minimo(a, b)` / `maximo(a, b)` | 2 argumentos numéricos | devolve `a` ou `b` (sem conversão) |
@@ -399,8 +400,7 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   como em C/Pascal). Tipo estático e valor real não divergem mais nessa operação —
   `dividir(a, b)` em `examples/03_resultado.enlace` devolve um `V_INT` de verdade dentro
   do `Resultado<inteiro64, texto>`. Para divisão real, os dois lados precisam ser `decimal`
-  (`3.0 / 2.0`). Não existe função de conversão `decimal(x)`; para um `inteiro` em
-  variável, o contorno atual é `potencia(x, 1)`, que devolve `decimal`.
+  (`3.0 / 2.0`); converta um `inteiro` com `decimal(x)`: `decimal(a) / decimal(b)`.
 - **Reference counting**: `Value` não tem mais um único `free`-nunca-chamado. As partes
   que vivem no heap (`V_STR`, e o bloco `RcList` compartilhado por `V_LISTA`/tagged
   payload/campos de struct, e `Env` — inclusive o encadeamento de escopo) são

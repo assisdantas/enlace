@@ -36,3 +36,23 @@ jobs:
         with:
           name: enlace-${{ matrix.nome }}
           path: enlace${{ matrix.ext }}
+
+  # Só em tags v*: monta os pacotes e abre a release como RASCUNHO, pra revisão manual.
+  rascunho-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: binarios
+      - name: Empacotar
+        run: testes/empacotar.sh "$GITHUB_REF_NAME" binarios pacotes
+      - name: Criar rascunho
+        run: gh release create "$GITHUB_REF_NAME" pacotes/* --draft --generate-notes --title "Enlace $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

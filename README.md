@@ -169,8 +169,9 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
 
 | Plataforma | Situação |
 |---|---|
-| Windows (MinGW-w64) | Testado |
-| Linux e macOS | Código escrito, **ainda não testado**; validação prevista para a v0.7 |
+| Linux (x64, GCC) | Testado a cada alteração |
+| macOS (ARM, Clang) | Testado a cada alteração |
+| Windows (x64, MinGW-w64) | Testado a cada alteração |
 
 ## O que já funciona
 
@@ -183,7 +184,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
 | **Erros** | `tentar`, `capturar`, `relancar` |
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
-| **Funções embutidas** | 30, entre texto, matemática, listas, arquivos, tempo e números aleatórios |
+| **Funções embutidas** | 31, entre texto, matemática, listas, arquivos, tempo e números aleatórios |
 | **Memória** | Contagem de referências automática |
 
 ### Limitações de hoje
@@ -233,6 +234,7 @@ O detalhe de cada versão e a visão para depois da 1.0 estão no [ROADMAP](ROAD
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje.
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas e visão de futuro.
 - [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
+- `testes/` — suíte automatizada e casos de teste.
 - `examples/*.enlace`:
   - `01_ola.enlace` — interpolação de texto básica.
   - `02_opcional.enlace` — `Opcional` (`Algo`/`Nada`) buscando num registro.
@@ -267,8 +269,16 @@ Relatos de erro, dúvidas e sugestões são bem-vindos nas
 [issues](https://github.com/assisdantas/enlace/issues). Num relato de erro, inclua o menor programa
 `.enlace` que reproduz o problema, a saída obtida e a esperada, e o sistema operacional.
 
-Ao alterar o interpretador, rode todos os programas de `examples`. Mudanças em tarefas, exceções ou
-memória precisam ser repetidas dezenas de vezes, porque falhas nessas áreas podem ser intermitentes.
+Ao alterar o interpretador, rode os testes. Mudanças em tarefas, exceções ou memória pedem
+repetição, porque falhas nessas áreas podem ser intermitentes:
+
+```bash
+testes/rodar.sh          # uma vez
+testes/rodar.sh -n 80    # 80 vezes cada programa
+```
+
+No Windows, use o Git Bash. Um teste novo é um programa em `testes/casos`, com a saída gravada por
+`testes/rodar.sh -g`.
 
 ## Licença
 
