@@ -21,10 +21,13 @@
 #include <setjmp.h>
 #include <math.h>
 #include <time.h>
+#include <stdint.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <malloc.h>   /* alloca */
 #else
 #include <ucontext.h>
+#include <alloca.h>
 #endif
 
 /* ---------------- utilitários genéricos ---------------- */
@@ -1293,6 +1296,8 @@ static int env_atribuir(Env *e, const char *nome, Value v) {
 typedef struct Tarefa {
     void *ctx;                  /* LPVOID (fiber) no Windows, ucontext_t* no POSIX */
     char *pilha_c;               /* stack C alocado pra essa tarefa (só usado no POSIX) */
+    uintptr_t limite_pilha;      /* endereço mais baixo que a pilha C pode atingir com folga —
+                                    ver checar_pilha */
     Node *chamada;                 /* expressão a avaliar (tarefa normal) ou ND_FUNC_DECL de
                                        'principal' (quando eh_principal) */
     Env *env;                      /* ambiente em que a chamada foi originada (NULL na principal) */
@@ -1317,6 +1322,16 @@ static Tarefa *tarefa_atual;
 static Tarefa *tarefa_criar(Node *chamada, Env *env);
 static void enfileirar_tarefa(Tarefa *t);
 static void trocar_para_escalonador(void);
+
+/* Erro limpo ANTES de a pilha C da tarefa estourar. Contar chamadas (MAX_PROFUNDIDADE) não
+   basta: o gasto por chamada depende de quanta expressão/bloco há aninhado em cada nível.
+   Chamada na entrada de avaliar/executar/chamar_funcao, por onde toda recursão do programa
+   passa. Supõe pilha crescendo pra baixo (verdade em x86/ARM). */
+static inline void checar_pilha(void) {
+    volatile char marca = 0;
+    if ((uintptr_t)&marca < tarefa_atual->limite_pilha)
+        erro_fatal("pilha de chamadas excedida (recursão profunda demais)");
+}
 
 static _Noreturn void lancar_erro(const char *fmt, ...) {
     char buf[512];
@@ -1454,6 +1469,7 @@ static char *valor_para_texto(Value v) {
 __attribute__((optimize("O0")))
 #endif
 static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nomes, int nargs) {
+    checar_pilha();
     if (tarefa_atual->profundidade >= MAX_PROFUNDIDADE) erro_fatal("pilha de chamadas excedida (recursão profunda demais)");
     /* 'volatile': lida no ramo pós-longjmp de 'retornar'/'?' mais abaixo — mesmo motivo do
        'volatile' em ND_TRY (ver comentário lá): sem isso, um longjmp encadeado (ex.:
@@ -1540,7 +1556,11 @@ static int casa_padrao(Node *pat, Value valor, Env *env) {
     return 0;
 }
 
+/* Os vetores de argumentos de ND_CALL usam alloca, com o tamanho exato da chamada: um vetor
+   fixo aqui entraria no quadro de TODA avaliação recursiva (já foi assim: ~12 KB por nível),
+   e malloc vazaria quando uma exceção pula este quadro via longjmp. */
 static Value avaliar(Node *n, Env *env) {
+    checar_pilha();
     switch (n->tipo) {
         case ND_LIT_INT: return v_int(n->ival);
         case ND_LIT_DEC: return v_dec(n->dval);
@@ -1686,7 +1706,9 @@ static Value avaliar(Node *n, Env *env) {
                     if (idx_campo < 0) {
                         Node *m = achar_metodo(alvo.str, n->a->str);
                         if (!m) { value_release(alvo); lancar_erro("linha %d: '%s' não tem campo nem método '%s'", n->linha, alvo.str, n->a->str); }
-                        Value args[64]; char *arg_nomes[64]; int nargs = n->list_len;
+                        int nargs = n->list_len;
+                        Value *args = alloca((nargs + 1) * sizeof(Value));
+                        char **arg_nomes = alloca((nargs + 1) * sizeof(char *));
                         args[0] = alvo; arg_nomes[0] = NULL;
                         for (int i = 0; i < nargs; i++) { args[i + 1] = avaliar(n->list[i], env); arg_nomes[i + 1] = n->names ? n->names[i] : NULL; }
                         return chamar_funcao(m, globais, args, arg_nomes, nargs + 1);
@@ -1695,7 +1717,9 @@ static Value avaliar(Node *n, Env *env) {
                     Value alvo_chamavel = *alvo.list->itens[idx_campo];
                     value_retain(alvo_chamavel);
                     value_release(alvo);
-                    Value args[64]; char *arg_nomes[64]; int nargs = n->list_len;
+                    int nargs = n->list_len;
+                    Value *args = alloca((nargs + 1) * sizeof(Value));
+                    char **arg_nomes = alloca((nargs + 1) * sizeof(char *));
                     for (int i = 0; i < nargs; i++) { args[i] = avaliar(n->list[i], env); arg_nomes[i] = n->names ? n->names[i] : NULL; }
                     Value r = chamar_valor(alvo_chamavel, args, arg_nomes, nargs);
                     if (alvo_chamavel.tipo == V_BUILTIN) for (int i = 0; i < nargs; i++) value_release(args[i]);
@@ -1706,7 +1730,9 @@ static Value avaliar(Node *n, Env *env) {
                 lancar_erro("linha %d: campo '%s' não encontrado", n->linha, n->a->str);
             }
             Value alvo = avaliar(n->a, env);
-            Value args[64]; char *arg_nomes[64]; int nargs = n->list_len;
+            int nargs = n->list_len;
+            Value *args = alloca((nargs + 1) * sizeof(Value));   /* +1: alloca(0) não é portável */
+            char **arg_nomes = alloca((nargs + 1) * sizeof(char *));
             for (int i = 0; i < nargs; i++) { args[i] = avaliar(n->list[i], env); arg_nomes[i] = n->names ? n->names[i] : NULL; }
             Value r = chamar_valor(alvo, args, arg_nomes, nargs);
             /* chamadas de função definida pelo usuário consomem args via env_definir dentro de
@@ -2072,6 +2098,7 @@ static BuiltinDef *achar_builtin(const char *nome) {
 __attribute__((optimize("O0")))
 #endif
 static void executar(Node *n, Env *env) {
+    checar_pilha();
     switch (n->tipo) {
         case ND_VAR_DECL: env_definir(env, n->str, avaliar(n->a, env)); return;
         case ND_ASSIGN: {
@@ -2344,8 +2371,8 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
             if (!eh_campo) {
                 Node *m = achar_metodo(alvo->nome, n->a->str);
                 if (m) {
-                    Tipo *args[64];
-                    int nargs = n->list_len > 64 ? 64 : n->list_len;
+                    int nargs = n->list_len;
+                    Tipo **args = alloca((nargs + 1) * sizeof(Tipo *));
                     for (int i = 0; i < nargs; i++) args[i] = checar_expr(n->list[i], esc);
                     int n_params = m->names_len - 1; /* sem contar self */
                     if (n->list_len != n_params)
@@ -2365,8 +2392,8 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
     }
     if (n->a->tipo == ND_IDENT) {
         const char *nome = n->a->str;
-        Tipo *args[64];
-        int nargs = n->list_len > 64 ? 64 : n->list_len;
+        int nargs = n->list_len;
+        Tipo **args = alloca((nargs + 1) * sizeof(Tipo *));
         for (int i = 0; i < nargs; i++) args[i] = checar_expr(n->list[i], esc);
 
         if (eh_tag_construtora(nome)) {
@@ -2699,7 +2726,10 @@ static void checar_programa(Node *programa) {
    tarefas ainda pendentes na fila são abandonadas (mesmo comportamento de goroutines em Go
    sem 'sync.WaitGroup': nada espera por elas por padrão).
    ============================================================ */
-#define TAREFA_TAM_PILHA (256 * 1024)
+/* Espaço RESERVADO por tarefa; memória física só é ocupada conforme a pilha é usada. */
+#define TAREFA_TAM_PILHA (8 * 1024 * 1024)
+#define TAREFA_PILHA_INICIAL (64 * 1024)   /* parte já comprometida na criação (só Windows) */
+#define TAREFA_FOLGA_PILHA (128 * 1024)    /* sobra pra builtins, libc e pro próprio erro */
 
 static Tarefa *fila_pronta_ini = NULL, *fila_pronta_fim = NULL;
 #ifdef _WIN32
@@ -2742,6 +2772,8 @@ static void trocar_para(Tarefa *t) {
    até ela terminar, e devolve o controle de vez pro escalonador */
 static void tarefa_corpo(void) {
     Tarefa *t = tarefa_atual;
+    volatile char base = 0;   /* praticamente o topo da pilha desta tarefa */
+    t->limite_pilha = (uintptr_t)&base - TAREFA_TAM_PILHA + TAREFA_FOLGA_PILHA;
     Value v = t->eh_principal ? chamar_funcao(t->chamada, globais, NULL, NULL, 0)
                                : avaliar(t->chamada, t->env);
     value_release(v);
@@ -2764,7 +2796,8 @@ static Tarefa *tarefa_alocar_base(void) {
     t->valor_excecao = xmalloc(MAX_PROFUNDIDADE * sizeof(Value));
     t->pilha_envs = xmalloc(MAX_PROFUNDIDADE * sizeof(Env *));
 #ifdef _WIN32
-    t->ctx = CreateFiber(TAREFA_TAM_PILHA, tarefa_entrada_win, NULL);
+    /* CreateFiber só recebe o tamanho inicial; o reservado viria do cabeçalho do .exe */
+    t->ctx = CreateFiberEx(TAREFA_PILHA_INICIAL, TAREFA_TAM_PILHA, 0, tarefa_entrada_win, NULL);
     if (!t->ctx) erro_fatal("falha ao criar fiber pra tarefa");
 #else
     t->pilha_c = xmalloc(TAREFA_TAM_PILHA);

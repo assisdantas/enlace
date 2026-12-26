@@ -112,9 +112,8 @@ func nome(param1: Tipo1, param2: Tipo2) -> TipoRetorno:
   só vale para blocos de controle de fluxo (`se x: imprimir(x)`).
 - Chamadas aceitam argumentos posicionais e nomeados; parâmetros podem ter valor default e
   o último pode ser variádico (`...ns: inteiro64`) — ver seção 14.
-- Recursão tem limite nominal de 512 chamadas por tarefa (`MAX_PROFUNDIDADE`), com erro
-  fatal "pilha de chamadas excedida". **Na prática a pilha C de 256 KB acaba antes**, e o
-  processo cai sem mensagem — ver seção 14, "Limite real de recursão".
+- Recursão é limitada a 512 chamadas por tarefa (`MAX_PROFUNDIDADE`); passar disso é erro
+  fatal "pilha de chamadas excedida" — ver seção 14, "Limite de recursão".
 - Funções são valores de primeira classe (`V_FUNC`, com `closure`), então podem ser
   passadas/armazenadas em variáveis, pelo nome ou como função anônima
   (`func(x: inteiro64): x + 1`, ver seção 14).
@@ -280,11 +279,10 @@ rodar — `ceder` é o único ponto onde o controle passa pra outra tarefa.
 Limitações conhecidas:
 - Profundidade de chamada por tarefa é `MAX_PROFUNDIDADE = 512` (cada tarefa tem sua
   própria pilha de retorno/exceção alocada à parte, então isso é por tarefa, não do
-  programa inteiro), mas a pilha C de 256 KB costuma estourar antes — ver seção 14,
-  "Limite real de recursão".
-- Cada tarefa aloca sua própria pilha C de 256 KB (fiber/ucontext) — spawnar dezenas de
-  milhares de tarefas simultâneas pendentes consumiria memória proporcional a isso; não há
-  pool/reciclagem de pilhas.
+  programa inteiro) — ver seção 14, "Limite de recursão".
+- Cada tarefa reserva 8 MB de endereçamento pra sua pilha C (fiber/ucontext); memória
+  física só é ocupada conforme o uso. Dezenas de milhares de tarefas simultâneas pendentes
+  ainda pesam; não há pool/reciclagem de pilhas.
 - Sem cancelamento, sem `aguardar`/join explícito numa tarefa específica, sem valor de
   retorno acessível de uma tarefa depois que ela termina (o valor da chamada é
   simplesmente descartado).
@@ -433,12 +431,13 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   semântica de referência documentada antes (mutação de campo visível em cópias
   superficiais).
 - `tipo escopo Nome(...)` é sintaxe válida sem efeito semântico (placeholder).
-- **Limite real de recursão**: cada tarefa, inclusive `principal`, roda numa pilha C de
-  256 KB (`TAREFA_TAM_PILHA`), que se esgota antes de `MAX_PROFUNDIDADE` (512). Medido no
-  Windows com GCC em `-O2`: `retornar r(n - 1)` dentro de função simples aguenta 149
-  níveis; `retornar 1 + (2 * (r(n - 1) + 1))`, só 41. Passando disso o processo cai com
-  estouro de pilha (`0xC00000FD`), **sem mensagem de erro e sem `tentar` capturar**. É um
-  defeito conhecido, não uma escolha de design.
+- **Limite de recursão**: há duas barreiras, ambas com o mesmo erro fatal "pilha de
+  chamadas excedida" (não capturável por `tentar`). A primeira é `MAX_PROFUNDIDADE` (512
+  chamadas por tarefa, contando `principal`). A segunda, `checar_pilha`, dispara quando a
+  pilha C da tarefa (`TAREFA_TAM_PILHA`, 8 MB) está perto do fim — só acontece antes da
+  primeira quando cada nível tem dezenas de expressões aninhadas. Pra manter o quadro de
+  `avaliar` pequeno, os vetores de argumentos usam `alloca` com o tamanho exato da chamada,
+  o que também permite chamadas com mais de 64 argumentos.
 - `decimal(P, E)` não aplica a precisão/escala declaradas — é sempre `double`.
 - `inteiro`, `inteiro32`, `inteiro64` são idênticos em runtime.
 - Listas vazias (`[]`) e valores sem inferência suficiente ficam com tipo

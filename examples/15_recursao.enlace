@@ -1,0 +1,18 @@
+// recursão funda dentro do limite de 512 chamadas por tarefa, com expressão aninhada
+func soma_ate(n: inteiro64) -> inteiro64:
+    se n == 0:
+        retornar 0
+    retornar (0 + (n + (soma_ate(n - 1) + 0)))
+
+func fundo(n: inteiro64) -> inteiro64:
+    se n == 0:
+        var itens := [1]
+        retornar itens[9]
+    retornar fundo(n - 1) + 1
+
+func principal():
+    imprimir("soma de 1 a 500: {soma_ate(500)}")
+    tentar:
+        imprimir(fundo(500))
+    capturar erro:
+        imprimir("erro vindo de 500 chamadas abaixo: {erro}")

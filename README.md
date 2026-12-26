@@ -101,6 +101,8 @@ dentro de parênteses. Veja `examples/06_lista_multilinha.enlace`.
   - `13_tarefas.enlace` — produtor/consumidor cooperativo com `tarefa`/`ceder`.
   - `14_fase7.enlace` + `lib_privado.enlace` — slicing de lista, `relancar`, módulo com
     declaração `privado`, e a stdlib nova (arquivo, aleatório, log10).
+  - `15_recursao.enlace` — recursão de 500 níveis com expressão aninhada, e erro capturado
+    através de 500 chamadas.
 
 ## Gerenciamento de memória e listas mutáveis (Fase 1 do roadmap)
 
