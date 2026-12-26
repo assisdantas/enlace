@@ -2,7 +2,7 @@
 
 **Uma linguagem de programação em português, com checagem de tipos antes da execução.**
 
-[Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](LINGUAGEM.md)
+[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](LINGUAGEM.md)
 
 ```enlace
 func principal():

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enlace, a linguagem de programação em português</title>
+<meta name="description" content="Linguagem de programação interpretada, em português, que aponta os erros antes de o programa rodar. Código aberto, em um único arquivo C.">
+<link rel="canonical" href="https://assisdantas.github.io/enlace/">
+<meta property="og:title" content="Enlace, a linguagem de programação em português">
+<meta property="og:description" content="Aponta os erros antes de o programa rodar. Código aberto, em um único arquivo C.">
+<meta property="og:url" content="https://assisdantas.github.io/enlace/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1b45c2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231b45c2' d='M0 0h100v100H0z'/%3E%3Cg fill='none' stroke-width='26'%3E%3Cpath stroke='%23ffc53d' d='M50 0A50 50 0 0 1 0 50'/%3E%3Cpath stroke='%23fff' d='M100 50A50 50 0 0 0 50 100'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Red+Hat+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --azulejo: #1b45c2;
+  --anil: #0f1f5c;
+  --elo: #ffc53d;
+  --nevoa: #e9effc;
+  --tinta: #121a38;
+  --falha: #b3261e;
+  --texto: Gabarito, "Trebuchet MS", sans-serif;
+  --codigo: "Red Hat Mono", Consolas, Menlo, monospace;
+  --margem: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: light;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.55 var(--texto); color: var(--tinta); background: #fff; }
+a { color: var(--azulejo); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--elo); outline-offset: 3px; box-shadow: 0 0 0 3px var(--anil); }
+h1, h2, h3 { line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 800; letter-spacing: -.015em; }
+h3 { font-size: 1.35rem; font-weight: 700; }
+code { font-family: var(--codigo); font-size: .92em; }
+.pular { position: absolute; left: -99rem; }
+.pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
+
+/* abertura */
+.abertura { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: min(100vh, 54rem); }
+.apresentacao { padding: 1.75rem var(--margem) 3rem; display: flex; flex-direction: column; }
+.topo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
+.marca { font-size: 1.6rem; font-weight: 800; color: var(--azulejo); text-decoration: none; margin-right: auto; }
+.topo a:not(.marca) { color: var(--tinta); font-size: 1rem; text-decoration: none; padding: .35rem 0; }
+.topo a:not(.marca):hover { text-decoration: underline; }
+.chamada { margin: auto 0; padding: 3rem 0; }
+h1 { font-size: clamp(2.9rem, 6.3vw, 5.6rem); font-weight: 800; line-height: .98; letter-spacing: -.03em; color: var(--anil); }
+.chamada p { max-width: 33rem; font-size: 1.3rem; line-height: 1.45; margin: 1.6rem 0 2rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: .9rem; }
+.botao { font: 700 1.1rem/1 var(--texto); padding: 1rem 1.4rem; border-radius: .35rem; border: 2px solid var(--azulejo); background: var(--azulejo); color: #fff; text-decoration: none; cursor: pointer; }
+.botao:hover { background: var(--anil); border-color: var(--anil); }
+.botao.leve { background: transparent; color: var(--azulejo); }
+.botao.leve:hover { background: var(--nevoa); }
+.estado { font-size: 1rem; }
+.painel { background: var(--azulejo); overflow: hidden; position: relative; min-height: 16rem; }
+.painel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.peca { cursor: pointer; transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); transform-box: fill-box; transform-origin: center; }
+
+/* seções */
+section { padding: clamp(4rem, 9vw, 7.5rem) var(--margem); }
+.intro { max-width: 38rem; margin-top: 1.1rem; }
+pre { font: 400 .98rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; }
+.p { color: #1b45c2; font-weight: 600; } .t { color: #7a4300; } .c { color: #55607f; }
+
+.checador { background: var(--anil); color: #fff; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); margin-top: 3rem; align-items: start; }
+.folha { background: #fff; color: var(--tinta); border-radius: .35rem; padding: 1.4rem 0; }
+.folha pre { counter-reset: l; }
+.folha .ln { display: block; padding: 0 1.5rem 0 3.6rem; position: relative; min-height: 1.65em; min-width: max-content; }
+.folha .ln::before { counter-increment: l; content: counter(l); position: absolute; left: 1.2rem; color: #6b7694; }
+.folha .ln.ruim { background: #fde4e1; box-shadow: inset 5px 0 var(--falha); }
+.resposta { display: grid; gap: 1.5rem; }
+.resposta pre { white-space: pre-wrap; border-left: 5px solid var(--elo); padding-left: 1.2rem; min-height: 8.3em; }
+.resposta .botao { justify-self: start; background: var(--elo); border-color: var(--elo); color: var(--anil); }
+.resposta .botao:hover { background: #fff; border-color: #fff; }
+
+.abas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2.5rem 0 1.5rem; }
+.abas button { font: 500 1.05rem/1 var(--texto); padding: .8rem 1rem; border: 0; border-radius: .35rem; background: var(--nevoa); color: var(--tinta); cursor: pointer; }
+.abas button:hover { background: #d3dff9; }
+.abas button[aria-selected=true] { background: var(--azulejo); color: #fff; }
+.exemplo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); background: var(--nevoa); border-radius: .35rem; overflow: hidden; margin-bottom: 1.5rem; }
+.exemplo[hidden] { display: none; }
+.exemplo .codigo { padding: 1.7rem; }
+.exemplo div { padding: 1.7rem; background: #d3dff9; }
+.exemplo div p { margin-bottom: 1.4rem; }
+.exemplo .saida { font-weight: 600; white-space: pre-wrap; }
+
+.usos { background: var(--elo); }
+.usos .duas { margin-top: 2.5rem; }
+.usos ul { padding: 0; list-style: none; margin-top: 1rem; }
+.usos li { padding: .75rem 0; border-top: 2px solid var(--tinta); }
+
+.versoes { list-style: none; padding: 0; margin-top: 3rem; }
+.versoes li { display: grid; grid-template-columns: 5rem 11rem minmax(0, 1fr); gap: 0 1.5rem; padding: .4rem 0 0 4.4rem; min-height: 3.2rem; align-content: start; position: relative; }
+.versoes li::before { content: ""; position: absolute; left: 0; top: 0; width: 3.2rem; height: 3.2rem; border: .55rem solid var(--azulejo); border-radius: 50%; background: #fff; z-index: 1; }
+.versoes li:first-child::before { border-color: var(--elo); }
+.versoes li:not(:last-child)::after { content: ""; position: absolute; left: 1.325rem; top: 3rem; bottom: 0; width: .55rem; background: var(--azulejo); }
+.versoes strong { font-size: 1.35rem; line-height: 1.2; }
+
+.instalar { background: var(--nevoa); }
+.instalar pre { background: var(--anil); color: #fff; padding: 1.4rem 1.6rem; border-radius: .35rem; margin-top: .9rem; }
+.instalar .intro + .duas { margin-top: 2.5rem; }
+.nota { margin-top: 2rem; max-width: 42rem; }
+
+footer { background: var(--azulejo); color: #fff; padding: 3rem var(--margem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+footer p { margin-right: auto; }
+footer a { color: #fff; }
+
+@media (max-width: 860px) {
+  .abertura { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .chamada { padding: 3rem 0 1rem; }
+  .painel { height: 62vw; }
+  .duas, .exemplo { grid-template-columns: minmax(0, 1fr); }
+  .versoes li { grid-template-columns: auto 1fr; padding-bottom: 1.8rem; }
+  .versoes li span:last-child { grid-column: 1 / -1; }
+  pre { font-size: .875rem; }
+  .exemplo .codigo, .exemplo div { padding: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .peca { transition: none; } }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="abertura">
+  <div class="apresentacao">
+    <nav class="topo" aria-label="Principal">
+      <a class="marca" href="#">Enlace</a>
+      <a href="#exemplos">Exemplos</a>
+      <a href="#versoes">Próximas versões</a>
+      <a href="https://github.com/assisdantas/enlace/blob/main/LINGUAGEM.md">Referência</a>
+      <a href="https://github.com/assisdantas/enlace">GitHub</a>
+    </nav>
+    <div class="chamada">
+      <h1>Programe na língua em que você pensa</h1>
+      <p>Enlace é uma linguagem de programação em português, das palavras-chave às mensagens de erro. E ela aponta os erros antes de o programa rodar.</p>
+      <div class="acoes">
+        <a class="botao" href="#instalar">Instalar o Enlace</a>
+        <a class="botao leve" href="#exemplos">Ver exemplos</a>
+      </div>
+    </div>
+    <p class="estado">Protótipo funcional. A primeira versão sai em janeiro de 2027, e a sintaxe ainda pode mudar.</p>
+  </div>
+  <div class="painel" aria-hidden="true"></div>
+</header>
+
+<main id="conteudo">
+<section class="checador">
+  <h2>O erro aparece antes, não no meio</h2>
+  <p class="intro">Antes da primeira instrução, o Enlace confere o programa inteiro. Se algo está errado, nada é executado, e você recebe todos os erros encontrados de uma vez, com o número da linha.</p>
+  <div class="duas">
+    <div class="folha"><pre id="programa" tabindex="0" aria-label="Programa de exemplo">tipo Cliente(codigo: inteiro64, nome: texto)
+
+func principal():
+    var cliente := Cliente(1, "Ana")
+    var saldo := 250
+    imprimir("Começando...")
+    imprimir(cliente.endereco)
+    imprimir(sald)</pre></div>
+    <div class="resposta">
+      <pre id="resultado" aria-live="polite">2 erro(s) de tipo -- o programa nao foi executado:
+  linha 7: tipo 'Cliente' não tem campo 'endereco'
+  linha 8: variável não definida: 'sald'</pre>
+      <button class="botao" id="corrigir" type="button" hidden>Corrigir o programa</button>
+    </div>
+  </div>
+</section>
+
+<section id="exemplos">
+  <h2>Leia em voz alta</h2>
+  <p class="intro">Um bom teste para uma linguagem em português: o código faz sentido quando alguém o lê para você.</p>
+  <div class="abas" role="tablist" aria-label="Exemplos" hidden></div>
+
+  <article class="exemplo" data-aba="Tratar falhas">
+    <pre class="codigo" tabindex="0">tipo Fatura(numero: inteiro64, valor: inteiro64, vencida: booleano)
+
+func total_vencido(faturas: Lista&lt;Fatura&gt;) -> Resultado&lt;inteiro64, texto&gt;:
+    var total := 0
+    para cada f em faturas:
+        se f.valor &lt; 0:
+            retornar Erro("fatura {f.numero} com valor negativo")
+        se f.vencida:
+            total = total + f.valor
+    retornar Ok(total)
+
+func principal():
+    var faturas := [Fatura(1, 15000, verdadeiro), Fatura(2, 9000, falso)]
+    combinar total_vencido(faturas):
+        caso Ok(total):
+            imprimir("Total vencido: {total}")
+        caso Erro(motivo):
+            imprimir("Falhou: {motivo}")</pre>
+    <div>
+      <p>Uma função que pode falhar diz isso no próprio tipo. Quem a chama com <code>combinar</code> precisa tratar os dois casos.</p>
+      <pre class="saida">Total vencido: 15000</pre>
+    </div>
+  </article>
+
+  <article class="exemplo" data-aba="Métodos e funções">
+    <pre class="codigo" tabindex="0">tipo Ponto(x: inteiro64, y: inteiro64)
+
+func somar(self: Ponto, outro: Ponto) -> Ponto em Ponto:
+    retornar Ponto(self.x + outro.x, self.y + outro.y)
+
+func mapear(itens: Lista&lt;inteiro64&gt;, f: Funcao) -> Lista&lt;inteiro64&gt;:
+    var saida := []
+    para cada item em itens:
+        adicionar(saida, f(item))
+    retornar saida
+
+func principal():
+    var p := Ponto(1, 2).somar(Ponto(x: 3, y: 4))
+    imprimir("({p.x}, {p.y})")
+
+    var fator := 10
+    imprimir(mapear([1, 2, 3], func(n: inteiro64) -> inteiro64: n * fator))</pre>
+    <div>
+      <p>Tipos têm métodos, e funções são valores: dá para guardar, passar adiante e criar no lugar.</p>
+      <pre class="saida">(4, 6)
+[10, 20, 30]</pre>
+    </div>
+  </article>
+
+  <article class="exemplo" data-aba="Exceções">
+    <pre class="codigo" tabindex="0">func principal():
+    var precos := [100, 200, 300]
+    tentar:
+        imprimir(precos[10])
+    capturar erro:
+        imprimir("Capturado: {erro}")
+    imprimir("O programa continua.")</pre>
+    <div>
+      <p>Quando algo inesperado acontece durante a execução, <code>tentar</code> e <code>capturar</code> mantêm o programa de pé.</p>
+      <pre class="saida">Capturado: linha 4: índice fora dos limites
+O programa continua.</pre>
+    </div>
+  </article>
+
+  <article class="exemplo" data-aba="Tarefas">
+    <pre class="codigo" tabindex="0">func contar(nome: texto):
+    para cada i em [1, 2]:
+        imprimir("{nome}: {i}")
+        ceder
+
+func principal():
+    tarefa contar("A")
+    tarefa contar("B")
+    para cada i em [1, 2, 3]:
+        ceder</pre>
+    <div>
+      <p><code>tarefa</code> agenda um trabalho, e <code>ceder</code> passa a vez para o próximo. Hoje as tarefas se revezam; rodar ao mesmo tempo está previsto para a versão 0.10.</p>
+      <pre class="saida">A: 1
+B: 1
+A: 2
+B: 2</pre>
+    </div>
+  </article>
+
+  <p>Há mais 15 programas na <a href="https://github.com/assisdantas/enlace/tree/main/examples">pasta de exemplos</a>.</p>
+</section>
+
+<section class="usos">
+  <h2>Para que serve</h2>
+  <p class="intro">Quem aprende a programar em português costuma aprender duas coisas ao mesmo tempo: a lógica e o inglês. O Enlace tira a segunda do caminho.</p>
+  <div class="duas">
+    <div>
+      <h3>Hoje</h3>
+      <ul>
+        <li>Aprender e ensinar lógica de programação</li>
+        <li>Pequenos scripts de texto, listas e arquivos</li>
+        <li>Protótipos de regras de negócio</li>
+        <li>Estudar como um interpretador funciona por dentro</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Onde queremos chegar</h3>
+      <ul>
+        <li>Automação feita por quem não é programador</li>
+        <li>Regras que as pessoas da área consigam ler e conferir</li>
+        <li>Cursos completos em português</li>
+        <li>Linguagem de script dentro de outros programas</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="versoes">
+  <h2>Uma versão a cada dois meses</h2>
+  <p class="intro">As datas são metas. Uma versão só sai quando cumpre os critérios descritos no <a href="https://github.com/assisdantas/enlace/blob/main/ROADMAP.md">planejamento completo</a>.</p>
+  <ol class="versoes">
+    <li><strong>0.7</strong><span>janeiro de 2027</span><span>Primeira versão pública, com programas prontos para baixar</span></li>
+    <li><strong>0.8</strong><span>março de 2027</span><span>Tipos genéricos conferidos de verdade</span></li>
+    <li><strong>0.9</strong><span>maio de 2027</span><span>Limpeza de memória para estruturas em ciclo</span></li>
+    <li><strong>0.10</strong><span>julho de 2027</span><span>Tarefas rodando ao mesmo tempo</span></li>
+    <li><strong>0.11</strong><span>setembro de 2027</span><span>Interfaces e herança</span></li>
+    <li><strong>1.0</strong><span>novembro de 2027</span><span>Linguagem estável: o que você escrever continua funcionando em toda a série 1</span></li>
+  </ol>
+</section>
+
+<section class="instalar" id="instalar">
+  <h2>Instale com um compilador C</h2>
+  <p class="intro">O interpretador é um único arquivo, sem outras dependências. Funciona em Linux, macOS e Windows.</p>
+  <div class="duas">
+    <div>
+      <h3>Linux e macOS</h3>
+      <pre tabindex="0">git clone https://github.com/assisdantas/enlace.git
+cd enlace
+gcc -std=c11 -O2 -o enlace enlace.c -lm
+./enlace examples/01_ola.enlace</pre>
+    </div>
+    <div>
+      <h3>Windows, com MinGW</h3>
+      <pre tabindex="0">git clone https://github.com/assisdantas/enlace.git
+cd enlace
+gcc -std=c11 -O2 -o enlace.exe enlace.c
+.\enlace.exe examples\01_ola.enlace</pre>
+    </div>
+  </div>
+  <p class="nota">Encontrou um problema? <a href="https://github.com/assisdantas/enlace/issues">Relate no GitHub</a> com o menor programa que o reproduz.</p>
+</section>
+</main>
+
+<footer>
+  <p>Enlace é software livre, sob a licença GPL 3.0.</p>
+  <a href="https://github.com/assisdantas/enlace">Código-fonte</a>
+  <a href="https://github.com/assisdantas/enlace/blob/main/LINGUAGEM.md">Referência da linguagem</a>
+  <a href="https://github.com/assisdantas/enlace/blob/main/HISTORICO.md">Histórico</a>
+</footer>
+
+<script>
+// Cores do código: palavras-chave, textos e comentários
+const PALAVRAS = 'func funcao var tipo escopo se senao senaose combinar caso retornar enquanto para cada em tarefa verdadeiro falso e ou nao importar como tentar capturar ceder relancar privado'.split(' ');
+const escapar = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const colorir = s => s.replace(/("(?:\\.|[^"\\])*")|(\/\/.*)|([\p{L}_][\p{L}\p{N}_]*)|[^"\/\p{L}_]+|./gu, (m, texto, coment, nome) =>
+  texto ? `<span class="t">${escapar(m)}</span>` : coment ? `<span class="c">${escapar(m)}</span>` :
+  nome && PALAVRAS.includes(nome) ? `<span class="p">${m}</span>` : escapar(m));
+document.querySelectorAll('.codigo').forEach(p => p.innerHTML = colorir(p.textContent));
+
+// Programa com erro e corrigido (as duas saídas são as do interpretador)
+const programa = document.getElementById('programa'), resultado = document.getElementById('resultado'), corrigir = document.getElementById('corrigir');
+const comErro = programa.textContent, saidaErro = resultado.textContent;
+const certo = comErro.replace('cliente.endereco', 'cliente.nome').replace('(sald)', '(saldo)'), saidaCerta = 'Começando...\nAna\n250';
+const mostrar = erro => {
+  programa.innerHTML = (erro ? comErro : certo).split('\n').map((l, i) => `<span class="ln${erro && i > 5 ? ' ruim' : ''}">${colorir(l)}</span>`).join('');
+  resultado.textContent = erro ? saidaErro : saidaCerta;
+  corrigir.textContent = erro ? 'Corrigir o programa' : 'Desfazer a correção';
+};
+let erro = true;
+corrigir.hidden = false;
+corrigir.onclick = () => mostrar(erro = !erro);
+mostrar(true);
+
+// Abas dos exemplos (sem JavaScript, todos ficam visíveis)
+const lista = document.querySelector('.abas'), paineis = [...document.querySelectorAll('.exemplo')];
+const abas = paineis.map((p, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = p.dataset.aba; b.id = 'aba' + i; p.id = 'exemplo' + i;
+  b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', p.id);
+  p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
+  b.onclick = () => escolher(i);
+  lista.append(b);
+  return b;
+});
+const escolher = n => paineis.forEach((p, i) => {
+  p.hidden = i !== n; abas[i].setAttribute('aria-selected', i === n); abas[i].tabIndex = i === n ? 0 : -1;
+});
+lista.onkeydown = ev => {
+  const passo = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+  if (!passo) return;
+  const n = (abas.indexOf(document.activeElement) + passo + abas.length) % abas.length;
+  escolher(n); abas[n].focus();
+};
+lista.hidden = false;
+escolher(0);
+
+// Painel de azulejos: cada peça tem dois arcos; na diagonal, eles se fecham em elos.
+// Clicar gira a peça e desfaz (ou refaz) a corrente.
+const COL = 6, LIN = 9;
+let semente = 11;
+const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;
+const elo = (x, y) => x === y && x > 0 && x < COL;
+let svg = `<svg viewBox="0 0 ${COL * 100} ${LIN * 100}" preserveAspectRatio="xMidYMin slice">`;
+for (let y = 0; y < LIN; y++) for (let x = 0; x < COL; x++) {
+  const a = elo(x, y) || elo(x + 1, y + 1), b = elo(x + 1, y) || elo(x, y + 1);
+  const reta = a || (!b && sorte() < .5);   // arcos nos cantos superior esquerdo e inferior direito
+  const cor = (vx, vy) => elo(vx, vy) ? '#ffc53d' : '#fff';
+  const arcos = reta
+    ? [['M50-1V0A50 50 0 0 1 0 50H-1', cor(x, y)], ['M101 50H100A50 50 0 0 0 50 100V101', cor(x + 1, y + 1)]]
+    : [['M50-1V0A50 50 0 0 0 100 50H101', cor(x + 1, y)], ['M-1 50H0A50 50 0 0 1 50 100V101', cor(x, y + 1)]];
+  svg += `<g transform="translate(${x * 100} ${y * 100})"><g class="peca"><path fill="transparent" d="M0 0h100v100H0z"/>` +
+    arcos.map(([d, c]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="26"/>`).join('') + '</g></g>';
+}
+document.querySelector('.painel').innerHTML = svg + '</svg>';
+const pecas = [...document.querySelectorAll('.peca')];
+const girar = (p, g) => { p.dataset.g = g; p.style.transform = `rotate(${g}deg)`; };
+pecas.forEach(p => p.onclick = () => girar(p, (+p.dataset.g || 0) + 90));
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  pecas.forEach(p => { p.style.transition = 'none'; girar(p, -90); });
+  document.body.offsetWidth;
+  pecas.forEach((p, i) => { p.style.transition = ''; p.style.transitionDelay = (i % COL + Math.floor(i / COL)) * 60 + 'ms'; girar(p, 0); });
+  setTimeout(() => pecas.forEach(p => p.style.transitionDelay = ''), 1800);
+}
+</script>
+</body>
+</html>
