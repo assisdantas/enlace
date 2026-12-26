@@ -13,13 +13,10 @@
    TUDO está neste único arquivo enlace.c.
    ============================================================ */
 
-/* -std=c11 esconde clock_gettime/ucontext/alloca nos cabeçalhos POSIX; no macOS, usar
-   ucontext sem _XOPEN_SOURCE dá um ucontext_t de tamanho errado. Precisa vir antes de
+/* -std=c11 esconde clock_gettime e alloca nos cabeçalhos da glibc. Precisa vir antes de
    qualquer #include. */
 #ifndef _WIN32
-#define _XOPEN_SOURCE 700
 #define _DEFAULT_SOURCE 1
-#define _DARWIN_C_SOURCE 1
 #endif
 
 #include <stdio.h>
@@ -35,8 +32,20 @@
 #include <windows.h>
 #include <malloc.h>   /* alloca */
 #else
-#include <ucontext.h>
 #include <alloca.h>
+#endif
+
+/* Como cada tarefa ganha sua própria pilha C (ver TAREFAS / ESCALONADOR COOPERATIVO):
+   fiber no Windows; troca de pilha própria em x86-64 e ARM64; nos demais processadores, uma
+   thread POSIX por tarefa, com uma só rodando por vez. A última pode ser forçada com
+   -DENLACE_TAREFAS_PTHREAD, que é como o CI a testa. */
+#if defined(_WIN32)
+#define TAREFAS_FIBER 1
+#elif (defined(__x86_64__) || defined(__aarch64__)) && !defined(ENLACE_TAREFAS_PTHREAD)
+#define TAREFAS_ASM 1
+#else
+#define TAREFAS_PTHREAD 1
+#include <pthread.h>
 #endif
 
 /* ---------------- utilitários genéricos ---------------- */
@@ -468,8 +477,9 @@ static int eh_alias_importado(const char *nome) {
     return 0;
 }
 static char *nome_qualificado(const char *apelido, const char *nome) {
-    char *r = xmalloc(strlen(apelido) + strlen(nome) + 2);
-    sprintf(r, "%s.%s", apelido, nome);
+    size_t tam = strlen(apelido) + strlen(nome) + 2;
+    char *r = xmalloc(tam);
+    snprintf(r, tam, "%s.%s", apelido, nome);
     return r;
 }
 
@@ -1294,7 +1304,7 @@ static int env_atribuir(Env *e, const char *nome, Value v) {
 /* pilha de retorno via longjmp (implementa 'retornar' e propagação '?'), e pilha de
    tratamento de erro de 'tentar/capturar' (independente da de retorno — ver lancar_erro
    abaixo). Cada 'tarefa' cooperativa (ver TAREFAS/ESCALONADOR mais abaixo) roda na sua
-   própria pilha C (fiber/ucontext) e por isso PRECISA da sua própria cópia dessas duas
+   própria pilha C e por isso PRECISA da sua própria cópia dessas duas
    pilhas — se fossem globais compartilhadas, uma tarefa cedendo o processador no meio de
    uma chamada e outra tarefa começando a chamar funções reaproveitaria os MESMOS índices
    de profundidade pra chamadas totalmente diferentes, corrompendo os jmp_buf de ambas. Por
@@ -1303,8 +1313,8 @@ static int env_atribuir(Env *e, const char *nome, Value v) {
 #define MAX_PROFUNDIDADE 512
 
 typedef struct Tarefa {
-    void *ctx;                  /* LPVOID (fiber) no Windows, ucontext_t* no POSIX */
-    char *pilha_c;               /* stack C alocado pra essa tarefa (só usado no POSIX) */
+    void *ctx;                  /* fiber, topo salvo da pilha (TAREFAS_ASM) ou TarefaThread* */
+    char *pilha_c;               /* stack C alocado pra essa tarefa (só em TAREFAS_ASM) */
     uintptr_t limite_pilha;      /* endereço mais baixo que a pilha C pode atingir com folga —
                                     ver checar_pilha */
     Node *chamada;                 /* expressão a avaliar (tarefa normal) ou ND_FUNC_DECL de
@@ -1613,8 +1623,9 @@ static Value avaliar(Node *n, Env *env) {
             if (strcmp(n->str, "+") == 0) {
                 if (a.tipo == V_STR || b.tipo == V_STR) {
                     char *sa = valor_para_texto(a), *sb = valor_para_texto(b);
-                    char *buf = xmalloc(strlen(sa) + strlen(sb) + 1);
-                    sprintf(buf, "%s%s", sa, sb);
+                    size_t tam = strlen(sa) + strlen(sb) + 1;
+                    char *buf = xmalloc(tam);
+                    snprintf(buf, tam, "%s%s", sa, sb);
                     r = v_str(buf); free(sa); free(sb); free(buf);
                 } else r = dec ? v_dec(to_double(a) + to_double(b)) : v_int(a.ival + b.ival);
             }
@@ -2733,8 +2744,8 @@ static void checar_programa(Node *programa) {
 
 /* ============================================================
    TAREFAS / ESCALONADOR COOPERATIVO
-   'tarefa expr' cria uma nova tarefa (pilha C própria — fiber no Windows, ucontext no
-   POSIX) e ENFILEIRA, sem rodar na hora. 'ceder' devolve o processador de vez pro
+   'tarefa expr' cria uma nova tarefa (com pilha C própria) e ENFILEIRA, sem rodar na hora.
+   'ceder' devolve o processador de vez pro
    escalonador, que roda a próxima tarefa pronta (round-robin simples). Uma tarefa também
    cede implicitamente ao terminar. Cooperativo, não paralelo de verdade — só uma tarefa
    roda por vez, o que é exatamente por que o reference counting (Fase 1) continua seguro
@@ -2752,11 +2763,6 @@ static void checar_programa(Node *programa) {
 #define TAREFA_FOLGA_PILHA (128 * 1024)    /* sobra pra builtins, libc e pro próprio erro */
 
 static Tarefa *fila_pronta_ini = NULL, *fila_pronta_fim = NULL;
-#ifdef _WIN32
-static LPVOID ctx_escalonador;
-#else
-static ucontext_t ctx_escalonador_buf;
-#endif
 
 static void enfileirar_tarefa(Tarefa *t) {
     t->prox = NULL;
@@ -2772,24 +2778,194 @@ static Tarefa *desenfileirar_tarefa(void) {
     return t;
 }
 
-static void trocar_para_escalonador(void) {
-#ifdef _WIN32
-    SwitchToFiber(ctx_escalonador);
-#else
-    swapcontext((ucontext_t *)tarefa_atual->ctx, &ctx_escalonador_buf);
+/* Três implementações da mesma interface:
+     trocar_para(t)               escalonador -> tarefa
+     trocar_para_escalonador()    tarefa atual -> escalonador
+     contexto_criar/liberar(t)    prepara/desfaz t->ctx; a tarefa começa em tarefa_corpo()
+     escalonador_preparar()       chamada uma vez, antes de tudo */
+static void tarefa_corpo(void);
+
+#if defined(TAREFAS_FIBER)
+static LPVOID ctx_escalonador;
+
+static void trocar_para(Tarefa *t) { SwitchToFiber(t->ctx); }
+static void trocar_para_escalonador(void) { SwitchToFiber(ctx_escalonador); }
+static VOID CALLBACK tarefa_entrada(LPVOID param) {
+    (void)param;
+    tarefa_corpo();
+    for (;;) trocar_para_escalonador();   /* uma fiber que retorna encerraria a thread */
+}
+static void contexto_criar(Tarefa *t) {
+    /* CreateFiber só recebe o tamanho inicial; o reservado viria do cabeçalho do .exe */
+    t->ctx = CreateFiberEx(TAREFA_PILHA_INICIAL, TAREFA_TAM_PILHA, 0, tarefa_entrada, NULL);
+    if (!t->ctx) erro_fatal("falha ao criar fiber pra tarefa");
+}
+static void contexto_liberar(Tarefa *t) { DeleteFiber(t->ctx); }
+static void escalonador_preparar(void) {
+    ctx_escalonador = ConvertThreadToFiber(NULL);
+    if (!ctx_escalonador) erro_fatal("falha ao converter thread principal em fiber");
+}
+
+#elif defined(TAREFAS_ASM)
+/* Empilha os registradores que a convenção de chamada manda preservar, guarda o topo da pilha
+   em *salvo e continua na pilha 'nova', desempilhando os dela. Pro compilador é uma chamada
+   de função comum: tudo que não é salvo aqui ele já considera perdido. */
+void enlace_trocar_pilha(void **salvo, void *nova) __asm__("enlace_trocar_pilha");
+
+#if defined(__x86_64__)   /* System V: rbp, rbx, r12-r15 e os controles de ponto flutuante */
+__asm__(
+    ".text\n"
+    ".p2align 4\n"
+    ".globl enlace_trocar_pilha\n"
+    "enlace_trocar_pilha:\n"
+    "    pushq %rbp\n"
+    "    pushq %rbx\n"
+    "    pushq %r12\n"
+    "    pushq %r13\n"
+    "    pushq %r14\n"
+    "    pushq %r15\n"
+    "    subq $8, %rsp\n"
+    "    stmxcsr (%rsp)\n"
+    "    fnstcw 4(%rsp)\n"
+    "    movq %rsp, (%rdi)\n"
+    "    movq %rsi, %rsp\n"
+    "    ldmxcsr (%rsp)\n"
+    "    fldcw 4(%rsp)\n"
+    "    addq $8, %rsp\n"
+    "    popq %r15\n"
+    "    popq %r14\n"
+    "    popq %r13\n"
+    "    popq %r12\n"
+    "    popq %rbx\n"
+    "    popq %rbp\n"
+    "    ret\n"
+);
+/* controles FP, 6 registradores, endereço de entrada e um "endereço de retorno" nulo: ao
+   entrar em tarefa_entrada, rsp fica em 8 (mod 16), como depois de um call de verdade */
+#define QUADRO_PALAVRAS 9
+#define QUADRO_ENTRADA 7
+#else                     /* AAPCS64: x19-x30 e d8-d15 */
+__asm__(
+    ".text\n"
+    ".p2align 4\n"
+    ".globl enlace_trocar_pilha\n"
+    "enlace_trocar_pilha:\n"
+    "    sub sp, sp, #160\n"
+    "    stp x19, x20, [sp, #0]\n"
+    "    stp x21, x22, [sp, #16]\n"
+    "    stp x23, x24, [sp, #32]\n"
+    "    stp x25, x26, [sp, #48]\n"
+    "    stp x27, x28, [sp, #64]\n"
+    "    stp x29, x30, [sp, #80]\n"
+    "    stp d8, d9, [sp, #96]\n"
+    "    stp d10, d11, [sp, #112]\n"
+    "    stp d12, d13, [sp, #128]\n"
+    "    stp d14, d15, [sp, #144]\n"
+    "    mov x9, sp\n"
+    "    str x9, [x0]\n"
+    "    mov sp, x1\n"
+    "    ldp x19, x20, [sp, #0]\n"
+    "    ldp x21, x22, [sp, #16]\n"
+    "    ldp x23, x24, [sp, #32]\n"
+    "    ldp x25, x26, [sp, #48]\n"
+    "    ldp x27, x28, [sp, #64]\n"
+    "    ldp x29, x30, [sp, #80]\n"
+    "    ldp d8, d9, [sp, #96]\n"
+    "    ldp d10, d11, [sp, #112]\n"
+    "    ldp d12, d13, [sp, #128]\n"
+    "    ldp d14, d15, [sp, #144]\n"
+    "    add sp, sp, #160\n"
+    "    ret\n"
+);
+#define QUADRO_PALAVRAS 20
+#define QUADRO_ENTRADA 11   /* x30, pra onde o ret salta */
 #endif
+
+static void *ctx_escalonador;
+
+static void trocar_para(Tarefa *t) { enlace_trocar_pilha(&ctx_escalonador, t->ctx); }
+static void trocar_para_escalonador(void) { enlace_trocar_pilha(&tarefa_atual->ctx, ctx_escalonador); }
+static void tarefa_entrada(void) {
+    tarefa_corpo();
+    for (;;) trocar_para_escalonador();   /* não há pra onde retornar */
+}
+static void contexto_criar(Tarefa *t) {
+    t->pilha_c = xmalloc(TAREFA_TAM_PILHA);
+    uintptr_t topo = ((uintptr_t)t->pilha_c + TAREFA_TAM_PILHA) & ~(uintptr_t)15;
+    uint64_t *quadro = (uint64_t *)topo - QUADRO_PALAVRAS;
+    memset(quadro, 0, QUADRO_PALAVRAS * sizeof *quadro);
+#if defined(__x86_64__)
+    /* a tarefa herda os controles de ponto flutuante de quem a criou */
+    uint32_t mxcsr; uint16_t fcw;
+    __asm__ volatile("stmxcsr %0\n\tfnstcw %1" : "=m"(mxcsr), "=m"(fcw));
+    quadro[0] = mxcsr | (uint64_t)fcw << 32;
+#endif
+    quadro[QUADRO_ENTRADA] = (uint64_t)(uintptr_t)tarefa_entrada;
+    t->ctx = quadro;
+}
+static void contexto_liberar(Tarefa *t) { free(t->pilha_c); }
+static void escalonador_preparar(void) {}
+
+#else /* TAREFAS_PTHREAD */
+/* Uma thread por tarefa, mas só a dona da 'vez' anda; as outras (e o escalonador) dormem.
+   Continua cooperativo: o mutex serve pra passar a vez, não pra dividir trabalho. */
+typedef struct { pthread_t thread; pthread_cond_t acorda; } TarefaThread;
+static pthread_mutex_t trava_vez = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t acorda_escalonador = PTHREAD_COND_INITIALIZER;
+static Tarefa *vez = NULL;   /* NULL = escalonador */
+
+static void esperar_vez(Tarefa *t) {
+    while (vez != t) pthread_cond_wait(&((TarefaThread *)t->ctx)->acorda, &trava_vez);
 }
 static void trocar_para(Tarefa *t) {
-#ifdef _WIN32
-    SwitchToFiber(t->ctx);
-#else
-    swapcontext(&ctx_escalonador_buf, (ucontext_t *)t->ctx);
-#endif
+    pthread_mutex_lock(&trava_vez);
+    vez = t;
+    pthread_cond_signal(&((TarefaThread *)t->ctx)->acorda);
+    while (vez) pthread_cond_wait(&acorda_escalonador, &trava_vez);
+    pthread_mutex_unlock(&trava_vez);
 }
+static void trocar_para_escalonador(void) {
+    Tarefa *eu = tarefa_atual;
+    pthread_mutex_lock(&trava_vez);
+    vez = NULL;
+    pthread_cond_signal(&acorda_escalonador);
+    esperar_vez(eu);
+    pthread_mutex_unlock(&trava_vez);
+}
+static void *tarefa_entrada(void *param) {
+    pthread_mutex_lock(&trava_vez);
+    esperar_vez(param);
+    pthread_mutex_unlock(&trava_vez);
+    tarefa_corpo();
+    pthread_mutex_lock(&trava_vez);
+    vez = NULL;
+    pthread_cond_signal(&acorda_escalonador);
+    pthread_mutex_unlock(&trava_vez);
+    return NULL;
+}
+static void contexto_criar(Tarefa *t) {
+    TarefaThread *tt = xmalloc(sizeof *tt);
+    pthread_attr_t attr;
+    t->ctx = tt;
+    pthread_cond_init(&tt->acorda, NULL);
+    pthread_attr_init(&attr);
+    if (pthread_attr_setstacksize(&attr, TAREFA_TAM_PILHA) != 0 ||
+        pthread_create(&tt->thread, &attr, tarefa_entrada, t) != 0)
+        erro_fatal("falha ao criar thread pra tarefa");
+    pthread_attr_destroy(&attr);
+}
+static void contexto_liberar(Tarefa *t) {
+    TarefaThread *tt = t->ctx;
+    pthread_join(tt->thread, NULL);
+    pthread_cond_destroy(&tt->acorda);
+    free(tt);
+}
+static void escalonador_preparar(void) {}
+#endif
 
 /* roda a chamada guardada na tarefa (setada pelo escalonador em 'tarefa_atual' logo antes
    de trocar pra cá — tanto na primeira vez quanto em toda retomada depois de um 'ceder')
-   até ela terminar, e devolve o controle de vez pro escalonador */
+   até ela terminar; quem chama (tarefa_entrada) devolve o controle pro escalonador */
 static void tarefa_corpo(void) {
     Tarefa *t = tarefa_atual;
     volatile char base = 0;   /* praticamente o topo da pilha desta tarefa */
@@ -2798,13 +2974,7 @@ static void tarefa_corpo(void) {
                                : avaliar(t->chamada, t->env);
     value_release(v);
     t->concluida = 1;
-    trocar_para_escalonador();
 }
-#ifdef _WIN32
-static VOID CALLBACK tarefa_entrada_win(LPVOID param) { (void)param; for (;;) tarefa_corpo(); }
-#else
-static void tarefa_entrada_posix(void) { tarefa_corpo(); }
-#endif
 
 static Tarefa *tarefa_alocar_base(void) {
     Tarefa *t = xmalloc(sizeof(Tarefa));
@@ -2815,20 +2985,7 @@ static Tarefa *tarefa_alocar_base(void) {
     t->pilha_relancar = xmalloc(MAX_PROFUNDIDADE * sizeof(jmp_buf));
     t->valor_excecao = xmalloc(MAX_PROFUNDIDADE * sizeof(Value));
     t->pilha_envs = xmalloc(MAX_PROFUNDIDADE * sizeof(Env *));
-#ifdef _WIN32
-    /* CreateFiber só recebe o tamanho inicial; o reservado viria do cabeçalho do .exe */
-    t->ctx = CreateFiberEx(TAREFA_PILHA_INICIAL, TAREFA_TAM_PILHA, 0, tarefa_entrada_win, NULL);
-    if (!t->ctx) erro_fatal("falha ao criar fiber pra tarefa");
-#else
-    t->pilha_c = xmalloc(TAREFA_TAM_PILHA);
-    ucontext_t *uc = xmalloc(sizeof(ucontext_t));
-    getcontext(uc);
-    uc->uc_stack.ss_sp = t->pilha_c;
-    uc->uc_stack.ss_size = TAREFA_TAM_PILHA;
-    uc->uc_link = NULL; /* tarefa_entrada_posix nunca deveria "retornar" — sempre cede/termina via trocar_para_escalonador */
-    makecontext(uc, tarefa_entrada_posix, 0);
-    t->ctx = uc;
-#endif
+    contexto_criar(t);
     return t;
 }
 static Tarefa *tarefa_criar(Node *chamada, Env *env) {
@@ -2849,12 +3006,7 @@ static void tarefa_liberar(Tarefa *t) {
     free(t->pilha_excecao); free(t->valor_excecao); free(t->pilha_relancar);
     free(t->pilha_envs);
     env_release(t->env);
-#ifdef _WIN32
-    DeleteFiber(t->ctx);
-#else
-    free(t->pilha_c);
-    free(t->ctx);
-#endif
+    contexto_liberar(t);
     free(t);
 }
 
@@ -2919,10 +3071,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-#ifdef _WIN32
-    ctx_escalonador = ConvertThreadToFiber(NULL);
-    if (!ctx_escalonador) erro_fatal("falha ao converter thread principal em fiber");
-#endif
+    escalonador_preparar();
     escalonador_rodar(tarefa_criar_principal(principal));
     return 0;
 }

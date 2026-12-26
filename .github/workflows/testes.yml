@@ -19,20 +19,25 @@ jobs:
       matrix:
         include:
           - { nome: linux-x64, sistema: ubuntu-latest, flags: "-lm" }
+          - { nome: linux-arm64, sistema: ubuntu-24.04-arm, flags: "-lm" }
           - { nome: macos-arm64, sistema: macos-latest, flags: "-lm" }
+          - { nome: macos-x64, sistema: macos-15-intel, flags: "-lm" }
           - { nome: windows-x64, sistema: windows-latest, flags: "-static", ext: ".exe" }
+          # alternativa usada em processadores sem troca de pilha própria; não vira pacote
+          - { nome: linux-pthread, sistema: ubuntu-latest, flags: "-DENLACE_TAREFAS_PTHREAD -pthread -lm", so_teste: true }
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compilar
         run: |
           gcc --version
-          gcc -std=c11 -Wall -Wextra -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
       - name: Testar (80 repetições)
         run: testes/rodar.sh -n 80 ./enlace${{ matrix.ext }}
-      - uses: actions/upload-artifact@v4
+      - if: ${{ !matrix.so_teste }}
+        uses: actions/upload-artifact@v7
         with:
           name: enlace-${{ matrix.nome }}
           path: enlace${{ matrix.ext }}
@@ -46,8 +51,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: binarios
       - name: Empacotar

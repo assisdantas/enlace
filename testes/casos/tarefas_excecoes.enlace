@@ -1,0 +1,34 @@
+// cede a vez dentro de tentar, capturar e chamadas aninhadas: cada tarefa precisa manter
+// intactas suas próprias pilhas de retorno e de exceção, e os decimais em uso
+func falha(n: inteiro64) -> inteiro64:
+    se n == 0:
+        ceder
+        var l := [1]
+        retornar l[7]
+    ceder
+    retornar falha(n - 1) + 1
+
+func trabalha(id: inteiro64, saida: Lista<texto>):
+    var soma := decimal(id)
+    para cada volta em [1, 2, 3]:
+        tentar:
+            tentar:
+                soma = soma * 1.5 + decimal(falha(id))
+            capturar interno:
+                ceder
+                soma = soma + 0.25
+                relancar
+        capturar externo:
+            ceder
+            soma = soma * 2.0
+    adicionar(saida, "tarefa {id}: {soma}")
+
+func principal():
+    var saida := []
+    para cada id em [1, 2, 3, 4, 5, 6, 7, 8]:
+        tarefa trabalha(id, saida)
+    enquanto tamanho(saida) < 8:
+        ceder
+    ordenar(saida)
+    para cada linha em saida:
+        imprimir(linha)

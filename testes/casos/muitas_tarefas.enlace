@@ -1,0 +1,14 @@
+func soma(contador: Lista<inteiro64>):
+    para cada volta em [1, 2, 3]:
+        contador[0] = contador[0] + 1
+        ceder
+
+func principal():
+    var contador := [0]
+    var i := 0
+    enquanto i < 1000:
+        tarefa soma(contador)
+        i = i + 1
+    enquanto contador[0] < 3000:
+        ceder
+    imprimir(contador[0])
