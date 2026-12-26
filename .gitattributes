@@ -1,0 +1,2 @@
+# o lexador não aceita CR: sem isso, checkout no Windows quebra os programas
+*.enlace text eol=lf
