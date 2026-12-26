@@ -1,0 +1,12 @@
+func principal():
+    var nomes := []
+    para cada n em nomes:
+        imprimir(n)
+    adicionar(nomes, "Ana")
+    para cada n em nomes:
+        imprimir(n)
+    combinar Algo(nomes[0]):
+        caso Algo(x):
+            imprimir(x)
+        caso Nada:
+            imprimir("nada")

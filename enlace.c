@@ -2327,6 +2327,9 @@ static EscopoTipo *esc_new(EscopoTipo *pai) {
     return e;
 }
 static void esc_definir(EscopoTipo *e, const char *nome, Tipo *t) {
+    /* tipo NULL (ex.: item de uma lista criada com '[]') é "não sei", mas esc_buscar usa NULL
+       pra "não existe" — sem isso, a variável era acusada de não definida */
+    if (!t) t = tipo_new(TB_DESCONHECIDO);
     for (int i = 0; i < e->len; i++) if (strcmp(e->nomes[i], nome) == 0) { e->tipos[i] = t; return; }
     if (e->len < 64) { e->nomes[e->len] = xstrdup(nome); e->tipos[e->len] = t; e->len++; }
 }

@@ -24,6 +24,7 @@ As Fases 1 a 7, já concluídas, formam a base da v0.7 e estão descritas no [hi
 - [x] Aceitar arquivos com quebra de linha do Windows (CRLF)
 - [x] Testes automatizados, com repetição para falhas intermitentes
 - [x] Validação em Linux e macOS
+- [x] Troca de tarefas sem funções obsoletas do sistema
 - [ ] Binários prontos para baixar (geração automática pronta; saem com a primeira release)
 
 **Pronta quando:** todos os exemplos passarem nos três sistemas, automaticamente.

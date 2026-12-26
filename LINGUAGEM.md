@@ -256,8 +256,7 @@ tarefa alguma_chamada(...)
 ceder
 ```
 
-`tarefa expr` cria uma nova **tarefa cooperativa** (corrotina com pilha C própria — fiber
-do Windows via `CreateFiber`/`SwitchToFiber`, ou `ucontext.h` no POSIX) e **enfileira**,
+`tarefa expr` cria uma nova **tarefa cooperativa** (corrotina com pilha C própria) e **enfileira**,
 sem rodar na hora — quem chamou `tarefa` continua executando normalmente logo em seguida.
 `ceder` devolve o processador de vez pro escalonador, que roda a próxima tarefa pronta da
 fila (round-robin simples); a tarefa que cedeu volta pro fim da fila e retoma exatamente
@@ -281,14 +280,16 @@ Limitações conhecidas:
 - Profundidade de chamada por tarefa é `MAX_PROFUNDIDADE = 512` (cada tarefa tem sua
   própria pilha de retorno/exceção alocada à parte, então isso é por tarefa, não do
   programa inteiro) — ver seção 14, "Limite de recursão".
-- Cada tarefa reserva 8 MB de endereçamento pra sua pilha C (fiber/ucontext); memória
+- Cada tarefa reserva 8 MB de endereçamento pra sua pilha C; memória
   física só é ocupada conforme o uso. Dezenas de milhares de tarefas simultâneas pendentes
   ainda pesam; não há pool/reciclagem de pilhas.
 - Sem cancelamento, sem `aguardar`/join explícito numa tarefa específica, sem valor de
   retorno acessível de uma tarefa depois que ela termina (o valor da chamada é
   simplesmente descartado).
-- O backend POSIX (`ucontext.h`) é testado em Linux (x64) e macOS (ARM) a cada envio ao
-  GitHub. No macOS, o compilador avisa que `ucontext` está obsoleto; ainda funciona.
+- A troca entre tarefas usa fibers no Windows e uma troca de pilha própria em Linux e macOS
+  (x86-64 e ARM64). Em outros processadores, cada tarefa vira uma thread POSIX, com uma só
+  rodando por vez: o comportamento é o mesmo, mas trocar de tarefa custa mais e o sistema
+  limita quantas podem existir. Compile esses casos com `-pthread`.
 
 ## 10. Interpolação de texto
 

@@ -1,5 +1,11 @@
-
+tarefa 1: 11.5
+tarefa 2: 19.5
+tarefa 3: 27.5
+tarefa 4: 35.5
+tarefa 5: 43.5
+tarefa 6: 51.5
+tarefa 7: 59.5
+tarefa 8: 67.5
 --- erros
-1 erro(s) de tipo -- o programa nao foi executado:
-  linha 34: variável não definida: 'linha'
---- codigo 1
+
+--- codigo 0

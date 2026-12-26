@@ -169,9 +169,10 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
 
 | Plataforma | Situação |
 |---|---|
-| Linux (x64, GCC) | Testado a cada alteração |
-| macOS (ARM, Clang) | Testado a cada alteração |
+| Linux (x64 e ARM64) | Testado a cada alteração |
+| macOS (Intel e Apple Silicon) | Testado a cada alteração |
 | Windows (x64, MinGW-w64) | Testado a cada alteração |
+| Linux em outros processadores | Deve funcionar, sem teste; compile com `-pthread` |
 
 ## O que já funciona
 

@@ -117,16 +117,15 @@ Ver `examples/12_tentar_capturar.enlace`.
 
 ## Concorrência cooperativa (Fase 6 do roadmap)
 
-- `tarefa expr` enfileira uma nova tarefa (corrotina com pilha C própria — Fiber API no
-  Windows, `ucontext.h` no POSIX) sem rodar na hora; `ceder` devolve o processador pro
+- `tarefa expr` enfileira uma nova tarefa (corrotina com pilha C própria) sem rodar na hora; `ceder` devolve o processador pro
   escalonador round-robin, que retoma a próxima tarefa pronta exatamente de onde ela
   parou. `principal()` roda como só mais uma tarefa — quando termina, o processo sai na
   hora e tarefas pendentes são abandonadas (igual goroutine em Go sem `WaitGroup`).
 - Cooperativo numa única thread, não paralelismo real — por isso o reference counting da
   Fase 1 continua seguro sem operações atômicas: só uma tarefa roda por vez, o mundo só
   muda entre um `ceder` e o próximo.
-- Backend Windows (Fiber API) testado; backend POSIX (`ucontext.h`)
-  implementado por simetria mas não validado em Linux/macOS ainda.
+- A primeira versão usava `ucontext.h` em Linux e macOS. Por estar obsoleto, foi trocado
+  antes da v0.7 por uma troca de pilha própria.
 
 Ver `examples/13_tarefas.enlace`.
 
