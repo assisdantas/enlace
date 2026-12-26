@@ -1,0 +1,180 @@
+# Auditoria técnica do Enlace
+
+**Data:** 26 de dezembro de 2026. **Código auditado:** commit `8c12699`, `enlace.c` com 3.080 linhas.
+
+Este documento descreve o que o interpretador faz de fato, inclusive onde isso contraria a
+documentação. Cada defeito listado foi reproduzido com um programa pequeno.
+
+## Como foi feita
+
+- Leitura integral do `enlace.c`, da referência, dos testes e do fluxo de integração.
+- 70 programas de sondagem, um por suspeita levantada na leitura.
+- 4.221 programas malformados, gerados por mutação dos exemplos, em um binário com detector de
+  comportamento indefinido.
+- Medição de memória e tempo em 10 programas, no Windows.
+
+**Limites:** não houve AddressSanitizer nesta etapa (falta compilador compatível na máquina usada),
+nem comparação de desempenho com outras linguagens, nem auditoria por terceiros.
+
+## Conclusão
+
+A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e
+nenhuma dependência. Mas **não estava pronta para a v0.7**. Programas curtos e válidos derrubavam o
+interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e
+não as combinações entre recursos.
+
+Classificação: **CRÍTICO** impede confiabilidade ou segurança; **ALTO** compromete a evolução ou a
+qualidade; **MÉDIO** precisa ser resolvido antes da 1.0; **BAIXO** é melhoria desejável.
+
+## Defeitos encontrados
+
+A coluna "Situação" é atualizada conforme as correções entram.
+
+### Memória e execução
+
+| ID | Nível | Defeito | Situação |
+|---|---|---|---|
+| M1 | CRÍTICO | `retornar` dentro de `tentar` ou `capturar` deixa um tratador de erro inválido; o erro seguinte derruba o programa | Aberto |
+| M2 | CRÍTICO | `tentar` dentro de `capturar`, seguido de `relancar`, corrompe a memória | Aberto |
+| M3 | CRÍTICO | Reatribuir ou redeclarar uma variável que guarda função anônima libera o escopo ainda em uso | Aberto |
+| M4 | CRÍTICO | Duas funções com o mesmo nome corrompem a memória, inclusive funções `privado` de módulos diferentes | Aberto |
+| M5 | CRÍTICO | Remover itens da lista durante `para cada` lê memória já liberada | Aberto |
+| M6 | CRÍTICO | `caso Algo(x)` sobre `Algo` sem valor, ou com subpadrões demais, lê fora dos limites | Aberto |
+| M7 | CRÍTICO | `tarefa f()?` escreve fora da pilha de retorno | Aberto |
+| M8 | CRÍTICO | Mais de 256 funções, tipos ou métodos, 64 importações ou 8 parâmetros genéricos estouram vetores fixos | Aberto |
+| M9 | CRÍTICO | Aninhamento profundo no código-fonte estoura a pilha do parser e do checador | Aberto |
+| M10 | CRÍTICO | Liberar uma estrutura encadeada longa, ou imprimir uma lista que contém a si mesma, estoura a pilha | Aberto |
+| M11 | CRÍTICO | Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código) | Aberto |
+| M12 | ALTO | `retornar` de dentro de `se`, `para cada` ou `combinar` vaza escopo e valores: cerca de 500 MB em 300 mil chamadas | Aberto |
+| M13 | ALTO | Cada `tipo`, `Algo`, `Ok` ou `Erro` criado vaza o próprio nome | Aberto |
+| M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Planejado |
+| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam | Planejado |
+| M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado |
+
+### Números
+
+| ID | Nível | Defeito | Situação |
+|---|---|---|---|
+| N1 | CRÍTICO | `1_000` vale 1, embora o separador esteja documentado | Aberto |
+| N2 | CRÍTICO | O menor inteiro dividido por -1, e `aleatorio_inteiro` com a faixa completa, derrubam o programa | Aberto |
+| N3 | CRÍTICO | Soma, subtração e multiplicação que passam do limite dão a volta sem aviso | Aberto |
+| N4 | ALTO | Literal inteiro grande demais é trocado pelo valor máximo | Aberto |
+| N5 | ALTO | Inteiros grandes são comparados como ponto flutuante: 9007199254740993 é "igual" a 9007199254740992 | Aberto |
+| N6 | ALTO | `decimal` é ponto flutuante binário; precisão e escala são ignoradas | Planejado |
+| N7 | ALTO | `decimal` sem precisão não é reconhecido como tipo | Aberto |
+| N8 | ALTO | `1234567890.45` é impresso como `1.23457e+09` | Aberto |
+| N9 | MÉDIO | `%` entre decimais sempre acusa divisão por zero | Aberto |
+| N10 | MÉDIO | Divisão decimal por zero devolve `inf` | Aberto |
+| N11 | MÉDIO | No Windows, `aleatorio_inteiro` nunca passa de 32.768 valores | Aberto |
+| N12 | MÉDIO | `inteiro32` tem 64 bits | Planejado |
+
+### Sistema de tipos
+
+| ID | Nível | Defeito | Situação |
+|---|---|---|---|
+| T1 | CRÍTICO | `caso Nada:` é lido como variável e casa com qualquer valor | Aberto |
+| T2 | CRÍTICO | Atribuição não confere o tipo: `x = "texto"` é aceito para `x: inteiro64` | Aberto |
+| T3 | CRÍTICO | Função com tipo de retorno pode terminar sem `retornar`, ou com `retornar` vazio, e devolver `nulo` | Aberto |
+| T4 | ALTO | `?` em função que não devolve `Opcional` nem `Resultado` é aceito | Aberto |
+| T5 | ALTO | Condição que não é booleana é aceita e vale sempre falso | Aberto |
+| T6 | ALTO | `<` e `>` entre textos dão sempre falso; comparar tipos diferentes é aceito | Aberto |
+| T7 | ALTO | Listas, `tipo`s e `Algo(1) == Algo(1)` nunca são iguais, nem a si mesmos | Aberto |
+| T8 | ALTO | Funções embutidas não têm argumentos conferidos antes da execução | Aberto |
+| T9 | ALTO | Genéricos definidos pelo usuário não são checados | Planejado |
+| T10 | ALTO | Função com mais de 64 variáveis no mesmo bloco acusa variável não definida | Aberto |
+| T11 | MÉDIO | Lista com elementos de tipos diferentes é aceita; índice de texto vale 0 | Aberto |
+| T12 | MÉDIO | Nome de tipo inexistente é aceito em anotações | Aberto |
+| T13 | MÉDIO | Métodos recusam valores padrão, argumentos nomeados e variáveis | Aberto |
+| T14 | MÉDIO | Função passada como valor não tem tipo | Planejado |
+
+### Léxico, sintaxe e módulos
+
+| ID | Nível | Defeito | Situação |
+|---|---|---|---|
+| L1 | ALTO | `não`, `senão` e `função`, com acento, não são reconhecidos | Aberto |
+| L2 | ALTO | `\"` aparece com a barra, e não há quebra de linha nem `{` literal em textos | Aberto |
+| L3 | ALTO | Em módulos, uma variável local com o nome de uma função do arquivo é confundida com ela | Aberto |
+| L4 | ALTO | Tipo de módulo não pode ser usado em anotação (`v: geo.Vetor`) | Aberto |
+| L5 | MÉDIO | Texto sem aspas de fechamento engole o resto do arquivo | Aberto |
+| L6 | MÉDIO | Erro dentro de `{...}` ou depois de texto com várias linhas aponta a linha errada | Aberto |
+| L7 | MÉDIO | O que sobra dentro de `{1 2 3}` é ignorado | Aberto |
+| L8 | MÉDIO | Declaração `privado` é visível para quem importa, e método de `tipo` privado não funciona | Aberto |
+| L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Planejado |
+
+### Biblioteca, tarefas e segurança
+
+| ID | Nível | Defeito | Situação |
+|---|---|---|---|
+| B1 | MÉDIO | `tamanho("ação")` dá 6 e `maiusculo("ação")` dá `AçãO` | Aberto |
+| B2 | MÉDIO | Falha ao gravar (disco cheio) passa em silêncio | Aberto |
+| B3 | MÉDIO | `agora_ms` tem origens diferentes no Windows e nos demais sistemas | Aberto |
+| B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Planejado |
+| B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Planejado |
+| B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução | Planejado |
+| B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Planejado |
+
+## Avaliação por área
+
+**Arquitetura.** As fases (léxico, sintaxe, tipos, execução) estão bem separadas em ordem, mas
+dividem um arquivo e variáveis globais. O arquivo único ajudou a chegar até aqui; com o crescimento
+previsto, vira obstáculo.
+
+**Lexer, parser e árvore.** Simples e legíveis. Param no primeiro erro de sintaxe. A árvore atual
+basta para as próximas versões: não há evidência que justifique uma representação intermediária.
+
+**Tipos.** É o maior diferencial prometido e a área mais distante da promessa. A regra "na dúvida,
+aceitar" é correta para o que não se sabe, mas estava sendo aplicada ao que se sabe.
+
+**Memória.** Contagem de referências é uma escolha adequada, com regra de posse documentada. Os
+defeitos se concentram onde `longjmp` salta sobre a limpeza.
+
+**Execução.** Cada operação compara o nome do operador como texto e cada variável é procurada por
+nome. Há ganho barato antes de pensar em máquina virtual.
+
+**Concorrência.** A troca de tarefas é sólida nos seis ambientes. Falta o essencial para uso real:
+esperar, receber resultado e cancelar.
+
+**Segurança.** Não há isolamento. Hoje, executar um programa Enlace equivale a executar qualquer
+programa com as permissões do usuário.
+
+**Biblioteca.** 31 funções, sem mapas, datas ou JSON. Consistente nos nomes.
+
+**Testes.** Boa repetição contra falhas intermitentes. Faltavam casos negativos, sanitizadores,
+fuzzing e um segundo compilador na integração contínua.
+
+## O que preservar
+
+- Português como sintaxe, incluindo mensagens de erro.
+- "Se há erro de tipo, nada é executado", com todos os erros de uma vez.
+- `Opcional` e `Resultado` em vez de valores nulos.
+- Nenhuma dependência além da biblioteca padrão, e nenhuma função obsoleta.
+- Programas atuais que são corretos.
+
+## O que redesenhar
+
+- Números: tipo decimal exato, com precisão, escala, arredondamento e limite definidos.
+- Genéricos e tipo de função, com parâmetros de verdade.
+- Estado do interpretador, reunido em um contexto por instância.
+- Módulos, com espaço de nomes próprio e caminho relativo ao arquivo.
+
+## Riscos
+
+| Risco | Efeito | Tratamento |
+|---|---|---|
+| Decimal exato muda programas existentes | Quebra de compatibilidade | Entra antes da 1.0 |
+| Coletor de ciclos com raiz esquecida | Uso de memória liberada | Só depois de sanitizadores na integração |
+| Dividir o arquivo junto com mudanças de comportamento | Regressão difícil de localizar | Divisão em commits sem mudança de comportamento |
+| Paralelismo com trava global | Ganho pequeno por muita complexidade | Medir e comparar com instâncias isoladas |
+| Checador mais rígido recusa programa válido | Perda de confiança | Todo caso novo tem teste positivo e negativo |
+
+## Plano priorizado
+
+| Etapa | Conteúdo | Critério de aceitação |
+|---|---|---|
+| **v0.7 Confiança** | Defeitos marcados como "Aberto" | Cada correção com teste de regressão; suíte repetida 80 vezes nos seis ambientes; sanitizadores e segundo compilador na integração |
+| **v0.8 Base** | Fuzzing contínuo, contexto sem estado global, código em arquivos separados | Duas instâncias no mesmo processo sem interferência; nenhuma queda em uma hora de fuzzing |
+| **v0.9 Números** | Decimal exato e larguras de inteiro | `0.1 + 0.2 == 0.3`; regras de arredondamento e limite especificadas e testadas |
+| **v0.10 Tipos** | Genéricos reais, interfaces, tipo de função, imutabilidade | Misturar tipos em `Pilha<T>` é erro antes da execução |
+| **v0.11 Memória** | Ciclos, limites, falhas de alocação, módulos isolados | Memória estável em programa que cria ciclos sem parar |
+| **v0.12 Incorporação** | API em C, permissões e primeira aplicação real | Um programa em C e outro em Lazarus executam uma regra e tratam seus erros |
+| **v1.0 Estabilidade** | Especificação independente do interpretador e compromisso de compatibilidade | Especificação completa, conferida por testes próprios |
