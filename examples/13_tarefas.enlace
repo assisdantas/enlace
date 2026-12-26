@@ -1,0 +1,27 @@
+func produtor(fila: Lista<inteiro64>, quantos: inteiro64):
+    var i := 0
+    enquanto i < quantos:
+        adicionar(fila, i * 10)
+        imprimir("produziu {i * 10}")
+        ceder
+        i = i + 1
+
+func consumidor(fila: Lista<inteiro64>, quantos: inteiro64):
+    var recebidos := 0
+    enquanto recebidos < quantos:
+        se tamanho(fila) > 0:
+            var item := remover(fila, 0)
+            imprimir("consumiu {item}")
+            recebidos = recebidos + 1
+        ceder
+
+func principal():
+    var fila := []
+    tarefa produtor(fila, 4)
+    tarefa consumidor(fila, 4)
+
+    var i := 0
+    enquanto i < 20:
+        ceder
+        i = i + 1
+    imprimir("fila terminou com {tamanho(fila)} item(ns) sobrando")

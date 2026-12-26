@@ -1,0 +1,19 @@
+tipo Cliente(codigo: inteiro64, nome: texto)
+
+func buscar_cliente(codigo: inteiro64, base: Lista<Cliente>) -> Opcional<Cliente>:
+    para cada c em base:
+        se c.codigo == codigo:
+            retornar Algo(c)
+    retornar Nada
+
+func relatar(codigo: inteiro64, base: Lista<Cliente>):
+    combinar buscar_cliente(codigo, base):
+        caso Algo(cliente):
+            imprimir("Encontrado: {cliente.nome} (codigo {cliente.codigo})")
+        caso Nada:
+            imprimir("Cliente {codigo} não existe na base")
+
+func principal():
+    var base = [Cliente(4521, "Padaria Bom Pão"), Cliente(7788, "Mercado Central")]
+    relatar(4521, base)
+    relatar(9999, base)

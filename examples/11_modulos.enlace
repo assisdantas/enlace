@@ -1,0 +1,8 @@
+importar "examples/lib_geometria.enlace" como geo
+
+func principal():
+    var a := geo.Vetor2(1, 2)
+    var b := geo.Vetor2(3, 4)
+    var c := a.somar(b)
+    imprimir("a + b = ({c.x}, {c.y})")
+    imprimir("área do retângulo 5x3 = {geo.area_retangulo(5, 3)}")

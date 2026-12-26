@@ -1,0 +1,15 @@
+func somar_vendas(valores: Lista<inteiro64>) -> inteiro64:
+    var total := 0
+    para cada v em valores:
+        total = total + v
+    retornar total
+
+func principal():
+    var vendas = [1200, 850, 3300, 420]
+    var total := somar_vendas(vendas)
+    imprimir("Total de vendas: {total}")
+
+    var i := 0
+    enquanto i < 3:
+        imprimir("contagem: {i}")
+        i = i + 1

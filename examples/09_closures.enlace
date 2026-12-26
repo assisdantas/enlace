@@ -1,0 +1,40 @@
+func criar_somador(base: inteiro64) -> Funcao:
+    retornar func(x: inteiro64) -> inteiro64: x + base
+
+func mapear(l: Lista<inteiro64>, f: Funcao) -> Lista<inteiro64>:
+    var r := []
+    para cada x em l:
+        adicionar(r, f(x))
+    retornar r
+
+func saudar(nome: texto, saudacao: texto = "Olá") -> texto:
+    retornar saudacao + ", " + nome
+
+func somar_tudo(...ns: inteiro64) -> inteiro64:
+    var total := 0
+    para cada n em ns:
+        total = total + n
+    retornar total
+
+tipo Ponto(x: inteiro64, y: inteiro64)
+
+func principal():
+    var dobro := func(x: inteiro64) -> inteiro64: x * 2
+    imprimir("dobro(21) = {dobro(21)}")
+
+    var soma10 := criar_somador(10)
+    imprimir("soma10(5) = {soma10(5)}")
+
+    var fator := 3
+    var escalados := mapear([1, 2, 3, 4], func(x: inteiro64) -> inteiro64: x * fator)
+    imprimir("escalados: {escalados}")
+
+    imprimir(saudar("Maria"))
+    imprimir(saudar("João", "Oi"))
+    imprimir(saudar(saudacao: "E aí", nome: "Pedro"))
+
+    imprimir("somar_tudo(1,2,3,4,5) = {somar_tudo(1, 2, 3, 4, 5)}")
+    imprimir("somar_tudo() = {somar_tudo()}")
+
+    var p := Ponto(y: 20, x: 10)
+    imprimir("Ponto: {p.x}, {p.y}")

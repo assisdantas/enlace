@@ -1,0 +1,17 @@
+func dividir(a: inteiro64, b: inteiro64) -> Resultado<inteiro64, texto>:
+    se b == 0:
+        retornar Erro("divisão por zero")
+    retornar Ok(a / b)
+
+func calcular_media(total: inteiro64, qtd: inteiro64) -> Resultado<inteiro64, texto>:
+    var media := dividir(total, qtd)?     // propaga o Erro automaticamente, se houver
+    retornar Ok(media)
+
+func principal():
+    combinar calcular_media(100, 4):
+        caso Ok(m): imprimir("Média: {m}")
+        caso Erro(erro): imprimir("Falha: {erro}")
+
+    combinar calcular_media(100, 0):
+        caso Ok(m): imprimir("Média: {m}")
+        caso Erro(erro): imprimir("Falha: {erro}")

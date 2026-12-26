@@ -1,0 +1,12 @@
+privado func media(itens: Lista<inteiro64>) -> inteiro64:
+    var total := 0
+    para cada x em itens:
+        total = total + x
+    retornar total / tamanho(itens)
+
+func media_dos_primeiros(itens: Lista<inteiro64>, n: inteiro64) -> inteiro64:
+    tentar:
+        retornar media(itens[:n])
+    capturar erro:
+        imprimir("media_dos_primeiros: propagando erro")
+        relancar

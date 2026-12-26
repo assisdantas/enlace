@@ -1,0 +1,28 @@
+func dividir(a: inteiro64, b: inteiro64) -> inteiro64:
+    retornar a / b
+
+func principal():
+    var precos := [100, 200, 300]
+
+    tentar:
+        imprimir(precos[10])
+    capturar erro:
+        imprimir("índice inválido: {erro}")
+
+    tentar:
+        imprimir(dividir(10, 0))
+    capturar erro:
+        imprimir("erro na divisão: {erro}")
+
+    imprimir("o programa continua normalmente depois do erro capturado")
+
+    var i := 0
+    var processados := 0
+    enquanto i < tamanho(precos) + 2:
+        tentar:
+            imprimir("preço {i}: {precos[i]}")
+            processados = processados + 1
+        capturar erro:
+            imprimir("pulei índice {i}: {erro}")
+        i = i + 1
+    imprimir("processados com sucesso: {processados}")

@@ -1,0 +1,33 @@
+tipo Produto(nome: texto, preco: inteiro64)
+
+func principal():
+    var precos := [30, 10, 50, 20]
+    adicionar(precos, 40)
+    imprimir("depois de adicionar: {precos}")
+
+    var removido := remover(precos, 0)
+    imprimir("removido: {removido}")
+    imprimir("depois de remover: {precos}")
+
+    precos[0] = 999
+    imprimir("depois de atribuir por índice: {precos}")
+
+    ordenar(precos)
+    imprimir("ordenado: {precos}")
+    inverter(precos)
+    imprimir("invertido: {precos}")
+
+    var carrinho := precos
+    adicionar(carrinho, 1)
+    imprimir("precos e carrinho compartilham a mesma lista: {precos} == {carrinho}")
+
+    var nomes := dividir_texto("arroz,feijao,macarrao", ",")
+    imprimir(nomes)
+    imprimir(unir_texto(nomes, " | "))
+    imprimir(maiusculo(nomes[0]))
+    imprimir(contem(unir_texto(nomes, " "), "feijao"))
+
+    imprimir("abs(-7) = {abs(-7)}, raiz(81.0) = {raiz(81.0)}, minimo(4, 9) = {minimo(4, 9)}")
+
+    var p := Produto("Café", 1200)
+    imprimir("{p.nome} custa {p.preco}")

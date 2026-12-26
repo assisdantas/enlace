@@ -1,0 +1,24 @@
+tipo Cliente(codigo: inteiro64, nome: texto)
+
+func dividir(a: inteiro64, b: inteiro64) -> Resultado<inteiro64, texto>:
+    se b == 0:
+        retornar Erro("divisão por zero")
+    retornar Ok(a / b)
+
+func principal():
+    var x: inteiro64 = 10
+    var y: decimal(18,2) = 3.5
+    var z := x + y                       // erro: inteiro + decimal sem conversão
+
+    var c = Cliente(1, "Padaria")
+    imprimir(c.endereco)                 // erro: campo 'endereco' não existe em Cliente
+
+    combinar dividir(10, 2):
+        caso Ok(r): imprimir(r)          // erro: falta o caso Erro (não exaustivo)
+
+    imprimir(saldo_inexistente)          // erro: variável não definida
+
+    var lista = [1, 2, 3]
+    var extra := lista?                  // erro: '?' num tipo que não é Opcional/Resultado
+
+    processa_pedido(1, 2, 3)             // erro: função não existe

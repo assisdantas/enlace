@@ -1,0 +1,24 @@
+tipo Fatura(id: inteiro64, valor: inteiro64, vencida: booleano)
+
+func cobrar(fatura: Fatura) -> Resultado<texto, texto>:
+    se fatura.valor <= 0:
+        retornar Erro("valor inválido na fatura {fatura.id}")
+    retornar Ok("cobrança enviada: fatura {fatura.id} valor {fatura.valor}")
+
+func cobrar_vencidas(faturas: Lista<Fatura>):
+    var total_ok := 0
+    var total_falhas := 0
+    para cada f em faturas:
+        se f.vencida:
+            combinar cobrar(f):
+                caso Ok(msg):
+                    imprimir(msg)
+                    total_ok = total_ok + 1
+                caso Erro(motivo):
+                    imprimir("falha: {motivo}")
+                    total_falhas = total_falhas + 1
+    imprimir("resumo: {total_ok} cobradas, {total_falhas} falharam")
+
+func principal():
+    var faturas = [Fatura(1, 15000, verdadeiro), Fatura(2, 0, verdadeiro), Fatura(3, 8900, falso), Fatura(4, 4200, verdadeiro)]
+    cobrar_vencidas(faturas)

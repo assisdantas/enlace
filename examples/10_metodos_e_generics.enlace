@@ -1,0 +1,24 @@
+tipo Ponto(x: inteiro64, y: inteiro64)
+
+func somar(self: Ponto, outro: Ponto) -> Ponto em Ponto:
+    retornar Ponto(self.x + outro.x, self.y + outro.y)
+
+func distancia_quad(self: Ponto, outro: Ponto) -> inteiro64 em Ponto:
+    var dx := self.x - outro.x
+    var dy := self.y - outro.y
+    retornar dx * dx + dy * dy
+
+tipo Pilha<T>(itens: Lista<T>)
+
+func topo(self: Pilha) -> inteiro64 em Pilha:
+    retornar self.itens[tamanho(self.itens) - 1]
+
+func principal():
+    var a := Ponto(0, 0)
+    var b := Ponto(3, 4)
+    var c := a.somar(b)
+    imprimir("a + b = ({c.x}, {c.y})")
+    imprimir("distancia_quad(a, b) = {a.distancia_quad(b)}")
+
+    var p := Pilha([10, 20, 30])
+    imprimir("topo da pilha: {p.topo()}")

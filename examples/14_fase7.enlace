@@ -1,0 +1,21 @@
+importar "examples/lib_privado.enlace" como lib
+
+func principal():
+    var numeros := [10, 20, 30, 40, 50]
+
+    imprimir("slice [1:3]: {numeros[1:3]}")
+    imprimir("slice [:2]: {numeros[:2]}")
+    imprimir("slice [3:]: {numeros[3:]}")
+
+    imprimir("média dos 3 primeiros: {lib.media_dos_primeiros(numeros, 3)}")
+
+    tentar:
+        imprimir(lib.media_dos_primeiros([], 0))
+    capturar erro:
+        imprimir("principal capturou depois do relançar: {erro}")
+
+    escrever_arquivo_texto("saida_fase7.txt", "gerado por 14_fase7.enlace")
+    imprimir(ler_arquivo_texto("saida_fase7.txt"))
+
+    imprimir("dado aleatório entre 1 e 6: {aleatorio_inteiro(1, 6) >= 1}")
+    imprimir("log10(1000) = {log10(1000.0)}")

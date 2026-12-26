@@ -1,0 +1,14 @@
+tipo Fatura(id: inteiro64, valor: inteiro64, vencida: booleano)
+
+func principal():
+    var faturas = [
+        Fatura(1, 15000, verdadeiro),
+        Fatura(2, 0, verdadeiro),
+        Fatura(3, 8900, falso),
+        Fatura(4, 4200, verdadeiro)
+    ]
+    var total := 0
+    para cada f em faturas:
+        se f.vencida:
+            total = total + f.valor
+    imprimir("Total vencido: {total}")
