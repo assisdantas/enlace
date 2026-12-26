@@ -287,7 +287,7 @@ Limitações conhecidas:
   retorno acessível de uma tarefa depois que ela termina (o valor da chamada é
   simplesmente descartado).
 - O backend POSIX (`ucontext.h`) segue a mesma lógica do backend Windows (Fiber API) mas
-  não pôde ser executado nesta sessão de desenvolvimento (ambiente Windows) — implementado
+  ainda não foi executado (o desenvolvimento foi feito em Windows) — implementado
   por simetria com o backend testado, não validado em Linux/macOS ainda.
 
 ## 10. Interpolação de texto
@@ -562,7 +562,7 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   pai. Motivo: um único `longjmp` saltando direto de dentro do corpo do `capturar`
   (potencialmente muitos níveis de chamada abaixo) pro handler avô, pulando por cima do
   `tentar` intermediário inteiro, causava **corrupção de memória intermitente
-  (~20-30% das execuções) em `-O1`/`-O2`** no GCC/MinGW-w64 15.2 usado nesta sessão — um
+  (~20-30% das execuções) em `-O1`/`-O2`** no GCC/MinGW-w64 15.2 usado no desenvolvimento — um
   problema de geração de código do compilador para `setjmp`/`longjmp` encadeado dentro de
   funções grandes e mutuamente recursivas (`executar`/`avaliar`), não um bug de lógica:
   reproduzido de forma consistente, mas uma reprodução isolada e mínima em C puro (sem o

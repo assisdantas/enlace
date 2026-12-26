@@ -1,0 +1,146 @@
+# Histórico do Enlace
+
+O que foi construído em cada fase até aqui. Para o que vem depois, veja o [ROADMAP](ROADMAP.md).
+
+## Base: checador de tipos e listas multilinha
+
+### 1. Checador de tipos estático
+
+Antes de executar qualquer instrução, o interpretador roda uma passada
+completa de checagem de tipos sobre a árvore sintática inteira. Se
+encontrar problema, **nada é executado** — todos os erros são reportados
+de uma vez, com número de linha, e o programa sai com código 1.
+
+O que é pego hoje:
+- variável ou função usada sem ter sido definida (typo em nome);
+- número de argumentos errado em chamada de função ou construtor de `tipo`;
+- `inteiro` operado com `decimal` sem conversão explícita (`+`, `-`, `*`,
+  `/`, `%`);
+- acesso a campo que não existe num `tipo` (struct);
+- `combinar` não exaustivo sobre `Opcional`/`Resultado` (falta `Algo`/`Nada`
+  ou `Ok`/`Erro`, sem curinga `_` cobrindo o resto);
+- operador `?` usado em algo que não é `Opcional`/`Resultado`.
+
+Veja `examples/07_com_erros.enlace` — um programa com 6 erros de propósito
+diferentes. Rodando:
+
+```bash
+./enlace examples/07_com_erros.enlace
+```
+
+produz os 6 erros com linha exata, e código de saída 1, **sem imprimir
+nada** — nenhuma instrução chega a rodar. É a demonstração concreta da
+promessa da especificação: "mecanismos que previnem falhas críticas antes
+mesmo do programa rodar".
+
+**Limitações conscientes desta primeira versão do checador**: compatibilidade
+de tipo é "frouxa" quando a inferência não tem certeza (evita bloquear
+código válido por falso positivo); não há checagem de ownership/uso-após-
+-mover ainda; genéricos aninhados profundos (`Lista<Opcional<Lista<T>>>`)
+são checados só estruturalmente, sem unificação completa.
+
+### 2. Lexador aceita listas multi-linha
+
+Antes, `[...]` precisava caber numa linha só (mesma limitação do
+tokenizador do Python). Agora o lexador rastreia a profundidade de `()` e
+`[]` abertos: enquanto profundidade > 0, quebras de linha não fecham a
+linha lógica nem dependem de indentação — exatamente como Python/JS fazem
+dentro de parênteses. Veja `examples/06_lista_multilinha.enlace`.
+
+## Gerenciamento de memória e listas mutáveis (Fase 1 do roadmap)
+
+- **Reference counting**: `Value`/`Env` deixaram de vazar tudo. Strings e o bloco
+  compartilhado de lista/struct/tagged (`RcList`) são refcontados; escopos de bloco
+  (`se`/`enquanto`/`para cada`/`combinar`) são liberados a cada iteração, não só no fim
+  da função — um laço de milhões de iterações roda com memória estável. Duas lacunas
+  conscientes (ciclos de referência, e blocos ativos no momento de um `retornar`
+  antecipado) estão documentadas na seção 14 de `LINGUAGEM.md`.
+- **Listas agora mutam**: `adicionar(lista, valor)`, `remover(lista, indice)`,
+  `lista[i] = valor`, `ordenar(lista)`, `inverter(lista)` — todas in-place, visíveis em
+  qualquer alias da mesma lista (mutação por referência compartilhada).
+- **Stdlib básica**: builtins de texto (`maiusculo`, `minusculo`, `aparar`, `contem`,
+  `substituir`, `dividir_texto`, `unir_texto`) e matemática (`abs`, `piso`, `teto`,
+  `arredondar`, `raiz`, `potencia`, `minimo`, `maximo`), registrados numa tabela central
+  (`BUILTINS[]` em `enlace.c`) — adicionar um builtin novo é uma linha só.
+- **Bug corrigido**: `inteiro / inteiro` agora produz `inteiro` truncado tanto em tempo
+  de execução quanto no checador de tipos (antes o valor real era `decimal` mas o tipo
+  inferido dizia `inteiro`).
+
+Isso é a Fase 1 de um roadmap maior; as Fases 2 a 7 estão descritas a seguir.
+
+## Funções de primeira classe (Fase 2 do roadmap)
+
+- **Closures de verdade**: `func(x: inteiro64) -> inteiro64: x + base` como expressão
+  fecha sobre o `Env` vivo do escopo onde aparece — captura variável local, sobrevive ao
+  retorno da função que a criou. Corpo é sempre uma única expressão com retorno
+  implícito (sem forma de bloco — ver seção 14 de `LINGUAGEM.md` pro porquê).
+- **Ciclo de auto-captura resolvido**: guardar um fecho na própria variável do escopo que
+  ele fecha (o padrão mais comum) não vaza mais — tratado como caso especial na
+  contagem de referência (ciclos indiretos entre dois fechos continuam não detectados).
+- **Argumentos nomeados, valores default e varargs**: tanto em chamada de função quanto
+  em construção de `tipo` (campos nomeados, inclusive fora de ordem).
+
+Ver `examples/09_closures.enlace`.
+
+## Métodos e generics de usuário (Fase 3 do roadmap)
+
+- **Métodos em `tipo`**: `func nome(self: TipoDono, ...) em TipoDono:` — chamado como
+  `instancia.nome(args)`, reaproveitando a sintaxe `em` que antes era só aceita e
+  descartada. `self` é um parâmetro explícito comum, não palavra reservada.
+- **`tipo` genérico**: `tipo Pilha<T>(itens: Lista<T>)` — `T` vira compatível com
+  qualquer tipo dentro dos campos desse `tipo`; não há unificação real nem propagação
+  do parâmetro genérico pra métodos declarados separadamente (ver seção 14 de
+  `LINGUAGEM.md` pro que isso implica na prática).
+
+Ver `examples/10_metodos_e_generics.enlace`.
+
+## Módulos (Fase 4 do roadmap)
+
+- `importar "caminho/arquivo.enlace" como apelido` no topo do arquivo — funções e `tipo`s
+  do arquivo importado ficam acessíveis como `apelido.nome`. Caminho resolvido relativo
+  ao diretório de trabalho do processo. Importação cíclica é erro fatal de parse.
+
+Ver `examples/11_modulos.enlace` + `examples/lib_geometria.enlace`.
+
+## Tratamento de erro genérico (Fase 5 do roadmap)
+
+- `tentar: bloco capturar erro: bloco` — captura exceções lançadas dentro do `tentar`,
+  mesmo vindas de várias chamadas de função abaixo. Convertidos de fatal (`exit(1)`) pra
+  capturável: índice fora dos limites, campo/método inexistente, `combinar` não
+  exaustivo, `'para cada'` sobre não-lista, valor não chamável, e divisão/módulo inteiro
+  por zero (bug novo corrigido — antes disso podia derrubar o processo com `SIGFPE`).
+  Erros de contrato de builtin e do próprio interpretador continuam sempre fatais.
+  O vazamento de `Env` por chamada atravessada, que existia nesta fase, foi corrigido na
+  Fase 7.
+
+Ver `examples/12_tentar_capturar.enlace`.
+
+## Concorrência cooperativa (Fase 6 do roadmap)
+
+- `tarefa expr` enfileira uma nova tarefa (corrotina com pilha C própria — Fiber API no
+  Windows, `ucontext.h` no POSIX) sem rodar na hora; `ceder` devolve o processador pro
+  escalonador round-robin, que retoma a próxima tarefa pronta exatamente de onde ela
+  parou. `principal()` roda como só mais uma tarefa — quando termina, o processo sai na
+  hora e tarefas pendentes são abandonadas (igual goroutine em Go sem `WaitGroup`).
+- Cooperativo numa única thread, não paralelismo real — por isso o reference counting da
+  Fase 1 continua seguro sem operações atômicas: só uma tarefa roda por vez, o mundo só
+  muda entre um `ceder` e o próximo.
+- Backend Windows (Fiber API) testado; backend POSIX (`ucontext.h`)
+  implementado por simetria mas não validado em Linux/macOS ainda.
+
+Ver `examples/13_tarefas.enlace`.
+
+## Fase 7 — correções e lacunas de baixo risco
+
+- **Vazamento do `tentar/capturar` corrigido**: de ~350MB pra ~21MB no mesmo teste de 200
+  mil lançamentos através de 3 níveis de chamada (ver seção 14 de `LINGUAGEM.md`).
+- **`relancar`**: propaga o erro capturado pro `tentar` externo seguinte, só dentro de um
+  bloco `capturar`.
+- **Slicing de lista**: `lista[ini:fim]`, `lista[:fim]`, `lista[ini:]`, `lista[:]` — cria
+  lista nova, índices fora dos limites são recortados em vez de erro.
+- **Stdlib maior**: `ler_arquivo_texto`/`escrever_arquivo_texto`, `agora_ms`,
+  `aleatorio`/`aleatorio_inteiro`, `seno`/`cosseno`/`log`/`log10`.
+- **`privado`**: `privado func`/`privado tipo` não é exportado por `importar` (continua
+  chamável por nome comum dentro do próprio arquivo).
+
+Ver `examples/14_fase7.enlace` + `examples/lib_privado.enlace`.

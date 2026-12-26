@@ -1,81 +1,238 @@
-# Interpretador Enlace em C
+# Enlace
 
-Interpretador de referência em C puro (C11), sem nenhuma dependência além
-da libc padrão. Compila com `gcc`/`clang`/MSVC e roda como binário nativo
-— nenhum runtime externo instalado na máquina alvo.
+**Uma linguagem de programação em português, com checagem de tipos antes da execução.**
 
-**Decisão de design**: Enlace permanece uma linguagem **interpretada** (não
-compilada pra binário nativo por programa). Isso garante portabilidade de
-verdade — o mesmo `.enlace` roda idêntico em qualquer SO onde exista o
-interpretador, sem passo de build por plataforma.
+[Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](LINGUAGEM.md)
 
-## Build
-
-```bash
-gcc -std=c11 -Wall -Wextra -O2 -o enlace enlace.c
+```enlace
+func principal():
+    var nome := "mundo"
+    imprimir("Olá, {nome}!")
 ```
 
-Windows com MinGW/MSYS2 (mesmo comando, só troca o nome do binário):
+Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
+português. O interpretador é um único arquivo C11, sem dependências além da biblioteca padrão.
+
+> **Estado atual: protótipo funcional, antes da primeira release.** A sintaxe ainda pode mudar.
+> Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
+
+## Propósito
+
+Quem fala português normalmente aprende a programar traduzindo duas coisas ao mesmo tempo: a
+lógica e o inglês. O Enlace remove a segunda barreira sem virar uma linguagem de brinquedo. Três
+princípios guiam o projeto:
+
+- **Português de verdade.** Das palavras-chave às mensagens de erro, com acentos em nomes.
+- **Erros antes da execução.** Se o checador encontra um problema de tipo, nenhuma instrução
+  roda, e todos os erros encontrados aparecem de uma vez, com o número da linha.
+- **Simplicidade para levar a qualquer lugar.** Um arquivo C, um comando para compilar. O mesmo
+  programa `.enlace` deve rodar onde houver o interpretador, sem etapa de compilação.
+
+## A linguagem em exemplos
+
+### Falhas fazem parte do tipo
+
+Uma função que pode falhar devolve `Resultado`, e `combinar` obriga a tratar os dois casos.
+
+```enlace
+tipo Fatura(numero: inteiro64, valor: inteiro64, vencida: booleano)
+
+func total_vencido(faturas: Lista<Fatura>) -> Resultado<inteiro64, texto>:
+    var total := 0
+    para cada f em faturas:
+        se f.valor < 0:
+            retornar Erro("fatura {f.numero} com valor negativo")
+        se f.vencida:
+            total = total + f.valor
+    retornar Ok(total)
+
+func principal():
+    var faturas := [Fatura(1, 15000, verdadeiro), Fatura(2, 9000, falso)]
+    combinar total_vencido(faturas):
+        caso Ok(total):
+            imprimir("Total vencido: {total}")
+        caso Erro(motivo):
+            imprimir("Falhou: {motivo}")
+```
+
+```text
+Total vencido: 15000
+```
+
+### O checador avisa antes de rodar
+
+```enlace
+tipo Cliente(codigo: inteiro64, nome: texto)
+
+func principal():
+    var c := Cliente(1, "Ana")
+    imprimir("Começando...")
+    imprimir(c.endereco)
+    imprimir(sald)
+```
+
+```text
+2 erro(s) de tipo -- o programa nao foi executado:
+  linha 6: tipo 'Cliente' não tem campo 'endereco'
+  linha 7: variável não definida: 'sald'
+```
+
+O `Começando...` não aparece: o programa nem chegou a iniciar.
+
+### Métodos e funções como valores
+
+```enlace
+tipo Ponto(x: inteiro64, y: inteiro64)
+
+func somar(self: Ponto, outro: Ponto) -> Ponto em Ponto:
+    retornar Ponto(self.x + outro.x, self.y + outro.y)
+
+func mapear(itens: Lista<inteiro64>, f: Funcao) -> Lista<inteiro64>:
+    var saida := []
+    para cada item em itens:
+        adicionar(saida, f(item))
+    retornar saida
+
+func principal():
+    var p := Ponto(1, 2).somar(Ponto(x: 3, y: 4))
+    imprimir("({p.x}, {p.y})")
+
+    var fator := 10
+    imprimir(mapear([1, 2, 3], func(n: inteiro64) -> inteiro64: n * fator))
+```
+
+```text
+(4, 6)
+[10, 20, 30]
+```
+
+### Tratamento de exceções
+
+```enlace
+func principal():
+    var precos := [100, 200, 300]
+    tentar:
+        imprimir(precos[10])
+    capturar erro:
+        imprimir("Capturado: {erro}")
+    imprimir("O programa continua.")
+```
+
+```text
+Capturado: linha 4: índice fora dos limites
+O programa continua.
+```
+
+### Tarefas cooperativas
+
+`tarefa` agenda uma execução e `ceder` passa a vez para a próxima.
+
+```enlace
+func contar(nome: texto):
+    para cada i em [1, 2]:
+        imprimir("{nome}: {i}")
+        ceder
+
+func principal():
+    tarefa contar("A")
+    tarefa contar("B")
+    para cada i em [1, 2, 3]:
+        ceder
+```
+
+```text
+A: 1
+B: 1
+A: 2
+B: 2
+```
+
+Há mais programas na pasta [`examples`](examples).
+
+## Começar
+
+Você precisa apenas de um compilador C.
+
+```bash
+git clone https://github.com/assisdantas/enlace.git
+cd enlace
+gcc -std=c11 -Wall -Wextra -O2 -o enlace enlace.c -lm
+./enlace examples/01_ola.enlace
+```
+
+No Windows, com MinGW/MSYS2, o binário se chama `enlace.exe`:
+
 ```powershell
 gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
+.\enlace.exe examples\01_ola.enlace
 ```
 
-Um único arquivo (`enlace.c`), sem Makefile, sem `.h` separados.
+| Plataforma | Situação |
+|---|---|
+| Windows (MinGW-w64) | Testado |
+| Linux e macOS | Código escrito, **ainda não testado**; validação prevista para a v0.7 |
 
-## Uso
+## O que já funciona
 
-```bash
-./enlace examples/05_faturas.enlace
-```
+| Área | Recursos |
+|---|---|
+| **Tipos** | Checagem estática com inferência, `tipo` com campos e métodos, `Lista`, `Opcional`, `Resultado` |
+| **Funções** | Closures, funções anônimas, argumentos nomeados, valores padrão, argumentos variáveis |
+| **Controle de fluxo** | `se`, `enquanto`, `para cada`, `combinar` com guardas, propagação de erro com `?` |
+| **Listas** | Alteração no lugar, ordenação, fatias (`lista[1:3]`) |
+| **Erros** | `tentar`, `capturar`, `relancar` |
+| **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
+| **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
+| **Funções embutidas** | 30, entre texto, matemática, listas, arquivos, tempo e números aleatórios |
+| **Memória** | Contagem de referências automática |
 
-## Novidades desta versão
+### Limitações de hoje
 
-### 1. Checador de tipos estático
+- O `T` de `tipo Pilha<T>(...)` ainda não é checado de verdade.
+- Ciclos indiretos de referência não são liberados da memória.
+- As tarefas se revezam em uma única thread; não há paralelismo.
+- `decimal` é ponto flutuante: não use para cálculos financeiros exatos.
+- Não há herança, interfaces, rede nem expressões regulares.
 
-Antes de executar qualquer instrução, o interpretador roda uma passada
-completa de checagem de tipos sobre a árvore sintática inteira. Se
-encontrar problema, **nada é executado** — todos os erros são reportados
-de uma vez, com número de linha, e o programa sai com código 1.
+A lista completa está na [referência da linguagem](LINGUAGEM.md#15-o-que-a-linguagem-explicitamente-não-tem-ainda).
 
-O que é pego hoje:
-- variável ou função usada sem ter sido definida (typo em nome);
-- número de argumentos errado em chamada de função ou construtor de `tipo`;
-- `inteiro` operado com `decimal` sem conversão explícita (`+`, `-`, `*`,
-  `/`, `%`);
-- acesso a campo que não existe num `tipo` (struct);
-- `combinar` não exaustivo sobre `Opcional`/`Resultado` (falta `Algo`/`Nada`
-  ou `Ok`/`Erro`, sem curinga `_` cobrindo o resto);
-- operador `?` usado em algo que não é `Opcional`/`Resultado`.
+## Aplicações
 
-Veja `examples/07_com_erros.enlace` — um programa com 6 erros de propósito
-diferentes. Rodando:
+**Onde já faz sentido usar**
 
-```bash
-./enlace examples/07_com_erros.enlace
-```
+- Aprender e ensinar lógica de programação em português.
+- Escrever pequenos scripts de texto, listas e arquivos.
+- Prototipar regras de negócio, como a das faturas acima.
+- Estudar como um interpretador funciona, do lexador ao escalonador, em um só arquivo.
 
-produz os 6 erros com linha exata, e código de saída 1, **sem imprimir
-nada** — nenhuma instrução chega a rodar. É a demonstração concreta da
-promessa da especificação: "mecanismos que previnem falhas críticas antes
-mesmo do programa rodar".
+**Onde queremos chegar**
 
-**Limitações conscientes desta primeira versão do checador**: compatibilidade
-de tipo é "frouxa" quando a inferência não tem certeza (evita bloquear
-código válido por falso positivo); não há checagem de ownership/uso-após-
--mover ainda; genéricos aninhados profundos (`Lista<Opcional<Lista<T>>>`)
-são checados só estruturalmente, sem unificação completa.
+- Automação de tarefas do dia a dia por quem não é programador profissional.
+- Regras de negócio que as pessoas da área consigam ler e conferir.
+- Cursos e materiais didáticos completos em português.
+- Linguagem de script embutida em outros programas.
 
-### 2. Lexador aceita listas multi-linha
+## Próximos passos
 
-Antes, `[...]` precisava caber numa linha só (mesma limitação do
-tokenizador do Python). Agora o lexador rastreia a profundidade de `()` e
-`[]` abertos: enquanto profundidade > 0, quebras de linha não fecham a
-linha lógica nem dependem de indentação — exatamente como Python/JS fazem
-dentro de parênteses. Veja `examples/06_lista_multilinha.enlace`.
+As datas são metas de um projeto em desenvolvimento, não compromissos.
+
+| Versão | Meta | Entrega principal |
+|---|---|---|
+| **v0.7** | janeiro de 2027 | Primeira release: testes automatizados, Linux e macOS validados |
+| **v0.8** | março de 2027 | Tipos genéricos checados de verdade |
+| **v0.9** | maio de 2027 | Coletor de ciclos de memória |
+| **v0.10** | julho de 2027 | Paralelismo com threads do sistema |
+| **v0.11** | setembro de 2027 | Interfaces e herança |
+| **v1.0** | novembro de 2027 | Linguagem estável, com compromisso de compatibilidade |
+
+O detalhe de cada versão e a visão para depois da 1.0 estão no [ROADMAP](ROADMAP.md).
 
 ## Arquivos
 
-- `enlace.c` — lexador, AST, parser, checador de tipos, avaliador, `main`.
+- `enlace.c` — lexador, parser, checador de tipos, avaliador e escalonador.
+- [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje.
+- [`ROADMAP.md`](ROADMAP.md) — versões planejadas e visão de futuro.
+- [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
 - `examples/*.enlace`:
   - `01_ola.enlace` — interpolação de texto básica.
   - `02_opcional.enlace` — `Opcional` (`Algo`/`Nada`) buscando num registro.
@@ -104,120 +261,15 @@ dentro de parênteses. Veja `examples/06_lista_multilinha.enlace`.
   - `15_recursao.enlace` — recursão de 500 níveis com expressão aninhada, e erro capturado
     através de 500 chamadas.
 
-## Gerenciamento de memória e listas mutáveis (Fase 1 do roadmap)
+## Contribuir
 
-- **Reference counting**: `Value`/`Env` deixaram de vazar tudo. Strings e o bloco
-  compartilhado de lista/struct/tagged (`RcList`) são refcontados; escopos de bloco
-  (`se`/`enquanto`/`para cada`/`combinar`) são liberados a cada iteração, não só no fim
-  da função — um laço de milhões de iterações roda com memória estável. Duas lacunas
-  conscientes (ciclos de referência, e blocos ativos no momento de um `retornar`
-  antecipado) estão documentadas na seção 14 de `LINGUAGEM.md`.
-- **Listas agora mutam**: `adicionar(lista, valor)`, `remover(lista, indice)`,
-  `lista[i] = valor`, `ordenar(lista)`, `inverter(lista)` — todas in-place, visíveis em
-  qualquer alias da mesma lista (mutação por referência compartilhada).
-- **Stdlib básica**: builtins de texto (`maiusculo`, `minusculo`, `aparar`, `contem`,
-  `substituir`, `dividir_texto`, `unir_texto`) e matemática (`abs`, `piso`, `teto`,
-  `arredondar`, `raiz`, `potencia`, `minimo`, `maximo`), registrados numa tabela central
-  (`BUILTINS[]` em `enlace.c`) — adicionar um builtin novo é uma linha só.
-- **Bug corrigido**: `inteiro / inteiro` agora produz `inteiro` truncado tanto em tempo
-  de execução quanto no checador de tipos (antes o valor real era `decimal` mas o tipo
-  inferido dizia `inteiro`).
+Relatos de erro, dúvidas e sugestões são bem-vindos nas
+[issues](https://github.com/assisdantas/enlace/issues). Num relato de erro, inclua o menor programa
+`.enlace` que reproduz o problema, a saída obtida e a esperada, e o sistema operacional.
 
-Isso é a Fase 1 de um roadmap maior; as Fases 2 a 7 estão descritas a seguir.
+Ao alterar o interpretador, rode todos os programas de `examples`. Mudanças em tarefas, exceções ou
+memória precisam ser repetidas dezenas de vezes, porque falhas nessas áreas podem ser intermitentes.
 
-## Funções de primeira classe (Fase 2 do roadmap)
+## Licença
 
-- **Closures de verdade**: `func(x: inteiro64) -> inteiro64: x + base` como expressão
-  fecha sobre o `Env` vivo do escopo onde aparece — captura variável local, sobrevive ao
-  retorno da função que a criou. Corpo é sempre uma única expressão com retorno
-  implícito (sem forma de bloco — ver seção 14 de `LINGUAGEM.md` pro porquê).
-- **Ciclo de auto-captura resolvido**: guardar um fecho na própria variável do escopo que
-  ele fecha (o padrão mais comum) não vaza mais — tratado como caso especial na
-  contagem de referência (ciclos indiretos entre dois fechos continuam não detectados).
-- **Argumentos nomeados, valores default e varargs**: tanto em chamada de função quanto
-  em construção de `tipo` (campos nomeados, inclusive fora de ordem).
-
-Ver `examples/09_closures.enlace`.
-
-## Métodos e generics de usuário (Fase 3 do roadmap)
-
-- **Métodos em `tipo`**: `func nome(self: TipoDono, ...) em TipoDono:` — chamado como
-  `instancia.nome(args)`, reaproveitando a sintaxe `em` que antes era só aceita e
-  descartada. `self` é um parâmetro explícito comum, não palavra reservada.
-- **`tipo` genérico**: `tipo Pilha<T>(itens: Lista<T>)` — `T` vira compatível com
-  qualquer tipo dentro dos campos desse `tipo`; não há unificação real nem propagação
-  do parâmetro genérico pra métodos declarados separadamente (ver seção 14 de
-  `LINGUAGEM.md` pro que isso implica na prática).
-
-Ver `examples/10_metodos_e_generics.enlace`.
-
-## Módulos (Fase 4 do roadmap)
-
-- `importar "caminho/arquivo.enlace" como apelido` no topo do arquivo — funções e `tipo`s
-  do arquivo importado ficam acessíveis como `apelido.nome`. Caminho resolvido relativo
-  ao diretório de trabalho do processo. Importação cíclica é erro fatal de parse.
-
-Ver `examples/11_modulos.enlace` + `examples/lib_geometria.enlace`.
-
-## Tratamento de erro genérico (Fase 5 do roadmap)
-
-- `tentar: bloco capturar erro: bloco` — captura exceções lançadas dentro do `tentar`,
-  mesmo vindas de várias chamadas de função abaixo. Convertidos de fatal (`exit(1)`) pra
-  capturável: índice fora dos limites, campo/método inexistente, `combinar` não
-  exaustivo, `'para cada'` sobre não-lista, valor não chamável, e divisão/módulo inteiro
-  por zero (bug novo corrigido — antes disso podia derrubar o processo com `SIGFPE`).
-  Erros de contrato de builtin e do próprio interpretador continuam sempre fatais.
-  O vazamento de `Env` por chamada atravessada, que existia nesta fase, foi corrigido na
-  Fase 7.
-
-Ver `examples/12_tentar_capturar.enlace`.
-
-## Concorrência cooperativa (Fase 6 do roadmap)
-
-- `tarefa expr` enfileira uma nova tarefa (corrotina com pilha C própria — Fiber API no
-  Windows, `ucontext.h` no POSIX) sem rodar na hora; `ceder` devolve o processador pro
-  escalonador round-robin, que retoma a próxima tarefa pronta exatamente de onde ela
-  parou. `principal()` roda como só mais uma tarefa — quando termina, o processo sai na
-  hora e tarefas pendentes são abandonadas (igual goroutine em Go sem `WaitGroup`).
-- Cooperativo numa única thread, não paralelismo real — por isso o reference counting da
-  Fase 1 continua seguro sem operações atômicas: só uma tarefa roda por vez, o mundo só
-  muda entre um `ceder` e o próximo.
-- Backend Windows (Fiber API) testado nesta sessão; backend POSIX (`ucontext.h`)
-  implementado por simetria mas não validado em Linux/macOS ainda.
-
-Ver `examples/13_tarefas.enlace`.
-
-## Fase 7 — correções e lacunas de baixo risco
-
-- **Vazamento do `tentar/capturar` corrigido**: de ~350MB pra ~21MB no mesmo teste de 200
-  mil lançamentos através de 3 níveis de chamada (ver seção 14 de `LINGUAGEM.md`).
-- **`relancar`**: propaga o erro capturado pro `tentar` externo seguinte, só dentro de um
-  bloco `capturar`.
-- **Slicing de lista**: `lista[ini:fim]`, `lista[:fim]`, `lista[ini:]`, `lista[:]` — cria
-  lista nova, índices fora dos limites são recortados em vez de erro.
-- **Stdlib maior**: `ler_arquivo_texto`/`escrever_arquivo_texto`, `agora_ms`,
-  `aleatorio`/`aleatorio_inteiro`, `seno`/`cosseno`/`log`/`log10`.
-- **`privado`**: `privado func`/`privado tipo` não é exportado por `importar` (continua
-  chamável por nome comum dentro do próprio arquivo).
-
-Roadmap restante: generics reais (Fase 8), coletor de ciclos (Fase 9), paralelismo com
-threads do SO (Fase 10) e herança/interfaces (Fase 11). O desenho detalhado ainda precisa
-ser refeito — cada um é, sozinho, do
-tamanho de uma fase inteira anterior, com risco alto o suficiente pra merecer sessão
-dedicada e bateria de stress test própria.
-
-Ver `examples/14_fase7.enlace` + `examples/lib_privado.enlace`.
-
-## Confirmando portabilidade sem dependências
-
-```bash
-ldd enlace
-```
-No Linux, deve mostrar só `libc.so.6` — nenhum Python, nenhuma VM.
-
-## Próximos passos naturais
-
-- Checagem de ownership (uso-após-mover) no mesmo checador estático.
-- Bytecode + máquina virtual registrada, se performance virar gargalo real
-  (mantendo portabilidade, sem reintroduzir codegen nativo por plataforma).
-- Mensagens de erro com sugestão ("você quis dizer 'imprimir'?").
+[GNU General Public License v3.0](LICENSE).
