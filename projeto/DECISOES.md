@@ -32,6 +32,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D18 | Documentos internos em `projeto/` | Em vigor |
 | D19 | v0.7 fechada para recursos novos | Em vigor |
 | D20 | Empacotador próprio para a extensão | Em vigor |
+| D21 | Referência no site, gerada de uma fonte só | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -172,6 +173,15 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Motivo:** O empacotador oficial traz mais de cem pacotes, um deles obsoleto, e vulnerabilidades conhecidas.
 - **Descartado:** Usar o `vsce` já agora.
 - **Consequência:** A extensão sai de um script curto, sem dependências no pacote. Rever se a publicação em loja for autorizada.
+
+## D21 — Referência no site, gerada de uma fonte só
+
+- **Quem decidiu:** Mantenedor (publicar no site e atualizar a cada mudança); coordenação técnica (a forma).
+- **Motivo:** Quem usa a linguagem lê no site. O texto antigo tinha afirmações erradas que ninguém percebia.
+- **Descartado:** Escrever a página à mão, o que criaria duas versões; usar um gerador pronto, que traria
+  dependências.
+- **Consequência:** `LINGUAGEM.md` é a fonte e descreve só o que o usuário percebe; os detalhes internos ficam em
+  `ARQUITETURA.md`. Página desatualizada ou exemplo errado reprova o envio.
 
 ## Em aberto
 

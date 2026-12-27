@@ -58,6 +58,48 @@ arquivo .enlace
 
 Os três são testados a cada alteração. Nenhum usa função obsoleta do sistema.
 
+## Memória
+
+Textos, listas, valores de `tipo` e escopos têm um contador de referências. Copiar uma lista copia o ponteiro para
+o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a guardam.
+
+- **Escopos de bloco** são criados e liberados a cada uso, para que um laço longo não acumule memória.
+- **Saltos** (`retornar`, `?` e erros) abandonam blocos pela metade. O que eles seguravam fica na pilha `vivos`
+  da tarefa, e quem recebe o salto libera.
+- **A liberação usa uma fila**, não recursão, para suportar estruturas encadeadas longas.
+- **Função guardada na própria variável do escopo que ela captura** formaria um ciclo. Esse elo é tratado à parte
+  e não conta como referência.
+- **O que ainda vaza:** ciclos indiretos, e os valores temporários de uma expressão interrompida no meio por erro
+  ou `?`.
+
+## Chamadas, saltos e erros
+
+- `retornar` e `?` usam uma pilha de `setjmp`/`longjmp`; `tentar` usa outra. As duas pertencem à tarefa.
+- **Limite de chamadas:** 512 por tarefa (`MAX_PROFUNDIDADE`). `checar_pilha` encerra o programa antes, com a mesma
+  mensagem, se a pilha C de 8 MB da tarefa estiver no fim. Os argumentos ficam em `alloca`, para manter pequeno o
+  quadro de `avaliar`.
+- **`relancar`:** durante o `capturar`, o `tentar` continua na pilha, marcado como usado. Assim, um `tentar`
+  aninhado não interfere no erro externo.
+- **`executar` e `chamar_funcao` são compiladas em `-O0`.** Com otimização, o GCC/MinGW-w64 15.2 chegou a corromper
+  memória em 20 a 30% das execuções. O desenho atual corrigiu defeitos que podem ter sido a causa, mas o atributo
+  só sai depois de verificação própria.
+
+## Escolhas do parser e do checador
+
+- **Função criada no lugar é uma só expressão.** Dentro de parênteses o lexador não emite fim de linha, então não há
+  como delimitar um bloco ali.
+- **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
+  forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
+- **Tipo desconhecido** (`TB_DESCONHECIDO`) é compatível com qualquer outro. É o caso do `T` de um `tipo` com
+  parâmetro e dos itens de `[]` sem anotação.
+- **O checador** para em 256 erros. Cada função é conferida separadamente, a partir das assinaturas das outras.
+
+## Referência da linguagem no site
+
+`LINGUAGEM.md` é a única fonte. `testes/referencia.py` gera `docs/referencia/index.html` com o modelo
+`testes/referencia.modelo.html` e confere três coisas: os exemplos produzem a saída mostrada, toda palavra reservada
+e função embutida de `enlace.c` está documentada e a página está em dia.
+
 ## Limites da arquitetura atual
 
 | Limite | Consequência | Versão |

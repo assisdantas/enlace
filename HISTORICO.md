@@ -54,7 +54,7 @@ dentro de parênteses. Veja `examples/06_lista_multilinha.enlace`.
   (`se`/`enquanto`/`para cada`/`combinar`) são liberados a cada iteração, não só no fim
   da função — um laço de milhões de iterações roda com memória estável. Duas lacunas
   conscientes (ciclos de referência, e blocos ativos no momento de um `retornar`
-  antecipado) estão documentadas na seção 14 de `LINGUAGEM.md`.
+  antecipado) estão documentadas em `projeto/ARQUITETURA.md`.
 - **Listas agora mutam**: `adicionar(lista, valor)`, `remover(lista, indice)`,
   `lista[i] = valor`, `ordenar(lista)`, `inverter(lista)` — todas in-place, visíveis em
   qualquer alias da mesma lista (mutação por referência compartilhada).
@@ -73,7 +73,7 @@ Isso é a Fase 1 de um roadmap maior; as Fases 2 a 7 estão descritas a seguir.
 - **Closures de verdade**: `func(x: inteiro64) -> inteiro64: x + base` como expressão
   fecha sobre o `Env` vivo do escopo onde aparece — captura variável local, sobrevive ao
   retorno da função que a criou. Corpo é sempre uma única expressão com retorno
-  implícito (sem forma de bloco — ver seção 14 de `LINGUAGEM.md` pro porquê).
+  implícito (sem forma de bloco — ver `projeto/ARQUITETURA.md` pro porquê).
 - **Ciclo de auto-captura resolvido**: guardar um fecho na própria variável do escopo que
   ele fecha (o padrão mais comum) não vaza mais — tratado como caso especial na
   contagem de referência (ciclos indiretos entre dois fechos continuam não detectados).
@@ -89,8 +89,8 @@ Ver `examples/09_closures.enlace`.
   descartada. `self` é um parâmetro explícito comum, não palavra reservada.
 - **`tipo` genérico**: `tipo Pilha<T>(itens: Lista<T>)` — `T` vira compatível com
   qualquer tipo dentro dos campos desse `tipo`; não há unificação real nem propagação
-  do parâmetro genérico pra métodos declarados separadamente (ver seção 14 de
-  `LINGUAGEM.md` pro que isso implica na prática).
+  do parâmetro genérico pra métodos declarados separadamente (ver "Tipos com
+  parâmetro" em `LINGUAGEM.md`).
 
 Ver `examples/10_metodos_e_generics.enlace`.
 
@@ -132,7 +132,7 @@ Ver `examples/13_tarefas.enlace`.
 ## Fase 7 — correções e lacunas de baixo risco
 
 - **Vazamento do `tentar/capturar` corrigido**: de ~350MB pra ~21MB no mesmo teste de 200
-  mil lançamentos através de 3 níveis de chamada (ver seção 14 de `LINGUAGEM.md`).
+  mil lançamentos através de 3 níveis de chamada.
 - **`relancar`**: propaga o erro capturado pro `tentar` externo seguinte, só dentro de um
   bloco `capturar`.
 - **Slicing de lista**: `lista[ini:fim]`, `lista[:fim]`, `lista[ini:]`, `lista[:]` — cria
@@ -163,5 +163,8 @@ mudanças para quem escreve programas:
 - **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).
 - **Memória**: sair de um bloco com `retornar`, `?` ou erro não vaza mais. O teste que chegava a
   600 MB fica em 1,1 MB.
+- **Referência refeita** e publicada no [site](https://assisdantas.github.io/enlace/referencia/). Todos os exemplos
+  são executados a cada alteração. Ela dizia, por engano, que `+` juntava texto com número: só junta
+  texto com texto; para o resto, use `"{valor}"`.
 - **Licença**: de GPL 3.0 para Mozilla Public License 2.0, para que o Enlace possa ser usado dentro de
   sistemas fechados.

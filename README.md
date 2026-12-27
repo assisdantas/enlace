@@ -2,7 +2,7 @@
 
 **Uma linguagem em português para regras de negócio, automação e aplicações profissionais.**
 
-[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](LINGUAGEM.md)
+[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](https://assisdantas.github.io/enlace/referencia/)
 
 ```enlace
 func principal():
@@ -201,7 +201,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
 - Não há permissões: um programa acessa os mesmos arquivos que você. Não execute código de
   terceiros sem ler.
 
-A lista completa está na [referência da linguagem](LINGUAGEM.md#15-o-que-a-linguagem-explicitamente-não-tem-ainda).
+A lista completa está na [referência da linguagem](https://assisdantas.github.io/enlace/referencia/#limitações).
 
 ## Aplicações
 
@@ -239,7 +239,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROAD
 ## Arquivos
 
 - `enlace.c` — lexador, parser, checador de tipos, avaliador e escalonador.
-- [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje.
+- [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje, publicada [no site](https://assisdantas.github.io/enlace/referencia/).
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas e visão de futuro.
 - [`projeto/`](projeto) — documentos do projeto: [escopo](projeto/ESCOPO.md),
   [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md),
@@ -259,12 +259,12 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROAD
     checador em ação.
   - `08_listas_mutaveis.enlace` — `adicionar`/`remover`/atribuição por índice/
     `ordenar`/`inverter`, aliasing de lista compartilhada, e a stdlib básica de
-    texto/matemática (ver seção 12 de `LINGUAGEM.md`).
+    texto/matemática (ver "Funções embutidas" em `LINGUAGEM.md`).
   - `09_closures.enlace` — funções anônimas (`func(x): ...`) fechando sobre variável
     local, `map` com callback inline, argumentos nomeados, valores default e varargs
-    (ver seção 14 de `LINGUAGEM.md`).
+    (ver "Funções" em `LINGUAGEM.md`).
   - `10_metodos_e_generics.enlace` — métodos em `tipo` (`func nome(self: T, ...) em T:`)
-    e `tipo Pilha<T>(...)` genérico (ver seção 14 de `LINGUAGEM.md`).
+    e `tipo Pilha<T>(...)` genérico (ver "Tipos próprios" em `LINGUAGEM.md`).
   - `11_modulos.enlace` + `lib_geometria.enlace` — `importar "..." como apelido`, chamada
     de função e construção de `tipo` qualificadas (`apelido.nome`).
   - `12_tentar_capturar.enlace` — `tentar/capturar` sobre índice fora dos limites e

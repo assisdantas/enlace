@@ -36,12 +36,25 @@ altera. Só a coordenação integra na `main`.
 
 | Mudou | Atualize |
 |---|---|
-| Comportamento da linguagem | [LINGUAGEM.md](../LINGUAGEM.md) e [HISTORICO.md](../HISTORICO.md) |
+| Comportamento da linguagem | [LINGUAGEM.md](../LINGUAGEM.md), a página do site gerada dela e [HISTORICO.md](../HISTORICO.md) |
+| O que o visitante precisa saber: versão, instalação, recursos, planos | [Site](../docs/index.html) e [README](../README.md) |
 | Estrutura interna ou contrato | [ARQUITETURA.md](ARQUITETURA.md) |
 | Uma escolha entre alternativas | [DECISOES.md](DECISOES.md) |
 | O que o projeto faz ou deixa de fazer | [ESCOPO.md](ESCOPO.md) e [ROADMAP.md](../ROADMAP.md) |
 | Defeito encontrado ou corrigido | [AUDITORIA.md](AUDITORIA.md) |
 | Andamento de uma tarefa | Este arquivo |
+
+### Referência e site
+
+Toda correção ou mudança que alguém possa perceber ao usar a linguagem atualiza a referência e, se couber, o site, na
+mesma entrega. Depois de editar `LINGUAGEM.md`, gere a página e envie os dois arquivos juntos:
+
+```bash
+python testes/referencia.py ./enlace
+```
+
+O GitHub confere isso a cada envio. Ele acusa página desatualizada, exemplo com saída diferente e palavra ou função
+sem documentação. Uma mudança que nenhum exemplo mostra só é percebida na revisão: acrescente um exemplo.
 
 ## Tarefas
 
@@ -58,6 +71,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E7 | Posições exatas, vários erros de sintaxe e análise para editores | Núcleo | Na fila, depois de E6 | Sugestões de código funcionam em programa incompleto |
 | E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
 | E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Em andamento | Os 13 testes passam no macOS, ou a causa está documentada |
+| E10 | Referência da linguagem no site, com exemplos executados | Núcleo | Concluída | Página publicada e conferida a cada envio |
 
 ## Riscos acompanhados
 
