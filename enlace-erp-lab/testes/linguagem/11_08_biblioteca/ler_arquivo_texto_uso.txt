@@ -1,0 +1,8 @@
+10 verdadeiro
+verdadeiro
+erro
+erro
+erro
+--- erros
+
+--- codigo 0

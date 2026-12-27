@@ -1,0 +1,11 @@
+// recurso: memória: dividir e unir textos
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 10000: // VOLTAS
+        var p := dividir_texto("a,b{i},c", ",")
+        var t := unir_texto(p, ";")
+        t = substituir(t, "b", "xyz")
+        i = i + 1
+    imprimir("fim")

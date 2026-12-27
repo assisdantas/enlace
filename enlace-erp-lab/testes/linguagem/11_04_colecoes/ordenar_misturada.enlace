@@ -1,0 +1,12 @@
+// recurso: números e textos juntos
+// esperado: erro capturável
+func principal():
+    var l := []
+    adicionar(l, 2)
+    adicionar(l, "a")
+    adicionar(l, 1)
+    tentar:
+        ordenar(l)
+    capturar falha:
+        imprimir(falha)
+    imprimir(tamanho(l))

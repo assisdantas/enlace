@@ -1,0 +1,5 @@
+// recurso: módulo que importa a si mesmo
+// esperado: recusada
+importar "_mod/proprio.enlace" como a
+func principal():
+    imprimir("MARCADOR")

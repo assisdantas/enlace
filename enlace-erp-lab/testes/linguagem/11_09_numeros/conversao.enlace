@@ -1,0 +1,5 @@
+// recurso: de inteiro para decimal e de volta
+// esperado: contas à mão
+func principal():
+    imprimir(decimal(5) / 2.0, piso(decimal(7) / 2.0), teto(decimal(7) / 2.0), arredondar(decimal(-7) / 2.0))
+    imprimir(piso(decimal(9007199254740992)) == 9007199254740992)

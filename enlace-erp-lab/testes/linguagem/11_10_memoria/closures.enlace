@@ -1,0 +1,13 @@
+// recurso: memória: closures que saem da função
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func faz(b: inteiro) -> Funcao:
+    var l := [b]
+    retornar func(x: inteiro): x + l[0]
+func principal():
+    var i := 0
+    enquanto i < 30000: // VOLTAS
+        var f := faz(i)
+        f(1)
+        i = i + 1
+    imprimir("fim")

@@ -1,0 +1,4 @@
+func principal():
+    imprimir("principal do módulo")
+func ola() -> texto:
+    retornar "olá"

@@ -1,0 +1,9 @@
+// recurso: closure usada depois que a função de fora termina
+// esperado: 10+1, 20+1
+func somador(base: inteiro) -> Funcao:
+    var extra := 1
+    retornar func(x: inteiro): x + base + extra
+func principal():
+    var a := somador(10)
+    var b := somador(20)
+    imprimir(a(0), b(0), a(5))

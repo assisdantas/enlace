@@ -1,0 +1,5 @@
+// recurso: módulo sem declarações
+// esperado: aceito
+importar "_mod/vazio.enlace" como v
+func principal():
+    imprimir(1)

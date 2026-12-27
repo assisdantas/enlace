@@ -1,0 +1,12 @@
+// recurso: erro dentro de capturar
+// esperado: sobe para quem chamou
+func f():
+    tentar:
+        imprimir(1 / 0)
+    capturar falha:
+        imprimir([1][2])
+func principal():
+    tentar:
+        f()
+    capturar falha:
+        imprimir(falha)

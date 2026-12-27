@@ -1,0 +1,4 @@
+// recurso: contas com potências de dois
+// esperado: exatas em ponto flutuante
+func principal():
+    imprimir(0.5 + 0.25, 1.5 * 1.5, 1.0 / 8.0, 2.75 - 3.0, 10.5 % 4.0, -0.5 * 4.0)

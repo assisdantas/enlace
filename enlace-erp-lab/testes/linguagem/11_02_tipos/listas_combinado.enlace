@@ -1,0 +1,9 @@
+// recurso: lista de listas de tipo próprio
+// esperado: tipo do item conferido em profundidade
+tipo P(a: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    var l := [[P(1)], [P(2)]]
+    imprimir(l[0][0].a)
+    imprimir(l[0][0].b)
+    adicionar(l[0], 5)

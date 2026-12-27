@@ -1,0 +1,9 @@
+// recurso: vários módulos com funções de mesmo nome
+// esperado: cada apelido, um módulo
+importar "_mod/base.enlace" como x
+importar "_mod/base2.enlace" como y
+importar "_mod/bases.enlace" como z
+func nome() -> texto:
+    retornar "daqui"
+func principal():
+    imprimir(x.nome(), y.nome(), z.nome(), nome())

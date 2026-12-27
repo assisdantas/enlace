@@ -1,0 +1,6 @@
+// recurso: arquivo inexistente
+// esperado: erro com arquivo e linha
+importar "_mod/base.enlace" como b
+importar "_mod/sumiu.enlace" como s
+func principal():
+    imprimir("MARCADOR")

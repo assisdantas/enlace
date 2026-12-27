@@ -1,0 +1,5 @@
+// recurso: módulo que importa módulo
+// esperado: três níveis
+importar "_mod/camada2.enlace" como m
+func principal():
+    imprimir(m.via())

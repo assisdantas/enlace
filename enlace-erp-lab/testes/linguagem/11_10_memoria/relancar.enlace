@@ -1,0 +1,20 @@
+// recurso: memória: relançar em três níveis
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func f(n: inteiro):
+    tentar:
+        se n == 0:
+            var x := 1 / 0
+        senao:
+            f(n - 1)
+    capturar falha:
+        relancar
+func principal():
+    var i := 0
+    enquanto i < 10000: // VOLTAS
+        tentar:
+            f(3)
+        capturar falha:
+            var y := 1
+        i = i + 1
+    imprimir("fim")

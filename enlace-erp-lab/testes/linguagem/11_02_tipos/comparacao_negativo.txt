@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 6: '==' entre inteiro e texto: os tipos são diferentes
+  linha 7: '<' só compara números entre si ou textos entre si, não booleano e booleano
+  linha 8: '<' só compara números entre si ou textos entre si, não P e P
+  linha 9: '==' entre Lista<inteiro> e Lista<texto>: os tipos são diferentes
+--- codigo 1

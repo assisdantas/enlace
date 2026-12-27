@@ -1,0 +1,8 @@
+// recurso: alterar a fatia não altera a lista
+// esperado: cópia do primeiro nível
+func principal():
+    var l := [3, 1, 2]
+    var f := l[:]
+    ordenar(f)
+    adicionar(f, 9)
+    imprimir(l, f)

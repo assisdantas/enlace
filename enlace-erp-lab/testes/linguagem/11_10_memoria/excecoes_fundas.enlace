@@ -1,0 +1,19 @@
+// recurso: memória: erro por dez chamadas com variáveis vivas
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func f(n: inteiro) -> inteiro:
+    var l := [n, n]
+    var t := "t{n}"
+    se n == 0:
+        var x := l[9]
+    var r := f(n - 1)
+    retornar r + 1
+func principal():
+    var i := 0
+    enquanto i < 4000: // VOLTAS
+        tentar:
+            var x := f(10)
+        capturar falha:
+            var y := 1
+        i = i + 1
+    imprimir("fim")

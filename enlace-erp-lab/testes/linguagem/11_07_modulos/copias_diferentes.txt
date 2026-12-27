@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'c' de 'o.saldo' espera o.b.Conta, recebeu a.b.Conta
+--- codigo 1

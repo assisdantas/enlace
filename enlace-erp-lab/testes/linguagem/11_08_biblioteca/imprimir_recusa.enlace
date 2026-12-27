@@ -1,0 +1,6 @@
+// recurso: imprimir: argumento com nome e atribuição
+// esperado: recusados
+func principal():
+    imprimir("MARCADOR")
+    imprimir(texto: "a")
+    imprimir = 1

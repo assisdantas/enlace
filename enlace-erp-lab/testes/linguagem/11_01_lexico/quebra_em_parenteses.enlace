@@ -1,0 +1,20 @@
+// recurso: linhas longas dentro de ( ) e [ ]
+// esperado: contas à mão
+func soma(
+        a: inteiro,
+    b: inteiro
+) -> inteiro:
+    retornar (a
+        +
+b)
+func principal():
+    var l := [
+        1,
+
+        // comentário
+        soma(1,
+            2)
+    ]
+    imprimir(
+        l
+    )

@@ -1,0 +1,19 @@
+// recurso: ordenar: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var a := [3, 1, 2]
+    ordenar(a)
+    var b := ["b", "B", "ç", "a", ""]
+    ordenar(b)
+    var c: Lista<texto> = []
+    ordenar(c)
+    var d := []
+    adicionar(d, 2)
+    adicionar(d, 1.5)
+    adicionar(d, 1)
+    ordenar(d)
+    imprimir(a, b, c, d)
+    tentar:
+        ordenar([verdadeiro, falso])
+    capturar falha:
+        imprimir(falha)

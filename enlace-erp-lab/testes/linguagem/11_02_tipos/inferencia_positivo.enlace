@@ -1,0 +1,10 @@
+// recurso: tipo descoberto pelo valor
+// esperado: cada variável aceita o próprio tipo
+func principal():
+    var a := 1
+    var b := "x"
+    var c := [1.5]
+    a = a + 1
+    b = b + "y"
+    adicionar(c, 2.5)
+    imprimir(a, b, c)

@@ -1,0 +1,7 @@
+// recurso: piso: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    piso()
+    piso(1, 1)
+    piso("1")

@@ -1,0 +1,13 @@
+// recurso: tipos básicos em campo, lista e retorno
+// esperado: contas à mão
+tipo R(i: inteiro, d: decimal, t: texto, b: booleano)
+func f() -> Lista<R>:
+    retornar [R(1, 0.5, "x", verdadeiro), R(2, 1.5, "y", falso)]
+func principal():
+    var s := 0.0
+    para cada r em f():
+        se r.b:
+            s = s + r.d
+        senao:
+            s = s + decimal(r.i)
+    imprimir(s)

@@ -1,0 +1,9 @@
+// recurso: tipo devolvido usado errado
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    var a: texto = tamanho("ab")
+    var b: inteiro = raiz(4.0)
+    var c: Lista<inteiro> = dividir_texto("a", ",")
+    var l := ["a"]
+    var d: inteiro = remover(l, 0)

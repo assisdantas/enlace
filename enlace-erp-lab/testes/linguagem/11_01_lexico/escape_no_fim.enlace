@@ -1,0 +1,5 @@
+// recurso: barra invertida antes da aspa final
+// esperado: o texto não fecha
+func principal():
+    imprimir("MARCADOR")
+    imprimir("a\")

@@ -1,0 +1,10 @@
+// recurso: memória: gravar e ler o mesmo arquivo
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 60: // VOLTAS
+        escrever_arquivo_texto("m.txt", "linha {i}")
+        var t := ler_arquivo_texto("m.txt")
+        i = i + 1
+    imprimir("fim")

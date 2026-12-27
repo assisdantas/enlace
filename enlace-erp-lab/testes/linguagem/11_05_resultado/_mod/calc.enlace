@@ -1,0 +1,4 @@
+func dividir(a: inteiro, b: inteiro) -> Resultado<inteiro, texto>:
+    se b == 0:
+        retornar Erro("zero")
+    retornar Ok(a / b)

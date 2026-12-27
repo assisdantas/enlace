@@ -1,0 +1,5 @@
+7 5 [2, 3] Ana verdadeiro 3
+123
+--- erros
+
+--- codigo 0

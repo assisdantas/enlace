@@ -1,0 +1,5 @@
+// recurso: chave sem fechamento
+// esperado: erro com sugestão
+func principal():
+    imprimir("MARCADOR")
+    imprimir("a{1")

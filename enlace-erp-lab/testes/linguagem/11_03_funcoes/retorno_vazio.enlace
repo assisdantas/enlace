@@ -1,0 +1,11 @@
+// recurso: retornar sem valor em função sem retorno
+// esperado: sai na hora
+func f(x: inteiro):
+    para cada i em [1, 2, 3]:
+        se i == x:
+            retornar
+        imprimir(i)
+func principal():
+    f(3)
+    f(1)
+    imprimir("fim")

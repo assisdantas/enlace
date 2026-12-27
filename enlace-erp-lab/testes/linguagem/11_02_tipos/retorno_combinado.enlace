@@ -1,0 +1,10 @@
+// recurso: retorno usado como argumento de outra função
+// esperado: tipo conferido
+func t() -> texto:
+    retornar "a"
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+func principal():
+    imprimir("MARCADOR")
+    imprimir(dobro(dobro(2)))
+    imprimir(dobro(t()))

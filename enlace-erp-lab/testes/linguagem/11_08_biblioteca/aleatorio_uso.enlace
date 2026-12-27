@@ -1,0 +1,14 @@
+// recurso: aleatorio: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var i := 0
+    var fora := 0
+    var baixos := 0
+    enquanto i < 10000:
+        var x := aleatorio()
+        se x < 0.0 ou x >= 1.0:
+            fora = fora + 1
+        se x < 0.5:
+            baixos = baixos + 1
+        i = i + 1
+    imprimir(fora, baixos > 4500 e baixos < 5500, aleatorio() != aleatorio())

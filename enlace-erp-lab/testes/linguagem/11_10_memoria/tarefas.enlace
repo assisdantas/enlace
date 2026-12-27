@@ -1,0 +1,17 @@
+// recurso: memória: criar tarefas que terminam
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func t(l: Lista<inteiro>):
+    var x := "a{l[0]}"
+    ceder
+    l[0] = l[0] + 1
+func principal():
+    var i := 0
+    enquanto i < 300: // VOLTAS
+        var l := [i]
+        tarefa t(l)
+        ceder
+        ceder
+        ceder
+        i = i + 1
+    imprimir("fim")

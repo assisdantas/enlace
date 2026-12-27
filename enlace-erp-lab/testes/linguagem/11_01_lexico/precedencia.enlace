@@ -1,0 +1,8 @@
+// recurso: ordem dos operadores
+// esperado: tabela da referência, contas à mão
+func principal():
+    imprimir(2 + 3 * 4, (2 + 3) * 4, 10 - 4 - 3, 100 / 10 / 5, 7 - 2 * 3 % 4)
+    imprimir(verdadeiro ou falso e falso, (verdadeiro ou falso) e falso)
+    imprimir(nao falso e falso, nao (falso e falso))
+    imprimir(1 + 1 == 2, 1 < 2 == verdadeiro, 2 > 1 e 1 > 2 ou verdadeiro)
+    imprimir(-2 + 3, -(2 + 3), 2 - -3, !falso)

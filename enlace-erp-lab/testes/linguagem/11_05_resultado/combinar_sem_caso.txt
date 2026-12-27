@@ -1,0 +1,4 @@
+linha 5: 'combinar' não exaustivo
+--- erros
+
+--- codigo 0

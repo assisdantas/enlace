@@ -1,0 +1,9 @@
+// recurso: inteiro32 e inteiro64 são sinônimos de inteiro
+// esperado: referência
+func f(a: inteiro32, b: inteiro64) -> inteiro:
+    retornar a + b
+func principal():
+    var x: inteiro = 1
+    var y: inteiro64 = x
+    var z: decimal(10, 2) = 1.5
+    imprimir(f(x, y), z)

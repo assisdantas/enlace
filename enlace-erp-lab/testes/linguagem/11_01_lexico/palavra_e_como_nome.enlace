@@ -1,0 +1,7 @@
+// recurso: a letra 'e' é palavra reservada
+// esperado: erro de escrita na linha certa
+func principal():
+    tentar:
+        imprimir("MARCADOR")
+    capturar e:
+        imprimir(1)

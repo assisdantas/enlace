@@ -1,0 +1,4 @@
+// recurso: impressão de listas com textos
+// esperado: sem aspas, separadas por vírgula e espaço
+func principal():
+    imprimir(["a", "b c", ""], [1.0, 2.5], [verdadeiro], [[Nada]])

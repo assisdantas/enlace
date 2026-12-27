@@ -1,0 +1,10 @@
+// recurso: par, ímpar e duas vezes
+// esperado: ordem contrária
+func principal():
+    var a := [1, 2, 3, 4]
+    var b := ["x", "y", "z"]
+    inverter(a)
+    inverter(b)
+    imprimir(a, b)
+    inverter(a)
+    imprimir(a)

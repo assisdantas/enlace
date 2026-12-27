@@ -1,0 +1,9 @@
+// recurso: tipo descoberto através de chamada, método e índice
+// esperado: mesmo erro que teria com anotação
+tipo P(n: texto)
+func nomes(self: P) -> Lista<texto> em P:
+    retornar [self.n]
+func principal():
+    imprimir("MARCADOR")
+    var x := P("a").nomes()[0]
+    imprimir(x + 1)

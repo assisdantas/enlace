@@ -1,0 +1,10 @@
+// recurso: tentar e capturar
+// esperado: referência
+func principal():
+    tentar:
+        imprimir("a")
+        imprimir([1][5])
+        imprimir("nunca")
+    capturar falha:
+        imprimir(falha)
+    imprimir("segue")

@@ -1,0 +1,7 @@
+// recurso: tipo próprio
+// esperado: referência
+tipo Cliente(codigo: inteiro, nome: texto)
+func principal():
+    var c := Cliente(1, "Ana")
+    c.nome = "Ana Maria"
+    imprimir(c, c == Cliente(nome: "Ana Maria", codigo: 1))

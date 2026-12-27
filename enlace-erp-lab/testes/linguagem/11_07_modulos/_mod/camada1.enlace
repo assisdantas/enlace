@@ -1,0 +1,5 @@
+importar "base.enlace" como b
+func via() -> texto:
+    retornar "1>" + b.nome()
+func conta() -> b.Conta:
+    retornar b.nova()

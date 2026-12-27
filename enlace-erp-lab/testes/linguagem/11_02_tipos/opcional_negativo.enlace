@@ -1,0 +1,11 @@
+// recurso: usar Opcional como se fosse o valor
+// esperado: recusado
+func f() -> Opcional<inteiro>:
+    retornar Algo(5)
+func principal():
+    imprimir("MARCADOR")
+    imprimir(f() + 1)
+    var x: inteiro = f()
+    combinar f():
+        caso Algo(y): imprimir(y + "a")
+        caso Nada: imprimir(0)

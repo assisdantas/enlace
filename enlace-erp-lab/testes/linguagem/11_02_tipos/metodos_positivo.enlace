@@ -1,0 +1,12 @@
+// recurso: método que lê e altera
+// esperado: referência
+tipo Conta(saldo: inteiro)
+func depositar(self: Conta, valor: inteiro) em Conta:
+    self.saldo = self.saldo + valor
+func positiva(self: Conta) -> booleano em Conta:
+    retornar self.saldo > 0
+func principal():
+    var c := Conta(0)
+    imprimir(c.positiva())
+    c.depositar(50)
+    imprimir(c.saldo, c.positiva())

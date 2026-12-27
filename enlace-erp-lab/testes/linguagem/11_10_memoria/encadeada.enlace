@@ -1,0 +1,16 @@
+// recurso: memória: cadeia de 100 valores por volta
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+tipo No(v: inteiro, p: Opcional<No>)
+func principal():
+    var cem: Lista<inteiro> = []
+    para cada a em [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]:
+        para cada b em [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]:
+            adicionar(cem, a * 10 + b)
+    var i := 0
+    enquanto i < 400: // VOLTAS
+        var no := No(0, Nada)
+        para cada k em cem:
+            no = No(k, Algo(no))
+        i = i + 1
+    imprimir("fim")

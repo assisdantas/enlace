@@ -1,0 +1,8 @@
+// recurso: mesmo nome duas vezes não ocorre: cada forma tem um valor
+// esperado: nome vale só no próprio caso
+func principal():
+    var x := 1
+    combinar Algo(2):
+        caso Algo(x) se x == 9: imprimir("nove")
+        caso Algo(y): imprimir(x, y)
+        caso Nada: imprimir("nada")

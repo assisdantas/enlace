@@ -1,0 +1,12 @@
+// recurso: 100 mil itens
+// esperado: soma de 0 a 99999 = 4999950000
+func principal():
+    var l: Lista<inteiro> = []
+    var i := 0
+    enquanto i < 100000:
+        adicionar(l, i)
+        i = i + 1
+    var s := 0
+    para cada x em l:
+        s = s + x
+    imprimir(tamanho(l), s, l[99999], l[50000:50003])

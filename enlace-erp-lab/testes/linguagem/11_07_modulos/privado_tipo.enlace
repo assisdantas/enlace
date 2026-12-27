@@ -1,0 +1,7 @@
+// recurso: tipo privado
+// esperado: recusado fora, funciona dentro
+importar "_mod/base.enlace" como b
+func f(x: b.Interno):
+    imprimir(1)
+func principal():
+    imprimir("MARCADOR")

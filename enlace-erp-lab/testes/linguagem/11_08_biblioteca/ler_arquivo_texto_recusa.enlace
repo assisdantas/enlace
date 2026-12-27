@@ -1,0 +1,7 @@
+// recurso: ler_arquivo_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    ler_arquivo_texto()
+    ler_arquivo_texto("a", 1)
+    ler_arquivo_texto(1)

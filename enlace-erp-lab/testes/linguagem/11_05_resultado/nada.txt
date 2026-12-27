@@ -1,0 +1,4 @@
+Nada [Nada, Algo(1), Nada] verdadeiro falso
+--- erros
+
+--- codigo 0

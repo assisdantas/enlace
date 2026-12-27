@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 9: 'a' de 'f' espera A, recebeu B
+  linha 10: '==' entre A e B: os tipos são diferentes
+--- codigo 1

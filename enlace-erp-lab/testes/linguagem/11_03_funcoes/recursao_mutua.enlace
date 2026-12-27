@@ -1,0 +1,12 @@
+// recurso: duas funções que se chamam, declaradas em qualquer ordem
+// esperado: paridade
+func principal():
+    imprimir(par(10), par(7), impar(7))
+func par(n: inteiro) -> booleano:
+    se n == 0:
+        retornar verdadeiro
+    retornar impar(n - 1)
+func impar(n: inteiro) -> booleano:
+    se n == 0:
+        retornar falso
+    retornar par(n - 1)

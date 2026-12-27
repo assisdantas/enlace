@@ -1,0 +1,34 @@
+// recurso: as 33 palavras reservadas em um programa
+// esperado: contas à mão
+importar "_mod/simples.enlace" como m
+tipo escopo P(a: inteiro)
+privado func oculta() -> inteiro:
+    retornar 1
+funcao soma(self: P, x: inteiro) -> inteiro em P:
+    retornar self.a + x
+func trab(l: Lista<inteiro>):
+    adicionar(l, 1)
+    ceder
+    adicionar(l, 2)
+func principal():
+    var l: Lista<inteiro> = []
+    tarefa trab(l)
+    enquanto tamanho(l) < 2:
+        ceder
+    para cada x em l:
+        se x == 1 e verdadeiro:
+            imprimir("um", m.dobro(x))
+        senaose x == 2 ou falso:
+            imprimir("dois", P(3).soma(oculta()))
+        senao:
+            imprimir("nunca")
+    combinar Algo(1):
+        caso Algo(1): imprimir("algo", nao falso)
+        caso _: imprimir("nunca")
+    tentar:
+        tentar:
+            imprimir(1 / 0)
+        capturar f1:
+            relancar
+    capturar f2:
+        imprimir("fim")

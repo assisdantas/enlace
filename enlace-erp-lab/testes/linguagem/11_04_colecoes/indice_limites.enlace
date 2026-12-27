@@ -1,0 +1,10 @@
+// recurso: primeiro, último e os dois de fora
+// esperado: posição de 0 a tamanho-1
+func ler(l: Lista<inteiro>, i: inteiro) -> texto:
+    tentar:
+        retornar "{l[i]}"
+    capturar falha:
+        retornar "erro"
+func principal():
+    var l := [10, 20, 30]
+    imprimir(ler(l, 0), ler(l, 2), ler(l, 3), ler(l, -1), ler(l, 9223372036854775807))

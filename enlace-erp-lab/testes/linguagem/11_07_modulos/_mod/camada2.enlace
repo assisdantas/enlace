@@ -1,0 +1,3 @@
+importar "camada1.enlace" como c
+func via() -> texto:
+    retornar "2>" + c.via()

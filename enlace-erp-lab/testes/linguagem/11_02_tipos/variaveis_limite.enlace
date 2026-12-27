@@ -1,0 +1,6 @@
+// recurso: '...' que não é o último parâmetro
+// esperado: recusado
+func soma(...ns: inteiro, b: inteiro) -> inteiro:
+    retornar b
+func principal():
+    imprimir("MARCADOR")

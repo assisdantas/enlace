@@ -1,0 +1,7 @@
+// recurso: um tab vale quatro colunas
+// esperado: referência
+func principal():
+	se verdadeiro:
+	    imprimir(1)
+        imprimir(2)
+    imprimir(3)

@@ -1,0 +1,13 @@
+// recurso: closure que chama método e devolve Resultado
+// esperado: conteúdo
+tipo P(a: inteiro)
+func ver(self: P) -> Resultado<inteiro, texto> em P:
+    se self.a > 0:
+        retornar Ok(self.a)
+    retornar Erro("zero")
+func principal():
+    var p := P(0)
+    var f := func(): p.ver()
+    imprimir(f())
+    p.a = 4
+    imprimir(f())

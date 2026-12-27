@@ -1,0 +1,7 @@
+// recurso: maiusculo: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(maiusculo(""))
+    imprimir(maiusculo("abc XYZ 1!"))
+    imprimir(maiusculo("áàâãéêíóôõúüç ñ"))
+    imprimir(maiusculo("ß÷ 中 😀"))

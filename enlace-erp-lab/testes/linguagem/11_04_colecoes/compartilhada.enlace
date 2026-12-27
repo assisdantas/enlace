@@ -1,0 +1,11 @@
+// recurso: atribuir não copia
+// esperado: referência
+func principal():
+    var a := [1, 2]
+    var b := a
+    var c := [a, a]
+    adicionar(b, 3)
+    adicionar(c[1], 4)
+    imprimir(a, b, c)
+    a = [0]
+    imprimir(a, b)

@@ -1,0 +1,5 @@
+// recurso: tipo privado usado pelo próprio módulo
+// esperado: 4 + 1
+importar "_mod/base.enlace" como b
+func principal():
+    imprimir(b.cria_interno(4))

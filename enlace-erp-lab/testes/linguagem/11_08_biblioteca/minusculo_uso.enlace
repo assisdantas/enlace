@@ -1,0 +1,8 @@
+// recurso: minusculo: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(minusculo(""))
+    imprimir(minusculo("ABC xyz 1!"))
+    imprimir(minusculo("ÁÀÂÃÉÊÍÓÔÕÚÜÇ Ñ"))
+    imprimir(minusculo("×"))
+    imprimir(minusculo(maiusculo("São João")) == "são joão")

@@ -1,0 +1,8 @@
+// recurso: variável com o nome do apelido
+// esperado: a variável local vale
+importar "_mod/base.enlace" como b
+tipo P(nome: texto)
+func principal():
+    imprimir(b.nome())
+    var c := P("campo")
+    imprimir(c.nome)

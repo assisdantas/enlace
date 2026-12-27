@@ -1,0 +1,4 @@
+dentro
+--- erros
+erro: linha 5: divisão por zero
+--- codigo 1

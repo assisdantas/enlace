@@ -1,0 +1,10 @@
+// recurso: item de outro tipo
+// esperado: recusado ao criar, acrescentar e trocar
+func principal():
+    imprimir("MARCADOR")
+    var l: Lista<texto> = []
+    adicionar(l, 1)
+    l[0] = 2
+    var m: Lista<texto> = [3]
+    para cada x em l:
+        imprimir(x * 2)

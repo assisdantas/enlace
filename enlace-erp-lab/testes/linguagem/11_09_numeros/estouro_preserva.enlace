@@ -1,0 +1,13 @@
+// recurso: atribuição que estoura não altera a variável
+// esperado: valor anterior
+func principal():
+    var x := 9223372036854775807
+    var l := [x]
+    tentar:
+        x = x * 2
+    capturar falha:
+        imprimir(x)
+    tentar:
+        l[0] = l[0] + 1
+    capturar falha:
+        imprimir(l)

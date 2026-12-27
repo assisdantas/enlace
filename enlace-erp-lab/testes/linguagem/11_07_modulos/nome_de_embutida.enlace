@@ -1,0 +1,5 @@
+// recurso: módulo que declara função com nome de embutida
+// esperado: vale dentro do módulo, sem afetar quem importa
+importar "_mod/embutidas.enlace" como m
+func principal():
+    imprimir(m.usa(), m.tamanho(2), tamanho("abc"))

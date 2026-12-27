@@ -1,0 +1,8 @@
+// recurso: remover: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    remover()
+    remover([1], 1, 1)
+    remover("a", 1)
+    remover([1], 1.5)

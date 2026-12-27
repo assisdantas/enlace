@@ -1,0 +1,6 @@
+// recurso: listas vazias e comparação em profundidade
+// esperado: conteúdo
+func principal():
+    var a: Lista<inteiro> = []
+    var b: Lista<inteiro> = []
+    imprimir(a == b, [[1], [2, 3]] == [[1], [2, 3]], [[1], [2]] == [[1], [3]], [1] == [1, 1])

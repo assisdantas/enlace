@@ -1,0 +1,7 @@
+// recurso: nomeados com padrão, em método e com chamada
+// esperado: contas à mão
+tipo P(x: inteiro)
+func m(self: P, a: inteiro = 1, b: inteiro = 2, c: inteiro = 3) -> inteiro em P:
+    retornar self.x * 1000 + a * 100 + b * 10 + c
+func principal():
+    imprimir(P(9).m(c: 7), P(9).m(5, c: 7), P(9).m(c: 1, a: tamanho("ab")))

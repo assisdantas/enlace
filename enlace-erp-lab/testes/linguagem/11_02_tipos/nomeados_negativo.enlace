@@ -1,0 +1,9 @@
+// recurso: nome errado, repetido e em função embutida
+// esperado: recusado
+func f(a: inteiro, b: inteiro) -> inteiro:
+    retornar a - b
+func principal():
+    imprimir("MARCADOR")
+    f(1, c: 2)
+    f(1, a: 2)
+    maiusculo(s: "a")

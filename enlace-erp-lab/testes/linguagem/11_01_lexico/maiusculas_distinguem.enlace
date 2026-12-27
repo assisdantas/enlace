@@ -1,0 +1,7 @@
+// recurso: nomes distinguem maiúsculas
+// esperado: dois nomes diferentes
+func principal():
+    var Se := 1
+    var se_ := 2
+    var SE := 3
+    imprimir(Se, se_, SE)

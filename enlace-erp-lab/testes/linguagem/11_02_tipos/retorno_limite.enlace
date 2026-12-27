@@ -1,0 +1,16 @@
+// recurso: todos os caminhos com se, senaose, senao e combinar
+// esperado: aceito
+func f(o: Opcional<inteiro>, x: inteiro) -> inteiro:
+    se x == 0:
+        combinar o:
+            caso Algo(v): retornar v
+            caso Nada: retornar -1
+    senaose x == 1:
+        tentar:
+            retornar 1 / x
+        capturar falha:
+            retornar 0
+    senao:
+        retornar x
+func principal():
+    imprimir(f(Algo(9), 0), f(Nada, 0), f(Nada, 1), f(Nada, 5))

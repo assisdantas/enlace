@@ -1,0 +1,4 @@
+zero negativo 3 vazio FATAL leve
+--- erros
+
+--- codigo 0

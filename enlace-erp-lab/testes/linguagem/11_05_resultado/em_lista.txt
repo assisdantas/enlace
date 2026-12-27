@@ -1,0 +1,5 @@
+dois
+2 [Ok(1), Erro(dois), Ok(3)]
+--- erros
+
+--- codigo 0

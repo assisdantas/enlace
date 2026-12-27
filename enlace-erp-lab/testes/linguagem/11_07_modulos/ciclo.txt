@@ -1,0 +1,4 @@
+
+--- erros
+erro: importação cíclica envolvendo '<TESTES>/linguagem/11_07_modulos/_mod/ciclo_a.enlace'
+--- codigo 1

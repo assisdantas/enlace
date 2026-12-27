@@ -1,0 +1,14 @@
+// recurso: variáveis alteradas dentro de tentar mantêm o valor
+// esperado: sem desfazer
+func principal():
+    var x := 1
+    var t := "a"
+    tentar:
+        x = 2
+        t = "b"
+        var y := 1 / 0
+        x = 3
+    capturar falha:
+        imprimir(x, t)
+        x = 4
+    imprimir(x, t)

@@ -1,0 +1,4 @@
+http://exemplo.com
+--- erros
+
+--- codigo 0

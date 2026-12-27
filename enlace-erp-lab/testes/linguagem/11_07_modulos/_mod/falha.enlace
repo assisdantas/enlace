@@ -1,0 +1,2 @@
+func quebra(l: Lista<inteiro>) -> inteiro:
+    retornar l[7]

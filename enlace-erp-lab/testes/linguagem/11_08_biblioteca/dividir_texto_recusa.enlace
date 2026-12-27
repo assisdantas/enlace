@@ -1,0 +1,8 @@
+// recurso: dividir_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    dividir_texto()
+    dividir_texto("a", "a", 1)
+    dividir_texto(1, "a")
+    dividir_texto("a", 1)

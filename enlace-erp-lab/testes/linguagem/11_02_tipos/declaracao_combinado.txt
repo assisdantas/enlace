@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 8: 'errada' declarada como Lista<Opcional<P>>, mas recebeu Lista<Opcional<Q>>
+--- codigo 1

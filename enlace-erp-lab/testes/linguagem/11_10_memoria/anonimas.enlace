@@ -1,0 +1,9 @@
+// recurso: memória: funções criadas e chamadas no lugar
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 40000: // VOLTAS
+        var x := (func(a: inteiro): a + i)(1)
+        i = i + 1
+    imprimir("fim")

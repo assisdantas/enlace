@@ -1,0 +1,8 @@
+// recurso: 512 chamadas, incluindo principal
+// esperado: referência: principal + 511
+func desce(n: inteiro) -> inteiro:
+    se n == 1:
+        retornar 1
+    retornar 1 + desce(n - 1)
+func principal():
+    imprimir(desce(511))

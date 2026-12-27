@@ -1,0 +1,3 @@
+importar "base.enlace" como b
+func saldo(c: b.Conta) -> inteiro:
+    retornar c.saldo

@@ -1,0 +1,10 @@
+// recurso: inverter: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var a := [1, 2, 3]
+    inverter(a)
+    var b: Lista<inteiro> = []
+    inverter(b)
+    var c := [[1], [2]]
+    inverter(c)
+    imprimir(a, b, c)

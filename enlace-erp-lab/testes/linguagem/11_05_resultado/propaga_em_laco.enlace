@@ -1,0 +1,16 @@
+// recurso: ? dentro de laço, se e combinar
+// esperado: sai da função inteira
+func par(x: inteiro) -> Resultado<inteiro, texto>:
+    se x % 2 == 1:
+        retornar Erro("{x} é ímpar")
+    retornar Ok(x)
+func soma(l: Lista<inteiro>) -> Resultado<inteiro, texto>:
+    var t := 0
+    para cada x em l:
+        se x != 0:
+            combinar x:
+                caso 100: retornar Ok(-1)
+                caso _: t = t + par(x)?
+    retornar Ok(t)
+func principal():
+    imprimir(soma([2, 0, 4]), soma([2, 3, 4]), soma([100, 3]), soma([]))

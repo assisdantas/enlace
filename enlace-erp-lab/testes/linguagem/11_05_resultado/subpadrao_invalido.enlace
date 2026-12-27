@@ -1,0 +1,8 @@
+// recurso: subpadrão de outro tipo e construtor trocado
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    combinar Algo(1):
+        caso Algo("a"): imprimir(1)
+        caso Ok(x): imprimir(2)
+        caso _: imprimir(3)

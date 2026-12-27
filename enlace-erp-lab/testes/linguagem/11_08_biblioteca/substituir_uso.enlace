@@ -1,0 +1,10 @@
+// recurso: substituir: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(substituir("banana", "a", "o"))
+    imprimir(substituir("aaa", "aa", "b"))
+    imprimir(substituir("abc", "", "x"))
+    imprimir(substituir("abc", "b", ""))
+    imprimir(substituir("a", "a", "aa"))
+    imprimir(substituir("maçã", "çã", "nhã"))
+    imprimir(tamanho(substituir("ababab", "ab", "12345")))

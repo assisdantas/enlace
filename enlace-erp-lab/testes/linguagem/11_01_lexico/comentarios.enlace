@@ -1,0 +1,12 @@
+// recurso: comentário em toda posição
+// esperado: não muda o resultado
+// antes de tudo
+func principal(): // depois dos dois-pontos
+    // no começo do bloco
+        // com outra indentação
+    var a := 1 // depois da instrução
+// sem indentação, no meio do bloco
+    var l := [1, // dentro da lista
+        2] //fim
+    imprimir(a, l) //
+// no fim do arquivo

@@ -1,0 +1,11 @@
+// recurso: remover: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var l := ["a", "b", "ç", "d"]
+    imprimir(remover(l, 2), remover(l, 2), remover(l, 0), l)
+    para cada i em [1, -1, 9223372036854775807, 4294967296]:
+        tentar:
+            remover(l, i)
+        capturar falha:
+            imprimir(falha)
+    imprimir(l)

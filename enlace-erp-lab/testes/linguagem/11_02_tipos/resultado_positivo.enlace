@@ -1,0 +1,11 @@
+// recurso: Resultado e ?
+// esperado: referência: deu 5; 20 por zero
+func dividir(a: inteiro, b: inteiro) -> Resultado<inteiro, texto>:
+    se b == 0:
+        retornar Erro("{a} por zero")
+    retornar Ok(a / b)
+func metade(a: inteiro, b: inteiro) -> Resultado<inteiro, texto>:
+    var p := dividir(a, b)?
+    retornar Ok(p / 2)
+func principal():
+    imprimir(metade(20, 2), metade(20, 0))

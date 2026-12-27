@@ -1,0 +1,15 @@
+tipo Conta(saldo: inteiro)
+func depositar(self: Conta, v: inteiro) -> inteiro em Conta:
+    self.saldo = self.saldo + v
+    retornar self.saldo
+func nova() -> Conta:
+    retornar Conta(0)
+func nome() -> texto:
+    retornar "base"
+privado func segredo() -> inteiro:
+    retornar 42
+func revela() -> inteiro:
+    retornar segredo()
+privado tipo Interno(v: inteiro)
+func cria_interno(v: inteiro) -> inteiro:
+    retornar Interno(v).v + 1

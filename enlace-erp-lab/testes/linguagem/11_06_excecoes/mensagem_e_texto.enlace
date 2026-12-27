@@ -1,0 +1,9 @@
+// recurso: a mensagem é um texto comum
+// esperado: pode ser guardada e examinada
+func principal():
+    var guardada := ""
+    tentar:
+        imprimir(1 / 0)
+    capturar falha:
+        guardada = maiusculo(falha)
+    imprimir(contem(guardada, "DIVISÃO"), guardada == "")

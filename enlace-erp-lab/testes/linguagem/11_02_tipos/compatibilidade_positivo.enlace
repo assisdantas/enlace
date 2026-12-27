@@ -1,0 +1,9 @@
+// recurso: valor sem tipo certo é aceito onde se espera um tipo
+// esperado: referência: na dúvida, aceita
+func f(x: inteiro) -> inteiro:
+    retornar x
+func principal():
+    var l := []
+    adicionar(l, 3)
+    var o: Opcional<inteiro> = Nada
+    imprimir(f(l[0]), o)

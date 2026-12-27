@@ -1,0 +1,4 @@
+
+--- erros
+erro: <TESTES>/linguagem/11_07_modulos/ausente.enlace, linha 4: não foi possível abrir '<TESTES>/linguagem/11_07_modulos/_mod/sumiu.enlace'
+--- codigo 1

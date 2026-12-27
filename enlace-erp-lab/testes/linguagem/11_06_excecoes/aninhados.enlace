@@ -1,0 +1,15 @@
+// recurso: três níveis, erro em cada um
+// esperado: cada capturar vê o seu
+func principal():
+    tentar:
+        tentar:
+            tentar:
+                imprimir([1][3])
+            capturar a:
+                imprimir("a", a)
+                imprimir(1 / 0)
+        capturar b:
+            imprimir("b", b)
+            imprimir(1 % 0)
+    capturar c:
+        imprimir("c", c)

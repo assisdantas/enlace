@@ -1,0 +1,12 @@
+// recurso: o tipo descoberto não muda depois
+// esperado: referência
+func f() -> Lista<texto>:
+    retornar ["a"]
+func principal():
+    imprimir("MARCADOR")
+    var a := 1
+    a = 1.5
+    var b := f()
+    b = [1]
+    var c := f()[0]
+    c = 3

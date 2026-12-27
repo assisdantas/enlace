@@ -1,0 +1,5 @@
+// recurso: erro de escrita em módulo
+// esperado: nada executa
+importar "_mod/erro_sintaxe.enlace" como m
+func principal():
+    imprimir("MARCADOR")

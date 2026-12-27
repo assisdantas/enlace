@@ -1,0 +1,6 @@
+função chamada com argumentos demais: espera 0, recebeu 1
+parâmetro 'b' não informado
+certo
+--- erros
+
+--- codigo 0

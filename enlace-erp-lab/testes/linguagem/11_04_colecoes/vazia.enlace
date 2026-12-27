@@ -1,0 +1,10 @@
+// recurso: lista vazia
+// esperado: nada a percorrer
+func principal():
+    var l: Lista<inteiro> = []
+    imprimir(l, tamanho(l), l[:], l == [])
+    para cada x em l:
+        imprimir("nunca")
+    ordenar(l)
+    inverter(l)
+    imprimir(l)

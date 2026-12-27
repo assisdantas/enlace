@@ -1,0 +1,12 @@
+// recurso: erro no fundo de 400 chamadas
+// esperado: capturado e o programa segue
+func f(n: inteiro) -> inteiro:
+    se n == 0:
+        retornar 1 / n
+    retornar f(n - 1) + 1
+func principal():
+    para cada k em [1, 2, 3]:
+        tentar:
+            imprimir(f(400))
+        capturar falha:
+            imprimir(k, falha)

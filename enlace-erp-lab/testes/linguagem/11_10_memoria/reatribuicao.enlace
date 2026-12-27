@@ -1,0 +1,15 @@
+// recurso: memória: reatribuir variável, campo e item
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+tipo P(a: texto)
+func principal():
+    var i := 0
+    enquanto i < 30000: // VOLTAS
+        var x := "a{i}"
+        x = x + "b"
+        var p := P(x)
+        p.a = "c{i}"
+        var l := [x]
+        l[0] = p.a
+        i = i + 1
+    imprimir("fim")

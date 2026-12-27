@@ -1,0 +1,14 @@
+// recurso: ler_arquivo_texto: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    escrever_arquivo_texto("a.txt", "ção\n😀\r\nfim")
+    var t := ler_arquivo_texto("a.txt")
+    imprimir(tamanho(t), t == "ção\n😀\r\nfim")
+    escrever_arquivo_texto("vazio.txt", "")
+    imprimir(ler_arquivo_texto("vazio.txt") == "")
+    para cada nome em ["não existe.txt", "", "."]:
+        tentar:
+            ler_arquivo_texto(nome)
+            imprimir("leu")
+        capturar falha:
+            imprimir("erro")

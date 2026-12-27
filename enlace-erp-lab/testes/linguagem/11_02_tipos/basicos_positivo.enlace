@@ -1,0 +1,8 @@
+// recurso: tipos básicos
+// esperado: referência, tabela de tipos
+func principal():
+    var a: inteiro = 42
+    var b: decimal = 3.14
+    var c: texto = "São Paulo"
+    var d: booleano = falso
+    imprimir(a, b, c, d)

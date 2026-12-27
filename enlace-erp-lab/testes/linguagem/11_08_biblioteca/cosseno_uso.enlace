@@ -1,0 +1,7 @@
+// recurso: cosseno: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(cosseno(0))
+    imprimir(arredondar(cosseno(3.1415926535898) * 1000.0))
+    imprimir(arredondar(cosseno(1.0471975511966) * 1000.0))
+    imprimir(cosseno(-1) == cosseno(1))

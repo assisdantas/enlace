@@ -1,0 +1,6 @@
+// recurso: volta para uma coluna que não existe
+// esperado: erro com a linha
+func principal():
+    se verdadeiro:
+        imprimir("MARCADOR")
+      imprimir(2)

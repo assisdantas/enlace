@@ -1,0 +1,7 @@
+// recurso: trocar a lista por outra no meio do laço
+// esperado: o laço segue na lista em que começou
+func principal():
+    var l := [1, 2, 3]
+    para cada x em l:
+        l = [x * 10]
+    imprimir(l)

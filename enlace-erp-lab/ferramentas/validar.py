@@ -10,6 +10,7 @@ Pastas começadas por '_' guardam módulos de apoio. O cabeçalho do programa ac
     // sistemas: linux, macos, windows      (só roda nesses)
     // memoria: MB                          (roda com N e 8N; N é a constante marcada com // VOLTAS)
     // limitacao: ID                        (registra o comportamento de hoje; não conta como aprovado)
+    // defeito: ID                          (exige o comportamento certo; enquanto falhar, é defeito confirmado)
     // tempo: segundos                      (padrão 30)
 """
 import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shutil, subprocess, sys, tempfile, time
@@ -72,7 +73,7 @@ def montar(codigo, saida, erros):
 def cabecalho(fonte):
     h = {}
     for linha in fonte.splitlines():
-        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|tempo): (.+)", linha)
+        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo): (.+)", linha)
         if m:
             h[m[1]] = m[2].strip()
         elif not linha.startswith("//"):
@@ -87,6 +88,9 @@ def testar(arq, raiz, binario, repeticoes):
     r.update(recurso=h.get("recurso", ""), origem=h.get("esperado", ""))
 
     def fim(situacao, motivo=""):
+        if "defeito" in h and situacao in ("reprovado", "aprovado"):
+            motivo = h["defeito"] + (": " + motivo if motivo else ": já corrigido, retire a marca")
+            situacao = "defeito confirmado" if situacao == "reprovado" else "defeito corrigido"
         r.update(situacao=situacao, motivo=motivo)
         return r
     gabarito = arq.with_suffix(".txt")
@@ -164,10 +168,11 @@ def relatorio(rs, binario, repeticoes, gasto):
          f"| Sistema | {platform.platform()} {platform.machine()} |", f"| Repetições | {repeticoes} |",
          f"| Execuções | {sum(r['execucoes'] for r in rs)} |", f"| Duração | {gasto:.0f} s |", "",
          "| Situação | Testes |", "|---|---|"] + [f"| {k} | {v} |" for k, v in sorted(cont.items())]
-    o += ["", "| Categoria | Aprovados | Reprovados | Ignorados | Limitações |", "|---|---|---|---|---|"]
+    o += ["", "| Categoria | Aprovados | Reprovados | Defeitos | Ignorados | Limitações |", "|---|---|---|---|---|---|"]
     for c, k in sorted(cat.items()):
-        o.append(f"| {c} | {k['aprovado']} | {k['reprovado']} | {k['ignorado']} | {k['limitação conhecida'] + k['limitação mudou']} |")
-    for titulo, sit in (("Reprovados", "reprovado"), ("Limitações que mudaram", "limitação mudou"),
+        o.append(f"| {c} | {k['aprovado']} | {k['reprovado']} | {k['defeito confirmado']} | {k['ignorado']} | {k['limitação conhecida'] + k['limitação mudou']} |")
+    for titulo, sit in (("Reprovados", "reprovado"), ("Defeitos confirmados", "defeito confirmado"),
+                        ("Defeitos corrigidos", "defeito corrigido"), ("Limitações que mudaram", "limitação mudou"),
                         ("Ignorados", "ignorado"), ("Limitações conhecidas", "limitação conhecida")):
         lista = [r for r in rs if r["situacao"] == sit]
         if lista:
@@ -204,6 +209,8 @@ def autoteste(binario):
         "memoria_estavel": (cresce.replace("adicionar(l, [i])", "l = [i]"), ok, "aprovado"),
         "limitacao": (c + "// limitacao: M0\n" + p + "    imprimir(1)\n", "1" + ok, "limitação conhecida"),
         "limitacao_mudou": (c + "// limitacao: M0\n" + p + "    imprimir(2)\n", "1" + ok, "limitação mudou"),
+        "defeito": (c + "// defeito: P0\n" + p + "    imprimir(2)\n", "1" + ok, "defeito confirmado"),
+        "defeito_corrigido": (c + "// defeito: P0\n" + p + "    imprimir(1)\n", "1" + ok, "defeito corrigido"),
         "outro_sistema": (c + "// sistemas: nenhum\n" + p + "    imprimir(1)\n", "1" + ok, "ignorado"),
         "sem_gabarito": (c + p + "    imprimir(1)\n", None, "reprovado"),
         "sem_cabecalho": (p + "    imprimir(1)\n", "1" + ok, "reprovado"),
@@ -239,10 +246,10 @@ def main():
     rs = rodar(LAB / "testes", binario, a.n, a.so, a.processos)
     cont = relatorio(rs, binario, a.n, time.perf_counter() - inicio)
     for r in rs:
-        if r["situacao"] in ("reprovado", "limitação mudou"):
+        if r["situacao"] in ("reprovado", "limitação mudou", "defeito confirmado", "defeito corrigido"):
             print(f"{r['situacao'].upper()} {r['id']}: {r['motivo']}")
     print(", ".join(f"{k}: {v}" for k, v in sorted(cont.items())), f"({a.n} repetição(ões), {time.perf_counter() - inicio:.0f} s)")
-    sys.exit(1 if not rs or cont["reprovado"] or cont["limitação mudou"] else 0)
+    sys.exit(1 if not rs or cont["reprovado"] or cont["limitação mudou"] or cont["defeito corrigido"] else 0)
 
 
 if __name__ == "__main__":

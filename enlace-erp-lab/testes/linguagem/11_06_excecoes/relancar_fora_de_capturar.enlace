@@ -1,0 +1,8 @@
+// recurso: relancar solto
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    tentar:
+        relancar
+    capturar falha:
+        imprimir(1)

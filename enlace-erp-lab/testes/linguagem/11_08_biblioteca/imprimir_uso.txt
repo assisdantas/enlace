@@ -1,0 +1,8 @@
+
+
+1 a 2.5 verdadeiro Nada [1] <função>
+a  b
+sem separador a mais
+--- erros
+
+--- codigo 0

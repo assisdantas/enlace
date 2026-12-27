@@ -1,0 +1,7 @@
+um 2
+dois 4
+algo verdadeiro
+fim
+--- erros
+
+--- codigo 0

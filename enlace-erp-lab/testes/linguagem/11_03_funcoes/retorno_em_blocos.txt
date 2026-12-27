@@ -1,0 +1,8 @@
+1 2 32 4
+segue
+5
+segue
+99
+--- erros
+
+--- codigo 0

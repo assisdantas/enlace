@@ -1,0 +1,16 @@
+// recurso: memória: ? que propaga erro
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func a(i: inteiro) -> Resultado<texto, texto>:
+    se i % 2 == 0:
+        retornar Erro("e{i}")
+    retornar Ok("o{i}")
+func b(i: inteiro) -> Resultado<inteiro, texto>:
+    var v := a(i)?
+    retornar Ok(tamanho(v))
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        b(i)
+        i = i + 1
+    imprimir("fim")

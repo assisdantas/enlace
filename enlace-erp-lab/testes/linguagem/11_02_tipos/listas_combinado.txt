@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 8: tipo 'P' não tem campo 'b'
+  linha 9: a lista guarda P, mas recebeu inteiro
+--- codigo 1

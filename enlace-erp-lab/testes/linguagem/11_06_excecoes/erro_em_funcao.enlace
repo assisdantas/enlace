@@ -1,0 +1,16 @@
+// recurso: erro quatro chamadas abaixo
+// esperado: capturado no topo
+func a(l: Lista<inteiro>) -> inteiro:
+    retornar l[9]
+func b(l: Lista<inteiro>) -> inteiro:
+    retornar a(l) + 1
+func c(l: Lista<inteiro>) -> inteiro:
+    para cada x em l:
+        se x == 1:
+            retornar b(l)
+    retornar 0
+func principal():
+    tentar:
+        imprimir(c([1, 2]))
+    capturar falha:
+        imprimir(falha)

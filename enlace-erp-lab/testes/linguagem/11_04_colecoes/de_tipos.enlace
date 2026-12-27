@@ -1,0 +1,10 @@
+// recurso: lista de tipos: ler, trocar e remover
+// esperado: itens compartilhados
+tipo P(n: inteiro)
+func principal():
+    var l := [P(1), P(2), P(3)]
+    var p := l[1]
+    p.n = 20
+    var r := remover(l, 0)
+    r.n = 10
+    imprimir(l, r, p == l[0])

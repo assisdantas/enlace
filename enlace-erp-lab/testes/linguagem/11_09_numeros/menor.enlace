@@ -1,0 +1,5 @@
+// recurso: menor inteiro e vizinhos
+// esperado: -2^63
+func principal():
+    var m := -9223372036854775808
+    imprimir(m, m + 1, m - 0, m / 2, m % 10, m - m, m + 9223372036854775807)

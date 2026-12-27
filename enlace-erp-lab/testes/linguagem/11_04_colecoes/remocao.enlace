@@ -1,0 +1,9 @@
+// recurso: remover do começo, do meio e do fim
+// esperado: devolve o item retirado
+func principal():
+    var l := [1, 2, 3, 4, 5]
+    imprimir(remover(l, 0), remover(l, 1), remover(l, 2), l)
+    tentar:
+        remover(l, 2)
+    capturar falha:
+        imprimir("erro", l)

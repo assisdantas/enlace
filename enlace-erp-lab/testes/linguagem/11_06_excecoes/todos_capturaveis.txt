@@ -1,0 +1,14 @@
+linha 20: índice fora dos limites
+linha 21: campo 'campo' não encontrado
+linha 22: campo 'metodo' não encontrado
+linha 11: 'combinar' não exaustivo
+linha 15: 'para cada' requer uma lista
+linha 25: o resultado passa do limite de inteiro64
+linha 26: divisão por zero
+linha 27: '-' só se aplica a números
+valor não é chamável
+tamanho() espera uma lista ou um texto
+não foi possível abrir 'não existe' pra leitura
+--- erros
+
+--- codigo 0

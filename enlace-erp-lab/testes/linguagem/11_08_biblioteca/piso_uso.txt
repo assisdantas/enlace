@@ -1,0 +1,9 @@
+1
+-2
+3
+-1
+9007199254740992
+piso(): o resultado passa do limite de inteiro64
+--- erros
+
+--- codigo 0

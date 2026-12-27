@@ -1,0 +1,7 @@
+// recurso: para cada sobre texto conhecido
+// esperado: hoje só falha ao executar
+// limitacao: P4
+func principal():
+    imprimir("executou")
+    para cada c em "abc":
+        imprimir(c)

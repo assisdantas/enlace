@@ -1,0 +1,24 @@
+// recurso: retornar de se, enquanto, para cada, combinar e tentar
+// esperado: um valor por bloco
+func f(q: inteiro) -> inteiro:
+    se q == 1:
+        se verdadeiro:
+            retornar 1
+    enquanto q == 2:
+        retornar 2
+    para cada i em [1, 2, 3]:
+        se q == 3 e i == 2:
+            retornar 30 + i
+    combinar q:
+        caso 4: retornar 4
+        caso _: imprimir("segue")
+    tentar:
+        se q == 5:
+            retornar 5
+    capturar falha:
+        retornar -1
+    retornar 99
+func principal():
+    imprimir(f(1), f(2), f(3), f(4))
+    imprimir(f(5))
+    imprimir(f(6))

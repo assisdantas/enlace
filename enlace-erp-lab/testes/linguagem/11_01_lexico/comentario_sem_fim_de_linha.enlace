@@ -1,0 +1,5 @@
+// recurso: arquivo que termina em comentário, sem bloco depois
+// esperado: executa
+func principal():
+    imprimir(1)
+    // último

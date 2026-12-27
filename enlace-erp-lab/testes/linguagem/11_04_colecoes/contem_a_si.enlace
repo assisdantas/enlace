@@ -1,0 +1,7 @@
+// recurso: lista dentro dela mesma
+// esperado: imprime sem travar
+func principal():
+    var l := []
+    adicionar(l, 1)
+    adicionar(l, l)
+    imprimir(tamanho(l), tamanho(l[1]), l[1][1][0])

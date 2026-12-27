@@ -1,0 +1,7 @@
+// recurso: log: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(log(1))
+    imprimir(arredondar(log(2.718281828459045) * 1000.0))
+    imprimir(arredondar(log(10) * 1000.0))
+    imprimir(log(0.5) < 0.0)

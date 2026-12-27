@@ -1,0 +1,12 @@
+// recurso: 20 mil erros seguidos
+// esperado: contagem
+func principal():
+    var i := 0
+    var n := 0
+    enquanto i < 20000:
+        tentar:
+            imprimir([1][2])
+        capturar falha:
+            n = n + 1
+        i = i + 1
+    imprimir(n)

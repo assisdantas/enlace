@@ -1,0 +1,4 @@
+// recurso: duas barras dentro de texto
+// esperado: não é comentário
+func principal():
+    imprimir("http://exemplo.com") // isto é

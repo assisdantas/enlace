@@ -1,0 +1,13 @@
+// recurso: memória: a mesma lista em muitos lugares
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+tipo P(a: Lista<inteiro>, b: Lista<inteiro>)
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        var l := [i]
+        var p := P(l, l)
+        var q := [p, p, P(p.a, l)]
+        q[0].a = q[2].b
+        i = i + 1
+    imprimir("fim")

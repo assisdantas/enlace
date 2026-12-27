@@ -1,0 +1,12 @@
+// recurso: abs: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(abs(-5))
+    imprimir(abs(5))
+    imprimir(abs(0))
+    imprimir(abs(-2.5))
+    imprimir(abs(-9223372036854775807))
+    tentar:
+        imprimir(abs(-9223372036854775808))
+    capturar falha:
+        imprimir(falha)

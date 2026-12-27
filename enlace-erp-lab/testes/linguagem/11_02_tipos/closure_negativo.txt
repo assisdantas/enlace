@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: variável não definida: 'sumiu'
+  linha 6: 'retornar' devolve inteiro, mas a função declara -> texto
+--- codigo 1

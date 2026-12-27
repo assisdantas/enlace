@@ -1,0 +1,6 @@
+// recurso: valor padrão
+// esperado: contas à mão
+func f(a: inteiro, b: inteiro = 10, c: texto = "z") -> texto:
+    retornar "{a + b}{c}"
+func principal():
+    imprimir(f(1), f(1, 2), f(1, 2, "y"), f(1, c: "x"))

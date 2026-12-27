@@ -1,0 +1,12 @@
+// recurso: trocar o parâmetro não troca a variável de fora
+// esperado: listas são compartilhadas, variáveis não
+func f(l: Lista<inteiro>, n: inteiro):
+    adicionar(l, 2)
+    l = [9]
+    adicionar(l, 9)
+    n = 50
+func principal():
+    var l := [1]
+    var n := 5
+    f(l, n)
+    imprimir(l, n)

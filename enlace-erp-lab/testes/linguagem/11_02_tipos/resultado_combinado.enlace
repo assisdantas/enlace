@@ -1,0 +1,14 @@
+// recurso: erro que é um tipo próprio com lista
+// esperado: conteúdo preservado
+tipo Falha(codigo: inteiro, detalhes: Lista<texto>)
+func f(x: inteiro) -> Resultado<inteiro, Falha>:
+    se x < 0:
+        retornar Erro(Falha(400, ["negativo", "{x}"]))
+    retornar Ok(x)
+func g(x: inteiro) -> Resultado<inteiro, Falha>:
+    retornar Ok(f(x)? + f(x + 1)?)
+func principal():
+    para cada x em [3, -1, -5]:
+        combinar g(x):
+            caso Ok(v): imprimir(v)
+            caso Erro(m): imprimir(m.codigo, m.detalhes[1])

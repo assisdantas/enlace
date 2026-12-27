@@ -1,0 +1,7 @@
+// recurso: caso com condição não cobre a forma
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    combinar Algo(1):
+        caso Algo(x) se x > 0: imprimir(x)
+        caso Nada: imprimir(0)

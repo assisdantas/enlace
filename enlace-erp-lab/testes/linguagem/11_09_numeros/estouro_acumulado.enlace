@@ -1,0 +1,11 @@
+// recurso: fatorial até passar do limite
+// esperado: 20! é o último que cabe
+func principal():
+    var f := 1
+    var n := 1
+    tentar:
+        enquanto verdadeiro:
+            f = f * n
+            n = n + 1
+    capturar falha:
+        imprimir(n, f)

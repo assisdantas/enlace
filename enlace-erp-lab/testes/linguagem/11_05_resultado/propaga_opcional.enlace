@@ -1,0 +1,10 @@
+// recurso: ? em Opcional
+// esperado: Nada interrompe
+func primeiro(l: Lista<inteiro>) -> Opcional<inteiro>:
+    para cada x em l:
+        retornar Algo(x)
+    retornar Nada
+func soma(a: Lista<inteiro>, b: Lista<inteiro>) -> Opcional<inteiro>:
+    retornar Algo(primeiro(a)? + primeiro(b)?)
+func principal():
+    imprimir(soma([1], [2]), soma([], [2]), soma([1], []))

@@ -1,0 +1,4 @@
+verdadeiro
+--- erros
+
+--- codigo 0

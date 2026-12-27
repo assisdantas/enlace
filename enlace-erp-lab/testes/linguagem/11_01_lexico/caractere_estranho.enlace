@@ -1,0 +1,5 @@
+// recurso: caractere que a linguagem não usa
+// esperado: erro com o caractere e a linha
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1 @ 2)
