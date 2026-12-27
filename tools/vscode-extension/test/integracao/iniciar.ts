@@ -27,7 +27,9 @@ async function principal(): Promise<void> {
       version: process.env.VERSAO_VSCODE || undefined,
       extensionDevelopmentPath: extensao,
       extensionTestsPath: path.join(__dirname, 'testes.js'),
-      launchArgs: [projeto, '--disable-extensions', '--user-data-dir', path.join(temp, 'perfil'), '--extensions-dir', path.join(temp, 'extensoes')],
+      // Sem isto, no macOS, o VS Code procura as Chaves (Keychain) na pasta pessoal temporária, não acha e para
+      // num diálogo do sistema, antes do primeiro teste.
+      launchArgs: [projeto, '--use-inmemory-secretstorage', '--disable-extensions', '--user-data-dir', path.join(temp, 'perfil'), '--extensions-dir', path.join(temp, 'extensoes')],
     });
   } finally {
     try { rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { console.warn(`não foi possível apagar ${temp}`); }

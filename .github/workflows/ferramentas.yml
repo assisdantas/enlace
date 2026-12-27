@@ -60,9 +60,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Cores e interpretador
         run: npm run testar
-      # no macOS o VS Code abre, mas os testes não começam; em investigação (E9 em projeto/TRABALHO.md)
       - name: Dentro do VS Code
-        if: matrix.nome != 'macos'
         timeout-minutes: 4
         env:
           VERSAO_VSCODE: ${{ matrix.vscode }}
