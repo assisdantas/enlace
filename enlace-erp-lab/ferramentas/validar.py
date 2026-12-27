@@ -127,7 +127,10 @@ def testar(arq, raiz, binario, repeticoes):
             if not marca:
                 return fim("reprovado", "teste de memória sem // VOLTAS")
             maior = pasta / "maior.enlace"
-            maior.write_text(fonte[:marca.start()] + str(8 * int(marca[1])) + fonte[marca.end(1):], encoding="utf-8")
+            copia = fonte[:marca.start()] + str(8 * int(marca[1])) + fonte[marca.end(1):]
+            # a cópia fica em outra pasta, e 'importar' parte da pasta do arquivo
+            copia = re.sub(r'^importar "([^"]+)"', lambda m: f'importar "{(arq.parent / m[1]).resolve().as_posix()}"', copia, flags=re.M)
+            maior.write_text(copia, encoding="utf-8")
             codigo, _, e, _, pico8 = executar([binario, str(maior)], pasta, limite * 8)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
@@ -207,6 +210,7 @@ def autoteste(binario):
         "marcador_executado": (c + p + '    imprimir("MARCADOR")\n', "MARCADOR\n--- erros\n1 erro(s) de tipo\n--- codigo 0", "reprovado"),
         "memoria_cresce": (cresce, ok, "reprovado"),
         "memoria_estavel": (cresce.replace("adicionar(l, [i])", "l = [i]"), ok, "aprovado"),
+        "memoria_com_modulo": (cresce.replace(p, 'importar "_mod/m.enlace" como m\n' + p).replace("adicionar(l, [i])", "l = m.par(i)"), ok, "aprovado"),
         "limitacao": (c + "// limitacao: M0\n" + p + "    imprimir(1)\n", "1" + ok, "limitação conhecida"),
         "limitacao_mudou": (c + "// limitacao: M0\n" + p + "    imprimir(2)\n", "1" + ok, "limitação mudou"),
         "defeito": (c + "// defeito: P0\n" + p + "    imprimir(2)\n", "1" + ok, "defeito confirmado"),
@@ -217,6 +221,8 @@ def autoteste(binario):
     }
     with tempfile.TemporaryDirectory() as d:
         raiz = pathlib.Path(d).resolve()
+        (raiz / "_mod").mkdir()
+        (raiz / "_mod/m.enlace").write_text("func par(i: inteiro) -> Lista<inteiro>:\n    retornar [i, i]\n", encoding="utf-8")
         for nome, (fonte, quer, _) in casos.items():
             (raiz / f"{nome}.enlace").write_text(fonte, encoding="utf-8")
             if quer is not None:
