@@ -38,6 +38,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
 | D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor, para a v0.8 |
+| D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, em estudo, sem versão |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -230,17 +231,54 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
   `inteiro64`. Vale para funções, métodos, funções anônimas e campos de `tipo`. O tipo continua obrigatório. Parâmetro
   com valor padrão ou `...` é declarado sozinho.
 - **Descartado:** Separar os grupos com `;`, que criaria dois separadores para a mesma coisa; agrupar em `var`
-  nesta mesma entrega, que segue em aberto.
+  nesta mesma entrega, assunto da D27.
 - **Consequência:** Nenhum programa existente muda, pois hoje essa escrita é recusada. Fica para a v0.8 por causa da
   D19. Parâmetros sem tipo, se um dia existirem, não poderão se misturar com grupos.
+
+## D27 — Variáveis agrupadas com um valor inicial comum
+
+- **Quem decidiu:** Mantenedor, em proposta com as ressalvas abaixo. Em estudo, sem versão definida.
+- **O que é:** Uma declaração com várias variáveis e um só valor inicial, que vale para todas, com qualquer tipo:
+
+```text
+var a, b: inteiro64 = 0
+var nome, apelido: texto = "sem nome"
+```
+
+- **Motivo:** Quem escreve um valor para o grupo diz que ele vale para todas. Não há ambiguidade.
+
+**Regras**
+
+1. O valor inicial é avaliado uma única vez.
+2. Cada variável recebe a própria inicialização, conforme as regras de cópia do tipo.
+3. Tipos que podem ser alterados, como listas, mapas e objetos, têm estado independente em cada variável.
+4. A declaração é atômica: uma falha não deixa o grupo declarado pela metade.
+5. Valores iniciais diferentes são declarados separadamente.
+
+**Ressalva principal:** repetir o valor inicial nunca pode virar compartilhar a referência. Isso afeta a memória, as
+coleções, os objetos e a concorrência.
+
+**Receber vários resultados é outro recurso.** `var a, b: T = valor` repete um valor comum. `var a, b := funcao()`, se
+vier a existir, entrega um resultado a cada variável, com regras próprias de quantidade, ordem e compatibilidade.
+
+**A resolver antes de implementar**
+
+- Definir formalmente a cópia de tipos simples e compostos.
+- Definir o que acontece com tipos que têm recursos ou estado interno. Hoje, o caso é o da função que guarda variáveis.
+- Avaliar referências, ponteiros e tipos compartilhados. A linguagem não tem ponteiros nem mapas hoje.
+- Garantir a compatibilidade com `:=`.
+
+**Observações da coordenação técnica, medidas no interpretador 0.7.0**
+
+- **As regras 2 e 3 hoje se contradizem.** Listas e `tipo`s são compartilhados ao atribuir: em `var b := a`, mudar uma
+  muda a outra. E `lista[:]` só copia o primeiro nível: em `[[1]]`, a lista de dentro continua dividida. A regra 3
+  exige uma cópia completa, que ainda não existe. Proposta: criá-la também como função da linguagem.
+- **`=` e `:=` hoje são equivalentes**, com ou sem tipo. Em grupos, a diferença entre os dois recursos dependeria só
+  desse sinal. Proposta: em grupos, `=` com tipo repete o valor, `:=` sem tipo recebe vários resultados, e as outras
+  combinações são recusadas.
 
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.
-- **Variáveis agrupadas:** ideia do mantenedor, para usar no futuro se for conveniente. `var a, b: inteiro64 = 0` daria
-  o mesmo valor às duas, com qualquer tipo e qualquer valor. Não há ambiguidade: quem escreve um valor para o grupo diz
-  que ele vale para todas. Para valores diferentes, cada variável é declarada separada. Falta decidir se, em
-  `var a, b: Lista<inteiro> = []`, cada uma recebe a própria lista (proposta da coordenação técnica) ou as duas dividem
-  a mesma, e pesar com a possibilidade de receber dois resultados de uma função (`var a, b := f()`).
 - **Argumentos para o programa:** hoje um programa não recebe nada da linha de comando.
 - **Comentários de documentação:** que forma teriam, para aparecer nos editores.
