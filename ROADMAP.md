@@ -65,6 +65,9 @@ malformados não produzir nenhuma queda.
 - [ ] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
 - [ ] Interfaces: declarar um contrato e conferir quem o cumpre
 - [ ] Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados
+- [ ] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s
+- [ ] Variáveis agrupadas: `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a
+  lista de uma não muda a da outra
 
 Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam
 menos dependência entre os tipos.
@@ -121,8 +124,6 @@ Têm versões próprias e não atrasam as da linguagem.
 ## Em estudo e fora dos planos
 
 - **Vários núcleos ao mesmo tempo:** a forma depende de medições, depois da v0.8.
-- **Variáveis agrupadas:** `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Aprovado, sem versão definida. Cada
-  variável tem o próprio valor: mudar a lista de uma não muda a da outra.
 - **Mais de um resultado por função:** `var a, b := funcao()`, um resultado para cada variável.
 - **Máquina virtual:** só se a velocidade for um limite medido em programas reais.
 - **Compilar para um programa nativo:** fora dos planos. O mesmo arquivo `.enlace` deve rodar em qualquer
