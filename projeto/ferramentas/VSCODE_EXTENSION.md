@@ -1,6 +1,6 @@
 # Extensão para o VS Code
 
-**Situação:** Fase 1A revisada e integrada. Não publicada. Código em
+**Situação:** Fase 1A publicada com a v0.7, fora da loja do VS Code. Código em
 [`tools/vscode-extension`](../../tools/vscode-extension); como montar, em [BUILD.md](BUILD.md).
 
 ## Identificação

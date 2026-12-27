@@ -111,7 +111,7 @@ consolidadas.
 
 Têm versões próprias e não atrasam as da linguagem.
 
-- [x] Extensão do VS Code com cores e execução, testada em Windows, Linux e macOS (ainda não publicada)
+- [x] Extensão do VS Code com cores e execução, testada em Windows, Linux e macOS (versão prévia)
 - [ ] Extensão do VS Code com erros, sugestões e navegação (depende da v0.8)
 - [ ] Enlace Studio, um ambiente de desenvolvimento próprio
 - [ ] Depurador, no VS Code e no Studio (depois da v0.8)

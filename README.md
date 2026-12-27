@@ -185,6 +185,17 @@ paga. Só prossiga se você baixou o pacote da página acima.
 
 Se preferir não liberar o aviso, compile você mesmo.
 
+### Usar no VS Code
+
+A extensão colore o código, cuida da indentação e executa o programa aberto. É uma versão prévia, que ainda não está na
+loja do VS Code.
+
+1. Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o arquivo que começa com `enlace-vscode`.
+2. No VS Code, abra Extensões, clique nos três pontos e escolha **Instalar do VSIX...**
+3. Pressione `Ctrl+Shift+P` (no macOS, `Cmd+Shift+P`), escolha **Enlace: Selecionar Interpretador** e indique o
+   `enlace` que você extraiu.
+4. Abra a pasta do seu programa e clique em **Executar Arquivo**, no canto superior direito.
+
 ### Compilar
 
 Você precisa apenas de um compilador C.
@@ -279,7 +290,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
   [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md),
   [tarefas](projeto/TRABALHO.md) e [auditoria](projeto/AUDITORIA.md).
 - [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
-- [`tools/vscode-extension`](tools/vscode-extension) — extensão do VS Code, em prévia e ainda não publicada.
+- [`tools/vscode-extension`](tools/vscode-extension) — extensão do VS Code, em versão prévia ([como instalar](#usar-no-vs-code)).
 - `testes/` — suíte automatizada e casos de teste.
 - `examples/*.enlace`:
   - `01_ola.enlace` — interpolação de texto básica.
