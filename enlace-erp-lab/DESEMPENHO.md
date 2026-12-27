@@ -30,7 +30,7 @@ Cada programa roda uma vez sem contar e depois três vezes. A tabela traz a medi
 
 `D01`, `D17` e `D18` trazem a mediana de nove medidas. Na passagem de três, saíram com cerca do dobro do tempo (14, 1.194 e
 632 ms); repetidos em seguida, voltaram aos valores da tabela. A máquina oscila, então diferenças
-abaixo de duas vezes precisam ser medidas de novo antes de qualquer conclusão.
+de até pouco mais de duas vezes precisam ser medidas de novo antes de qualquer conclusão.
 
 ## Fases do ERP
 
@@ -53,7 +53,9 @@ No Windows, `agora_ms()` avança em saltos de até 16 ms. Fases menores que isso
 
 ## O que os números mostram
 
-- **Cadastrar e ler crescem na mesma proporção dos dados.** De 10 mil para 100 mil clientes, o tempo sobe cerca de 13 vezes.
+- **Cadastrar e ler crescem um pouco mais que os dados.** De 10 mil para 100 mil clientes, o tempo sobe de 12 a 13 vezes.
+- **A busca por código piora com o volume:** de cerca de 4 µs por cliente, com 10 mil, para 26 µs, com 100 mil. A causa não
+  foi investigada.
 - **Ler é o mais lento no uso com pedidos:** cerca de 6 s para 5.000 pedidos. A linguagem não tem função que
   converta texto em número, e a conversão escrita em Enlace, dígito a dígito, pesa em cada campo numérico.
 - **Tarefas pendentes custam memória:** cerca de 37 KB cada. 5.000 ao mesmo tempo ocupam 187 MB. Criadas e concluídas em
