@@ -15,7 +15,21 @@ conferir() {
 versao="$(sed -n 's/^#define ENLACE_VERSAO "\(.*\)"$/\1/p' enlace.c)"
 conferir versao 0 "Enlace $versao" "$bin" --versao
 conferir sem_argumento 1 "uso:" "$bin"
+conferir versao_com_acento 0 "Enlace $versao" "$bin" --versão
 conferir arquivo_inexistente 1 "não foi possível abrir" "$bin" nao_existe.enlace
+
+# nomes de arquivo com acento e fora do alfabeto latino: programa, módulo, gravação e leitura
+abs="$PWD/${bin#./}"; [ -x "$abs" ] || abs="$bin"
+printf 'func nome() -> texto:\n    retornar "módulo"\n' >"$temp/módulo.enlace"
+cat >"$temp/ação_привет.enlace" <<'FIM'
+importar "módulo.enlace" como m
+func principal():
+    escrever_arquivo_texto("relatório.txt", "conteúdo do {m.nome()}")
+    imprimir(ler_arquivo_texto("relatório.txt"))
+FIM
+na_temp() { (cd "$temp" && "$@"); }
+conferir nomes_com_acento 0 "conteúdo do módulo" na_temp "$abs" "ação_привет.enlace"
+conferir nome_gravado 0 "conteúdo do módulo" cat "$temp/relatório.txt"
 
 if [ "$(uname)" = Linux ]; then
     printf 'func principal():\n    escrever_arquivo_texto("/dev/full", "abc")\n' >"$temp/cheio.enlace"

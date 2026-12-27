@@ -33,6 +33,7 @@
 #include <stdint.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <shellapi.h> /* CommandLineToArgvW */
 #include <malloc.h>   /* alloca */
 #else
 #include <alloca.h>
@@ -2267,9 +2268,25 @@ static char *ler_tudo(FILE *f, size_t *n) {
     *n = len;
     return buf;
 }
+/* fopen com caminho em UTF-8. No Windows o fopen lê o caminho na página de código do sistema:
+   'relatório.txt' viraria 'relatÃ³rio.txt'. */
+static FILE *abrir_arquivo(const char *caminho, const char *modo) {
+#ifdef _WIN32
+    wchar_t wmodo[8];
+    int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, caminho, -1, NULL, 0);
+    if (n <= 0 || !MultiByteToWideChar(CP_UTF8, 0, modo, -1, wmodo, 8)) return NULL;
+    wchar_t *wcaminho = xmalloc((size_t)n * sizeof(wchar_t));
+    MultiByteToWideChar(CP_UTF8, 0, caminho, -1, wcaminho, n);
+    FILE *f = _wfopen(wcaminho, wmodo);
+    free(wcaminho);
+    return f;
+#else
+    return fopen(caminho, modo);
+#endif
+}
 static Value builtin_ler_arquivo_texto(Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("ler_arquivo_texto() espera 1 argumento texto");
-    FILE *f = fopen(args[0].str, "rb");
+    FILE *f = abrir_arquivo(args[0].str, "rb");
     if (!f) lancar_erro("não foi possível abrir '%s' pra leitura", args[0].str);
     size_t n = 0;
     char *buf = ler_tudo(f, &n);
@@ -2282,7 +2299,7 @@ static Value builtin_ler_arquivo_texto(Value *args, int nargs) {
 }
 static Value builtin_escrever_arquivo_texto(Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) erro_fatal("escrever_arquivo_texto() espera (caminho, conteudo)");
-    FILE *f = fopen(args[0].str, "wb");
+    FILE *f = abrir_arquivo(args[0].str, "wb");
     if (!f) lancar_erro("não foi possível abrir '%s' pra escrita", args[0].str);
     size_t n = strlen(args[1].str);
     int gravou = fwrite(args[1].str, 1, n, f) == n;
@@ -2550,7 +2567,7 @@ static void executar(Node *n, Env *env) {
 }
 
 static char *ler_arquivo(const char *caminho) {
-    FILE *f = fopen(caminho, "rb");
+    FILE *f = abrir_arquivo(caminho, "rb");
     if (!f) erro_fatal("não foi possível abrir '%s'", caminho);
     size_t n = 0;
     char *buf = ler_tudo(f, &n);
@@ -3447,12 +3464,29 @@ static void escalonador_rodar(Tarefa *principal) {
     }
 }
 
+#ifdef _WIN32
+/* troca os argumentos, que chegam na página de código do sistema, pelos originais em UTF-8 */
+static void argumentos_utf8(int argc, char **argv) {
+    int n = 0;
+    wchar_t **w = CommandLineToArgvW(GetCommandLineW(), &n);
+    if (!w) return;
+    for (int i = 0; n == argc && i < n; i++) {   /* n difere se a libc expandiu um '*' */
+        int tam = WideCharToMultiByte(CP_UTF8, 0, w[i], -1, NULL, 0, NULL, NULL);
+        if (tam <= 0) continue;
+        argv[i] = xmalloc((size_t)tam);
+        WideCharToMultiByte(CP_UTF8, 0, w[i], -1, argv[i], tam, NULL, NULL);
+    }
+    LocalFree(w);
+}
+#endif
+
 int main(int argc, char **argv) {
 #ifdef _WIN32
     /* sem isso, o console do Windows mostra acentos como lixo (Ã©, Ã¡ etc.)
        porque o cmd/PowerShell por padrão usa CP850/1252, não UTF-8 */
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+    argumentos_utf8(argc, argv);
 #endif
     base_pilha_analise = AQUI_NA_PILHA;
     if (argc != 2) { fprintf(stderr, "uso: %s <arquivo.enlace>\n     %s --versao\n", argv[0], argv[0]); return 1; }
