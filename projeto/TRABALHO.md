@@ -64,13 +64,13 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 |---|---|---|---|---|
 | E1 | Lançar a v0.7 | Núcleo | Bloqueada até janeiro e pela aprovação do mantenedor | Release revisada e publicada |
 | E2 | Plano das ferramentas | Ferramentas | Concluída | Documentos em [`projeto/ferramentas/`](ferramentas) |
-| E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Concluída para Windows e Linux; macOS em E9 | 71 testes fora do editor e 13 dentro dele; pacote montado a partir de cópia limpa |
+| E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Concluída | 71 testes fora do editor e 13 dentro dele; pacote montado a partir de cópia limpa |
 | E4 | `enlace --verificar`, com erros estruturados | Núcleo | Na fila, primeiro item da v0.8 | Verifica sem executar; saída em texto não muda |
 | E5 | Diagnósticos no editor | Ferramentas | Bloqueada por E4 | Mesmos erros do interpretador em toda a suíte |
 | E6 | Contexto sem variáveis globais e divisão do `enlace.c` | Núcleo | Na fila, v0.8 | Duas instâncias no mesmo processo; comportamento igual |
 | E7 | Posições exatas, vários erros de sintaxe e análise para editores | Núcleo | Na fila, depois de E6 | Sugestões de código funcionam em programa incompleto |
 | E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
-| E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Em andamento | Os 13 testes passam no macOS, ou a causa está documentada |
+| E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Concluída | Os 13 testes passam no macOS; causa em [`BUILD.md`](ferramentas/BUILD.md) |
 | E10 | Referência da linguagem no site, com exemplos executados | Núcleo | Concluída | Página publicada e conferida a cada envio |
 
 ## Riscos acompanhados
