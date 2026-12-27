@@ -245,6 +245,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROAD
   [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md),
   [tarefas](projeto/TRABALHO.md) e [auditoria](projeto/AUDITORIA.md).
 - [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
+- [`tools/vscode-extension`](tools/vscode-extension) — extensão do VS Code, em prévia e ainda não publicada.
 - `testes/` — suíte automatizada e casos de teste.
 - `examples/*.enlace`:
   - `01_ola.enlace` — interpolação de texto básica.

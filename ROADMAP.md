@@ -94,7 +94,7 @@ sem que uma falha na regra derrube o sistema.
 
 Têm versões próprias e não seguram as da linguagem.
 
-- [ ] Extensão do VS Code: cores e execução (em andamento)
+- [x] Extensão do VS Code: cores e execução (prévia, ainda não publicada; falta testar no macOS)
 - [ ] Extensão do VS Code: erros, sugestões e navegação (depende da v0.8)
 - [ ] Enlace Studio, um ambiente de desenvolvimento próprio
 - [ ] Depurador, no VS Code e no Studio (depois da v0.8)

@@ -31,6 +31,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D17 | Enlace Studio em Tauri com Monaco | Hipótese |
 | D18 | Documentos internos em `projeto/` | Em vigor |
 | D19 | v0.7 fechada para recursos novos | Em vigor |
+| D20 | Empacotador próprio para a extensão | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -164,6 +165,13 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Motivo:** A primeira versão pública precisa ser estável.
 - **Descartado:** Incluir o modo de verificar já na v0.7.
 - **Consequência:** Até o lançamento, entram só correções com teste. O resto espera a v0.8.
+
+## D20 — Empacotador próprio para a extensão
+
+- **Quem decidiu:** Coordenação técnica, por proposta da frente de ferramentas.
+- **Motivo:** O empacotador oficial traz mais de cem pacotes, um deles obsoleto, e vulnerabilidades conhecidas.
+- **Descartado:** Usar o `vsce` já agora.
+- **Consequência:** A extensão sai de um script curto, sem dependências no pacote. Rever se a publicação em loja for autorizada.
 
 ## Em aberto
 

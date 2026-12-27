@@ -1,6 +1,6 @@
 # Extensão para o VS Code
 
-**Situação:** Fase 1A feita, à espera de revisão. Não publicada. Código em
+**Situação:** Fase 1A revisada e integrada. Não publicada. Código em
 [`tools/vscode-extension`](../../tools/vscode-extension); como montar, em [BUILD.md](BUILD.md).
 
 ## Identificação
@@ -76,6 +76,8 @@ Em 27 de dezembro de 2026, no Windows 11, com o VS Code 1.151.1 e o interpretado
 - Pacote instalado num perfil vazio, com a tela conferida: ícone, cores, saída ao vivo, erro com código,
   interrupção e pasta não confiável.
 
-**Ainda não verificado:** Linux, macOS e o VS Code 1.100 (previstos no fluxo de integração, que só roda
-depois do envio ao GitHub); tema claro e de alto contraste; a janela de escolher o arquivo do
+Na integração contínua, os mesmos testes passaram no Linux, no Windows e no Linux com o VS Code 1.100.
+
+**Ainda não verificado:** a extensão dentro do VS Code no macOS. O editor abre, mas os testes não
+começam, e a causa não é conhecida; lá passaram só os testes fora do editor. Também faltam: tema claro e de alto contraste; a janela de escolher o arquivo do
 interpretador; Remote SSH, WSL e contêineres.

@@ -1,6 +1,6 @@
 # Roadmap do Enlace Developer Tools
 
-**Situação:** aprovado. Fase 1A (itens 1.1 a 1.4 e 1.8) feita e à espera de revisão; o que falta
+**Situação:** aprovado. Fase 1A (itens 1.1 a 1.4 e 1.8) revisada e integrada; o que falta
 verificar está em [VSCODE_EXTENSION.md](VSCODE_EXTENSION.md#o-que-foi-verificado). As fases são uma
 ordem, sem datas. Uma fase termina quando cumpre seus critérios. Decisões em [ARCHITECTURE.md](ARCHITECTURE.md); os códigos N são as
 [propostas ao núcleo](ARCHITECTURE.md#7-propostas-ao-núcleo).
