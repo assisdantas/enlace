@@ -1,0 +1,5 @@
+paga
+Erro(FIN-010: a conta 1 já está paga)
+--- erros
+
+--- codigo 0

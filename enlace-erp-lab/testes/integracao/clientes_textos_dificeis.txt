@@ -1,0 +1,8 @@
+verdadeiro 4
+verdadeiro 8
+verdadeiro 15
+verdadeiro 18
+verdadeiro 16384
+--- erros
+
+--- codigo 0

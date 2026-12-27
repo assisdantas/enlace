@@ -1,0 +1,47 @@
+// Um mês de operação sem falhas: cadastros, estoque, pedidos, recebimentos, relatórios, gravação e leitura.
+
+importar "../app/sistema.enlace" como sis
+
+// Deixa de executar o resto se algum passo falhar.
+func operar(s: sis.Sistema) -> Resultado<inteiro, texto>:
+    s.clientes.cadastrar(1, "José da Conceição", "123.456.789-01", "Natal", "RN", "jose@exemplo.com.br", "(84) 99999-0001")?
+    s.clientes.cadastrar(2, "Panificação Açaí & Cia", "12.ABC.345/01DE-35", "São Paulo", "SP")?
+    s.clientes.cadastrar(3, "Márcia Ângela | Ateliê", "98765432100", "Florianópolis", "SC", "marcia@exemplo.com")?
+    s.produtos.cadastrar(10, "Café torrado", "kg", 12590, 5)?
+    s.produtos.cadastrar(20, "Pão de queijo", "un", 1005, 60)?
+    s.produtos.cadastrar(30, "Açúcar 1 kg", "pc", 499, 10)?
+    s.produtos.entrada(20270102, 10, 20, "compra 1")?
+    s.produtos.entrada(20270102, 20, 100, "compra 1")?
+    s.produtos.entrada(20270102, 30, 15, "compra 2")?
+    s.criar_pedido(1, 20270105, [[10, 3], [20, 2]], 780)?
+    s.criar_pedido(2, 20270110, [[20, 40], [30, 10], [10, 1]])?
+    s.criar_pedido(3, 20270115, [[10, 2]])?
+    s.criar_pedido(1, 20270120, [[30, 1]])?
+    s.finalizar(1, 20270105)?
+    s.finalizar(2, 20270111)?
+    s.finalizar(3, 20270115)?
+    s.cancelar(3, 20270116)?
+    s.produtos.alterar_preco(10, 13000)?
+    s.receber(1, 20270120, 19000, "PIX 001")?
+    s.receber(1, 20270201, 20000, "PIX 002")?
+    s.receber_pedido(2, 20270125, 10000, "BOLETO 77")?
+    retornar Ok(tamanho(s.pedidos.lista))
+
+func relatorios(s: sis.Sistema, hoje: inteiro):
+    para cada r em [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(20270101, 20270131), s.relatorio_contas(), s.relatorio_vencidas(hoje), s.relatorio_recebido(), s.relatorio_pendente(hoje)]:
+        sis.imprimir_relatorio(r)
+        imprimir()
+
+func principal():
+    var s := sis.novo()
+    combinar operar(s):
+        caso Erro(m): imprimir("falhou:", m)
+        caso Ok(n): imprimir("Pedidos lançados:", n)
+    imprimir()
+    relatorios(s, 20270228)
+    combinar s.gravar("."):
+        caso Erro(m): imprimir(m)
+        caso Ok(n): imprimir("Registros gravados:", n)
+    combinar sis.carregar("."):
+        caso Erro(m): imprimir(m)
+        caso Ok(lido): imprimir("Sistema lido igual ao gravado:", lido == s)

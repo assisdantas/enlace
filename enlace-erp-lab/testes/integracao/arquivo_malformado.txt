@@ -1,0 +1,15 @@
+ARQ-010: './clientes.txt', linha 2: CLI-003: documento inválido: 'x2345678901'
+ARQ-010: './clientes.txt', linha 3: CLI-008: já existe cliente com o código 1
+ARQ-010: './produtos.txt', linha 2: EST-007: o produto 1 registra saldo 8, mas os movimentos somam 7
+ARQ-010: './movimentos.txt', linha 2: PRO-007: produto 8 não encontrado
+ARQ-010: './pedidos.txt', linha 2: PED-014: situação desconhecida: 'enviado'
+ARQ-010: './pedidos.txt', linha 3: CLI-009: cliente 5 não encontrado
+ARQ-010: './pedidos.txt', linha 2: PRO-007: produto 8 não encontrado
+ARQ-010: './pedidos.txt', linha 2: PED-013: preço não numérico: '1259x'
+ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original 39000, recebido 10000, saldo 29000, situação paga; os pagamentos somam 10000
+ARQ-010: './contas.txt', linha 2: SIS-008: a conta 1 é de um pedido aberto
+ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original 39000, recebido 10000, saldo 29000, situação parcial; os pagamentos somam 10001
+ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original 39000, recebido 10000, saldo 29000, situação parcial; os pagamentos somam 0
+--- erros
+
+--- codigo 0

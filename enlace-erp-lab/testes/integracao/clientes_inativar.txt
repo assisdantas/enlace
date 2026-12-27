@@ -1,0 +1,6 @@
+1 Bia
+Erro(CLI-011: o cliente 1 já está inativo)
+Erro(CLI-009: cliente 9 não encontrado)
+--- erros
+
+--- codigo 0

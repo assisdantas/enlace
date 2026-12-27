@@ -1,0 +1,6 @@
+Ok(0)
+0 1
+verdadeiro
+--- erros
+
+--- codigo 0

@@ -1,0 +1,5 @@
+Ok(b.sis.cli.Cliente(5, João D'Ávila, 12345678901, j@x.com, +55 (91) 98888-7777, Belém, PA, verdadeiro))
+falso Nada
+--- erros
+
+--- codigo 0

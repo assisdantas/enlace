@@ -1,0 +1,12 @@
+// recurso: regra 3: quantidade positiva e pelo menos um item
+// esperado: recusados; o número não é gasto
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    imprimir(s.criar_pedido(1, 20270102, [[1, 0]]))
+    imprimir(s.criar_pedido(1, 20270102, [[1, 2], [2, -1]]))
+    imprimir(s.criar_pedido(1, 20270102, []))
+    imprimir(s.criar_pedido(1, 20270102, [[1]]))
+    imprimir(s.criar_pedido(1, 20271302, [[1, 1]]))
+    s.criar_pedido(1, 20270102, [[1, 1]])
+    imprimir(s.pedidos.lista[0].numero, tamanho(s.pedidos.lista))

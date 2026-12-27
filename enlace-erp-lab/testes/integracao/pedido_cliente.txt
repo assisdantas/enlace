@@ -1,0 +1,7 @@
+Erro(CLI-009: cliente 9 não encontrado)
+Erro(SIS-001: o cliente 1 está inativo)
+Erro(SIS-001: o cliente 1 está inativo)
+1 Ok(10) aberto
+--- erros
+
+--- codigo 0

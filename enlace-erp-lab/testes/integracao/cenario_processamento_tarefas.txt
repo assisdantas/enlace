@@ -1,0 +1,14 @@
+lote A: pedido 1 gerou a conta 1
+lote B: pedido 4 gerou a conta 2
+lote A: EST-002: saldo insuficiente do produto 1: há 2
+lote B: pedido 5 gerou a conta 3
+lote A: pedido 3 gerou a conta 4
+lote B: EST-002: saldo insuficiente do produto 2: há 0
+lote B: PED-001: pedido 99 não encontrado
+aviso: Café: saldo 2, mínimo 4
+aviso: Chá: saldo 0, mínimo 1
+finalizados: 4 recusados: 3 faturado: 10500
+Ok(1) Ok(0) 4
+--- erros
+
+--- codigo 0

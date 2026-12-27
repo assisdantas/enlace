@@ -1,0 +1,4 @@
+Ok(10) cancelado
+--- erros
+
+--- codigo 0

@@ -1,0 +1,8 @@
+Ok(7) Ok(0)
+Ok(10) Ok(20) 7
+cancelada 0 57870
+Erro(SIS-004: o pedido 1 já está cancelado) Ok(10)
+Erro(FIN-005: a conta 1 está cancelada)
+--- erros
+
+--- codigo 0

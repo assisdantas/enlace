@@ -1,0 +1,23 @@
+importar "../../../app/sistema.enlace" como sis
+
+// Dois clientes (1 e 2) e três produtos: 1 custa 125,90, 2 custa 10,05 e 3 custa 0,01.
+func montar() -> sis.Sistema:
+    var s := sis.novo()
+    s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
+    s.clientes.cadastrar(2, "Bia", "12ABC34501DE35", "Olinda", "PE")
+    s.produtos.cadastrar(1, "Café", "kg", 12590, 5)
+    s.produtos.cadastrar(2, "Pão", "un", 1005)
+    s.produtos.cadastrar(3, "Bala", "un", 1)
+    s.produtos.entrada(20270101, 1, 10)
+    s.produtos.entrada(20270101, 2, 20)
+    s.produtos.entrada(20270101, 3, 1000)
+    retornar s
+func vazio() -> sis.Sistema:
+    retornar sis.novo()
+func ler(anterior: booleano = falso) -> Resultado<sis.Sistema, texto>:
+    retornar sis.carregar(".", 10, 30, anterior)
+func mostrar(linhas: Lista<texto>):
+    sis.imprimir_relatorio(linhas)
+// Executa todos os relatórios.
+func todos(s: sis.Sistema) -> Lista<Lista<texto>>:
+    retornar [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(20270101, 20271231), s.relatorio_contas(), s.relatorio_vencidas(20270601), s.relatorio_recebido(), s.relatorio_pendente(20270601)]

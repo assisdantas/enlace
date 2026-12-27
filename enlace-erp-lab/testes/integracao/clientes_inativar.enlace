@@ -1,0 +1,9 @@
+// recurso: inativar e listar ativos
+// esperado: só uma vez; o inexistente é recusado
+importar "_mod/base.enlace" como b
+func principal():
+    var c := b.montar().clientes
+    c.inativar(1)
+    imprimir(tamanho(c.ativos()), c.ativos()[0].nome)
+    imprimir(c.inativar(1))
+    imprimir(c.inativar(9))

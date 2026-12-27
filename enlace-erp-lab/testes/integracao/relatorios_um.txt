@@ -1,0 +1,48 @@
+CLIENTES CADASTRADOS
+Código  Nome  Documento    Cidade    Ativo
+     1  Ana   12345678901  Natal/RN  S
+Clientes: 1, ativos: 1
+PRODUTOS CADASTRADOS
+Código  Descrição  Unidade      Preço  Ativo
+     1  Café       KG       R$ 125,90  S
+Produtos: 1
+ESTOQUE ATUAL
+Código  Descrição  Saldo  Unidade      Valor
+     1  Café           2  KG       R$ 251,80
+Valor em estoque: R$ 251,80
+PRODUTOS ABAIXO DO ESTOQUE MÍNIMO
+Código  Descrição  Saldo  Mínimo  Falta
+     1  Café           2       5      3
+Produtos: 1
+PEDIDOS POR SITUAÇÃO
+Situação    Pedidos      Total
+aberto            0    R$ 0,00
+finalizado        1  R$ 125,90
+cancelado         0    R$ 0,00
+Pedidos: 1
+FATURAMENTO DE 01/01/2027 A 31/12/2027
+Pedido  Data        Cliente  Desconto      Total
+     1  02/01/2027  Ana       R$ 0,00  R$ 125,90
+Faturamento: R$ 125,90
+CONTAS A RECEBER
+Conta  Pedido  Cliente  Vencimento   Original   Recebido     Saldo  Situação
+    1       1  Ana      01/02/2027  R$ 125,90  R$ 100,00  R$ 25,90  parcial
+Saldo: R$ 25,90
+CONTAS VENCIDAS EM 01/06/2027
+Conta  Pedido  Cliente  Vencimento   Original   Recebido     Saldo  Situação
+    1       1  Ana      01/02/2027  R$ 125,90  R$ 100,00  R$ 25,90  parcial
+Vencido: R$ 25,90
+TOTAL RECEBIDO
+Data        Conta  Cliente  Comprovante      Valor
+03/01/2027      1  Ana      PIX          R$ 100,00
+Recebido: R$ 100,00
+SALDO FINANCEIRO PENDENTE
+Item          Valor
+Original  R$ 125,90
+Recebido  R$ 100,00
+Pendente   R$ 25,90
+Vencido    R$ 25,90
+Clientes inadimplentes: 1
+--- erros
+
+--- codigo 0

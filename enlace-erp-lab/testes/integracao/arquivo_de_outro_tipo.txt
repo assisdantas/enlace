@@ -1,0 +1,8 @@
+ARQ-007: './clientes.txt' guarda produtos, e não clientes
+ARQ-005: './clientes.txt' não é um arquivo do ERP
+ARQ-006: './clientes.txt' está na versão 9, e só a 1 é conhecida
+ARQ-005: './clientes.txt' não é um arquivo do ERP
+ARQ-004: './clientes.txt' está vazio
+--- erros
+
+--- codigo 0

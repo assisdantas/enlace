@@ -1,0 +1,8 @@
+// recurso: documento repetido com outra pontuação ou caixa
+// esperado: é o mesmo documento
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    imprimir(s.clientes.cadastrar(3, "C", "123.456.789-01", "Natal", "RN"))
+    imprimir(s.clientes.cadastrar(3, "C", "12.abc.345/01de-35", "Natal", "RN"))
+    imprimir(tamanho(s.clientes.lista))

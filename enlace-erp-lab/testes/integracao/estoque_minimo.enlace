@@ -1,0 +1,12 @@
+// recurso: produtos abaixo do mínimo
+// esperado: saldo igual ao mínimo não entra; inativo também não
+importar "_mod/base.enlace" como b
+func principal():
+    var p := b.montar().produtos
+    imprimir(tamanho(p.abaixo_do_minimo()))
+    p.saida(20270102, 1, 5)
+    imprimir(tamanho(p.abaixo_do_minimo()))
+    p.saida(20270102, 1, 1)
+    imprimir(p.abaixo_do_minimo())
+    p.inativar(1)
+    imprimir(p.abaixo_do_minimo())
