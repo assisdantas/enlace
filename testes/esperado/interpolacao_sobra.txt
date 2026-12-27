@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 2: só uma expressão é aceita entre '{' e '}'
+--- codigo 1

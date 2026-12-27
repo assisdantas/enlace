@@ -4,8 +4,8 @@ o programa continua normalmente depois do erro capturado
 preço 0: 100
 preço 1: 200
 preço 2: 300
-pulei índice 3: linha 1: índice fora dos limites
-pulei índice 4: linha 1: índice fora dos limites
+pulei índice 3: linha 23: índice fora dos limites
+pulei índice 4: linha 23: índice fora dos limites
 processados com sucesso: 3
 --- erros
 

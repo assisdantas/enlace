@@ -1,0 +1,26 @@
+// 'caso Nada' em primeiro lugar era lido como uma variável e casava com tudo
+func ver(o: Opcional<inteiro64>) -> texto:
+    combinar o:
+        caso Nada: retornar "nada"
+        caso Algo(x) se x > 10: retornar "grande"
+        caso Algo(x): retornar "algo {x}"
+
+func deu_certo(r: Resultado<inteiro64, texto>) -> booleano:
+    combinar r:
+        caso Ok: retornar verdadeiro
+        caso Erro: retornar falso
+
+func aninhado(o: Opcional<Opcional<inteiro64>>) -> texto:
+    combinar o:
+        caso Algo(Algo(7)): retornar "sete"
+        caso Algo(Algo(x)): retornar "{x}"
+        caso Algo(Nada): retornar "nada dentro"
+        caso _: retornar "nada fora"
+
+func principal():
+    imprimir(ver(Algo(5)), ver(Algo(50)), ver(Nada))
+    imprimir(deu_certo(Ok(1)), deu_certo(Erro("x")))
+    imprimir(aninhado(Algo(Algo(7))), aninhado(Algo(Algo(8))), aninhado(Algo(Nada)), aninhado(Nada))
+    combinar "b":
+        caso "a": imprimir("não")
+        caso "b": imprimir("literal")

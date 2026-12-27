@@ -1,0 +1,5 @@
+de a de b
+11 8 7
+--- erros
+
+--- codigo 0

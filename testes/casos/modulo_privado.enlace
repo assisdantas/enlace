@@ -1,0 +1,4 @@
+importar "testes/casos/modulos/a.enlace" como a
+
+func principal():
+    imprimir(a.ajuda())

@@ -1,16 +1,11 @@
 /* ============================================================
-   ENLACE — interpretador de referência em C puro (sem libs externas
-   além da libc). Substitui o protótipo em Python pelo mesmo motivo
-   que o compilador final será em C/LLVM: nenhuma dependência de
-   runtime pra rodar o binário final.
+   ENLACE — interpretador de referência em C11, sem dependências além da libc.
 
-   Uso:  ./enlace caminho/arquivo.enlace
-   Build: gcc -std=c11 -O2 -o enlace enlace.c
+   Uso:   ./enlace caminho/arquivo.enlace
+   Build: gcc -std=c11 -O2 -o enlace enlace.c -lm
 
-   Este arquivo cobre lexador, AST e parser. A interpretação (avaliador)
-   está em enlace_interp.c, compilado junto (ver final do arquivo p/
-   nota de organização) — na prática, por simplicidade de build,
-   TUDO está neste único arquivo enlace.c.
+   Seções, na ordem: lexador, árvore e parser, avaliador, funções embutidas, checador de
+   tipos, tarefas e main().
    ============================================================ */
 
 /* -std=c11 esconde clock_gettime e alloca nos cabeçalhos da glibc. Precisa vir antes de
@@ -19,6 +14,8 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -73,6 +70,12 @@ static char *xstrndup(const char *s, size_t n) {
     return p;
 }
 
+/* garante espaço pra mais um item em 'v' (n usados, cap reservados) */
+#define CRESCER(v, n, cap) \
+    do { \
+        if ((n) >= (cap)) { (cap) = (cap) ? (cap) * 2 : 16; (v) = xrealloc((v), (size_t)(cap) * sizeof *(v)); } \
+    } while (0)
+
 static _Noreturn void erro_fatal(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
@@ -81,6 +84,17 @@ static _Noreturn void erro_fatal(const char *fmt, ...) {
     fprintf(stderr, "\n");
     va_end(ap);
     exit(1);
+}
+
+/* Parser, renomeação de módulos e checador são recursivos e rodam na pilha do processo (a
+   menor é a do Windows, 2 MB). Código aninhado demais vira erro claro antes de estourá-la. */
+#define PILHA_ANALISE (700 * 1024)
+static uintptr_t base_pilha_analise;
+static void checar_aninhamento(int linha) {
+    volatile char marca = 0;
+    uintptr_t aqui = (uintptr_t)&marca;
+    if (aqui < base_pilha_analise && base_pilha_analise - aqui > PILHA_ANALISE)
+        erro_fatal("linha %d: código aninhado demais", linha);
 }
 
 /* ---------------- lexador ---------------- */
@@ -133,6 +147,9 @@ static Keyword KEYWORDS[] = {
     {"importar", T_IMPORTAR}, {"como", T_COMO},
     {"tentar", T_TENTAR}, {"capturar", T_CAPTURAR}, {"ceder", T_CEDER},
     {"relancar", T_RELANCAR}, {"privado", T_PRIVADO},
+    /* as mesmas palavras, com a grafia correta */
+    {"função", T_FUNC}, {"senão", T_SENAO}, {"senãose", T_SENAOSE}, {"não", T_NAO},
+    {"relançar", T_RELANCAR},
     {NULL, 0}
 };
 
@@ -142,10 +159,18 @@ static int indent_largura(const char *s, int n) {
     return w;
 }
 
-static Tokens lexar(const char *fonte) {
+/* token de número, sem os separadores '_' */
+static void tokens_push_numero(Tokens *t, TipoToken tipo, const char *ini, size_t n, int linha) {
+    char *txt = xmalloc(n + 1); size_t k = 0;
+    for (size_t i = 0; i < n; i++) if (ini[i] != '_') txt[k++] = ini[i];
+    txt[k] = 0;
+    tokens_push(t, tipo, txt, linha);
+    free(txt);
+}
+
+static Tokens lexar(const char *fonte, int linha) {
     Tokens toks = {0};
     int pilha[256]; int topo = 0; pilha[0] = 0;
-    int linha = 1;
     int profundidade_parenteses = 0;   /* () e [] abertos e ainda não fechados */
     const char *p = fonte;
 
@@ -199,27 +224,26 @@ static Tokens lexar(const char *fonte) {
                 if (*p == '.' && isdigit((unsigned char)p[1])) {
                     p++;
                     while (isdigit((unsigned char)*p) || *p == '_') p++;
-                    char *txt = xstrndup(ini, p - ini);
-                    tokens_push(&toks, T_DEC, txt, linha);
-                    free(txt);
+                    tokens_push_numero(&toks, T_DEC, ini, p - ini, linha);
                 } else {
-                    char *txt = xstrndup(ini, p - ini);
-                    tokens_push(&toks, T_INT, txt, linha);
-                    free(txt);
+                    tokens_push_numero(&toks, T_INT, ini, p - ini, linha);
                 }
                 continue;
             }
             if (*p == '"') {
                 p++;
                 const char *ini = p;
+                int linha_ini = linha;
                 while (*p && *p != '"') {
                     if (*p == '\\' && p[1]) p++;
+                    if (*p == '\n') linha++;
                     p++;
                 }
+                if (!*p) erro_fatal("linha %d: texto sem aspas de fechamento", linha_ini);
                 char *txt = xstrndup(ini, p - ini);
-                tokens_push(&toks, T_STR, txt, linha);
+                tokens_push(&toks, T_STR, txt, linha_ini);
                 free(txt);
-                if (*p == '"') p++;
+                p++;
                 continue;
             }
             if (isalpha((unsigned char)*p) || *p == '_' || (unsigned char)*p >= 0x80) {
@@ -375,16 +399,35 @@ static Tipo *tipo_new(TipoBase base) {
    virar TB_DESCONHECIDO (compatível com qualquer coisa) em vez de um TB_NOMEADO literal
    "T" que nunca bateria com tipo real nenhum. Não se estende a métodos declarados
    separadamente com 'em Nome' — limitação conhecida, ver LINGUAGEM.md. */
-static char *generic_params_ativos[8];
-static int n_generic_params_ativos = 0;
+static char **generic_params_ativos;
+static int n_generic_params_ativos = 0, cap_generic_params_ativos = 0;
+/* todo nome já usado como parâmetro genérico: em método ('em Pilha') ele aparece fora da
+   declaração do tipo, e não pode ser acusado de tipo inexistente */
+static char **nomes_genericos;
+static int n_nomes_genericos = 0, cap_nomes_genericos = 0;
+static void generic_param_ativar(const char *nome) {
+    CRESCER(generic_params_ativos, n_generic_params_ativos, cap_generic_params_ativos);
+    generic_params_ativos[n_generic_params_ativos++] = xstrdup(nome);
+    CRESCER(nomes_genericos, n_nomes_genericos, cap_nomes_genericos);
+    nomes_genericos[n_nomes_genericos++] = xstrdup(nome);
+}
 static int eh_generic_param_ativo(const char *nome) {
     for (int i = 0; i < n_generic_params_ativos; i++) if (strcmp(generic_params_ativos[i], nome) == 0) return 1;
     return 0;
 }
 
+static int eh_alias_importado(const char *nome);
+static char *nome_qualificado(const char *apelido, const char *nome);
+
 static Tipo *parse_tipo(Parser *p) {
-    Token *t = avanca(p); /* nome base (IDENT ou palavra de tipo primitivo) */
-    char *nome = t->texto ? xstrdup(t->texto) : xstrdup("?");
+    checar_aninhamento(pk(p)->linha);
+    char *nome = xstrdup(espera(p, T_IDENT, "nome de tipo")->texto);
+    if (strcmp(nome, "Função") == 0) { free(nome); nome = xstrdup("Funcao"); }
+    if (checa(p, T_PONTO) && eh_alias_importado(nome)) {   /* 'apelido.Tipo' */
+        avanca(p);
+        char *q = nome_qualificado(nome, espera(p, T_IDENT, "nome de tipo")->texto);
+        free(nome); nome = q;
+    }
 
     if (checa(p, T_MENOR)) {
         avanca(p);
@@ -400,12 +443,14 @@ static Tipo *parse_tipo(Parser *p) {
         r->p1 = p1; r->p2 = p2; r->nome = nome;
         return r;
     }
-    if (strcmp(nome, "decimal") == 0 && checa(p, T_ABRE_P)) {
-        avanca(p);
-        espera(p, T_INT, "precisão do decimal");
-        espera(p, T_VIRGULA, "','");
-        espera(p, T_INT, "escala do decimal");
-        espera(p, T_FECHA_P, "')'");
+    if (strcmp(nome, "decimal") == 0) {
+        if (checa(p, T_ABRE_P)) {
+            avanca(p);
+            espera(p, T_INT, "precisão do decimal");
+            espera(p, T_VIRGULA, "','");
+            espera(p, T_INT, "escala do decimal");
+            espera(p, T_FECHA_P, "')'");
+        }
         free(nome);
         return tipo_new(TB_DECIMAL);
     }
@@ -423,6 +468,7 @@ static Tipo *parse_tipo(Parser *p) {
 
 static Node *parse_padrao(Parser *p) {
     int linha = pk(p)->linha;
+    checar_aninhamento(linha);
     if (checa(p, T_INT) || checa(p, T_DEC) || checa(p, T_STR) || checa(p, T_VERDADEIRO) || checa(p, T_FALSO)) {
         Node *n = node_new(ND_PAT_LITERAL, linha);
         n->a = parse_primaria(p);
@@ -441,8 +487,12 @@ static Node *parse_padrao(Parser *p) {
         espera(p, T_FECHA_P, "')'");
         return n;
     }
-    Node *n = node_new(ND_PAT_BIND, linha);
+    /* 'Nada'/'Algo'/'Ok'/'Erro' sem parênteses é o construtor, com qualquer conteúdo (bval) —
+       não uma variável nova com esse nome, que casaria com tudo */
+    int construtor = eh_tag_construtora(id->texto);
+    Node *n = node_new(construtor ? ND_PAT_CTOR : ND_PAT_BIND, linha);
     n->str = xstrdup(id->texto);
+    n->bval = construtor;
     return n;
 }
 
@@ -469,8 +519,12 @@ static Node *parse(Tokens toks);
    deveriam enxergar o MESMO tipo de A), os tipos de cada cópia não são intercambiáveis — ver
    LINGUAGEM.md. Pilha de importação em andamento detecta CICLO de verdade (A importa B
    importa A), que é sempre um erro em qualquer estratégia de cache. */
-static char *aliases_importados[64]; static int n_aliases_importados = 0;
-static char *pilha_importacao[64]; static int n_pilha_importacao = 0;
+static char **aliases_importados; static int n_aliases_importados = 0, cap_aliases_importados = 0;
+static char **pilha_importacao; static int n_pilha_importacao = 0, cap_pilha_importacao = 0;
+static void pilha_importacao_push(const char *caminho) {
+    CRESCER(pilha_importacao, n_pilha_importacao, cap_pilha_importacao);
+    pilha_importacao[n_pilha_importacao++] = xstrdup(caminho);
+}
 
 static int eh_alias_importado(const char *nome) {
     for (int i = 0; i < n_aliases_importados; i++) if (strcmp(aliases_importados[i], nome) == 0) return 1;
@@ -483,84 +537,135 @@ static char *nome_qualificado(const char *apelido, const char *nome) {
     return r;
 }
 
-static int eh_nome_local(const char *nome, char **locais, int n_locais) {
-    for (int i = 0; i < n_locais; i++) if (strcmp(locais[i], nome) == 0) return 1;
+/* Nomes declarados no topo de um arquivo importado e o nome que cada um passa a ter no
+   programa: "apelido.nome" pros públicos e "apelido::nome" pros 'privado'. '::' não existe na
+   sintaxe, então quem importa não consegue escrever o nome de um privado, e privados iguais de
+   módulos diferentes não colidem. */
+typedef struct { char **de, **para; int n, cap_de, cap_para; } Renomeacao;
+
+static char *nome_privado(const char *apelido, const char *nome) {
+    size_t tam = strlen(apelido) + strlen(nome) + 3;
+    char *r = xmalloc(tam);
+    snprintf(r, tam, "%s::%s", apelido, nome);
+    return r;
+}
+static const char *nome_novo(const Renomeacao *r, const char *nome) {
+    for (int i = 0; i < r->n; i++) if (strcmp(r->de[i], nome) == 0) return r->para[i];
+    return NULL;
+}
+static void trocar_nome(char **nome, const Renomeacao *r) {
+    const char *novo = *nome ? nome_novo(r, *nome) : NULL;
+    if (novo) { free(*nome); *nome = xstrdup(novo); }
+}
+/* troca, num Tipo e nos seus parâmetros, os nomes do arquivo importado pelos novos */
+static void renomear_tipo(Tipo *t, const Renomeacao *r) {
+    if (!t) return;
+    if (t->base == TB_NOMEADO) trocar_nome(&t->nome, r);
+    renomear_tipo(t->p1, r);
+    renomear_tipo(t->p2, r);
+}
+
+/* variáveis locais visíveis no ponto atual da renomeação: escondem uma função de mesmo nome */
+static char **sombras; static int n_sombras = 0, cap_sombras = 0;
+static void sombra_push(char *nome) { CRESCER(sombras, n_sombras, cap_sombras); sombras[n_sombras++] = nome; }
+static int eh_sombra(const char *nome) {
+    for (int i = n_sombras - 1; i >= 0; i--) if (strcmp(sombras[i], nome) == 0) return 1;
     return 0;
 }
-/* percorre um Tipo (e seus p1/p2, pra genéricos tipo Lista<Vetor2>) trocando toda menção a
-   um nome LOCAL do arquivo importado pelo nome qualificado — sem isso, a assinatura de um
-   método/função do próprio arquivo importado (que referencia seus tipos pelo nome original,
-   sem saber que vai ser importado) para de bater com o tipo já renomeado */
-static void renomear_tipo(Tipo *t, const char *apelido, char **locais, int n_locais) {
-    if (!t) return;
-    if (t->base == TB_NOMEADO && t->nome && eh_nome_local(t->nome, locais, n_locais)) {
-        char *novo = nome_qualificado(apelido, t->nome);
-        free(t->nome); t->nome = novo;
-    }
-    renomear_tipo(t->p1, apelido, locais, n_locais);
-    renomear_tipo(t->p2, apelido, locais, n_locais);
+static void sombras_do_padrao(Node *pat) {
+    if (pat->tipo == ND_PAT_BIND) sombra_push(pat->str);
+    for (int i = 0; i < pat->list_len; i++) sombras_do_padrao(pat->list[i]);
 }
-/* percorre TODA a subárvore (corpo de função/método, expressões, padrões) trocando
-   identificadores/chamadas que referenciam um nome LOCAL (função ou tipo) pelo qualificado —
-   mesma razão do renomear_tipo, mas pro CÓDIGO em vez da assinatura. Tags embutidas
-   (Algo/Nada/Ok/Erro) nunca são tocadas. */
-static void renomear_nos(Node *n, const char *apelido, char **locais, int n_locais) {
+static void renomear_nos(Node *n, const Renomeacao *r);
+static void renomear_lista(Node **itens, int len, const Renomeacao *r) {
+    for (int i = 0; i < len; i++) renomear_nos(itens[i], r);
+}
+/* mesma troca no código, respeitando o escopo das variáveis locais */
+static void renomear_nos(Node *n, const Renomeacao *r) {
     if (!n) return;
-    if (n->tipo == ND_IDENT && n->str && !eh_tag_construtora(n->str) && eh_nome_local(n->str, locais, n_locais)) {
-        char *novo = nome_qualificado(apelido, n->str);
-        free(n->str); n->str = novo;
+    checar_aninhamento(n->linha);
+    int marca = n_sombras;
+    renomear_tipo(n->tipo1, r);
+    for (int i = 0; i < n->tipos_lista_len; i++) renomear_tipo(n->tipos_lista[i], r);
+    switch (n->tipo) {
+        case ND_IDENT:
+            if (!eh_tag_construtora(n->str) && !eh_sombra(n->str)) trocar_nome(&n->str, r);
+            return;
+        case ND_FUNC_DECL: case ND_FUNC_LIT:
+            for (int i = 0; i < n->names_len; i++) {
+                if (n->defaults) renomear_nos(n->defaults[i], r);
+                sombra_push(n->names[i]);
+            }
+            renomear_lista(n->list, n->list_len, r);
+            break;
+        case ND_VAR_DECL:
+            renomear_nos(n->a, r);
+            sombra_push(n->str);   /* vale até o fim do bloco que contém a declaração */
+            return;
+        case ND_FOREACH:
+            renomear_nos(n->a, r);
+            sombra_push(n->str);
+            renomear_lista(n->list, n->list_len, r);
+            break;
+        case ND_TRY:
+            renomear_lista(n->list, n->list_len, r);
+            n_sombras = marca;
+            sombra_push(n->str);
+            renomear_lista(n->b->list, n->b->list_len, r);
+            break;
+        case ND_MATCH_CASE:
+            sombras_do_padrao(n->a);
+            renomear_nos(n->b, r);
+            renomear_lista(n->list, n->list_len, r);
+            break;
+        case ND_IF:
+            renomear_nos(n->a, r);
+            renomear_lista(n->list, n->list_len, r);
+            n_sombras = marca;
+            renomear_nos(n->b, r);
+            break;
+        default:
+            renomear_nos(n->a, r);
+            renomear_nos(n->b, r);
+            renomear_lista(n->list, n->list_len, r);
+            break;
     }
-    renomear_tipo(n->tipo1, apelido, locais, n_locais);
-    for (int i = 0; i < n->tipos_lista_len; i++) renomear_tipo(n->tipos_lista[i], apelido, locais, n_locais);
-    renomear_nos(n->a, apelido, locais, n_locais);
-    renomear_nos(n->b, apelido, locais, n_locais);
-    for (int i = 0; i < n->list_len; i++) renomear_nos(n->list[i], apelido, locais, n_locais);
-    if (n->defaults) for (int i = 0; i < n->names_len; i++) renomear_nos(n->defaults[i], apelido, locais, n_locais);
+    n_sombras = marca;
 }
 
 static void mesclar_importado(Node *prog, const char *caminho, const char *apelido) {
     for (int i = 0; i < n_pilha_importacao; i++)
         if (strcmp(pilha_importacao[i], caminho) == 0) erro_fatal("importação cíclica envolvendo '%s'", caminho);
+    CRESCER(aliases_importados, n_aliases_importados, cap_aliases_importados);
     aliases_importados[n_aliases_importados++] = xstrdup(apelido);
 
-    pilha_importacao[n_pilha_importacao++] = xstrdup(caminho);
+    pilha_importacao_push(caminho);
     char *fonte = ler_arquivo(caminho);
-    Tokens toks = lexar(fonte);
+    Tokens toks = lexar(fonte, 1);
     free(fonte);
     Node *sub = parse(toks);
     n_pilha_importacao--;
 
-    /* nomes locais do arquivo importado ANTES de renomear (funções livres e tipos — métodos
-       não contam, são acessados via '.', nunca por nome livre). CÓPIAS, não ponteiros pro
-       'str' original — o laço abaixo faz free()+substitui 'd->str' de dentro dessa mesma
-       lista de declarações, então um ponteiro emprestado ficaria pendurado assim que a
-       primeira declaração fosse renomeada. */
-    /* declarações 'privado' ficam de fora — não são qualificadas com "apelido.", continuam
-       com o nome original (só acessível por chamada não-qualificada dentro do próprio
-       arquivo, que também não é reescrita — ver renomear_nos abaixo) */
-    char *locais[256]; int n_locais = 0;
+    /* métodos ficam de fora: são acessados pela instância, nunca por nome livre. Os nomes são
+       cópias, porque o laço seguinte troca os originais. */
+    Renomeacao r = {0};
     for (int i = 0; i < sub->list_len; i++) {
         Node *d = sub->list[i];
-        if (d->bval) continue; /* privado */
-        if ((d->tipo == ND_FUNC_DECL && !d->dono) || d->tipo == ND_TIPO_DECL)
-            if (n_locais < 256) locais[n_locais++] = xstrdup(d->str);
+        if (d->tipo == ND_FUNC_DECL && d->dono) continue;
+        CRESCER(r.de, r.n, r.cap_de);
+        CRESCER(r.para, r.n, r.cap_para);
+        r.de[r.n] = xstrdup(d->str);
+        r.para[r.n++] = d->bval ? nome_privado(apelido, d->str) : nome_qualificado(apelido, d->str);
     }
-
     for (int i = 0; i < sub->list_len; i++) {
         Node *d = sub->list[i];
-        /* mesmo privado, o CORPO precisa ser reescrito — pode chamar coisa pública do mesmo
-           arquivo, e essa referência tem que virar qualificada igual qualquer outra */
-        renomear_nos(d, apelido, locais, n_locais);
-        if (!d->bval) {
-            if (d->tipo == ND_FUNC_DECL) {
-                if (d->dono) { char *nd = nome_qualificado(apelido, d->dono); free(d->dono); d->dono = nd; }
-                else { char *nn = nome_qualificado(apelido, d->str); free(d->str); d->str = nn; }
-            } else if (d->tipo == ND_TIPO_DECL) {
-                char *nn = nome_qualificado(apelido, d->str); free(d->str); d->str = nn;
-            }
-        }
+        renomear_nos(d, &r);
+        if (d->tipo == ND_FUNC_DECL && d->dono) trocar_nome(&d->dono, &r);
+        else trocar_nome(&d->str, &r);
         list_add(&prog->list, &prog->list_len, d);
     }
+    for (int i = 0; i < r.n; i++) { free(r.de[i]); free(r.para[i]); }
+    free(r.de); free(r.para);
 }
 
 static void parse_importar(Parser *p, Node *prog) {
@@ -669,11 +774,11 @@ static Node *parse_tipo_decl(Parser *p) {
            qualquer coisa) em vez de TB_NOMEADO literal — sem checagem de substituição real
            ainda (ver LINGUAGEM.md, "genéricos definidos pelo usuário") */
         avanca(p);
-        generic_params_ativos[n_generic_params_ativos++] = xstrdup(espera(p, T_IDENT, "parâmetro genérico")->texto);
+        generic_param_ativar(espera(p, T_IDENT, "parâmetro genérico")->texto);
         n_generics_deste_tipo++;
         while (checa(p, T_VIRGULA)) {
             avanca(p);
-            generic_params_ativos[n_generic_params_ativos++] = xstrdup(espera(p, T_IDENT, "parâmetro genérico")->texto);
+            generic_param_ativar(espera(p, T_IDENT, "parâmetro genérico")->texto);
             n_generics_deste_tipo++;
         }
         espera(p, T_MAIOR, "'>' fechando parâmetros genéricos");
@@ -710,6 +815,7 @@ static Node *parse_declaracao_topo(Parser *p) {
 }
 
 static Node **parse_corpo(Parser *p, int *out_len) {
+    checar_aninhamento(pk(p)->linha);
     if (checa(p, T_NEWLINE)) {
         avanca(p);
         return parse_bloco(p, out_len);
@@ -721,6 +827,7 @@ static Node **parse_corpo(Parser *p, int *out_len) {
 }
 
 static Node **parse_bloco(Parser *p, int *out_len) {
+    checar_aninhamento(pk(p)->linha);
     espera(p, T_INDENT, "aumento de indentação");
     Node **lst = NULL; int len = 0;
     while (!checa(p, T_DEDENT)) {
@@ -784,6 +891,7 @@ static Node *parse_tentar(Parser *p) {
 
 static Node *parse_se_continuacao(Parser *p) {
     int linha = pk(p)->linha;
+    checar_aninhamento(linha);
     avanca(p); /* senaose */
     Node *n = node_new(ND_IF, linha);
     n->a = parse_expressao(p);
@@ -904,7 +1012,7 @@ static Node *parse_instrucao(Parser *p) {
 
 static Node *parse_ou(Parser *p);
 
-static Node *parse_expressao(Parser *p) { return parse_ou(p); }
+static Node *parse_expressao(Parser *p) { checar_aninhamento(pk(p)->linha); return parse_ou(p); }
 
 static Node *parse_e(Parser *p);
 static Node *parse_ou(Parser *p) {
@@ -962,6 +1070,14 @@ static Node *parse_mult(Parser *p) {
 }
 static Node *parse_postfixa(Parser *p);
 static Node *parse_unaria(Parser *p) {
+    checar_aninhamento(pk(p)->linha);
+    /* o menor inteiro64 não cabe como "menos o maior": o número sozinho já passaria do limite */
+    if (checa(p, T_MENOS) && p->t[p->pos + 1].tipo == T_INT && strcmp(p->t[p->pos + 1].texto, "9223372036854775808") == 0) {
+        Node *n = node_new(ND_LIT_INT, avanca(p)->linha);
+        avanca(p);
+        n->ival = LLONG_MIN;
+        return n;
+    }
     if (checa(p, T_NAO) || checa(p, T_NEGACAO) || checa(p, T_MENOS)) {
         int l = pk(p)->linha; TipoToken op = avanca(p)->tipo;
         Node *n = node_new(ND_UNARY, l);
@@ -975,44 +1091,71 @@ static Node *parse_unaria(Parser *p) {
 static Node *parse_texto_interpolado(const char *bruto, int linha) {
     Node *n = node_new(ND_STR_INTERP, linha);
     size_t len = strlen(bruto);
-    size_t i = 0, buf_ini = 0;
-    while (i < len) {
-        if (bruto[i] == '{') {
-            if (i > buf_ini) {
-                Node *lit = node_new(ND_LIT_STR_PART, linha);
-                lit->str = xstrndup(bruto + buf_ini, i - buf_ini);
-                list_add(&n->list, &n->list_len, lit);
-            }
-            size_t fim = i + 1;
-            int prof = 1;
-            while (fim < len && prof > 0) {
-                if (bruto[fim] == '{') prof++;
-                else if (bruto[fim] == '}') prof--;
-                if (prof > 0) fim++;
-            }
-            char *sub_fonte = xstrndup(bruto + i + 1, fim - i - 1);
-            Tokens sub_toks = lexar(sub_fonte);
-            Parser sub_p = { sub_toks.itens, sub_toks.len, 0 };
-            list_add(&n->list, &n->list_len, parse_expressao(&sub_p));
-            free(sub_fonte);
-            i = fim + 1;
-            buf_ini = i;
-        } else {
-            i++;
+    char *lit = xmalloc(len + 1); size_t lit_len = 0;   /* trecho literal, já sem escapes */
+    for (size_t i = 0; ; i++) {
+        if ((i >= len || bruto[i] == '{') && lit_len > 0) {
+            Node *parte = node_new(ND_LIT_STR_PART, linha);
+            parte->str = xstrndup(lit, lit_len);
+            list_add(&n->list, &n->list_len, parte);
+            lit_len = 0;
         }
+        if (i >= len) break;
+        char c = bruto[i];
+        if (c == '\n') linha++;
+        if (c == '\\') {
+            c = bruto[++i];
+            switch (c) {
+                case 'n': c = '\n'; break;
+                case 't': c = '\t'; break;
+                case 'r': c = '\r'; break;
+                case '"': case '\\': case '{': case '}': break;
+                default: erro_fatal("linha %d: '\\%c' não é um escape conhecido (use \\\\ para uma barra invertida)", linha, c ? c : ' ');
+            }
+        } else if (c == '{') {
+            size_t fim = i + 1;
+            for (int prof = 1; fim < len; fim++) {
+                if (bruto[fim] == '{') prof++;
+                else if (bruto[fim] == '}' && --prof == 0) break;
+            }
+            if (fim >= len) erro_fatal("linha %d: falta '}' no texto (use \\{ para uma chave literal)", linha);
+            char *sub = xmalloc(fim - i); size_t k = 0;
+            for (size_t j = i + 1; j < fim; j++) {
+                if (bruto[j] == '\\' && bruto[j + 1] == '"') continue;       /* aspas dentro da expressão */
+                if (k == 0 && (bruto[j] == ' ' || bruto[j] == '\t')) continue; /* não é indentação */
+                sub[k++] = bruto[j];
+            }
+            sub[k] = 0;
+            Tokens toks = lexar(sub, linha);
+            Parser sub_p = { toks.itens, toks.len, 0 };
+            if (checa(&sub_p, T_EOF)) erro_fatal("linha %d: '{}' vazio no texto (use \\{ para uma chave literal)", linha);
+            list_add(&n->list, &n->list_len, parse_expressao(&sub_p));
+            pula_newlines(&sub_p);
+            if (!checa(&sub_p, T_EOF)) erro_fatal("linha %d: só uma expressão é aceita entre '{' e '}'", linha);
+            for (size_t j = i; j < fim; j++) if (bruto[j] == '\n') linha++;
+            free(sub);
+            i = fim;
+            continue;
+        }
+        lit[lit_len++] = c;
     }
-    if (i > buf_ini) {
-        Node *lit = node_new(ND_LIT_STR_PART, linha);
-        lit->str = xstrndup(bruto + buf_ini, i - buf_ini);
-        list_add(&n->list, &n->list_len, lit);
-    }
+    free(lit);
     return n;
 }
 
 static Node *parse_primaria(Parser *p) {
     Token *t = pk(p);
-    if (checa(p, T_INT)) { avanca(p); Node *n = node_new(ND_LIT_INT, t->linha); n->ival = atoll(t->texto); return n; }
-    if (checa(p, T_DEC)) { avanca(p); Node *n = node_new(ND_LIT_DEC, t->linha); n->dval = atof(t->texto); return n; }
+    if (checa(p, T_INT)) {
+        avanca(p);
+        Node *n = node_new(ND_LIT_INT, t->linha); errno = 0; n->ival = strtoll(t->texto, NULL, 10);
+        if (errno == ERANGE) erro_fatal("linha %d: número grande demais para inteiro64: %s", t->linha, t->texto);
+        return n;
+    }
+    if (checa(p, T_DEC)) {
+        avanca(p);
+        Node *n = node_new(ND_LIT_DEC, t->linha); n->dval = strtod(t->texto, NULL);
+        if (isinf(n->dval)) erro_fatal("linha %d: número grande demais: %s", t->linha, t->texto);
+        return n;
+    }
     if (checa(p, T_STR)) { avanca(p); return parse_texto_interpolado(t->texto, t->linha); }
     if (checa(p, T_VERDADEIRO)) { avanca(p); Node *n = node_new(ND_LIT_BOOL, t->linha); n->bval = 1; return n; }
     if (checa(p, T_FALSO)) { avanca(p); Node *n = node_new(ND_LIT_BOOL, t->linha); n->bval = 0; return n; }
@@ -1044,7 +1187,9 @@ static Node *parse_primaria(Parser *p) {
 
 /* um argumento de chamada: 'nome: expr' (nomeado) ou 'expr' (posicional). 'n->names[i]'
    fica paralelo a 'n->list[i]' — NULL quando o argumento é posicional. */
+#define MAX_ARGUMENTOS 1000   /* os argumentos ficam na pilha (alloca): têm que caber em TAREFA_FOLGA_PILHA */
 static void parse_argumento_chamada(Parser *p, Node *n) {
+    if (n->list_len >= MAX_ARGUMENTOS) erro_fatal("linha %d: chamada com mais de %d argumentos", pk(p)->linha, MAX_ARGUMENTOS);
     char *nome = NULL;
     if (checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_DOISPONTOS) {
         nome = xstrdup(pk(p)->texto);
@@ -1142,14 +1287,20 @@ typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_STR, V_LIST, V_TAGGED, V_STRUCT, 
 typedef struct { int rc; } StrHdr;
 #define STR_HDR(s) (((StrHdr *)(void *)(s)) - 1)
 
-typedef struct RcList { int rc, len, cap; struct Value **itens; } RcList;
+typedef struct RcList {
+    int rc, len, cap;
+    int visitando;              /* sendo convertida em texto agora: evita laço numa lista que contém a si mesma */
+    struct Value **itens;
+    struct RcList *prox_morta;  /* fila de liberação, ver enterrar() */
+} RcList;
 
 typedef struct Value {
     ValueType tipo;
     long long ival;
     double dval;
     int bval;
-    char *str;                 /* V_STR, V_TAGGED.tag, V_STRUCT.nome — StrHdr oculto antes do buffer */
+    char *str;                 /* V_STR: com StrHdr oculto antes do buffer. V_TAGGED (tag) e V_STRUCT
+                                  (nome): emprestado da árvore, nunca retido nem liberado */
     RcList *list;               /* V_LIST itens, V_TAGGED payload, V_STRUCT valores de campo */
     char **field_names;        /* V_STRUCT — emprestado do Node do 'tipo', nunca liberado por Value */
     Node *func_decl;           /* V_FUNC */
@@ -1179,6 +1330,7 @@ typedef struct Env {
     struct Env *pai;
     EnvEntry *entradas; int len, cap;
     int rc;
+    struct Env *prox_morto;     /* fila de liberação, ver enterrar() */
 } Env;
 
 /* Convenção de posse (igual a toda API refcontada C-style): funções de LEITURA (env_obter,
@@ -1195,16 +1347,20 @@ static void env_release(Env *e);
 
 static RcList *rclist_new(void) {
     RcList *l = xmalloc(sizeof(RcList));
-    l->rc = 1; l->len = 0; l->cap = 0; l->itens = NULL;
+    memset(l, 0, sizeof *l);
+    l->rc = 1;
     return l;
 }
 static RcList *rclist_retain(RcList *l) { if (l) l->rc++; return l; }
+/* O que chega a zero referências entra numa fila, e só o laço de enterrar() libera. Liberar
+   direto, por recursão, estourava a pilha C numa estrutura encadeada longa. */
+static RcList *listas_mortas;
+static Env *envs_mortos;
+static void enterrar(void);
 static void rclist_release(RcList *l) {
-    if (!l) return;
-    if (--l->rc > 0) return;
-    for (int i = 0; i < l->len; i++) { value_release(*l->itens[i]); free(l->itens[i]); }
-    free(l->itens);
-    free(l);
+    if (!l || --l->rc > 0) return;
+    l->prox_morta = listas_mortas; listas_mortas = l;
+    enterrar();
 }
 /* posse de 'item' é consumida */
 static void rclist_push(RcList *l, Value item) {
@@ -1258,24 +1414,40 @@ static void env_retain(Env *e) { if (e) e->rc++; }
 static void desfaz_autorreferencia(Env *e, Value v) {
     if (v.tipo == V_FUNC && v.closure == e) env_release(v.closure);
 }
+/* solta o valor de um slot de 'e' — menos o fecho sobre o próprio 'e', que nunca foi contado */
+static void soltar_slot(Env *e, Value v) {
+    if (!(v.tipo == V_FUNC && v.closure == e)) value_release(v);
+}
 static void env_release(Env *e) {
-    if (!e) return;
-    if (--e->rc > 0) return;
-    for (int i = 0; i < e->len; i++) {
-        Value v = e->entradas[i].valor;
-        if (!(v.tipo == V_FUNC && v.closure == e)) value_release(v);
-        free(e->entradas[i].nome);
+    if (!e || --e->rc > 0) return;
+    e->prox_morto = envs_mortos; envs_mortos = e;
+    enterrar();
+}
+static void enterrar(void) {
+    static int ocupado = 0;
+    if (ocupado) return;   /* chamada de dentro do laço abaixo: ele mesmo chega lá */
+    ocupado = 1;
+    while (listas_mortas || envs_mortos) {
+        if (listas_mortas) {
+            RcList *l = listas_mortas; listas_mortas = l->prox_morta;
+            for (int i = 0; i < l->len; i++) { value_release(*l->itens[i]); free(l->itens[i]); }
+            free(l->itens);
+            free(l);
+        } else {
+            Env *e = envs_mortos; envs_mortos = e->prox_morto;
+            for (int i = 0; i < e->len; i++) { soltar_slot(e, e->entradas[i].valor); free(e->entradas[i].nome); }
+            free(e->entradas);
+            env_release(e->pai);
+            free(e);
+        }
     }
-    free(e->entradas);
-    Env *pai = e->pai;
-    free(e);
-    env_release(pai);
+    ocupado = 0;
 }
 /* 'v' é consumido (posse passa pro slot do escopo) */
 static void env_definir(Env *e, const char *nome, Value v) {
     desfaz_autorreferencia(e, v);
     for (int i = 0; i < e->len; i++)
-        if (strcmp(e->entradas[i].nome, nome) == 0) { value_release(e->entradas[i].valor); e->entradas[i].valor = v; return; }
+        if (strcmp(e->entradas[i].nome, nome) == 0) { Value velho = e->entradas[i].valor; e->entradas[i].valor = v; soltar_slot(e, velho); return; }
     if (e->len >= e->cap) { e->cap = e->cap ? e->cap * 2 : 8; e->entradas = xrealloc(e->entradas, e->cap * sizeof(EnvEntry)); }
     e->entradas[e->len].nome = xstrdup(nome);
     e->entradas[e->len].valor = v;
@@ -1294,8 +1466,9 @@ static int env_atribuir(Env *e, const char *nome, Value v) {
         for (int i = 0; i < a->len; i++)
             if (strcmp(a->entradas[i].nome, nome) == 0) {
                 desfaz_autorreferencia(a, v);
-                value_release(a->entradas[i].valor);
+                Value velho = a->entradas[i].valor;
                 a->entradas[i].valor = v;
+                soltar_slot(a, velho);
                 return 1;
             }
     return 0;
@@ -1311,6 +1484,11 @@ static int env_atribuir(Env *e, const char *nome, Value v) {
    isso viraram campos de 'Tarefa', com 'tarefa_atual' apontando pra qual está rodando agora
    (nunca mais de uma por vez — cooperativo, não paralelo de verdade). */
 #define MAX_PROFUNDIDADE 512
+
+/* Algo que um trecho em execução precisa soltar ao terminar: o escopo de um bloco ou o valor
+   percorrido por 'para cada'/'combinar'. Como 'retornar', '?' e erros saem por longjmp, sem
+   passar pelo fim do bloco, quem recebe o salto solta tudo que ficou acima da sua marca. */
+typedef struct { Env *env; Value valor; } Vivo;
 
 typedef struct Tarefa {
     void *ctx;                  /* fiber, topo salvo da pilha (TAREFAS_ASM) ou TarefaThread* */
@@ -1330,11 +1508,10 @@ typedef struct Tarefa {
     jmp_buf *pilha_excecao;
     Value *valor_excecao;
     int pilha_excecao_topo;
-    jmp_buf *pilha_relancar; /* trampolim de 'relancar' — ver comentário em ND_TRY */
-    Env **pilha_envs;    /* pilha_envs[i] = 'local' de chamar_funcao no nível de profundidade i —
-                             deixa o catch de 'tentar' liberar os Envs de frames abandonados pelo
-                             longjmp de uma exceção (ver Fase 7.1) */
-    int profundidade_captura; /* >0 enquanto dentro de algum bloco 'capturar' — 'relancar' exige isso */
+    char *capturando;            /* capturando[i]: o 'tentar' i já recebeu seu erro e está no
+                                    'capturar' — não recebe outros, e valor_excecao[i] é o erro
+                                    que 'relancar' repassa */
+    Vivo *vivos; int n_vivos, cap_vivos;
 } Tarefa;
 
 static Tarefa *tarefa_atual;
@@ -1352,19 +1529,55 @@ static inline void checar_pilha(void) {
         erro_fatal("pilha de chamadas excedida (recursão profunda demais)");
 }
 
+/* abre um escopo dentro de 'pai', solto por soltar_vivos() */
+static Env *abrir_escopo(Env *pai) {
+    Tarefa *t = tarefa_atual;
+    Env *e = env_new(pai);
+    CRESCER(t->vivos, t->n_vivos, t->cap_vivos);
+    t->vivos[t->n_vivos++] = (Vivo){ .env = e };
+    return e;
+}
+/* a posse de 'v' passa pra pilha de vivos */
+static void guardar_vivo(Value v) {
+    Tarefa *t = tarefa_atual;
+    CRESCER(t->vivos, t->n_vivos, t->cap_vivos);
+    t->vivos[t->n_vivos++] = (Vivo){ .valor = v };
+}
+static void soltar_vivos(int marca) {
+    Tarefa *t = tarefa_atual;
+    while (t->n_vivos > marca) {
+        Vivo v = t->vivos[--t->n_vivos];
+        if (v.env) env_release(v.env); else value_release(v.valor);
+    }
+}
+/* descarta os 'tentar' acima da marca, com o erro guardado pelos que estavam em 'capturar' */
+static void soltar_tratadores(int marca) {
+    Tarefa *t = tarefa_atual;
+    while (t->pilha_excecao_topo > marca) {
+        int i = --t->pilha_excecao_topo;
+        if (t->capturando[i]) { t->capturando[i] = 0; value_release(t->valor_excecao[i]); }
+    }
+}
+
+/* entrega 'v' (consumido) ao 'tentar' mais próximo que ainda não recebeu erro */
+static _Noreturn void lancar_valor(Value v) {
+    Tarefa *t = tarefa_atual;
+    for (int i = t->pilha_excecao_topo - 1; i >= 0; i--)
+        if (!t->capturando[i]) {
+            t->valor_excecao[i] = v;
+            longjmp(t->pilha_excecao[i], 1);
+        }
+    erro_fatal("%s", v.str);   /* ninguém captura */
+}
 static _Noreturn void lancar_erro(const char *fmt, ...) {
     char buf[512];
     va_list ap; va_start(ap, fmt); vsnprintf(buf, sizeof buf, fmt, ap); va_end(ap);
-    if (tarefa_atual->pilha_excecao_topo > 0) {
-        tarefa_atual->valor_excecao[tarefa_atual->pilha_excecao_topo - 1] = v_str(buf);
-        longjmp(tarefa_atual->pilha_excecao[tarefa_atual->pilha_excecao_topo - 1], 1);
-    }
-    erro_fatal("%s", buf); /* sem 'tentar' ativo: mesmo comportamento de sempre, exit(1) */
+    lancar_valor(v_str(buf));
 }
 
 static Env *globais;
-static Node *decls_tipos[256]; static int n_decls_tipos = 0;
-static Node *metodos_decls[256]; static int n_metodos_decls = 0;
+static Node **decls_tipos; static int n_decls_tipos = 0, cap_decls_tipos = 0;
+static Node **metodos_decls; static int n_metodos_decls = 0, cap_metodos_decls = 0;
 
 static Value avaliar(Node *n, Env *env);
 static void executar(Node *n, Env *env);
@@ -1391,39 +1604,32 @@ static int eh_tag_construtora(const char *nome) {
 static double to_double(Value v) { return v.tipo == V_DEC ? v.dval : (double)v.ival; }
 static int eh_numerico(Value v) { return v.tipo == V_INT || v.tipo == V_DEC; }
 
-static void imprimir_valor(Value v) {
-    switch (v.tipo) {
-        case V_NULO: printf("nulo"); break;
-        case V_INT: printf("%lld", v.ival); break;
-        case V_DEC: printf("%g", v.dval); break;
-        case V_BOOL: printf("%s", v.bval ? "verdadeiro" : "falso"); break;
-        case V_STR: printf("%s", v.str); break;
-        case V_LIST: {
-            printf("[");
-            int n = v.list ? v.list->len : 0;
-            for (int i = 0; i < n; i++) { if (i) printf(", "); imprimir_valor(*v.list->itens[i]); }
-            printf("]");
-            break;
-        }
-        case V_TAGGED: {
-            printf("%s", v.str);
-            int n = v.list ? v.list->len : 0;
-            if (n) {
-                printf("(");
-                for (int i = 0; i < n; i++) { if (i) printf(", "); imprimir_valor(*v.list->itens[i]); }
-                printf(")");
-            }
-            break;
-        }
-        case V_STRUCT: {
-            printf("%s(", v.str);
-            int n = v.list ? v.list->len : 0;
-            for (int i = 0; i < n; i++) { if (i) printf(", "); imprimir_valor(*v.list->itens[i]); }
-            printf(")");
-            break;
-        }
-        default: printf("<função>"); break;
+/* <0, 0 ou >0. Dois inteiros são comparados como inteiros: em double, acima de 2^53, vizinhos
+   diferentes viram o mesmo número */
+static int comparar_numeros(Value a, Value b) {
+    if (a.tipo == V_INT && b.tipo == V_INT) return (a.ival > b.ival) - (a.ival < b.ival);
+    double x = to_double(a), y = to_double(b);
+    return (x > y) - (x < y);
+}
+static int valores_iguais(Value a, Value b) {
+    checar_pilha();
+    if (eh_numerico(a) && eh_numerico(b))
+        return a.tipo == V_INT && b.tipo == V_INT ? a.ival == b.ival : to_double(a) == to_double(b);
+    if (a.tipo != b.tipo) return 0;
+    switch (a.tipo) {
+        case V_BOOL: return a.bval == b.bval;
+        case V_STR: return strcmp(a.str, b.str) == 0;
+        case V_NULO: return 1;
+        case V_FUNC: return a.func_decl == b.func_decl && a.closure == b.closure;
+        case V_BUILTIN: return a.builtin == b.builtin;
+        default: break;   /* lista, tipo, ou Algo/Nada/Ok/Erro: compara o conteúdo */
     }
+    if (a.tipo != V_LIST && strcmp(a.str, b.str) != 0) return 0;
+    if (a.list == b.list) return 1;
+    int na = a.list ? a.list->len : 0, nb = b.list ? b.list->len : 0;
+    if (na != nb) return 0;
+    for (int i = 0; i < na; i++) if (!valores_iguais(*a.list->itens[i], *b.list->itens[i])) return 0;
+    return 1;
 }
 
 static void sb_append(char **buf, size_t *len, size_t *cap, const char *s) {
@@ -1432,42 +1638,34 @@ static void sb_append(char **buf, size_t *len, size_t *cap, const char *s) {
     memcpy(*buf + *len, s, n + 1);
     *len += n;
 }
-/* espelha imprimir_valor, mas constrói texto em vez de imprimir — usado na interpolação
-   de string ("{lista}"/"{struct}" agora mostram o conteúdo, não só "<valor>") */
+/* texto de um valor, usado por imprimir(), pela interpolação e por '+' com texto */
 static void valor_para_texto_sb(Value v, char **buf, size_t *len, size_t *cap) {
     char tmp[64];
+    checar_pilha();
     switch (v.tipo) {
-        case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(buf, len, cap, tmp); break;
-        case V_DEC: snprintf(tmp, sizeof tmp, "%g", v.dval); sb_append(buf, len, cap, tmp); break;
-        case V_BOOL: sb_append(buf, len, cap, v.bval ? "verdadeiro" : "falso"); break;
-        case V_STR: sb_append(buf, len, cap, v.str); break;
-        case V_NULO: sb_append(buf, len, cap, "nulo"); break;
-        case V_LIST: {
-            sb_append(buf, len, cap, "[");
-            int n = v.list ? v.list->len : 0;
-            for (int i = 0; i < n; i++) { if (i) sb_append(buf, len, cap, ", "); valor_para_texto_sb(*v.list->itens[i], buf, len, cap); }
-            sb_append(buf, len, cap, "]");
-            break;
-        }
-        case V_TAGGED: {
-            sb_append(buf, len, cap, v.str);
-            int n = v.list ? v.list->len : 0;
-            if (n) {
-                sb_append(buf, len, cap, "(");
-                for (int i = 0; i < n; i++) { if (i) sb_append(buf, len, cap, ", "); valor_para_texto_sb(*v.list->itens[i], buf, len, cap); }
-                sb_append(buf, len, cap, ")");
-            }
-            break;
-        }
-        case V_STRUCT: {
-            sb_append(buf, len, cap, v.str); sb_append(buf, len, cap, "(");
-            int n = v.list ? v.list->len : 0;
-            for (int i = 0; i < n; i++) { if (i) sb_append(buf, len, cap, ", "); valor_para_texto_sb(*v.list->itens[i], buf, len, cap); }
-            sb_append(buf, len, cap, ")");
-            break;
-        }
-        default: sb_append(buf, len, cap, "<função>"); break;
+        case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(buf, len, cap, tmp); return;
+        case V_DEC: snprintf(tmp, sizeof tmp, "%.15g", v.dval); sb_append(buf, len, cap, tmp); return;
+        case V_BOOL: sb_append(buf, len, cap, v.bval ? "verdadeiro" : "falso"); return;
+        case V_STR: sb_append(buf, len, cap, v.str); return;
+        case V_NULO: sb_append(buf, len, cap, "nulo"); return;
+        case V_LIST: case V_TAGGED: case V_STRUCT: break;
+        default: sb_append(buf, len, cap, "<função>"); return;
     }
+    int n = v.list ? v.list->len : 0;
+    if (v.tipo != V_LIST) sb_append(buf, len, cap, v.str);
+    if (v.tipo == V_TAGGED && n == 0) return;
+    const char *abre = v.tipo == V_LIST ? "[" : "(", *fecha = v.tipo == V_LIST ? "]" : ")";
+    sb_append(buf, len, cap, abre);
+    if (v.list && v.list->visitando) sb_append(buf, len, cap, "...");
+    else if (v.list) {
+        v.list->visitando = 1;
+        for (int i = 0; i < n; i++) {
+            if (i) sb_append(buf, len, cap, ", ");
+            valor_para_texto_sb(*v.list->itens[i], buf, len, cap);
+        }
+        v.list->visitando = 0;
+    }
+    sb_append(buf, len, cap, fecha);
 }
 static char *valor_para_texto(Value v) {
     char *buf = xmalloc(1); buf[0] = 0;
@@ -1480,10 +1678,9 @@ static char *valor_para_texto(Value v) {
    NULL se posicional) aos parâmetros de 'decl'. Argumentos posicionais preenchem os
    parâmetros fixos na ordem; nomeados preenchem por nome (em qualquer posição); o que sobra
    sem valor usa o default declarado, se houver; se 'decl->variadico', tudo que sobra além
-   dos parâmetros fixos vira uma Lista no último parâmetro (mesmo que zero itens). Cada
-   'args[j]' é consumido em exatamente um destino — se um posicional sobra sem ter pra onde
-   ir (função não variádica recebendo demais), é liberado (o checador cobre a contagem
-   quando os tipos são conhecidos; isso é só a rede de segurança em runtime). */
+   dos parâmetros fixos vira uma Lista no último parâmetro (mesmo que zero itens). O checador
+   já confere tudo isso quando sabe qual função está sendo chamada; os erros daqui cobrem
+   funções guardadas em variáveis. */
 #if defined(__GNUC__) && !defined(__clang__)
 __attribute__((optimize("O0")))
 #endif
@@ -1494,13 +1691,14 @@ static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nom
        'volatile' em ND_TRY (ver comentário lá): sem isso, um longjmp encadeado (ex.:
        'relancar' saindo de dentro de uma chamada de função) podia corromper o valor em -O2. */
     volatile int minha_prof = tarefa_atual->profundidade++;
-    Env *local = env_new(closure);
-    tarefa_atual->pilha_envs[minha_prof] = local; /* ver ND_TRY: catch libera isso se uma exceção pular este frame */
+    volatile int vivos_marca = tarefa_atual->n_vivos;
+    volatile int tratadores_marca = tarefa_atual->pilha_excecao_topo;
+    Env *local = abrir_escopo(closure);
 
     int n_fixos = decl->variadico ? decl->names_len - 1 : decl->names_len;
     int cap = n_fixos > 0 ? n_fixos : 1;
-    Value *resolved = xmalloc(cap * sizeof(Value));
-    int *preenchido = xmalloc(cap * sizeof(int));
+    Value *resolved = alloca(cap * sizeof(Value));
+    int *preenchido = alloca(cap * sizeof(int));
     for (int i = 0; i < n_fixos; i++) preenchido[i] = 0;
     RcList *extra = decl->variadico ? rclist_new() : NULL;
 
@@ -1511,14 +1709,14 @@ static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nom
         if (nome) for (int i = 0; i < n_fixos; i++) if (strcmp(decl->names[i], nome) == 0) { idx = i; break; }
         if (nome) {
             if (idx < 0) erro_fatal("argumento nomeado '%s' não existe nesta função", nome);
+            if (preenchido[idx]) erro_fatal("parâmetro '%s' informado duas vezes", nome);
             resolved[idx] = args[j]; preenchido[idx] = 1;
         } else if (pos_fixo < n_fixos) {
+            if (preenchido[pos_fixo]) erro_fatal("parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
             resolved[pos_fixo] = args[j]; preenchido[pos_fixo] = 1; pos_fixo++;
         } else if (decl->variadico) {
             rclist_push(extra, args[j]);
-        } else {
-            value_release(args[j]);
-        }
+        } else erro_fatal("função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
     }
     for (int i = 0; i < n_fixos; i++) {
         if (!preenchido[i]) {
@@ -1527,7 +1725,6 @@ static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nom
         }
         env_definir(local, decl->names[i], resolved[i]);
     }
-    free(resolved); free(preenchido);
     if (decl->variadico) {
         Value v = {0}; v.tipo = V_LIST; v.list = extra;
         env_definir(local, decl->names[decl->names_len - 1], v);
@@ -1538,9 +1735,10 @@ static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nom
         executar_bloco(decl->list, decl->list_len, local);
     } else {
         resultado = tarefa_atual->valor_retorno[minha_prof];
+        soltar_tratadores(tratadores_marca);   /* 'retornar' de dentro de 'tentar'/'capturar' */
     }
-    env_release(local);
-    tarefa_atual->profundidade--;
+    soltar_vivos(vivos_marca);
+    tarefa_atual->profundidade = minha_prof;
     return resultado;
 }
 
@@ -1557,22 +1755,57 @@ static int casa_padrao(Node *pat, Value valor, Env *env) {
     if (pat->tipo == ND_PAT_BIND) { value_retain(valor); env_definir(env, pat->str, valor); return 1; }
     if (pat->tipo == ND_PAT_LITERAL) {
         Value lit = avaliar(pat->a, env);
-        if (lit.tipo != valor.tipo) return 0;
-        switch (lit.tipo) {
-            case V_INT: return lit.ival == valor.ival;
-            case V_DEC: return lit.dval == valor.dval;
-            case V_BOOL: return lit.bval == valor.bval;
-            case V_STR: return strcmp(lit.str, valor.str) == 0;
-            default: return 0;
-        }
+        int casou = lit.tipo == valor.tipo && valores_iguais(lit, valor);
+        value_release(lit);
+        return casou;
     }
     if (pat->tipo == ND_PAT_CTOR) {
         if (valor.tipo != V_TAGGED || strcmp(valor.str, pat->str) != 0) return 0;
+        if (pat->bval) return 1;   /* sem parênteses: qualquer conteúdo */
+        if (pat->list_len != (valor.list ? valor.list->len : 0)) return 0;
         for (int i = 0; i < pat->list_len; i++)
             if (!casa_padrao(pat->list[i], *valor.list->itens[i], env)) return 0;
         return 1;
     }
     return 0;
+}
+
+/* consome 'v' */
+static int condicao(Value v, int linha) {
+    if (v.tipo != V_BOOL) { value_release(v); lancar_erro("linha %d: a condição precisa ser booleana", linha); }
+    return v.bval;
+}
+static long long indice(Value v, int linha) {
+    if (v.tipo != V_INT) { value_release(v); lancar_erro("linha %d: o índice precisa ser inteiro", linha); }
+    return v.ival;
+}
+static _Noreturn void erro_limite(int linha) {
+    lancar_erro("linha %d: o resultado passa do limite de inteiro64", linha);
+}
+static Value aritmetica(char op, Value a, Value b, int linha) {
+    if (!eh_numerico(a) || !eh_numerico(b)) {
+        value_release(a); value_release(b);
+        lancar_erro("linha %d: '%c' só se aplica a números", linha, op);
+    }
+    if (a.tipo == V_DEC || b.tipo == V_DEC) {
+        double x = to_double(a), y = to_double(b);
+        if ((op == '/' || op == '%') && y == 0) lancar_erro("linha %d: divisão por zero", linha);
+        return v_dec(op == '+' ? x + y : op == '-' ? x - y : op == '*' ? x * y : op == '/' ? x / y : fmod(x, y));
+    }
+    long long x = a.ival, y = b.ival, res = 0;
+    int passou = 0;
+    switch (op) {
+        case '+': passou = __builtin_add_overflow(x, y, &res); break;
+        case '-': passou = __builtin_sub_overflow(x, y, &res); break;
+        case '*': passou = __builtin_mul_overflow(x, y, &res); break;
+        default:
+            if (y == 0) lancar_erro("linha %d: divisão por zero", linha);
+            if (op == '%') res = y == -1 ? 0 : x % y;
+            else if (x == LLONG_MIN && y == -1) passou = 1;
+            else res = x / y;
+    }
+    if (passou) erro_limite(linha);
+    return v_int(res);
 }
 
 /* Os vetores de argumentos de ND_CALL usam alloca, com o tamanho exato da chamada: um vetor
@@ -1602,64 +1835,45 @@ static Value avaliar(Node *n, Env *env) {
             return v;
         }
         case ND_IDENT: {
-            if (eh_tag_construtora(n->str)) { Value v = {0}; v.tipo = V_TAGGED; v.str = rcstr_new(n->str); return v; }
+            if (eh_tag_construtora(n->str)) { Value v = {0}; v.tipo = V_TAGGED; v.str = n->str; return v; }
             Value v;
             if (!env_obter(env, n->str, &v)) erro_fatal("linha %d: variável não definida: %s", n->linha, n->str);
             return v;
         }
         case ND_BINARY: {
+            const char *op = n->str;
             Value a = avaliar(n->a, env);
-            if (strcmp(n->str, "e") == 0) {
-                if (!a.bval) { value_release(a); return v_bool(0); }
-                Value r = v_bool(avaliar(n->b, env).bval); value_release(a); return r;
-            }
-            if (strcmp(n->str, "ou") == 0) {
-                if (a.bval) { value_release(a); return v_bool(1); }
-                Value r = v_bool(avaliar(n->b, env).bval); value_release(a); return r;
-            }
+            if (strcmp(op, "e") == 0) return v_bool(condicao(a, n->linha) && condicao(avaliar(n->b, env), n->linha));
+            if (strcmp(op, "ou") == 0) return v_bool(condicao(a, n->linha) || condicao(avaliar(n->b, env), n->linha));
             Value b = avaliar(n->b, env);
-            int dec = (a.tipo == V_DEC || b.tipo == V_DEC);
             Value r;
-            if (strcmp(n->str, "+") == 0) {
-                if (a.tipo == V_STR || b.tipo == V_STR) {
-                    char *sa = valor_para_texto(a), *sb = valor_para_texto(b);
-                    size_t tam = strlen(sa) + strlen(sb) + 1;
-                    char *buf = xmalloc(tam);
-                    snprintf(buf, tam, "%s%s", sa, sb);
-                    r = v_str(buf); free(sa); free(sb); free(buf);
-                } else r = dec ? v_dec(to_double(a) + to_double(b)) : v_int(a.ival + b.ival);
+            if (strcmp(op, "==") == 0) r = v_bool(valores_iguais(a, b));
+            else if (strcmp(op, "!=") == 0) r = v_bool(!valores_iguais(a, b));
+            else if (op[0] == '<' || op[0] == '>') {
+                int c;
+                if (eh_numerico(a) && eh_numerico(b)) c = comparar_numeros(a, b);
+                else if (a.tipo == V_STR && b.tipo == V_STR) c = strcmp(a.str, b.str);
+                else {
+                    value_release(a); value_release(b);
+                    lancar_erro("linha %d: '%s' só compara números entre si ou textos entre si", n->linha, op);
+                }
+                r = v_bool(op[0] == '<' ? (op[1] ? c <= 0 : c < 0) : (op[1] ? c >= 0 : c > 0));
             }
-            else if (strcmp(n->str, "-") == 0) r = dec ? v_dec(to_double(a) - to_double(b)) : v_int(a.ival - b.ival);
-            else if (strcmp(n->str, "*") == 0) r = dec ? v_dec(to_double(a) * to_double(b)) : v_int(a.ival * b.ival);
-            else if (strcmp(n->str, "/") == 0) {
-                if (!dec && b.ival == 0) { value_release(a); value_release(b); lancar_erro("linha %d: divisão por zero", n->linha); }
-                r = dec ? v_dec(to_double(a) / to_double(b)) : v_int(a.ival / b.ival);
+            else if (op[0] == '+' && (a.tipo == V_STR || b.tipo == V_STR)) {
+                char *sa = valor_para_texto(a), *sb = valor_para_texto(b);
+                size_t na = strlen(sa), nb = strlen(sb);
+                sa = xrealloc(sa, na + nb + 1);
+                memcpy(sa + na, sb, nb + 1);
+                r = v_str(sa); free(sa); free(sb);
             }
-            else if (strcmp(n->str, "%") == 0) {
-                if (b.ival == 0) { value_release(a); value_release(b); lancar_erro("linha %d: divisão por zero (%%)", n->linha); }
-                r = v_int(a.ival % b.ival);
-            }
-            else if (strcmp(n->str, "==") == 0 || strcmp(n->str, "!=") == 0) {
-                int igual;
-                if (eh_numerico(a) && eh_numerico(b)) igual = (to_double(a) == to_double(b));
-                else if (a.tipo == V_STR && b.tipo == V_STR) igual = (strcmp(a.str, b.str) == 0);
-                else if (a.tipo == V_BOOL && b.tipo == V_BOOL) igual = (a.bval == b.bval);
-                else igual = 0;
-                r = v_bool(strcmp(n->str, "==") == 0 ? igual : !igual);
-            }
-            else if (strcmp(n->str, "<") == 0) r = v_bool(to_double(a) < to_double(b));
-            else if (strcmp(n->str, ">") == 0) r = v_bool(to_double(a) > to_double(b));
-            else if (strcmp(n->str, "<=") == 0) r = v_bool(to_double(a) <= to_double(b));
-            else if (strcmp(n->str, ">=") == 0) r = v_bool(to_double(a) >= to_double(b));
-            else erro_fatal("operador desconhecido: %s", n->str);
+            else return aritmetica(op[0], a, b, n->linha);
             value_release(a); value_release(b);
             return r;
         }
         case ND_UNARY: {
             Value a = avaliar(n->a, env);
-            Value r = a.tipo == V_DEC ? v_dec(-a.dval) : (strcmp(n->str, "-") == 0 ? v_int(-a.ival) : v_bool(!a.bval));
-            value_release(a);
-            return r;
+            if (n->str[0] != '-') return v_bool(!condicao(a, n->linha));
+            return a.tipo == V_DEC ? v_dec(-a.dval) : aritmetica('-', v_int(0), a, n->linha);
         }
         case ND_LIST_LIT: {
             Value v = {0}; v.tipo = V_LIST; v.list = rclist_new();
@@ -1678,19 +1892,19 @@ static Value avaliar(Node *n, Env *env) {
                 if (eh_tag_construtora(nome)) {
                     for (int i = 0; i < n->list_len; i++)
                         if (n->names && n->names[i]) erro_fatal("linha %d: '%s' não aceita argumento nomeado", n->linha, nome);
-                    Value v = {0}; v.tipo = V_TAGGED; v.str = rcstr_new(nome);
+                    Value v = {0}; v.tipo = V_TAGGED; v.str = n->a->str;
                     if (n->list_len) v.list = rclist_new();
                     for (int i = 0; i < n->list_len; i++) rclist_push(v.list, avaliar(n->list[i], env));
                     return v;
                 }
                 Node *tdecl = achar_tipo_decl(nome);
                 if (tdecl) {
-                    Value v = {0}; v.tipo = V_STRUCT; v.str = rcstr_new(nome);
+                    Value v = {0}; v.tipo = V_STRUCT; v.str = tdecl->str;
                     v.field_names = tdecl->names;
                     if (tdecl->names_len) v.list = rclist_new();
                     int cap = tdecl->names_len ? tdecl->names_len : 1;
-                    Value *campos = xmalloc(cap * sizeof(Value));
-                    int *preenchido = xmalloc(cap * sizeof(int));
+                    Value *campos = alloca(cap * sizeof(Value));
+                    int *preenchido = alloca(cap * sizeof(int));
                     for (int i = 0; i < tdecl->names_len; i++) preenchido[i] = 0;
                     int pos = 0;
                     for (int i = 0; i < n->list_len; i++) {
@@ -1703,13 +1917,13 @@ static Value avaliar(Node *n, Env *env) {
                             if (idx < 0) erro_fatal("linha %d: '%s' não tem campo '%s'", n->linha, nome, argnome);
                         } else idx = pos++;
                         if (idx >= tdecl->names_len) erro_fatal("linha %d: '%s' recebeu argumentos demais", n->linha, nome);
+                        if (preenchido[idx]) erro_fatal("linha %d: campo '%s' de '%s' informado duas vezes", n->linha, tdecl->names[idx], nome);
                         campos[idx] = val; preenchido[idx] = 1;
                     }
                     for (int i = 0; i < tdecl->names_len; i++) {
                         if (!preenchido[i]) erro_fatal("linha %d: '%s' faltam campo(s)", n->linha, nome);
                         rclist_push(v.list, campos[i]);
                     }
-                    free(campos); free(preenchido);
                     return v;
                 }
             }
@@ -1781,6 +1995,8 @@ static Value avaliar(Node *n, Env *env) {
             Value alvo = avaliar(n->a, env);
             Value idx = avaliar(n->b, env);
             int n_itens = alvo.list ? alvo.list->len : 0;
+            if (idx.tipo != V_INT) value_release(alvo);
+            indice(idx, n->linha);
             if (alvo.tipo == V_LIST && idx.ival >= 0 && idx.ival < n_itens) {
                 Value r = *alvo.list->itens[idx.ival];
                 value_retain(r);
@@ -1795,8 +2011,8 @@ static Value avaliar(Node *n, Env *env) {
             if (alvo.tipo != V_LIST) { value_release(alvo); lancar_erro("linha %d: slice requer lista", n->linha); }
             long long n_itens = alvo.list ? alvo.list->len : 0;
             long long ini = 0, fim = n_itens;
-            if (n->b) { Value vi = avaliar(n->b, env); ini = vi.ival; value_release(vi); }
-            if (n->list_len) { Value vf = avaliar(n->list[0], env); fim = vf.ival; value_release(vf); }
+            if (n->b) { Value vi = avaliar(n->b, env); ini = indice(vi, n->linha); }
+            if (n->list_len) { Value vf = avaliar(n->list[0], env); fim = indice(vf, n->linha); }
             if (ini < 0) ini = 0;
             if (fim > n_itens) fim = n_itens;
             if (ini > fim) ini = fim;
@@ -1819,6 +2035,7 @@ static Value avaliar(Node *n, Env *env) {
                 return r;
             }
             /* Erro/Nada: propaga como retorno imediato da função atual — 'v' é consumido pelo mecanismo de retorno */
+            if (tarefa_atual->profundidade == 0) { value_release(v); lancar_erro("linha %d: '?' só pode ser usado dentro de uma função", n->linha); }
             tarefa_atual->valor_retorno[tarefa_atual->profundidade - 1] = v;
             longjmp(tarefa_atual->pilha_retorno[tarefa_atual->profundidade - 1], 1);
         }
@@ -1832,14 +2049,23 @@ static void executar_bloco(Node **stmts, int len, Env *env) {
 }
 
 static Value builtin_imprimir(Value *args, int nargs) {
-    for (int i = 0; i < nargs; i++) { if (i) printf(" "); imprimir_valor(args[i]); }
-    printf("\n");
+    for (int i = 0; i < nargs; i++) {
+        char *t = valor_para_texto(args[i]);
+        if (i) putchar(' ');
+        fputs(t, stdout);
+        free(t);
+    }
+    putchar('\n');
     return v_nulo();
 }
 static Value builtin_tamanho(Value *args, int nargs) {
     if (nargs != 1) erro_fatal("tamanho() espera 1 argumento");
     if (args[0].tipo == V_LIST) return v_int(args[0].list ? args[0].list->len : 0);
-    if (args[0].tipo == V_STR) return v_int((long long)strlen(args[0].str));
+    if (args[0].tipo == V_STR) {
+        long long n = 0;   /* caracteres, não bytes: os bytes 10xxxxxx continuam um caractere UTF-8 */
+        for (const char *p = args[0].str; *p; p++) n += ((unsigned char)*p & 0xC0) != 0x80;
+        return v_int(n);
+    }
     erro_fatal("tamanho() não suportado para este tipo");
 }
 static Value builtin_adicionar(Value *args, int nargs) {
@@ -1856,16 +2082,28 @@ static Value builtin_remover(Value *args, int nargs) {
 }
 
 /* ---- stdlib básica: texto ---- */
+/* ASCII e as letras acentuadas de U+00C0 a U+00FE, que cobrem o português. Em UTF-8 elas são
+   0xC3 mais um byte, e as duas caixas diferem em 0x20 (menos × e ÷, que não são letras). */
+static void trocar_caixa(unsigned char *p, int maiuscula) {
+    for (; *p; p++) {
+        if (*p < 0x80) *p = (unsigned char)(maiuscula ? toupper(*p) : tolower(*p));
+        else if (*p == 0xC3 && p[1]) {
+            p++;
+            if (maiuscula && *p >= 0xA0 && *p <= 0xBE && *p != 0xB7) *p -= 0x20;
+            else if (!maiuscula && *p >= 0x80 && *p <= 0x9E && *p != 0x97) *p += 0x20;
+        }
+    }
+}
 static Value builtin_maiusculo(Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("maiusculo() espera 1 argumento texto");
     char *buf = xstrdup(args[0].str);
-    for (char *p = buf; *p; p++) *p = (char)toupper((unsigned char)*p);
+    trocar_caixa((unsigned char *)buf, 1);
     Value r = v_str(buf); free(buf); return r;
 }
 static Value builtin_minusculo(Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("minusculo() espera 1 argumento texto");
     char *buf = xstrdup(args[0].str);
-    for (char *p = buf; *p; p++) *p = (char)tolower((unsigned char)*p);
+    trocar_caixa((unsigned char *)buf, 0);
     Value r = v_str(buf); free(buf); return r;
 }
 static Value builtin_aparar(Value *args, int nargs) {
@@ -1938,19 +2176,27 @@ static Value builtin_unir_texto(Value *args, int nargs) {
 /* ---- stdlib básica: matemática ---- */
 static Value builtin_abs(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("abs() espera 1 argumento numérico");
-    return args[0].tipo == V_DEC ? v_dec(fabs(args[0].dval)) : v_int(args[0].ival < 0 ? -args[0].ival : args[0].ival);
+    if (args[0].tipo == V_DEC) return v_dec(fabs(args[0].dval));
+    if (args[0].ival == LLONG_MIN) lancar_erro("abs(): o resultado passa do limite de inteiro64");
+    return v_int(args[0].ival < 0 ? -args[0].ival : args[0].ival);
+}
+static Value inteiro_de(double d, const char *nome) {
+    /* 2^63 é exato em double; o maior inteiro64, não. NaN também cai no erro. */
+    if (!(d >= -9223372036854775808.0 && d < 9223372036854775808.0))
+        lancar_erro("%s(): o resultado passa do limite de inteiro64", nome);
+    return v_int((long long)d);
 }
 static Value builtin_piso(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("piso() espera 1 argumento numérico");
-    return v_int((long long)floor(to_double(args[0])));
+    return args[0].tipo == V_INT ? args[0] : inteiro_de(floor(args[0].dval), "piso");
 }
 static Value builtin_teto(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("teto() espera 1 argumento numérico");
-    return v_int((long long)ceil(to_double(args[0])));
+    return args[0].tipo == V_INT ? args[0] : inteiro_de(ceil(args[0].dval), "teto");
 }
 static Value builtin_arredondar(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("arredondar() espera 1 argumento numérico");
-    return v_int((long long)round(to_double(args[0])));
+    return args[0].tipo == V_INT ? args[0] : inteiro_de(round(args[0].dval), "arredondar");
 }
 static Value builtin_decimal(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("decimal() espera 1 argumento numérico");
@@ -1966,23 +2212,27 @@ static Value builtin_potencia(Value *args, int nargs) {
 }
 static Value builtin_minimo(Value *args, int nargs) {
     if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) erro_fatal("minimo() espera 2 argumentos numéricos");
-    return to_double(args[0]) <= to_double(args[1]) ? args[0] : args[1];
+    return comparar_numeros(args[0], args[1]) <= 0 ? args[0] : args[1];
 }
 static Value builtin_maximo(Value *args, int nargs) {
     if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) erro_fatal("maximo() espera 2 argumentos numéricos");
-    return to_double(args[0]) >= to_double(args[1]) ? args[0] : args[1];
+    return comparar_numeros(args[0], args[1]) >= 0 ? args[0] : args[1];
 }
 
 /* ---- stdlib básica: lista (complementa adicionar/remover) ---- */
 static int cmp_value_asc(const void *a, const void *b) {
     Value *va = *(Value *const *)a, *vb = *(Value *const *)b;
-    if (va->tipo == V_STR && vb->tipo == V_STR) return strcmp(va->str, vb->str);
-    double da = to_double(*va), db = to_double(*vb);
-    return da < db ? -1 : (da > db ? 1 : 0);
+    return va->tipo == V_STR ? strcmp(va->str, vb->str) : comparar_numeros(*va, *vb);
 }
 static Value builtin_ordenar(Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_LIST) erro_fatal("ordenar() espera 1 argumento lista");
-    if (args[0].list) qsort(args[0].list->itens, args[0].list->len, sizeof(Value *), cmp_value_asc);
+    int n = args[0].list ? args[0].list->len : 0, textos = 0, numeros = 0;
+    for (int i = 0; i < n; i++) {
+        textos += args[0].list->itens[i]->tipo == V_STR;
+        numeros += eh_numerico(*args[0].list->itens[i]);
+    }
+    if (textos != n && numeros != n) lancar_erro("ordenar(): a lista precisa ter só números ou só textos");
+    if (n > 1) qsort(args[0].list->itens, args[0].list->len, sizeof(Value *), cmp_value_asc);
     return v_nulo();
 }
 static Value builtin_inverter(Value *args, int nargs) {
@@ -1995,15 +2245,30 @@ static Value builtin_inverter(Value *args, int nargs) {
 }
 
 /* ---- stdlib básica: arquivo, tempo, aleatório, matemática extra (Fase 7.4) ---- */
+/* Lê até o fim, sem perguntar o tamanho antes: canais e dispositivos não têm um. NULL se a
+   leitura falhar (no Linux, abrir uma pasta funciona e só a leitura falha). */
+static char *ler_tudo(FILE *f, size_t *n) {
+    size_t cap = 0, len = 0, lido;
+    char *buf = NULL;
+    do {
+        if (cap - len < 4096) { cap = cap ? cap * 2 : 8192; buf = xrealloc(buf, cap); }
+        lido = fread(buf + len, 1, cap - len - 1, f);
+        len += lido;
+    } while (lido > 0);
+    if (ferror(f)) { free(buf); return NULL; }
+    buf[len] = 0;
+    *n = len;
+    return buf;
+}
 static Value builtin_ler_arquivo_texto(Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("ler_arquivo_texto() espera 1 argumento texto");
     FILE *f = fopen(args[0].str, "rb");
     if (!f) lancar_erro("não foi possível abrir '%s' pra leitura", args[0].str);
-    fseek(f, 0, SEEK_END); long tam = ftell(f); fseek(f, 0, SEEK_SET);
-    char *buf = xmalloc((size_t)tam + 1);
-    size_t lido = fread(buf, 1, (size_t)tam, f);
-    buf[lido] = 0;
+    size_t n = 0;
+    char *buf = ler_tudo(f, &n);
     fclose(f);
+    if (!buf) lancar_erro("falha ao ler '%s'", args[0].str);
+    if (memchr(buf, 0, n)) { free(buf); lancar_erro("'%s' não é um arquivo de texto", args[0].str); }
     Value r = v_str(buf);
     free(buf);
     return r;
@@ -2012,32 +2277,51 @@ static Value builtin_escrever_arquivo_texto(Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) erro_fatal("escrever_arquivo_texto() espera (caminho, conteudo)");
     FILE *f = fopen(args[0].str, "wb");
     if (!f) lancar_erro("não foi possível abrir '%s' pra escrita", args[0].str);
-    fwrite(args[1].str, 1, strlen(args[1].str), f);
-    fclose(f);
+    size_t n = strlen(args[1].str);
+    int gravou = fwrite(args[1].str, 1, n, f) == n;
+    if (fclose(f) != 0 || !gravou) lancar_erro("falha ao gravar '%s'", args[0].str);
     return v_nulo();
 }
 static Value builtin_agora_ms(Value *args, int nargs) {
     (void)args;
     if (nargs != 0) erro_fatal("agora_ms() não espera argumentos");
 #ifdef _WIN32
-    return v_int((long long)GetTickCount64());
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);   /* centenas de nanossegundos desde 1601 */
+    unsigned long long t = (unsigned long long)ft.dwHighDateTime << 32 | ft.dwLowDateTime;
+    return v_int((long long)(t / 10000ULL - 11644473600000ULL));
 #else
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
     return v_int((long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 #endif
 }
+/* SplitMix64: mesma qualidade em todo sistema (o rand() do Windows só dá 32768 valores). Não
+   serve pra segurança. */
+static uint64_t estado_aleatorio;
+static uint64_t sortear(void) {
+    uint64_t z = (estado_aleatorio += 0x9E3779B97F4A7C15ULL);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
 static Value builtin_aleatorio(Value *args, int nargs) {
     (void)args;
     if (nargs != 0) erro_fatal("aleatorio() não espera argumentos");
-    return v_dec((double)rand() / ((double)RAND_MAX + 1.0));
+    return v_dec((double)(sortear() >> 11) / 9007199254740992.0);   /* 53 bits / 2^53 */
 }
 static Value builtin_aleatorio_inteiro(Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_INT || args[1].tipo != V_INT) erro_fatal("aleatorio_inteiro() espera (min, max)");
     long long minv = args[0].ival, maxv = args[1].ival;
-    if (maxv < minv) erro_fatal("aleatorio_inteiro(): max menor que min");
-    unsigned long long faixa = (unsigned long long)(maxv - minv) + 1;
-    return v_int(minv + (long long)((unsigned long long)rand() % faixa)); /* rand() simples, não criptográfico */
+    if (maxv < minv) lancar_erro("aleatorio_inteiro(): max menor que min");
+    uint64_t faixa = (uint64_t)maxv - (uint64_t)minv + 1;   /* 0 = todos os 2^64 valores */
+    uint64_t x = sortear();
+    if (faixa) {
+        uint64_t sobra = (0 - faixa) % faixa;   /* descarta o começo que favoreceria alguns valores */
+        while (x < sobra) x = sortear();
+        x %= faixa;
+    }
+    return v_int((long long)((uint64_t)minv + x));
 }
 static Value builtin_seno(Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("seno() espera 1 argumento numérico");
@@ -2070,55 +2354,55 @@ static Tipo *bc_mesmo_arg0(Tipo **a, int n) { return (n > 0 && a[0]) ? a[0] : ti
 
 typedef struct {
     const char *nome;
+    const char *params;   /* uma letra por argumento, conferida antes da execução: i inteiro,
+                             n número, t texto, l lista, m lista ou texto, q qualquer.
+                             "*" = quantos vierem, de qualquer tipo */
     Tipo *(*checar)(Tipo **args, int nargs);
     Value (*fn)(Value *args, int nargs);
 } BuiltinDef;
 
 static BuiltinDef BUILTINS[] = {
-    {"imprimir", bc_desconhecido, builtin_imprimir},
-    {"tamanho", bc_int, builtin_tamanho},
-    {"adicionar", bc_desconhecido, builtin_adicionar},
-    {"remover", bc_remover, builtin_remover},
-    {"maiusculo", bc_texto, builtin_maiusculo},
-    {"minusculo", bc_texto, builtin_minusculo},
-    {"aparar", bc_texto, builtin_aparar},
-    {"contem", bc_booleano, builtin_contem},
-    {"substituir", bc_texto, builtin_substituir},
-    {"dividir_texto", bc_lista_texto, builtin_dividir_texto},
-    {"unir_texto", bc_texto, builtin_unir_texto},
-    {"abs", bc_mesmo_arg0, builtin_abs},
-    {"piso", bc_int, builtin_piso},
-    {"teto", bc_int, builtin_teto},
-    {"arredondar", bc_int, builtin_arredondar},
-    {"decimal", bc_decimal, builtin_decimal},
-    {"raiz", bc_decimal, builtin_raiz},
-    {"potencia", bc_decimal, builtin_potencia},
-    {"minimo", bc_mesmo_arg0, builtin_minimo},
-    {"maximo", bc_mesmo_arg0, builtin_maximo},
-    {"ordenar", bc_desconhecido, builtin_ordenar},
-    {"inverter", bc_desconhecido, builtin_inverter},
-    {"ler_arquivo_texto", bc_texto, builtin_ler_arquivo_texto},
-    {"escrever_arquivo_texto", bc_desconhecido, builtin_escrever_arquivo_texto},
-    {"agora_ms", bc_int, builtin_agora_ms},
-    {"aleatorio", bc_decimal, builtin_aleatorio},
-    {"aleatorio_inteiro", bc_int, builtin_aleatorio_inteiro},
-    {"seno", bc_decimal, builtin_seno},
-    {"cosseno", bc_decimal, builtin_cosseno},
-    {"log", bc_decimal, builtin_log},
-    {"log10", bc_decimal, builtin_log10},
-    {NULL, NULL, NULL}
+    {"imprimir", "*", bc_desconhecido, builtin_imprimir},
+    {"tamanho", "m", bc_int, builtin_tamanho},
+    {"adicionar", "lq", bc_desconhecido, builtin_adicionar},
+    {"remover", "li", bc_remover, builtin_remover},
+    {"maiusculo", "t", bc_texto, builtin_maiusculo},
+    {"minusculo", "t", bc_texto, builtin_minusculo},
+    {"aparar", "t", bc_texto, builtin_aparar},
+    {"contem", "tt", bc_booleano, builtin_contem},
+    {"substituir", "ttt", bc_texto, builtin_substituir},
+    {"dividir_texto", "tt", bc_lista_texto, builtin_dividir_texto},
+    {"unir_texto", "lt", bc_texto, builtin_unir_texto},
+    {"abs", "n", bc_mesmo_arg0, builtin_abs},
+    {"piso", "n", bc_int, builtin_piso},
+    {"teto", "n", bc_int, builtin_teto},
+    {"arredondar", "n", bc_int, builtin_arredondar},
+    {"decimal", "n", bc_decimal, builtin_decimal},
+    {"raiz", "n", bc_decimal, builtin_raiz},
+    {"potencia", "nn", bc_decimal, builtin_potencia},
+    {"minimo", "nn", bc_mesmo_arg0, builtin_minimo},
+    {"maximo", "nn", bc_mesmo_arg0, builtin_maximo},
+    {"ordenar", "l", bc_desconhecido, builtin_ordenar},
+    {"inverter", "l", bc_desconhecido, builtin_inverter},
+    {"ler_arquivo_texto", "t", bc_texto, builtin_ler_arquivo_texto},
+    {"escrever_arquivo_texto", "tt", bc_desconhecido, builtin_escrever_arquivo_texto},
+    {"agora_ms", "", bc_int, builtin_agora_ms},
+    {"aleatorio", "", bc_decimal, builtin_aleatorio},
+    {"aleatorio_inteiro", "ii", bc_int, builtin_aleatorio_inteiro},
+    {"seno", "n", bc_decimal, builtin_seno},
+    {"cosseno", "n", bc_decimal, builtin_cosseno},
+    {"log", "n", bc_decimal, builtin_log},
+    {"log10", "n", bc_decimal, builtin_log10},
+    {NULL, NULL, NULL, NULL}
 };
 static BuiltinDef *achar_builtin(const char *nome) {
     for (BuiltinDef *b = BUILTINS; b->nome; b++) if (strcmp(b->nome, nome) == 0) return b;
     return NULL;
 }
 
-/* Escopos de bloco (se/enquanto/para cada/combinar) são criados e liberados aqui mesmo, logo
-   após o uso — não dependem do fim da chamada de função. Isso é o que impede um laço de
-   milhares de iterações de acumular um Env por iteração. A única lacuna conhecida: um
-   'retornar'/'?' early-return de dentro de um bloco pula, via longjmp, a linha de
-   env_release() correspondente àquele bloco (e só àquele — blocos de iterações já concluídas
-   já foram liberados normalmente) — ver LINGUAGEM.md. */
+/* Escopos de bloco são abertos e soltos aqui mesmo, logo após o uso, então um laço longo não
+   acumula um Env por iteração. Quando o bloco é abandonado por longjmp, quem recebe o salto
+   os solta (ver Vivo). */
 #if defined(__GNUC__) && !defined(__clang__)
 __attribute__((optimize("O0")))
 #endif
@@ -2136,8 +2420,9 @@ static void executar(Node *n, Env *env) {
                 int achou = 0;
                 for (int i = 0; i < n_campos; i++)
                     if (strcmp(alvo.field_names[i], n->a->str) == 0) {
-                        value_release(*alvo.list->itens[i]);
+                        Value velho = *alvo.list->itens[i];
                         *alvo.list->itens[i] = v;
+                        value_release(velho);
                         achou = 1;
                         break;
                     }
@@ -2147,49 +2432,43 @@ static void executar(Node *n, Env *env) {
                 Value alvo = avaliar(n->a->a, env);
                 Value idx = avaliar(n->a->b, env);
                 int n_itens = alvo.list ? alvo.list->len : 0;
+                if (idx.tipo != V_INT) { value_release(alvo); value_release(v); }
+                indice(idx, n->linha);
                 if (alvo.tipo != V_LIST || idx.ival < 0 || idx.ival >= n_itens) {
                     value_release(alvo); value_release(v);
                     lancar_erro("linha %d: índice fora dos limites", n->linha);
                 }
-                value_release(*alvo.list->itens[idx.ival]);
+                Value velho = *alvo.list->itens[idx.ival];
                 *alvo.list->itens[idx.ival] = v;
+                value_release(velho);
                 value_release(alvo);
             } else { value_release(v); erro_fatal("linha %d: alvo de atribuição inválido", n->linha); }
             return;
         }
         case ND_IF: {
-            Value c = avaliar(n->a, env);
-            if (c.bval) {
-                Env *local = env_new(env);
-                executar_bloco(n->list, n->list_len, local);
-                env_release(local);
-                return;
-            }
-            if (n->b) {
-                if (n->b->tipo == ND_IF) executar(n->b, env);
-                else {
-                    Env *local = env_new(env);
-                    executar_bloco(n->b->list, n->b->list_len, local);
-                    env_release(local);
-                }
-            }
+            int marca = tarefa_atual->n_vivos;
+            if (condicao(avaliar(n->a, env), n->linha)) executar_bloco(n->list, n->list_len, abrir_escopo(env));
+            else if (n->b && n->b->tipo == ND_IF) executar(n->b, env);
+            else if (n->b) executar_bloco(n->b->list, n->b->list_len, abrir_escopo(env));
+            soltar_vivos(marca);
             return;
         }
         case ND_MATCH: {
+            int marca = tarefa_atual->n_vivos;
             Value alvo = avaliar(n->a, env);
+            guardar_vivo(alvo);
             for (int i = 0; i < n->list_len; i++) {
                 Node *clausula = n->list[i];
-                Env *local = env_new(env);
-                if (casa_padrao(clausula->a, alvo, local)) {
-                    if (clausula->b && !avaliar(clausula->b, local).bval) { env_release(local); continue; }
+                Env *local = abrir_escopo(env);
+                if (casa_padrao(clausula->a, alvo, local) &&
+                    (!clausula->b || condicao(avaliar(clausula->b, local), clausula->linha))) {
                     executar_bloco(clausula->list, clausula->list_len, local);
-                    env_release(local);
-                    value_release(alvo);
+                    soltar_vivos(marca);
                     return;
                 }
-                env_release(local);
+                soltar_vivos(marca + 1);
             }
-            value_release(alvo);
+            soltar_vivos(marca);
             lancar_erro("linha %d: 'combinar' não exaustivo", n->linha);
         }
         case ND_RETURN: {
@@ -2197,96 +2476,66 @@ static void executar(Node *n, Env *env) {
             longjmp(tarefa_atual->pilha_retorno[tarefa_atual->profundidade - 1], 1);
         }
         case ND_WHILE:
-            while (avaliar(n->a, env).bval) {
-                Env *local = env_new(env);
-                executar_bloco(n->list, n->list_len, local);
-                env_release(local);
+            while (condicao(avaliar(n->a, env), n->linha)) {
+                int marca = tarefa_atual->n_vivos;
+                executar_bloco(n->list, n->list_len, abrir_escopo(env));
+                soltar_vivos(marca);
             }
             return;
         case ND_FOREACH: {
+            int marca = tarefa_atual->n_vivos;
             Value it = avaliar(n->a, env);
             if (it.tipo != V_LIST) { value_release(it); lancar_erro("linha %d: 'para cada' requer uma lista", n->linha); }
+            guardar_vivo(it);
+            /* itens acrescentados durante o laço ficam de fora; removidos encurtam o laço */
             int n_itens = it.list ? it.list->len : 0;
-            for (int i = 0; i < n_itens; i++) {
-                Env *local = env_new(env);
+            for (int i = 0; i < n_itens && i < it.list->len; i++) {
+                Env *local = abrir_escopo(env);
                 Value item = *it.list->itens[i]; value_retain(item);
                 env_definir(local, n->str, item);
                 executar_bloco(n->list, n->list_len, local);
-                env_release(local);
+                soltar_vivos(marca + 1);
             }
-            value_release(it);
+            soltar_vivos(marca);
             return;
         }
         case ND_TRY: {
-            if (tarefa_atual->pilha_excecao_topo >= MAX_PROFUNDIDADE) erro_fatal("pilha de tratamento de erro excedida");
-            /* 'volatile' é necessário aqui (não só estilo): estas três variáveis são lidas no
-               ramo pós-longjmp do 'else' abaixo, e com 'relancar' encadeando um SEGUNDO
-               longjmp (de dentro de um 'capturar' que já foi alcançado por um primeiro
-               longjmp) o GCC em -O2 pode mantê-las em registrador em vez de reler da pilha,
-               violando a garantia do padrão C só vale pra automáticas não-voláteis "não
-               modificadas" — na prática, sem 'volatile', valores ficavam corrompidos de forma
-               intermitente (~30% das execuções) especificamente no caminho de 'relancar'. */
-            volatile int minha_exc = tarefa_atual->pilha_excecao_topo++;
-            volatile int prof_salva = tarefa_atual->profundidade;
-            volatile int captura_salva = tarefa_atual->profundidade_captura;
+            Tarefa *const volatile t = tarefa_atual;
+            if (t->pilha_excecao_topo >= MAX_PROFUNDIDADE) erro_fatal("pilha de tratamento de erro excedida");
+            /* 'volatile': lidas depois do longjmp, quando o padrão C só garante o valor de
+               variáveis automáticas voláteis */
+            volatile int minha_exc = t->pilha_excecao_topo++;
+            volatile int prof_salva = t->profundidade;
+            volatile int marca = t->n_vivos;
             Node *const volatile n_v = n;
             Env *const volatile env_v = env;
-            if (setjmp(tarefa_atual->pilha_excecao[minha_exc]) == 0) {
-                Env *local = env_new(env_v);
-                executar_bloco(n_v->list, n_v->list_len, local);
-                env_release(local);
-                tarefa_atual->pilha_excecao_topo--;
+            t->capturando[minha_exc] = 0;
+            if (setjmp(t->pilha_excecao[minha_exc]) == 0) {
+                executar_bloco(n_v->list, n_v->list_len, abrir_escopo(env_v));
             } else {
-                tarefa_atual->pilha_excecao_topo = minha_exc; /* handlers internos ao 'tentar' já se foram */
-                /* frames de chamar_funcao abandonados pelo longjmp (entre o 'tentar' e o ponto do
-                   erro) nunca rodaram seu env_release normal — libera aqui antes de restaurar
-                   'profundidade', senão esses Envs vazam pra sempre (ver LINGUAGEM.md seção 14) */
-                for (int i = prof_salva; i < tarefa_atual->profundidade; i++) env_release(tarefa_atual->pilha_envs[i]);
-                tarefa_atual->profundidade = prof_salva;
-                /* idem 'profundidade': se o erro veio de dentro de um 'capturar' mais interno
-                   (relançado ou não), o longjmp pulou o '--' correspondente — restaura aqui */
-                tarefa_atual->profundidade_captura = captura_salva;
-                /* retém uma cópia própria em valor_excecao[minha_exc] pra 'relancar' poder usar
-                   depois — env_definir consome a cópia que ELE recebe, não a original */
-                Value erro_v = tarefa_atual->valor_excecao[minha_exc];
-                value_retain(erro_v);
-                Env *local = env_new(env_v);
-                env_definir(local, n_v->str, erro_v);
-                tarefa_atual->profundidade_captura++;
-                /* 'relancar' NÃO salta direto pro handler avô a partir de código arbitrariamente
-                   fundo (isso causava corrupção intermitente em -O1/-O2 nos testes desta fase —
-                   aparentemente específico deste alvo/toolchain, não reproduzido isoladamente,
-                   mas eliminado de forma confiável por este redesenho). Em vez disso, 'relancar'
-                   só dá um salto CURTO até este trampolim aqui (mesmo nível de profundidade de
-                   pilha que o já validado 'lancar_erro'); dele, o segundo salto pro pai também
-                   sai de um contexto raso, nunca encadeado a partir de dentro do primeiro. */
-                if (setjmp(tarefa_atual->pilha_relancar[minha_exc]) == 0) {
-                    executar_bloco(n_v->b->list, n_v->b->list_len, local);
-                    tarefa_atual->profundidade_captura--;
-                    value_release(tarefa_atual->valor_excecao[minha_exc]); /* ninguém relançou — solta a cópia guardada */
-                    env_release(local);
-                } else {
-                    tarefa_atual->profundidade_captura--;
-                    if (minha_exc == 0) {
-                        char *msg = xstrdup(tarefa_atual->valor_excecao[0].str);
-                        value_release(tarefa_atual->valor_excecao[0]);
-                        erro_fatal("%s", msg);
-                    }
-                    tarefa_atual->valor_excecao[minha_exc - 1] = tarefa_atual->valor_excecao[minha_exc]; /* transfere posse, sem retain novo */
-                    longjmp(tarefa_atual->pilha_excecao[minha_exc - 1], 1);
-                }
+                /* o salto pode ter abandonado chamadas, blocos e outros 'tentar' */
+                soltar_tratadores(minha_exc + 1);
+                soltar_vivos(marca);
+                t->profundidade = prof_salva;
+                /* este 'tentar' continua na pilha durante o 'capturar', marcado: assim um
+                   'tentar' aninhado ali usa a posição seguinte, em vez de sobrescrever esta */
+                t->capturando[minha_exc] = 1;
+                Env *local = abrir_escopo(env_v);
+                value_retain(t->valor_excecao[minha_exc]);
+                env_definir(local, n_v->str, t->valor_excecao[minha_exc]);
+                executar_bloco(n_v->b->list, n_v->b->list_len, local);
             }
+            soltar_vivos(marca);
+            soltar_tratadores(minha_exc);
             return;
         }
         case ND_TASK: enfileirar_tarefa(tarefa_criar(n->a, env)); return;   /* enfileira, não roda na hora — ver escalonador */
         case ND_CEDER: trocar_para_escalonador(); return;
         case ND_RELANCAR: {
-            if (tarefa_atual->profundidade_captura == 0)
-                erro_fatal("linha %d: 'relancar' só pode ser usado dentro de um bloco 'capturar'", n->linha);
-            /* salto CURTO até o trampolim do 'tentar' atual (mesma profundidade de pilha que um
-               'lancar_erro' comum alcançaria) — o repasse pro handler pai acontece de lá, num
-               contexto raso, não encadeado a partir daqui. Ver comentário em ND_TRY. */
-            longjmp(tarefa_atual->pilha_relancar[tarefa_atual->pilha_excecao_topo], 1);
+            Tarefa *t = tarefa_atual;
+            for (int i = t->pilha_excecao_topo - 1; i >= 0; i--)
+                if (t->capturando[i]) { value_retain(t->valor_excecao[i]); lancar_valor(t->valor_excecao[i]); }
+            erro_fatal("linha %d: 'relancar' só pode ser usado dentro de um bloco 'capturar'", n->linha);
         }
         case ND_EXPR_STMT: { Value v = avaliar(n->a, env); value_release(v); return; }
         default: erro_fatal("linha %d: instrução inesperada (tipo %d)", n->linha, n->tipo);
@@ -2296,11 +2545,11 @@ static void executar(Node *n, Env *env) {
 static char *ler_arquivo(const char *caminho) {
     FILE *f = fopen(caminho, "rb");
     if (!f) erro_fatal("não foi possível abrir '%s'", caminho);
-    fseek(f, 0, SEEK_END); long tam = ftell(f); fseek(f, 0, SEEK_SET);
-    char *buf = xmalloc(tam + 1);
-    size_t lido = fread(buf, 1, tam, f);
-    buf[lido] = 0;
+    size_t n = 0;
+    char *buf = ler_tudo(f, &n);
     fclose(f);
+    if (!buf) erro_fatal("falha ao ler '%s'", caminho);
+    if (memchr(buf, 0, n)) erro_fatal("'%s' não é um arquivo de texto", caminho);
     /* CRLF -> LF: arquivo salvo por editor do Windows vale igual. Só código-fonte passa por
        aqui — ler_arquivo_texto() devolve o conteúdo intacto. */
     char *dst = buf;
@@ -2319,11 +2568,12 @@ static char *ler_arquivo(const char *caminho) {
    verificação de ownership (isso fica pra próxima iteração).
    ============================================================ */
 
-typedef struct EscopoTipo { struct EscopoTipo *pai; char *nomes[64]; Tipo *tipos[64]; int len; } EscopoTipo;
+typedef struct EscopoTipo { struct EscopoTipo *pai; char **nomes; Tipo **tipos; int len, cap_nomes, cap_tipos; } EscopoTipo;
 
 static EscopoTipo *esc_new(EscopoTipo *pai) {
     EscopoTipo *e = xmalloc(sizeof(EscopoTipo));
-    e->pai = pai; e->len = 0;
+    memset(e, 0, sizeof *e);
+    e->pai = pai;
     return e;
 }
 static void esc_definir(EscopoTipo *e, const char *nome, Tipo *t) {
@@ -2331,7 +2581,10 @@ static void esc_definir(EscopoTipo *e, const char *nome, Tipo *t) {
        pra "não existe" — sem isso, a variável era acusada de não definida */
     if (!t) t = tipo_new(TB_DESCONHECIDO);
     for (int i = 0; i < e->len; i++) if (strcmp(e->nomes[i], nome) == 0) { e->tipos[i] = t; return; }
-    if (e->len < 64) { e->nomes[e->len] = xstrdup(nome); e->tipos[e->len] = t; e->len++; }
+    CRESCER(e->nomes, e->len, e->cap_nomes);
+    CRESCER(e->tipos, e->len, e->cap_tipos);
+    e->nomes[e->len] = xstrdup(nome);
+    e->tipos[e->len++] = t;
 }
 static Tipo *esc_buscar(EscopoTipo *e, const char *nome) {
     for (EscopoTipo *a = e; a; a = a->pai)
@@ -2340,7 +2593,7 @@ static Tipo *esc_buscar(EscopoTipo *e, const char *nome) {
     return NULL;
 }
 
-static Node *funcoes_decls[256]; static int n_funcoes_decls = 0;
+static Node **funcoes_decls; static int n_funcoes_decls = 0, cap_funcoes_decls = 0;
 static Node *achar_funcao_decl(const char *nome) {
     for (int i = 0; i < n_funcoes_decls; i++) if (strcmp(funcoes_decls[i]->str, nome) == 0) return funcoes_decls[i];
     return NULL;
@@ -2393,133 +2646,167 @@ static const char *tipo_nome_legivel(Tipo *t) {
 static Tipo *checar_expr(Node *n, EscopoTipo *esc);
 static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado);
 static void checar_stmt_lista(Node **stmts, int len, EscopoTipo *esc, Tipo *retorno_esperado);
-static void esc_definir_parametros(EscopoTipo *esc, Node *decl);
+static void checar_corpo(Node *f, EscopoTipo *esc);
+
+/* função cujo corpo está sendo checado: tipo de retorno declarado (NULL = nenhum) e se a
+   expressão atual é a de um 'tarefa', que roda fora de qualquer função */
+static Tipo *retorno_atual;
+static int em_tarefa;
+static int em_capturar;   /* dentro de um bloco 'capturar' da função atual */
+
+static int eh_funcao(Tipo *t) { return t && t->base == TB_NOMEADO && strcmp(t->nome, "Funcao") == 0; }
+static int tipo_conhecido(Tipo *t) { return t && t->base != TB_DESCONHECIDO; }
+
+static void exigir_booleano(Tipo *t, int linha, const char *onde) {
+    if (tipo_conhecido(t) && t->base != TB_BOOLEANO)
+        erro_tipo(linha, "%s precisa ser booleano, mas é %s", onde, tipo_nome_legivel(t));
+}
+static void exigir_inteiro(Tipo *t, int linha, const char *onde) {
+    if (tipo_conhecido(t) && t->base != TB_INT)
+        erro_tipo(linha, "%s precisa ser inteiro, mas é %s", onde, tipo_nome_legivel(t));
+}
+
+/* confere os nomes de tipo escritos numa anotação */
+static void checar_tipo_existe(Tipo *t, int linha) {
+    if (!t) return;
+    if (t->base == TB_NOMEADO && !eh_funcao(t) && !achar_tipo_decl(t->nome)) {
+        int generico = 0;
+        for (int i = 0; i < n_nomes_genericos; i++) if (strcmp(nomes_genericos[i], t->nome) == 0) generico = 1;
+        if (!generico) erro_tipo(linha, "tipo não existe: '%s'", t->nome);
+    }
+    checar_tipo_existe(t->p1, linha);
+    checar_tipo_existe(t->p2, linha);
+}
+
+/* Confere os argumentos de uma chamada contra os parâmetros de 'decl' (função, método ou
+   campos de um 'tipo'), do mesmo jeito que chamar_funcao os distribui. 'pula' é 1 em método:
+   o primeiro parâmetro é a instância. */
+static void checar_argumentos(Node *n, Tipo **args, Node *decl, int pula, const char *oque, const char *nome) {
+    int n_fixos = decl->variadico ? decl->names_len - 1 : decl->names_len;
+    char *preenchido = xmalloc(n_fixos + 1);
+    memset(preenchido, 0, n_fixos + 1);
+    int pos = pula, sobras = 0, nomeado_errado = 0;
+    for (int i = 0; i < n->list_len; i++) {
+        const char *argnome = n->names ? n->names[i] : NULL;
+        int idx = -1;
+        if (argnome) {
+            for (int k = pula; k < n_fixos; k++) if (strcmp(decl->names[k], argnome) == 0) { idx = k; break; }
+            if (idx < 0) { erro_tipo(n->list[i]->linha, "%s '%s' não tem '%s'", oque, nome, argnome); nomeado_errado = 1; continue; }
+        } else if (pos < n_fixos) idx = pos++;
+        else if (decl->variadico) idx = n_fixos;
+        else { sobras++; continue; }
+        if (idx < n_fixos) {
+            if (preenchido[idx]) erro_tipo(n->list[i]->linha, "'%s' de '%s' informado duas vezes", decl->names[idx], nome);
+            preenchido[idx] = 1;
+        }
+        if (!tipos_compativeis(decl->tipos_lista[idx], args[i]))
+            erro_tipo(n->list[i]->linha, "'%s' de '%s' espera %s, recebeu %s",
+                      decl->names[idx], nome, tipo_nome_legivel(decl->tipos_lista[idx]), tipo_nome_legivel(args[i]));
+    }
+    int minimo = 0, falta = -1;
+    for (int k = pula; k < n_fixos; k++) {
+        if (decl->defaults && decl->defaults[k]) continue;
+        minimo++;
+        if (!preenchido[k] && falta < 0) falta = k;
+    }
+    if (sobras || (falta >= 0 && !nomeado_errado)) {
+        int maximo = n_fixos - pula;
+        if (falta >= 0 && !sobras && n->list_len >= minimo)
+            erro_tipo(n->linha, "falta '%s' na chamada de '%s'", decl->names[falta], nome);
+        else if (decl->variadico)
+            erro_tipo(n->linha, "%s '%s' espera pelo menos %d argumento(s), recebeu %d", oque, nome, minimo, n->list_len);
+        else if (minimo == maximo)
+            erro_tipo(n->linha, "%s '%s' espera %d argumento(s), recebeu %d", oque, nome, maximo, n->list_len);
+        else
+            erro_tipo(n->linha, "%s '%s' espera entre %d e %d argumentos, recebeu %d", oque, nome, minimo, maximo, n->list_len);
+    }
+    free(preenchido);
+}
+
+static Tipo *checar_builtin(Node *n, Tipo **args, BuiltinDef *b) {
+    int nargs = n->list_len;
+    for (int i = 0; i < nargs; i++)
+        if (n->names && n->names[i]) erro_tipo(n->list[i]->linha, "'%s' não aceita argumento nomeado", b->nome);
+    if (b->params[0] == '*') return b->checar(args, nargs);
+    int esperados = (int)strlen(b->params);
+    if (nargs != esperados) {
+        erro_tipo(n->linha, "função '%s' espera %d argumento(s), recebeu %d", b->nome, esperados, nargs);
+        return b->checar(args, nargs);
+    }
+    for (int i = 0; i < nargs; i++) {
+        if (!tipo_conhecido(args[i])) continue;
+        TipoBase t = args[i]->base;
+        const char *quer = NULL;
+        switch (b->params[i]) {
+            case 'i': if (t != TB_INT) quer = "inteiro"; break;
+            case 'n': if (!tipo_eh_numerico(args[i])) quer = "número"; break;
+            case 't': if (t != TB_TEXTO) quer = "texto"; break;
+            case 'l': if (t != TB_LISTA) quer = "lista"; break;
+            case 'm': if (t != TB_LISTA && t != TB_TEXTO) quer = "lista ou texto"; break;
+        }
+        if (quer) erro_tipo(n->list[i]->linha, "argumento %d de '%s' espera %s, recebeu %s", i + 1, b->nome, quer, tipo_nome_legivel(args[i]));
+    }
+    if (b->fn == builtin_adicionar && args[0] && args[0]->base == TB_LISTA && !tipos_compativeis(args[0]->p1, args[1]))
+        erro_tipo(n->linha, "a lista guarda %s, mas recebeu %s", tipo_nome_legivel(args[0]->p1), tipo_nome_legivel(args[1]));
+    if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_compativeis(args[0], args[1]))
+        erro_tipo(n->linha, "'%s' precisa de dois números do mesmo tipo — use decimal(x)", b->nome);
+    return b->checar(args, nargs);
+}
 
 static Tipo *checar_call(Node *n, EscopoTipo *esc) {
     if (n->a->tipo == ND_FIELD) {
         Tipo *alvo = checar_expr(n->a->a, esc);
-        if (alvo && alvo->base == TB_NOMEADO) {
-            Node *tdecl = achar_tipo_decl(alvo->nome);
-            int eh_campo = 0;
-            if (tdecl) for (int i = 0; i < tdecl->names_len; i++) if (strcmp(tdecl->names[i], n->a->str) == 0) { eh_campo = 1; break; }
-            if (!eh_campo) {
-                Node *m = achar_metodo(alvo->nome, n->a->str);
-                if (m) {
-                    int nargs = n->list_len;
-                    Tipo **args = alloca((nargs + 1) * sizeof(Tipo *));
-                    for (int i = 0; i < nargs; i++) args[i] = checar_expr(n->list[i], esc);
-                    int n_params = m->names_len - 1; /* sem contar self */
-                    if (n->list_len != n_params)
-                        erro_tipo(n->linha, "método '%s' espera %d argumento(s), recebeu %d", n->a->str, n_params, n->list_len);
-                    else
-                        for (int i = 0; i < n->list_len; i++)
-                            if (!tipos_compativeis(m->tipos_lista[i + 1], args[i]))
-                                erro_tipo(n->list[i]->linha, "argumento %d de '%s' espera %s, recebeu %s",
-                                          i + 1, n->a->str, tipo_nome_legivel(m->tipos_lista[i + 1]), tipo_nome_legivel(args[i]));
-                    return m->tipo1 ? m->tipo1 : tipo_new(TB_DESCONHECIDO);
-                }
-                erro_tipo(n->linha, "tipo '%s' não tem campo nem método '%s'", alvo->nome, n->a->str);
-                return tipo_new(TB_DESCONHECIDO);
+        Node *tdecl = alvo && alvo->base == TB_NOMEADO ? achar_tipo_decl(alvo->nome) : NULL;
+        int eh_campo = 0;
+        if (tdecl) for (int i = 0; i < tdecl->names_len; i++) if (strcmp(tdecl->names[i], n->a->str) == 0) eh_campo = 1;
+        Tipo **args = alloca((n->list_len + 1) * sizeof(Tipo *));
+        for (int i = 0; i < n->list_len; i++) args[i] = checar_expr(n->list[i], esc);
+        if (!eh_campo && tipo_conhecido(alvo) && !eh_funcao(alvo)) {
+            Node *m = alvo->base == TB_NOMEADO ? achar_metodo(alvo->nome, n->a->str) : NULL;
+            if (m) {
+                checar_argumentos(n, args, m, 1, "método", n->a->str);
+                return m->tipo1 ? m->tipo1 : tipo_new(TB_DESCONHECIDO);
             }
+            erro_tipo(n->linha, "tipo '%s' não tem campo nem método '%s'", tipo_nome_legivel(alvo), n->a->str);
         }
-        /* campo comum (guarda uma função) ou tipo desconhecido — cai no caminho padrão abaixo */
+        return tipo_new(TB_DESCONHECIDO);   /* campo que guarda função, ou tipo desconhecido */
     }
+    Tipo *alvo = n->a->tipo == ND_IDENT ? NULL : checar_expr(n->a, esc);
+    Tipo **args = alloca((n->list_len + 1) * sizeof(Tipo *));
+    for (int i = 0; i < n->list_len; i++) args[i] = checar_expr(n->list[i], esc);
     if (n->a->tipo == ND_IDENT) {
         const char *nome = n->a->str;
-        int nargs = n->list_len;
-        Tipo **args = alloca((nargs + 1) * sizeof(Tipo *));
-        for (int i = 0; i < nargs; i++) args[i] = checar_expr(n->list[i], esc);
-
         if (eh_tag_construtora(nome)) {
-            if (strcmp(nome, "Algo") == 0) { Tipo *r = tipo_new(TB_OPCIONAL); r->p1 = n->list_len ? args[0] : NULL; return r; }
-            if (strcmp(nome, "Nada") == 0) { return tipo_new(TB_OPCIONAL); }
-            if (strcmp(nome, "Ok") == 0) { Tipo *r = tipo_new(TB_RESULTADO); r->p1 = n->list_len ? args[0] : NULL; return r; }
-            if (strcmp(nome, "Erro") == 0) { Tipo *r = tipo_new(TB_RESULTADO); r->p2 = n->list_len ? args[0] : NULL; return r; }
+            int opcional = strcmp(nome, "Algo") == 0 || strcmp(nome, "Nada") == 0;
+            int maximo = strcmp(nome, "Nada") != 0;
+            if (n->list_len > maximo) erro_tipo(n->linha, "'%s' aceita no máximo %d valor(es), recebeu %d", nome, maximo, n->list_len);
+            Tipo *r = tipo_new(opcional ? TB_OPCIONAL : TB_RESULTADO);
+            Tipo *conteudo = n->list_len ? args[0] : NULL;
+            if (strcmp(nome, "Erro") == 0) r->p2 = conteudo; else r->p1 = conteudo;
+            return r;
         }
-        int tem_nomeados = 0;
-        for (int i = 0; i < nargs; i++) if (n->names && n->names[i]) tem_nomeados = 1;
-
-        Node *tdecl = achar_tipo_decl(nome);
-        if (tdecl) {
-            if (!tem_nomeados) {
-                if (n->list_len != tdecl->names_len)
-                    erro_tipo(n->linha, "'%s' espera %d campo(s), recebeu %d", nome, tdecl->names_len, n->list_len);
-                else
-                    for (int i = 0; i < n->list_len; i++)
-                        if (!tipos_compativeis(tdecl->tipos_lista[i], args[i]))
-                            erro_tipo(n->list[i]->linha, "campo '%s.%s' espera %s, recebeu %s",
-                                      nome, tdecl->names[i], tipo_nome_legivel(tdecl->tipos_lista[i]), tipo_nome_legivel(args[i]));
-            } else {
-                /* construção com campo nomeado: valida nome/tipo de cada um; contagem exata de
-                   campos preenchidos fica pro runtime (evita falso positivo aqui) */
-                for (int i = 0; i < n->list_len; i++) {
-                    const char *argnome = n->names[i];
-                    if (!argnome) continue;
-                    int idx = -1;
-                    for (int k = 0; k < tdecl->names_len; k++) if (strcmp(tdecl->names[k], argnome) == 0) { idx = k; break; }
-                    if (idx < 0) erro_tipo(n->list[i]->linha, "'%s' não tem campo '%s'", nome, argnome);
-                    else if (!tipos_compativeis(tdecl->tipos_lista[idx], args[i]))
-                        erro_tipo(n->list[i]->linha, "campo '%s.%s' espera %s, recebeu %s",
-                                  nome, argnome, tipo_nome_legivel(tdecl->tipos_lista[idx]), tipo_nome_legivel(args[i]));
-                }
-            }
+        Node *decl = achar_tipo_decl(nome);
+        if (decl) {
+            checar_argumentos(n, args, decl, 0, "tipo", nome);
             Tipo *r = tipo_new(TB_NOMEADO); r->nome = xstrdup(nome); return r;
         }
-        BuiltinDef *bdef = achar_builtin(nome);
-        if (bdef) return bdef->checar(args, nargs);
-        Node *fdecl = achar_funcao_decl(nome);
-        if (fdecl) {
-            int n_fixos = fdecl->variadico ? fdecl->names_len - 1 : fdecl->names_len;
-            if (tem_nomeados) {
-                /* tem argumento nomeado: valida nome/tipo de cada um; sem checagem de contagem
-                   exata (não sabemos aqui quantos obrigatórios ficaram sem default nem nome) */
-                for (int i = 0; i < n->list_len; i++) {
-                    const char *argnome = n->names[i];
-                    if (!argnome) continue;
-                    int idx = -1;
-                    for (int k = 0; k < n_fixos; k++) if (strcmp(fdecl->names[k], argnome) == 0) { idx = k; break; }
-                    if (idx < 0) erro_tipo(n->list[i]->linha, "argumento nomeado '%s' não existe em '%s'", argnome, nome);
-                    else if (!tipos_compativeis(fdecl->tipos_lista[idx], args[i]))
-                        erro_tipo(n->list[i]->linha, "argumento '%s' de '%s' espera %s, recebeu %s",
-                                  argnome, nome, tipo_nome_legivel(fdecl->tipos_lista[idx]), tipo_nome_legivel(args[i]));
-                }
-            } else if (fdecl->variadico) {
-                if (n->list_len < n_fixos)
-                    erro_tipo(n->linha, "função '%s' espera pelo menos %d argumento(s), recebeu %d", nome, n_fixos, n->list_len);
-                else {
-                    for (int i = 0; i < n_fixos; i++)
-                        if (!tipos_compativeis(fdecl->tipos_lista[i], args[i]))
-                            erro_tipo(n->list[i]->linha, "argumento %d de '%s' espera %s, recebeu %s",
-                                      i + 1, nome, tipo_nome_legivel(fdecl->tipos_lista[i]), tipo_nome_legivel(args[i]));
-                    Tipo *tvar = fdecl->tipos_lista[fdecl->names_len - 1];
-                    for (int i = n_fixos; i < n->list_len; i++)
-                        if (!tipos_compativeis(tvar, args[i]))
-                            erro_tipo(n->list[i]->linha, "argumento variádico de '%s' espera %s, recebeu %s",
-                                      nome, tipo_nome_legivel(tvar), tipo_nome_legivel(args[i]));
-                }
-            } else {
-                int n_obrigatorios = n_fixos;
-                for (int i = 0; i < n_fixos; i++) if (fdecl->defaults && fdecl->defaults[i]) { n_obrigatorios = i; break; }
-                if (n->list_len < n_obrigatorios || n->list_len > n_fixos)
-                    erro_tipo(n->linha, "função '%s' espera entre %d e %d argumento(s), recebeu %d",
-                              nome, n_obrigatorios, n_fixos, n->list_len);
-                else
-                    for (int i = 0; i < n->list_len; i++)
-                        if (!tipos_compativeis(fdecl->tipos_lista[i], args[i]))
-                            erro_tipo(n->list[i]->linha, "argumento %d de '%s' espera %s, recebeu %s",
-                                      i + 1, nome, tipo_nome_legivel(fdecl->tipos_lista[i]), tipo_nome_legivel(args[i]));
+        alvo = esc_buscar(esc, nome);   /* variável local esconde função de mesmo nome */
+        if (!alvo) {
+            if ((decl = achar_funcao_decl(nome))) {
+                checar_argumentos(n, args, decl, 0, "função", nome);
+                return decl->tipo1 ? decl->tipo1 : tipo_new(TB_DESCONHECIDO);
             }
-            return fdecl->tipo1 ? fdecl->tipo1 : tipo_new(TB_DESCONHECIDO);
+            BuiltinDef *b = achar_builtin(nome);
+            if (b) return checar_builtin(n, args, b);
+            erro_tipo(n->linha, "função ou variável não definida: '%s'", nome);
         }
-        if (!esc_buscar(esc, nome)) erro_tipo(n->linha, "função ou variável não definida: '%s'", nome);
-        return tipo_new(TB_DESCONHECIDO);
     }
-    checar_expr(n->a, esc);
-    for (int i = 0; i < n->list_len; i++) checar_expr(n->list[i], esc);
+    if (tipo_conhecido(alvo) && !eh_funcao(alvo)) erro_tipo(n->linha, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(alvo));
     return tipo_new(TB_DESCONHECIDO);
 }
 
 static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
+    checar_aninhamento(n->linha);
     switch (n->tipo) {
         case ND_LIT_INT: return tipo_new(TB_INT);
         case ND_LIT_DEC: return tipo_new(TB_DECIMAL);
@@ -2532,17 +2819,30 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
             if (strcmp(n->str, "Nada") == 0) return tipo_new(TB_OPCIONAL);
             if (eh_tag_construtora(n->str)) return tipo_new(TB_DESCONHECIDO);
             Tipo *t = esc_buscar(esc, n->str);
-            if (!t && !achar_funcao_decl(n->str) && strcmp(n->str, "imprimir") != 0 && strcmp(n->str, "tamanho") != 0)
+            if (!t && !achar_funcao_decl(n->str) && !achar_builtin(n->str))
                 erro_tipo(n->linha, "variável não definida: '%s'", n->str);
             return t ? t : tipo_new(TB_DESCONHECIDO);
         }
         case ND_BINARY: {
             Tipo *a = checar_expr(n->a, esc);
             Tipo *b = checar_expr(n->b, esc);
-            if (strcmp(n->str, "e") == 0 || strcmp(n->str, "ou") == 0) return tipo_new(TB_BOOLEANO);
-            if (strcmp(n->str, "==") == 0 || strcmp(n->str, "!=") == 0 ||
-                strcmp(n->str, "<") == 0 || strcmp(n->str, ">") == 0 ||
-                strcmp(n->str, "<=") == 0 || strcmp(n->str, ">=") == 0) return tipo_new(TB_BOOLEANO);
+            const char *op = n->str;
+            if (strcmp(op, "e") == 0 || strcmp(op, "ou") == 0) {
+                exigir_booleano(a, n->linha, "cada lado de 'e'/'ou'");
+                exigir_booleano(b, n->linha, "cada lado de 'e'/'ou'");
+                return tipo_new(TB_BOOLEANO);
+            }
+            if (strcmp(op, "==") == 0 || strcmp(op, "!=") == 0) {
+                if (!(tipo_eh_numerico(a) && tipo_eh_numerico(b)) && !tipos_compativeis(a, b))
+                    erro_tipo(n->linha, "'%s' entre %s e %s: os tipos são diferentes", op, tipo_nome_legivel(a), tipo_nome_legivel(b));
+                return tipo_new(TB_BOOLEANO);
+            }
+            if (op[0] == '<' || op[0] == '>') {
+                int serve = !tipo_conhecido(a) || !tipo_conhecido(b)
+                          || (tipo_eh_numerico(a) && tipo_eh_numerico(b)) || (a->base == TB_TEXTO && b->base == TB_TEXTO);
+                if (!serve) erro_tipo(n->linha, "'%s' só compara números entre si ou textos entre si, não %s e %s", op, tipo_nome_legivel(a), tipo_nome_legivel(b));
+                return tipo_new(TB_BOOLEANO);
+            }
             /* + - * / % : aritmética só entre mesmo tipo numérico, ou '+' entre texto */
             if (a && b && a->base == TB_TEXTO && b->base == TB_TEXTO && strcmp(n->str, "+") == 0)
                 return tipo_new(TB_TEXTO);
@@ -2559,12 +2859,18 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
         }
         case ND_UNARY: {
             Tipo *a = checar_expr(n->a, esc);
-            if (strcmp(n->str, "nao") == 0) return tipo_new(TB_BOOLEANO);
+            if (strcmp(n->str, "nao") == 0) { exigir_booleano(a, n->linha, "o valor negado"); return tipo_new(TB_BOOLEANO); }
+            if (tipo_conhecido(a) && !tipo_eh_numerico(a)) erro_tipo(n->linha, "'-' não se aplica a %s", tipo_nome_legivel(a));
             return a;
         }
         case ND_LIST_LIT: {
             Tipo *elem = NULL;
-            for (int i = 0; i < n->list_len; i++) { Tipo *t = checar_expr(n->list[i], esc); if (!elem) elem = t; }
+            for (int i = 0; i < n->list_len; i++) {
+                Tipo *t = checar_expr(n->list[i], esc);
+                if (!elem) elem = t;
+                else if (!tipos_compativeis(elem, t))
+                    erro_tipo(n->list[i]->linha, "lista de %s com um item %s", tipo_nome_legivel(elem), tipo_nome_legivel(t));
+            }
             Tipo *r = tipo_new(TB_LISTA); r->p1 = elem; return r;
         }
         case ND_FUNC_LIT: {
@@ -2573,8 +2879,7 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                da função-valor em si fica DESCONHECIDO (sem representação de "tipo função"
                ainda, ver LINGUAGEM.md — evita falso positivo em vez de modelar tipo função) */
             EscopoTipo *local = esc_new(esc);
-            esc_definir_parametros(local, n);
-            checar_stmt_lista(n->list, n->list_len, local, n->tipo1);
+            checar_corpo(n, local);
             return tipo_new(TB_DESCONHECIDO);
         }
         case ND_CALL: return checar_call(n, esc);
@@ -2587,19 +2892,21 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                         if (strcmp(tdecl->names[i], n->str) == 0) return tdecl->tipos_lista[i];
                     erro_tipo(n->linha, "tipo '%s' não tem campo '%s'", alvo->nome, n->str);
                 }
-            }
+            } else if (tipo_conhecido(alvo)) erro_tipo(n->linha, "%s não tem campo '%s'", tipo_nome_legivel(alvo), n->str);
             return tipo_new(TB_DESCONHECIDO);
         }
         case ND_INDEX: {
             Tipo *alvo = checar_expr(n->a, esc);
-            checar_expr(n->b, esc);
+            exigir_inteiro(checar_expr(n->b, esc), n->linha, "o índice");
+            if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo(n->linha, "%s não aceita índice, só lista", tipo_nome_legivel(alvo));
             if (alvo && alvo->base == TB_LISTA) return alvo->p1 ? alvo->p1 : tipo_new(TB_DESCONHECIDO);
             return tipo_new(TB_DESCONHECIDO);
         }
         case ND_SLICE: {
             Tipo *alvo = checar_expr(n->a, esc);
-            if (n->b) checar_expr(n->b, esc);
-            if (n->list_len) checar_expr(n->list[0], esc);
+            if (n->b) exigir_inteiro(checar_expr(n->b, esc), n->linha, "o início da fatia");
+            if (n->list_len) exigir_inteiro(checar_expr(n->list[0], esc), n->linha, "o fim da fatia");
+            if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo(n->linha, "%s não aceita fatia, só lista", tipo_nome_legivel(alvo));
             return (alvo && alvo->base == TB_LISTA) ? alvo : tipo_new(TB_DESCONHECIDO);
         }
         case ND_PROPAGATE: {
@@ -2608,14 +2915,41 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                 erro_tipo(n->linha, "operador '?' requer Opcional/Resultado, mas expressão é do tipo %s", tipo_nome_legivel(alvo));
                 return tipo_new(TB_DESCONHECIDO);
             }
-            return alvo ? alvo->p1 : NULL;
+            if (em_tarefa) erro_tipo(n->linha, "'?' não pode ser usado direto em 'tarefa': não há função de onde retornar");
+            else if (tipo_conhecido(retorno_atual) && retorno_atual->base != TB_OPCIONAL && retorno_atual->base != TB_RESULTADO)
+                erro_tipo(n->linha, "'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> %s", tipo_nome_legivel(retorno_atual));
+            else if (tipo_conhecido(retorno_atual) && tipo_conhecido(alvo) && retorno_atual->base != alvo->base)
+                erro_tipo(n->linha, "'?' sobre %s numa função que devolve %s", tipo_nome_legivel(alvo), tipo_nome_legivel(retorno_atual));
+            return alvo && alvo->p1 ? alvo->p1 : tipo_new(TB_DESCONHECIDO);
         }
         default: return tipo_new(TB_DESCONHECIDO);
     }
 }
 
-/* exhaustividade de 'combinar': para Opcional exige Algo+Nada (ou curinga/bind),
-   para Resultado exige Ok+Erro (ou curinga/bind) */
+/* 1 se o padrão casa com qualquer valor */
+static int padrao_aceita_tudo(Node *pat) { return pat->tipo == ND_PAT_WILDCARD || pat->tipo == ND_PAT_BIND; }
+
+/* confere os construtores de um padrão e define as variáveis que ele cria */
+static void checar_padrao(Node *pat, Tipo *alvo, EscopoTipo *esc) {
+    if (pat->tipo == ND_PAT_BIND) { esc_definir(esc, pat->str, alvo); return; }
+    if (pat->tipo == ND_PAT_LITERAL) {
+        Tipo *t = checar_expr(pat->a, esc);
+        if (!tipos_compativeis(alvo, t)) erro_tipo(pat->linha, "caso %s nunca casa com %s", tipo_nome_legivel(t), tipo_nome_legivel(alvo));
+        return;
+    }
+    if (pat->tipo != ND_PAT_CTOR) return;
+    int opcional = strcmp(pat->str, "Algo") == 0 || strcmp(pat->str, "Nada") == 0;
+    if (!eh_tag_construtora(pat->str)) erro_tipo(pat->linha, "'%s' não pode ser usado como padrão; os construtores são Algo, Nada, Ok e Erro", pat->str);
+    else if (tipo_conhecido(alvo) && alvo->base != (opcional ? TB_OPCIONAL : TB_RESULTADO))
+        erro_tipo(pat->linha, "caso '%s' nunca casa com %s", pat->str, tipo_nome_legivel(alvo));
+    else if (!pat->bval && pat->list_len != (strcmp(pat->str, "Nada") != 0))
+        erro_tipo(pat->linha, "caso '%s' recebeu %d nome(s) entre parênteses", pat->str, pat->list_len);
+    Tipo *conteudo = !alvo ? NULL : strcmp(pat->str, "Erro") == 0 ? alvo->p2 : alvo->p1;
+    for (int i = 0; i < pat->list_len; i++) checar_padrao(pat->list[i], conteudo, esc);
+}
+
+/* exaustividade de 'combinar': para Opcional exige Algo+Nada (ou curinga/variável), para
+   Resultado exige Ok+Erro. Um caso com guarda, ou que só aceita certos conteúdos, não conta. */
 static void checar_exaustividade(Node *match, Tipo *alvo) {
     if (!alvo || (alvo->base != TB_OPCIONAL && alvo->base != TB_RESULTADO)) return;
     int tem_curinga = 0, tem_a = 0, tem_b = 0;
@@ -2623,29 +2957,68 @@ static void checar_exaustividade(Node *match, Tipo *alvo) {
     const char *nome_b = alvo->base == TB_OPCIONAL ? "Nada" : "Erro";
     for (int i = 0; i < match->list_len; i++) {
         Node *pat = match->list[i]->a;
-        if (pat->tipo == ND_PAT_WILDCARD || pat->tipo == ND_PAT_BIND) tem_curinga = 1;
-        if (pat->tipo == ND_PAT_CTOR && strcmp(pat->str, nome_a) == 0) tem_a = 1;
-        if (pat->tipo == ND_PAT_CTOR && strcmp(pat->str, nome_b) == 0) tem_b = 1;
+        if (match->list[i]->b) continue;
+        if (padrao_aceita_tudo(pat)) tem_curinga = 1;
+        if (pat->tipo != ND_PAT_CTOR) continue;
+        int aceita = 1;
+        for (int j = 0; j < pat->list_len; j++) if (!padrao_aceita_tudo(pat->list[j])) aceita = 0;
+        if (aceita && strcmp(pat->str, nome_a) == 0) tem_a = 1;
+        if (aceita && strcmp(pat->str, nome_b) == 0) tem_b = 1;
     }
     if (!tem_curinga && !(tem_a && tem_b))
         erro_tipo(match->linha, "'combinar' não exaustivo: faltam os casos '%s' e/ou '%s' (ou um curinga '_')", nome_a, nome_b);
 }
 
+/* 1 se a execução nunca passa do fim desta lista de instruções: todo caminho retorna, relança
+   ou fica num laço sem fim. 'combinar' sem caso que sirva já é erro em execução, então basta
+   que todos os casos terminem. */
+static int sempre_termina(Node **stmts, int len) {
+    for (int i = 0; i < len; i++) {
+        Node *n = stmts[i];
+        switch (n->tipo) {
+            case ND_RETURN: case ND_RELANCAR: return 1;
+            case ND_WHILE: if (n->a->tipo == ND_LIT_BOOL && n->a->bval) return 1; break;
+            case ND_TRY: if (sempre_termina(n->list, n->list_len) && sempre_termina(n->b->list, n->b->list_len)) return 1; break;
+            case ND_IF:
+                if (n->b && sempre_termina(n->list, n->list_len) &&
+                    (n->b->tipo == ND_IF ? sempre_termina(&n->b, 1) : sempre_termina(n->b->list, n->b->list_len))) return 1;
+                break;
+            case ND_MATCH: {
+                int todos = n->list_len > 0;
+                for (int j = 0; j < n->list_len; j++) if (!sempre_termina(n->list[j]->list, n->list[j]->list_len)) todos = 0;
+                if (todos) return 1;
+                break;
+            }
+            default: break;
+        }
+    }
+    return 0;
+}
+
 static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
+    checar_aninhamento(n->linha);
     switch (n->tipo) {
         case ND_VAR_DECL: {
             Tipo *vt = checar_expr(n->a, esc);
+            checar_tipo_existe(n->tipo1, n->linha);
             if (n->tipo1 && !tipos_compativeis(n->tipo1, vt))
                 erro_tipo(n->linha, "'%s' declarada como %s, mas recebeu %s", n->str, tipo_nome_legivel(n->tipo1), tipo_nome_legivel(vt));
             esc_definir(esc, n->str, n->tipo1 ? n->tipo1 : vt);
             return;
         }
-        case ND_ASSIGN:
-            checar_expr(n->a, esc);
-            checar_expr(n->b, esc);
+        case ND_ASSIGN: {
+            Tipo *alvo = checar_expr(n->a, esc), *valor = checar_expr(n->b, esc);
+            if (n->a->tipo != ND_IDENT && n->a->tipo != ND_FIELD && n->a->tipo != ND_INDEX)
+                erro_tipo(n->linha, "só é possível atribuir a uma variável, um campo ou um item de lista");
+            else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(n->a->str) || achar_builtin(n->a->str)))
+                erro_tipo(n->linha, "'%s' é uma função e não pode ser trocada", n->a->str);
+            else if (!tipos_compativeis(alvo, valor))
+                erro_tipo(n->linha, "%s%s%s é %s, mas recebeu %s", n->a->str ? "'" : "", n->a->str ? n->a->str : "o item", n->a->str ? "'" : "",
+                          tipo_nome_legivel(alvo), tipo_nome_legivel(valor));
             return;
+        }
         case ND_IF: {
-            checar_expr(n->a, esc);
+            exigir_booleano(checar_expr(n->a, esc), n->linha, "a condição de 'se'");
             checar_stmt_lista(n->list, n->list_len, esc_new(esc), retorno_esperado);
             if (n->b) {
                 if (n->b->tipo == ND_IF) checar_stmt(n->b, esc, retorno_esperado);
@@ -2659,15 +3032,8 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
             for (int i = 0; i < n->list_len; i++) {
                 Node *clausula = n->list[i];
                 EscopoTipo *local = esc_new(esc);
-                if (clausula->a->tipo == ND_PAT_CTOR && alvo) {
-                    Tipo *payload = strcmp(clausula->a->str, "Erro") == 0 ? alvo->p2 : alvo->p1;
-                    for (int j = 0; j < clausula->a->list_len; j++)
-                        if (clausula->a->list[j]->tipo == ND_PAT_BIND)
-                            esc_definir(local, clausula->a->list[j]->str, payload);
-                } else if (clausula->a->tipo == ND_PAT_BIND) {
-                    esc_definir(local, clausula->a->str, alvo);
-                }
-                if (clausula->b) checar_expr(clausula->b, local);
+                checar_padrao(clausula->a, alvo, local);
+                if (clausula->b) exigir_booleano(checar_expr(clausula->b, local), clausula->linha, "a condição do 'caso'");
                 checar_stmt_lista(clausula->list, clausula->list_len, local, retorno_esperado);
             }
             return;
@@ -2676,10 +3042,12 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
             Tipo *rt = n->a ? checar_expr(n->a, esc) : tipo_new(TB_DESCONHECIDO);
             if (retorno_esperado && n->a && !tipos_compativeis(retorno_esperado, rt))
                 erro_tipo(n->linha, "'retornar' devolve %s, mas a função declara -> %s", tipo_nome_legivel(rt), tipo_nome_legivel(retorno_esperado));
+            if (retorno_esperado && !n->a)
+                erro_tipo(n->linha, "'retornar' sem valor, mas a função declara -> %s", tipo_nome_legivel(retorno_esperado));
             return;
         }
         case ND_WHILE:
-            checar_expr(n->a, esc);
+            exigir_booleano(checar_expr(n->a, esc), n->linha, "a condição de 'enquanto'");
             checar_stmt_lista(n->list, n->list_len, esc_new(esc), retorno_esperado);
             return;
         case ND_FOREACH: {
@@ -2693,12 +3061,16 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
             checar_stmt_lista(n->list, n->list_len, esc_new(esc), retorno_esperado);
             EscopoTipo *esc_captura = esc_new(esc);
             esc_definir(esc_captura, n->str, tipo_new(TB_TEXTO)); /* valor lançado é sempre texto (mensagem) */
+            em_capturar++;
             checar_stmt_lista(n->b->list, n->b->list_len, esc_captura, retorno_esperado);
+            em_capturar--;
             return;
         }
-        case ND_TASK: checar_expr(n->a, esc); return;
+        case ND_TASK: em_tarefa = 1; checar_expr(n->a, esc); em_tarefa = 0; return;
         case ND_CEDER: return;
-        case ND_RELANCAR: return; /* validação de "só dentro de capturar" é em runtime, ver executar() */
+        case ND_RELANCAR:
+            if (!em_capturar) erro_tipo(n->linha, "'relancar' só pode ser usado dentro de um bloco 'capturar'");
+            return;
         case ND_EXPR_STMT: checar_expr(n->a, esc); return;
         default: return;
     }
@@ -2712,36 +3084,76 @@ static void checar_stmt_lista(Node **stmts, int len, EscopoTipo *esc, Tipo *reto
    assim que ele existe dentro do corpo (ver chamar_funcao). */
 static void esc_definir_parametros(EscopoTipo *esc, Node *decl) {
     for (int j = 0; j < decl->names_len; j++) {
-        if (decl->variadico && j == decl->names_len - 1) {
-            Tipo *lt = tipo_new(TB_LISTA); lt->p1 = decl->tipos_lista[j];
-            esc_definir(esc, decl->names[j], lt);
-        } else {
-            esc_definir(esc, decl->names[j], decl->tipos_lista[j]);
+        checar_tipo_existe(decl->tipos_lista[j], decl->linha);
+        for (int k = 0; k < j; k++)
+            if (strcmp(decl->names[k], decl->names[j]) == 0) erro_tipo(decl->linha, "parâmetro repetido: '%s'", decl->names[j]);
+        if (decl->defaults && decl->defaults[j]) {
+            Tipo *t = checar_expr(decl->defaults[j], esc);
+            if (!tipos_compativeis(decl->tipos_lista[j], t))
+                erro_tipo(decl->linha, "valor padrão de '%s' deveria ser %s, mas é %s", decl->names[j], tipo_nome_legivel(decl->tipos_lista[j]), tipo_nome_legivel(t));
         }
+        Tipo *t = decl->tipos_lista[j];
+        if (decl->variadico && j == decl->names_len - 1) { t = tipo_new(TB_LISTA); t->p1 = decl->tipos_lista[j]; }
+        esc_definir(esc, decl->names[j], t);
     }
+}
+
+/* parâmetros e corpo de uma função, método ou função anônima */
+static void checar_corpo(Node *f, EscopoTipo *esc) {
+    Tipo *retorno_salvo = retorno_atual;
+    int tarefa_salva = em_tarefa, capturar_salvo = em_capturar;
+    retorno_atual = f->tipo1;
+    em_tarefa = em_capturar = 0;
+    checar_tipo_existe(f->tipo1, f->linha);
+    esc_definir_parametros(esc, f);
+    checar_stmt_lista(f->list, f->list_len, esc, f->tipo1);
+    if (f->tipo1 && !sempre_termina(f->list, f->list_len))
+        erro_tipo(f->linha, "função '%s' declara -> %s, mas pode terminar sem 'retornar'", f->str, tipo_nome_legivel(f->tipo1));
+    retorno_atual = retorno_salvo;
+    em_tarefa = tarefa_salva;
+    em_capturar = capturar_salvo;
+}
+
+/* o mesmo nome declarado duas vezes: no programa inteiro a segunda venceria em silêncio */
+static void checar_repetidos(Node **decls, int n, const char *oque) {
+    for (int i = 0; i < n; i++)
+        for (int k = 0; k < i; k++)
+            if (strcmp(decls[i]->str, decls[k]->str) == 0 && (!decls[i]->dono || strcmp(decls[i]->dono, decls[k]->dono) == 0)) {
+                erro_tipo(decls[i]->linha, "%s '%s' repete o nome usado na linha %d", oque, decls[i]->str, decls[k]->linha);
+                break;
+            }
 }
 
 static void checar_programa(Node *programa) {
     for (int i = 0; i < programa->list_len; i++)
-        if (programa->list[i]->tipo == ND_FUNC_DECL && !programa->list[i]->dono)
+        if (programa->list[i]->tipo == ND_FUNC_DECL && !programa->list[i]->dono) {
+            CRESCER(funcoes_decls, n_funcoes_decls, cap_funcoes_decls);
             funcoes_decls[n_funcoes_decls++] = programa->list[i];
-    /* métodos (dono != NULL) já foram coletados em metodos_decls por main(), antes desta
-       chamada — checados aqui embaixo junto com as funções livres, só que separado porque
-       não entram em funcoes_decls/achar_funcao_decl (não são chamáveis por nome livre) */
+        }
+    checar_repetidos(funcoes_decls, n_funcoes_decls, "função");
+    checar_repetidos(decls_tipos, n_decls_tipos, "tipo");
+    checar_repetidos(metodos_decls, n_metodos_decls, "método");
 
+    for (int i = 0; i < n_decls_tipos; i++) {
+        Node *t = decls_tipos[i];
+        for (int j = 0; j < t->names_len; j++) {
+            checar_tipo_existe(t->tipos_lista[j], t->linha);
+            for (int k = 0; k < j; k++)
+                if (strcmp(t->names[k], t->names[j]) == 0) erro_tipo(t->linha, "campo repetido em '%s': '%s'", t->str, t->names[j]);
+        }
+    }
     for (int i = 0; i < n_funcoes_decls; i++) {
         Node *f = funcoes_decls[i];
-        EscopoTipo *esc = esc_new(NULL);
-        esc_definir_parametros(esc, f);
-        checar_stmt_lista(f->list, f->list_len, esc, f->tipo1);
+        if (strcmp(f->str, "principal") == 0 && f->names_len > 0) erro_tipo(f->linha, "'principal' não recebe parâmetros");
+        checar_corpo(f, esc_new(NULL));
     }
+    /* métodos já foram coletados por main() */
     for (int i = 0; i < n_metodos_decls; i++) {
         Node *m = metodos_decls[i];
         if (!achar_tipo_decl(m->dono))
             erro_tipo(m->linha, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
-        EscopoTipo *esc = esc_new(NULL);
-        esc_definir_parametros(esc, m);
-        checar_stmt_lista(m->list, m->list_len, esc, m->tipo1);
+        if (m->names_len == 0) erro_tipo(m->linha, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
+        checar_corpo(m, esc_new(NULL));
     }
 }
 
@@ -2985,9 +3397,8 @@ static Tarefa *tarefa_alocar_base(void) {
     t->pilha_retorno = xmalloc(MAX_PROFUNDIDADE * sizeof(jmp_buf));
     t->valor_retorno = xmalloc(MAX_PROFUNDIDADE * sizeof(Value));
     t->pilha_excecao = xmalloc(MAX_PROFUNDIDADE * sizeof(jmp_buf));
-    t->pilha_relancar = xmalloc(MAX_PROFUNDIDADE * sizeof(jmp_buf));
+    t->capturando = xmalloc(MAX_PROFUNDIDADE);
     t->valor_excecao = xmalloc(MAX_PROFUNDIDADE * sizeof(Value));
-    t->pilha_envs = xmalloc(MAX_PROFUNDIDADE * sizeof(Env *));
     contexto_criar(t);
     return t;
 }
@@ -3006,8 +3417,8 @@ static Tarefa *tarefa_criar_principal(Node *decl_principal) {
 }
 static void tarefa_liberar(Tarefa *t) {
     free(t->pilha_retorno); free(t->valor_retorno);
-    free(t->pilha_excecao); free(t->valor_excecao); free(t->pilha_relancar);
-    free(t->pilha_envs);
+    free(t->pilha_excecao); free(t->valor_excecao); free(t->capturando);
+    free(t->vivos);
     env_release(t->env);
     contexto_liberar(t);
     free(t);
@@ -3035,18 +3446,20 @@ int main(int argc, char **argv) {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
-    srand((unsigned)time(NULL)); /* semente pra aleatorio()/aleatorio_inteiro() */
+    volatile char base = 0;
+    base_pilha_analise = (uintptr_t)&base;
     if (argc != 2) { fprintf(stderr, "uso: %s <arquivo.enlace>\n", argv[0]); return 1; }
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
-    pilha_importacao[n_pilha_importacao++] = xstrdup(argv[1]);
+    pilha_importacao_push(argv[1]);
     char *fonte = ler_arquivo(argv[1]);
-    Tokens toks = lexar(fonte);
+    Tokens toks = lexar(fonte, 1);
     Node *programa = parse(toks);
     n_pilha_importacao--;
 
     globais = env_new(NULL);
+    estado_aleatorio = (uint64_t)builtin_agora_ms(NULL, 0).ival ^ (uint64_t)(uintptr_t)globais;
     for (BuiltinDef *b = BUILTINS; b->nome; b++) {
         Value f = {0}; f.tipo = V_BUILTIN; f.builtin = b->fn;
         env_definir(globais, b->nome, f);
@@ -3056,12 +3469,14 @@ int main(int argc, char **argv) {
     for (int i = 0; i < programa->list_len; i++) {
         Node *d = programa->list[i];
         if (d->tipo == ND_FUNC_DECL && d->dono) {
+            CRESCER(metodos_decls, n_metodos_decls, cap_metodos_decls);
             metodos_decls[n_metodos_decls++] = d;
         } else if (d->tipo == ND_FUNC_DECL) {
             Value f = {0}; f.tipo = V_FUNC; f.func_decl = d; f.closure = globais; env_retain(globais);
             env_definir(globais, d->str, f);
             if (strcmp(d->str, "principal") == 0) principal = d;
         } else if (d->tipo == ND_TIPO_DECL) {
+            CRESCER(decls_tipos, n_decls_tipos, cap_decls_tipos);
             decls_tipos[n_decls_tipos++] = d;
         }
     }
@@ -3069,7 +3484,7 @@ int main(int argc, char **argv) {
 
     checar_programa(programa);
     if (n_erros_tipo > 0) {
-        fprintf(stderr, "%d erro(s) de tipo -- o programa nao foi executado:\n", n_erros_tipo);
+        fprintf(stderr, "%d erro(s) de tipo -- o programa não foi executado:\n", n_erros_tipo);
         for (int i = 0; i < n_erros_tipo; i++) fprintf(stderr, "  %s\n", erros_tipo[i]);
         return 1;
     }

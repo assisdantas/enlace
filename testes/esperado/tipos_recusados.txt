@@ -1,0 +1,38 @@
+
+--- erros
+34 erro(s) de tipo -- o programa não foi executado:
+  linha 9: função 'repetida' repete o nome usado na linha 7
+  linha 2: tipo não existe: 'Sumido'
+  linha 12: função 'sem_retorno' declara -> inteiro, mas pode terminar sem 'retornar'
+  linha 17: 'retornar' sem valor, mas a função declara -> inteiro
+  linha 20: '?' exige que a função devolva Opcional ou Resultado, mas ela declara -> inteiro
+  linha 23: '?' sobre Resultado<...> numa função que devolve Opcional<...>
+  linha 27: 'x' é inteiro, mas recebeu texto
+  linha 29: 'a' é inteiro, mas recebeu texto
+  linha 30: método 'dobro' espera 0 argumento(s), recebeu 1
+  linha 31: tipo 'P' não tem campo nem método 'sumiu'
+  linha 32: 'a' de 'P' informado duas vezes
+  linha 32: falta 'b' na chamada de 'P'
+  linha 33: lista de inteiro com um item texto
+  linha 34: a lista guarda inteiro, mas recebeu texto
+  linha 35: o item é inteiro, mas recebeu texto
+  linha 36: o índice precisa ser inteiro, mas é texto
+  linha 36: inteiro não aceita índice, só lista
+  linha 36: inteiro não tem campo 'campo'
+  linha 37: a condição de 'se' precisa ser booleano, mas é inteiro
+  linha 39: a condição de 'enquanto' precisa ser booleano, mas é texto
+  linha 41: '==' entre inteiro e texto: os tipos são diferentes
+  linha 41: '<' só compara números entre si ou textos entre si, não texto e inteiro
+  linha 41: o valor negado precisa ser booleano, mas é inteiro
+  linha 41: cada lado de 'e'/'ou' precisa ser booleano, mas é inteiro
+  linha 42: argumento 1 de 'raiz' espera número, recebeu texto
+  linha 43: função 'tamanho' espera 1 argumento(s), recebeu 0
+  linha 44: 'imprimir' é uma função e não pode ser trocada
+  linha 45: valor do tipo inteiro não pode ser chamado como função
+  linha 46: 'relancar' só pode ser usado dentro de um bloco 'capturar'
+  linha 47: operador '?' requer Opcional/Resultado, mas expressão é do tipo inteiro
+  linha 49: caso 'Ok' nunca casa com Opcional<...>
+  linha 50: caso 'Algo' recebeu 2 nome(s) entre parênteses
+  linha 51: caso texto nunca casa com inteiro
+  linha 53: 'combinar' não exaustivo: faltam os casos 'Algo' e/ou 'Nada' (ou um curinga '_')
+--- codigo 1

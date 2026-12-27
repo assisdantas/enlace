@@ -1,0 +1,5 @@
+// módulo de apoio do caso 'modulos'
+privado func ajuda() -> texto:
+    retornar "de b"
+func quem() -> texto:
+    retornar ajuda()

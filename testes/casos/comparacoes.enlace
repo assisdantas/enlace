@@ -1,0 +1,8 @@
+tipo Ponto(x: inteiro64, y: inteiro64)
+
+func principal():
+    imprimir("a" < "b", "b" <= "a", "abc" == "abc")
+    imprimir([1, 2] == [1, 2], [1, 2] == [1, 3], [1] != [1, 2])
+    imprimir(Algo(1) == Algo(1), Algo(1) == Nada, Nada == Nada)
+    imprimir(Ponto(1, 2) == Ponto(1, 2), Ponto(1, 2) == Ponto(2, 1))
+    imprimir(1 == 1.0, 1 < 1.5)

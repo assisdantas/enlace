@@ -1,0 +1,19 @@
+// módulo de apoio do caso 'modulos'
+tipo Caixa(valor: inteiro64)
+privado tipo Oculto(v: inteiro64)
+
+func dobro(self: Oculto) -> inteiro64 em Oculto:
+    retornar self.v * 2
+
+privado func ajuda() -> texto:
+    retornar "de a"
+
+func quem() -> texto:
+    retornar ajuda()
+
+func soma(quem: inteiro64) -> inteiro64:
+    var ajuda := 10
+    retornar quem + ajuda
+
+func via_oculto(x: inteiro64) -> inteiro64:
+    retornar Oculto(x).dobro()

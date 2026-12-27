@@ -1,0 +1,39 @@
+func mostra(f: Funcao):
+    tentar:
+        imprimir(f())
+    capturar erro:
+        imprimir("erro: {erro}")
+
+func principal():
+    imprimir(1_000_000, 1_000.5)
+    var maior := 9223372036854775807
+    var menor := -9223372036854775808
+    imprimir(maior, menor)
+    mostra(func(): maior + 1)
+    mostra(func(): menor - 1)
+    mostra(func(): maior * 2)
+    mostra(func(): menor / -1)
+    mostra(func(): -menor)
+    mostra(func(): abs(menor))
+    mostra(func(): menor % -1)
+    mostra(func(): 1 / 0)
+    mostra(func(): 1 % 0)
+    mostra(func(): 1.0 / 0.0)
+    mostra(func(): piso(1000000000000.0 * 1000000000000.0))
+    imprimir(9007199254740993 == 9007199254740992, 9007199254740993 > 9007199254740992)
+    var l := [3, -1, 9007199254740993, 9007199254740992]
+    ordenar(l)
+    imprimir(maximo(9007199254740993, 9007199254740992), l)
+    imprimir(7.5 % 2.0, -7 % 3, -7 / 2, 1234567890.45)
+    imprimir(piso(-1.5), teto(1.2), arredondar(2.5))
+
+    // sorteio cobre a faixa inteira, inclusive no Windows
+    var acima := 0
+    para cada i em [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]:
+        var n := aleatorio_inteiro(1, 1000000)
+        se n < 1 ou n > 1000000:
+            imprimir("fora da faixa")
+        se n > 40000:
+            acima = acima + 1
+        aleatorio_inteiro(menor, maior)
+    imprimir(acima > 0, aleatorio_inteiro(5, 5), agora_ms() > 1700000000000)

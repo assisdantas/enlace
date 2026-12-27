@@ -1,0 +1,7 @@
+algo 5 grande nada
+verdadeiro falso
+sete 8 nada dentro nada fora
+literal
+--- erros
+
+--- codigo 0

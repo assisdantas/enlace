@@ -1,0 +1,4 @@
+func principal():
+    imprimir("ok")
+    imprimir("aberto)
+    imprimir(1)

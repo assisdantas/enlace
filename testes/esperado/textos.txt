@@ -1,0 +1,12 @@
+não
+senãose
+uma
+duas	aspas "aqui" barra \ chaves {x}
+8 10 2
+várias
+linhas
+4 AÇÃO É ÚTIL ação é útil
+linha 20: índice fora dos limites
+--- erros
+
+--- codigo 0

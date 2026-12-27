@@ -1,6 +1,6 @@
 
 --- erros
-6 erro(s) de tipo -- o programa nao foi executado:
+6 erro(s) de tipo -- o programa não foi executado:
   linha 11: '+' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
   linha 14: tipo 'Cliente' não tem campo 'endereco'
   linha 16: 'combinar' não exaustivo: faltam os casos 'Ok' e/ou 'Erro' (ou um curinga '_')

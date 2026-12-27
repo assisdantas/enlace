@@ -1,0 +1,29 @@
+// programas válidos que o checador recusava
+tipo Conta(dono: texto, saldo: decimal)
+
+func render(self: Conta, taxa: decimal = 0.5, vezes: inteiro64 = 1) -> decimal em Conta:
+    retornar self.saldo * taxa * decimal(vezes)
+
+func aplicar(f: Funcao, x: decimal) -> decimal:
+    retornar f(x)
+
+func sinal(x: inteiro64) -> texto:
+    se x < 0:
+        retornar "-"
+    senaose x == 0:
+        retornar "0"
+    senao:
+        retornar "+"
+
+func espera() -> inteiro64:
+    enquanto verdadeiro:
+        retornar 1
+
+func principal():
+    var c := Conta("Ana", 10.0)
+    imprimir(c.render(), c.render(2.0), c.render(vezes: 3), c.render(vezes: 2, taxa: 1.0))
+    var r := raiz
+    imprimir(aplicar(r, 9.0), aplicar(raiz, 16.0))
+    imprimir(sinal(-1), sinal(0), sinal(1), espera())
+    var tamanho := 3
+    imprimir(tamanho)

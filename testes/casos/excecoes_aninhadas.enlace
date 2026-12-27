@@ -1,0 +1,50 @@
+// 'retornar' de dentro de 'tentar'/'capturar' e 'tentar' dentro de 'capturar' deixavam o
+// tratamento de erro apontando para uma função que já tinha terminado
+func em_tentar(l: Lista<inteiro64>) -> inteiro64:
+    tentar:
+        retornar l[0]
+    capturar erro:
+        retornar -1
+
+func em_capturar(l: Lista<inteiro64>) -> inteiro64:
+    tentar:
+        retornar l[9]
+    capturar erro:
+        retornar -1
+
+func aninhado():
+    var l := [1]
+    tentar:
+        imprimir(l[1])
+    capturar externo:
+        tentar:
+            imprimir(l[2])
+        capturar interno:
+            imprimir("interno: {interno}")
+        imprimir("externo: {externo}")
+        relancar
+
+func relanca_em_cadeia(n: inteiro64):
+    tentar:
+        se n == 0:
+            imprimir([1][7])
+        senão:
+            relanca_em_cadeia(n - 1)
+    capturar erro:
+        relancar
+
+func principal():
+    para cada i em [1, 2, 3]:
+        imprimir("{em_tentar([i])} {em_capturar([i])}")
+    tentar:
+        imprimir([1][5])
+    capturar erro:
+        imprimir("depois dos retornos: {erro}")
+    tentar:
+        aninhado()
+    capturar erro:
+        imprimir("repassado: {erro}")
+    tentar:
+        relanca_em_cadeia(50)
+    capturar erro:
+        imprimir("em cadeia: {erro}")

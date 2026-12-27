@@ -1,0 +1,9 @@
+importar "testes/casos/modulos/a.enlace" como a
+importar "testes/casos/modulos/b.enlace" como b
+
+func abrir(c: a.Caixa) -> inteiro64:
+    retornar c.valor
+
+func principal():
+    imprimir(a.quem(), b.quem())
+    imprimir(a.soma(1), a.via_oculto(4), abrir(a.Caixa(7)))

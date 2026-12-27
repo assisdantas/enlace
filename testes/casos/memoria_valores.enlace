@@ -1,0 +1,37 @@
+// Cada trecho corrompia a memória ou estourava a pilha
+tipo No(valor: inteiro64, proximo: Opcional<No>)
+
+func principal():
+    // trocar uma função guardada em variável
+    var base := 10
+    var f := func(x: inteiro64) -> inteiro64: x + base
+    f = func(x: inteiro64) -> inteiro64: x * base
+    f = func(x: inteiro64) -> inteiro64: x - base
+    imprimir(f(50))
+    var g := func() -> inteiro64: 1
+    var g := func() -> inteiro64: base
+    imprimir(g())
+
+    // remover e acrescentar itens durante o laço
+    var l := ["a", "b", "c", "d"]
+    para cada x em l:
+        imprimir(x + "!")
+        remover(l, 0)
+    para cada x em l:
+        adicionar(l, x)
+    imprimir(l)
+
+    // lista que contém a si mesma
+    var ciclo := []
+    adicionar(ciclo, ciclo)
+    imprimir(ciclo)
+
+    // estrutura encadeada longa
+    var no := No(0, Nada)
+    var i := 0
+    enquanto i < 200000:
+        i = i + 1
+        no = No(i, Algo(no))
+    imprimir(no.valor)
+    no = No(-1, Nada)
+    imprimir(no.valor)

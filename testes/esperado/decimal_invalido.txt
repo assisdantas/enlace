@@ -1,4 +1,5 @@
 
 --- erros
-erro: decimal() espera 1 argumento numérico
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 2: argumento 1 de 'decimal' espera número, recebeu texto
 --- codigo 1

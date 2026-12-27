@@ -1,0 +1,55 @@
+tipo P(a: inteiro64, b: inteiro64)
+tipo Q(a: Sumido)
+
+func dobro(self: P) -> inteiro64 em P:
+    retornar self.a * 2
+
+func repetida():
+    imprimir(1)
+func repetida():
+    imprimir(2)
+
+func sem_retorno(x: inteiro64) -> inteiro64:
+    se x > 0:
+        retornar 1
+
+func vazio() -> inteiro64:
+    retornar
+
+func propaga(o: Opcional<inteiro64>) -> inteiro64:
+    retornar o?
+
+func opcional(r: Resultado<inteiro64, texto>) -> Opcional<inteiro64>:
+    retornar Algo(r?)
+
+func principal():
+    var x := 1
+    x = "texto"
+    var p := P(1, 2)
+    p.a = "texto"
+    p.dobro(1)
+    p.sumiu()
+    P(1, a: 2)
+    var l := [1, "dois"]
+    adicionar(l, "três")
+    l[0] = "quatro"
+    imprimir(l["zero"], x[0], x.campo)
+    se x:
+        imprimir("a")
+    enquanto "sim":
+        imprimir("b")
+    imprimir(1 == "1", "a" < 1, não 1, 1 e verdadeiro)
+    raiz("9")
+    tamanho()
+    imprimir = 2
+    x()
+    relancar
+    tarefa propaga(Algo(1))?
+    combinar Algo(1):
+        caso Ok(v): imprimir(v)
+        caso Algo(a, b): imprimir(a)
+        caso Algo("um"): imprimir("um")
+        caso _: imprimir("resto")
+    combinar Algo(1):
+        caso Algo(1): imprimir("só o um")
+        caso Nada: imprimir("nada")
