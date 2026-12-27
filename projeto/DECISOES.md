@@ -37,6 +37,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D23 | Versões e auditoria também no site | Em vigor |
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
+| D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor, para a v0.8 |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -220,6 +221,18 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
   execução, o que deixaria dúvida sobre qual arquivo foi usado.
 - **Consequência:** Exceção à D19. Corrige o defeito L9 da auditoria. Ler e gravar arquivos continua partindo da pasta
   de execução, como nas outras linguagens.
+
+## D26 — Parâmetros e campos do mesmo tipo podem ser agrupados
+
+- **Quem decidiu:** Mantenedor (a ideia e a versão); coordenação técnica (a forma).
+- **Motivo:** Repetir o tipo em `a: inteiro64, b: inteiro64` não acrescenta informação.
+- **Regra:** Nomes sem tipo recebem o próximo tipo escrito: em `a, b: inteiro64, c: booleano`, `a` e `b` são
+  `inteiro64`. Vale para funções, métodos, funções anônimas e campos de `tipo`. O tipo continua obrigatório. Parâmetro
+  com valor padrão ou `...` é declarado sozinho.
+- **Descartado:** Separar os grupos com `;`, que criaria dois separadores para a mesma coisa; agrupar em `var`, porque
+  não ficaria claro se o valor inicial vale para todas as variáveis.
+- **Consequência:** Nenhum programa existente muda, pois hoje essa escrita é recusada. Fica para a v0.8 por causa da
+  D19. Parâmetros sem tipo, se um dia existirem, não poderão se misturar com grupos.
 
 ## Em aberto
 

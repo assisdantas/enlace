@@ -47,6 +47,7 @@ Nesta ordem:
 - [ ] Vários erros de escrita mostrados de uma vez, e análise do programa para editores
 - [ ] Saída entregue na hora a outros programas
 - [ ] Formatador de código
+- [ ] Vários parâmetros ou campos com o mesmo tipo escrito uma vez: `func soma(a, b: inteiro64)`
 
 **Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de programas
 malformados não produzir nenhuma queda.
