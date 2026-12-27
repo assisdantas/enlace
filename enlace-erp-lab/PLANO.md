@@ -448,8 +448,8 @@ Nas 10.000 mutações, 9.368 foram recusadas com mensagem, 625 executaram e 7 n�
 Doze falhas de regra foram introduzidas de propósito em cópias do ERP. Os testes de integração pegaram 11; a que escapou
 mostrou um teste fraco, que foi reforçado e passou a pegá-la.
 
-Nos quatro testes de cenário completo, a saída esperada foi gravada depois da execução e conferida à mão, valor por
-valor. É a única exceção à regra da seção 4.
+Nos quatro testes de cenário completo, a saída esperada foi gravada depois da execução, e só os valores principais
+foram conferidos à mão: totais, saldos, vencimentos e quantidade de registros. É uma exceção à regra da seção 4.
 
 ### 9.2 Achados da construção
 
