@@ -11,7 +11,7 @@ for pasta in "$binarios"/enlace-*/; do
     mkdir "$temp/$pacote"
     cp "$pasta"/* "$temp/$pacote/"
     chmod +x "$temp/$pacote"/enlace*
-    cp -R examples LICENSE README.md LINGUAGEM.md ROADMAP.md HISTORICO.md "$temp/$pacote/"
+    cp -R examples LICENSE README.md LINGUAGEM.md ROADMAP.md HISTORICO.md projeto "$temp/$pacote/"
     if [[ "$nome" == *windows* ]]; then (cd "$temp" && zip -qr "$saida/$pacote.zip" "$pacote")
     else tar -czf "$saida/$pacote.tar.gz" -C "$temp" "$pacote"; fi
 done
