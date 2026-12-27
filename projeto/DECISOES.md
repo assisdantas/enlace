@@ -1,0 +1,172 @@
+# Decisões
+
+Registro das escolhas que orientam o Enlace: o motivo, o que foi descartado e o que muda. Uma decisão
+nova recebe o próximo número. Uma decisão revista não é apagada: ganha a situação "Substituída" e
+aponta para a nova.
+
+**Quem decidiu:** "Mantenedor" é o dono do projeto; "Coordenação técnica" são escolhas técnicas feitas
+por delegação dele, que ele pode rever. O registro começou em 27 de dezembro de 2026; as decisões
+anteriores foram reunidas nessa data.
+
+## Índice
+
+| Nº | Decisão | Situação |
+|---|---|---|
+| D01 | Interpretada, sem compilação nativa | Em vigor |
+| D02 | Checagem completa antes de executar | Em vigor |
+| D03 | Nenhuma função obsoleta | Em vigor |
+| D04 | Contagem de referências | Em vigor |
+| D05 | Sem herança de implementação | Em vigor |
+| D06 | Decimal exato antes da 1.0 | Em vigor |
+| D07 | Licença MPL 2.0 | Em vigor |
+| D08 | Versões em ordem, sem datas | Em vigor |
+| D09 | Acentos opcionais nas palavras da linguagem | Em vigor |
+| D10 | Nomes que só diferem no acento são recusados | Em vigor |
+| D11 | Arquivos em UTF-8, com ou sem BOM | Em vigor |
+| D12 | Integração contínua sem custo | Em vigor |
+| D13 | Um só motor de análise para todas as ferramentas | Em vigor |
+| D14 | Análise por processo, em JSON | Em vigor |
+| D15 | Ferramentas no mesmo repositório | Em vigor |
+| D16 | Suporte a editores antes da 2.0 | Em vigor |
+| D17 | Enlace Studio em Tauri com Monaco | Hipótese |
+| D18 | Documentos internos em `projeto/` | Em vigor |
+| D19 | v0.7 fechada para recursos novos | Em vigor |
+
+## D01 — Interpretada, sem compilação nativa
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** O mesmo `.enlace` roda em qualquer sistema com o interpretador.
+- **Descartado:** Gerar binário por plataforma.
+- **Consequência:** Desempenho vem de melhorias no interpretador. Uma máquina virtual só entra se medições em programas reais justificarem.
+
+## D02 — Checagem completa antes de executar
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Uma regra de negócio não pode parar no meio por um erro que já se sabia.
+- **Descartado:** Avisar e executar; parar no primeiro erro.
+- **Consequência:** Todos os erros de tipo saem juntos e nada é executado. Avisos futuros não podem impedir a execução.
+
+## D03 — Nenhuma função obsoleta
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** A linguagem não deve nascer com algo que os sistemas estão abandonando.
+- **Descartado:** Manter `ucontext`.
+- **Consequência:** Troca de tarefas com três mecanismos próprios, todos testados. A integração trata aviso como erro.
+
+## D04 — Contagem de referências
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Liberação previsível e simples de embutir.
+- **Descartado:** Coletor de lixo completo.
+- **Consequência:** Ciclos indiretos vazam até a v0.11, que acrescenta um coletor só para eles.
+
+## D05 — Sem herança de implementação
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Interfaces e composição atendem aos mesmos casos com menos acoplamento.
+- **Descartado:** Classes com herança.
+- **Consequência:** Interfaces entram na v0.10.
+
+## D06 — Decimal exato antes da 1.0
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Valor monetário não pode depender de ponto flutuante.
+- **Descartado:** Deixar para uma biblioteca.
+- **Consequência:** Muda o resultado de programas atuais; por isso vem antes da promessa de estabilidade.
+
+## D07 — Licença MPL 2.0
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Permitir o uso dentro de sistemas fechados, mantendo abertas as melhorias no próprio Enlace.
+- **Descartado:** GPL 3.0, usada antes; licenças permissivas.
+- **Consequência:** Todo código de terceiros precisa ser compatível. Vale também para site e ferramentas.
+
+## D08 — Versões em ordem, sem datas
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Cada versão sai quando cumpre seus critérios.
+- **Descartado:** Uma versão a cada dois meses.
+- **Consequência:** Só a v0.7 tem data: janeiro de 2027.
+
+## D09 — Acentos opcionais nas palavras da linguagem
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Português correto é um diferencial, e nem todo teclado facilita.
+- **Descartado:** Só com acento; só sem.
+- **Consequência:** `não` e `nao`, `senão` e `senao`, `função` e `funcao` são equivalentes.
+
+## D10 — Nomes que só diferem no acento são recusados
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** `preço` e `preco` juntos confundem quem lê.
+- **Descartado:** Proibir acentos; tratar os dois como o mesmo nome.
+- **Consequência:** Declarar os dois no mesmo lugar é erro, e o uso trocado sugere o certo. Entrou antes da v0.7 para não quebrar programas depois.
+
+## D11 — Arquivos em UTF-8, com ou sem BOM
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Editores do Windows gravam a marca sem o usuário saber.
+- **Descartado:** Recusar com mensagem.
+- **Consequência:** Nomes de arquivo com acento funcionam em todos os sistemas.
+
+## D12 — Integração contínua sem custo
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** O projeto não deve gerar cobrança.
+- **Descartado:** Executores maiores ou pagos.
+- **Consequência:** Só executores padrão, artefatos por poucos dias e trava caso o repositório volte a ser privado.
+
+## D13 — Um só motor de análise para todas as ferramentas
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Dois analisadores acabam discordando.
+- **Descartado:** Gramática própria em cada editor.
+- **Consequência:** O interpretador fornece a análise; o servidor de linguagem só a apresenta. A gramática de cores é a única exceção.
+
+## D14 — Análise por processo, em JSON
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Isola quedas e memória sem esperar a reorganização do interpretador.
+- **Descartado:** Servidor em C; biblioteca; WebAssembly.
+- **Consequência:** Depende do modo de verificar da v0.8. Rever se o diagnóstico passar de 300 ms em projetos de até 10 mil linhas.
+
+## D15 — Ferramentas no mesmo repositório
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Contrato e testes mudam juntos.
+- **Descartado:** Um repositório por ferramenta.
+- **Consequência:** Ficam em `tools/`, com integração e versões próprias. O interpretador continua compilando com um só comando.
+
+## D16 — Suporte a editores antes da 2.0
+
+- **Quem decidiu:** Mantenedor, ao pedir as ferramentas em paralelo à linguagem.
+- **Motivo:** Sem editor, a adoção depende de quem já conhece a linguagem.
+- **Descartado:** Esperar a v2.0, como no roadmap anterior.
+- **Consequência:** A extensão do VS Code vem primeiro; depois o Studio e o depurador. Nenhuma atrasa a linguagem.
+
+## D17 — Enlace Studio em Tauri com Monaco
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Mais leve, com editor consolidado.
+- **Descartado:** Electron, Qt, Eclipse Theia.
+- **Consequência:** **Hipótese:** só se confirma depois de um teste no Linux, no macOS e no Windows.
+
+## D18 — Documentos internos em `projeto/`
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** `docs/` é publicada como site.
+- **Descartado:** Tudo em `docs/`.
+- **Consequência:** `docs/` fica só com o site e guias de uso.
+
+## D19 — v0.7 fechada para recursos novos
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** A primeira versão pública precisa ser estável.
+- **Descartado:** Incluir o modo de verificar já na v0.7.
+- **Consequência:** Até o lançamento, entram só correções com teste. O resto espera a v0.8.
+
+## Em aberto
+
+- **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.
+- **Argumentos para o programa:** hoje um programa não recebe nada da linha de comando.
+- **Comentários de documentação:** que forma teriam, para aparecer nos editores.

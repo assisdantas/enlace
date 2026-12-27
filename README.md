@@ -241,7 +241,9 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROAD
 - `enlace.c` — lexador, parser, checador de tipos, avaliador e escalonador.
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje.
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas e visão de futuro.
-- [`projeto/AUDITORIA.md`](projeto/AUDITORIA.md) — diagnóstico técnico e situação de cada defeito.
+- [`projeto/`](projeto) — documentos do projeto: [escopo](projeto/ESCOPO.md),
+  [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md),
+  [tarefas](projeto/TRABALHO.md) e [auditoria](projeto/AUDITORIA.md).
 - [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
 - `testes/` — suíte automatizada e casos de teste.
 - `examples/*.enlace`:

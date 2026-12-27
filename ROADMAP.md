@@ -22,7 +22,8 @@ cumpre seus critérios.
 | v3.0 | Ecossistema | v2.0 |
 
 O diagnóstico que embasa esta ordem está na [auditoria técnica](projeto/AUDITORIA.md). As Fases 1 a
-7, já concluídas, estão no [histórico](HISTORICO.md).
+7, já concluídas, estão no [histórico](HISTORICO.md). Veja também o [escopo](projeto/ESCOPO.md), as
+[decisões](projeto/DECISOES.md) e as [tarefas em andamento](projeto/TRABALHO.md).
 
 ## v0.7 — Confiança
 
@@ -36,11 +37,16 @@ O diagnóstico que embasa esta ordem está na [auditoria técnica](projeto/AUDIT
 
 ## v0.8 — Base interna
 
+Nesta ordem:
+
+- [ ] Verificar sem executar (`enlace --verificar`), com erros estruturados: código, arquivo e linha
 - [ ] Estado do interpretador reunido em um contexto, sem variáveis globais
 - [ ] Código dividido em componentes, sem mudar o comportamento
 - [ ] Fuzzing contínuo do lexador e do parser, e testes de falta de memória
 - [ ] Erros internos devolvidos a quem chamou, em vez de encerrar o processo
-- [ ] Formatador e modo de só verificar (`enlace --verificar`)
+- [ ] Vários erros de sintaxe por vez, e análise do programa em JSON para editores
+- [ ] Saída entregue sem atraso a outros programas
+- [ ] Formatador
 
 **Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de
 fuzzing não produzir nenhuma queda.
@@ -84,20 +90,29 @@ programas corretos.
 **Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros
 sem que uma falha na regra derrube o sistema.
 
+## Ferramentas, em paralelo
+
+Têm versões próprias e não seguram as da linguagem.
+
+- [ ] Extensão do VS Code: cores e execução (em andamento)
+- [ ] Extensão do VS Code: erros, sugestões e navegação (depende da v0.8)
+- [ ] Enlace Studio, um ambiente de desenvolvimento próprio
+- [ ] Depurador, no VS Code e no Studio (depois da v0.8)
+
 ## v1.0 — Linguagem estável
 
 - [ ] Especificação da linguagem, independente deste interpretador
 - [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1.x
 - [ ] Tutorial para iniciantes e guia para quem vem de outras linguagens
-- [ ] Mensagens de erro com sugestão ("você quis dizer `imprimir`?")
+- [ ] Mensagens de erro com sugestão para qualquer engano de digitação (hoje, só para acentos)
 
 **Pronta quando:** a especificação estiver completa e conferida por testes próprios, com memória e
 sistema de tipos validados.
 
 ## v2.0 — Uso profissional
 
-Biblioteca padrão madura (JSON, texto, rede, bancos de dados), depurador, suporte a editores,
-medição de desempenho e execução mais rápida, se as medições justificarem.
+Biblioteca padrão madura (JSON, texto, rede, bancos de dados), medição de desempenho e execução
+mais rápida, se as medições justificarem.
 
 ## v3.0 — Ecossistema
 

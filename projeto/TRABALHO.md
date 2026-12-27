@@ -1,0 +1,67 @@
+# Organização do trabalho
+
+Quem cuida de quê, como uma mudança entra e o que está em andamento.
+
+**Atualizado em:** 27 de dezembro de 2026.
+
+## Frentes
+
+| Frente | Cuida de | Onde altera |
+|---|---|---|
+| **Coordenação e núcleo** | Linguagem, interpretador, testes, versões, documentos e integração | Tudo, exceto trabalho em andamento de outra frente |
+| **Ferramentas** | Extensão do VS Code, servidor de linguagem, Enlace Studio e depurador | `tools/` e `projeto/ferramentas/` |
+
+A frente de ferramentas trabalha em um ramo próprio. Quando precisa de algo do interpretador, pede; não
+altera. Só a coordenação integra na `main`.
+
+## Como uma mudança entra
+
+1. Necessidade descrita com um exemplo.
+2. Se muda a linguagem, um contrato ou a estrutura, uma [decisão](DECISOES.md) registrada.
+3. Implementação com teste. Correção de defeito sempre ganha teste de regressão.
+4. Revisão e testes pela coordenação.
+5. Documentos atualizados na mesma entrega.
+6. Integração na `main` e conferência em todos os ambientes.
+
+### Critérios de qualidade
+
+- Compila sem avisos, com GCC e Clang.
+- A suíte passa nos oito ambientes. Mudança em tarefas, exceções ou memória passa com 80 repetições.
+- Regra nova do checador tem um caso recusado e um aceito.
+- Nenhuma dependência nova no interpretador e nenhuma função obsoleta.
+- Licença de terceiros conferida antes de incluir.
+- O que não foi verificado é dito na entrega.
+
+### Que documento atualizar
+
+| Mudou | Atualize |
+|---|---|
+| Comportamento da linguagem | [LINGUAGEM.md](../LINGUAGEM.md) e [HISTORICO.md](../HISTORICO.md) |
+| Estrutura interna ou contrato | [ARQUITETURA.md](ARQUITETURA.md) |
+| Uma escolha entre alternativas | [DECISOES.md](DECISOES.md) |
+| O que o projeto faz ou deixa de fazer | [ESCOPO.md](ESCOPO.md) e [ROADMAP.md](../ROADMAP.md) |
+| Defeito encontrado ou corrigido | [AUDITORIA.md](AUDITORIA.md) |
+| Andamento de uma tarefa | Este arquivo |
+
+## Tarefas
+
+Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Concluída" exige comprovação.
+
+| ID | Tarefa | Frente | Situação | Pronta quando |
+|---|---|---|---|---|
+| E1 | Lançar a v0.7 | Núcleo | Bloqueada até janeiro e pela aprovação do mantenedor | Release revisada e publicada |
+| E2 | Plano das ferramentas | Ferramentas | Em revisão: conteúdo aceito, falta mover para `projeto/ferramentas/` | Documentos na `main` |
+| E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Em andamento | Instala em um perfil limpo, colore os exemplos e executa sem abrir nada sozinha |
+| E4 | `enlace --verificar`, com erros estruturados | Núcleo | Na fila, primeiro item da v0.8 | Verifica sem executar; saída em texto não muda |
+| E5 | Diagnósticos no editor | Ferramentas | Bloqueada por E4 | Mesmos erros do interpretador em toda a suíte |
+| E6 | Contexto sem variáveis globais e divisão do `enlace.c` | Núcleo | Na fila, v0.8 | Duas instâncias no mesmo processo; comportamento igual |
+| E7 | Posições exatas, vários erros de sintaxe e análise para editores | Núcleo | Na fila, depois de E6 | Sugestões de código funcionam em programa incompleto |
+| E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
+
+## Riscos acompanhados
+
+| Risco | Tratamento |
+|---|---|
+| A v0.8 crescer demais | Ordem fixa: E4, E6, E7. O que não couber passa para a versão seguinte |
+| Ferramentas atrasarem a linguagem | Só a coordenação altera o interpretador |
+| Quem escreve é quem revisa | Testes automáticos em oito ambientes e revisão separada antes de integrar |
