@@ -91,8 +91,9 @@ dentro de outros programas. A referência da linguagem declara a maior parte del
 
 **Não verificado:**
 
-- AddressSanitizer com a troca de pilha própria, que é o mecanismo padrão das tarefas. Ele rodou com a alternativa de
-  threads; o mecanismo padrão passou pelo detector de comportamento indefinido e pelas 80 repetições.
+- Troca de pilha própria, o mecanismo padrão das tarefas no Linux e no macOS, com qualquer dos detectores. Os dois rodaram
+  no Linux com a alternativa de threads, e o UBSan, também no Windows, que usa as fibras do sistema. A troca própria passou
+  pelas 80 repetições, em cinco ambientes.
 - Vazamentos pelo detector próprio, desligado por causa dos ciclos conhecidos (M14). Em seu lugar, a memória foi medida
   com N e com 8N repetições.
 - Programas estragados ao acaso fora do Windows, e com AddressSanitizer.
@@ -160,7 +161,7 @@ Nenhuma destas veio do interpretador:
 | Verificação | Resultado |
 |---|---|
 | AddressSanitizer e UBSan, Linux, 3 repetições | Nenhuma ocorrência |
-| UBSan, Windows, mecanismo padrão de tarefas, 3 repetições | Nenhuma ocorrência |
+| UBSan, Windows, tarefas com as fibras do sistema, 3 repetições | Nenhuma ocorrência |
 | Compilação de depuração (`-O0 -g`), Windows, 3 repetições | Mesmo resultado da otimizada |
 | Tarefas e exceções à parte, Windows, 200 repetições | Nenhuma falha |
 | 10.000 programas estragados, Windows, com UBSan | 9.391 recusados com mensagem, 599 executados, nenhuma queda. Dez não terminaram, porque a alteração criou uma repetição sem fim no próprio programa |
@@ -187,7 +188,7 @@ As medidas completas estão em [DESEMPENHO.md](DESEMPENHO.md).
 | Nenhuma regressão nos exemplos oficiais | Atendido | Suíte do projeto nos oito ambientes |
 | Nenhum defeito crítico ou alto novo | Atendido depois de correção | O P11, alto, foi corrigido, e a suíte inteira foi repetida. Nenhum outro crítico ou alto apareceu |
 | 80 repetições nos ambientes definidos | Atendido | Sete ambientes; nos sanitizadores, 3 repetições |
-| Execução sob sanitizadores | Atendido com limite | A troca de pilha padrão não passou pelo AddressSanitizer |
+| Execução sob sanitizadores | Atendido com limite | A troca de pilha própria, usada no Linux e no macOS, não passou por nenhum detector |
 | Segundo compilador | Atendido | Clang e Apple Clang |
 | Testes negativos controlados | Atendido | 45 programas e 10.000 estragados ao acaso, sem queda |
 | Resultados iguais entre plataformas | Atendido | Seção D |

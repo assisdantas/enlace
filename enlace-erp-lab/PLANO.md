@@ -382,7 +382,7 @@ A regressão e a linguagem vêm antes do ERP. Assim, uma falha no ERP não se co
 | Testes que só confirmam o comportamento atual | Valor esperado escrito antes; origem no cabeçalho; revisão de toda divergência |
 | Erro no próprio ERP parecer defeito da linguagem, ou o contrário | Todo caso é reduzido a um programa mínimo antes do relato. Já ocorreu aqui: a primeira conversão de texto em número aceitava `1x` como 1, por erro do esboço |
 | Falhas que só aparecem em parte das execuções | 80 repetições; tarefas e exceções também em separado |
-| AddressSanitizer não acompanha a troca de tarefas padrão | Ele roda com a alternativa de threads; o mecanismo padrão recebe o detector de comportamento indefinido e as 80 repetições |
+| AddressSanitizer não acompanha a troca de tarefas padrão | Ele roda com a alternativa de threads; a troca de pilha própria recebe só as 80 repetições |
 | Vazamentos escondidos: o detector de vazamentos fica desligado por causa dos ciclos conhecidos | Medir a memória com N e 8N repetições |
 | Suíte grande demais para o limite de 10 minutos por ambiente na integração contínua | Fluxo próprio, dividido em partes, nos executores gratuitos |
 | Achado que exija mudar o interpretador perto do lançamento | Relato com nível proposto; a decisão é do projeto |
