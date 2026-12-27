@@ -1,0 +1,25 @@
+// a mensagem precisa mostrar em que os dois tipos diferem
+tipo Item(nome: texto)
+
+func textos() -> Lista<texto>:
+    retornar [1]
+
+func talvez() -> Opcional<Lista<inteiro>>:
+    retornar Algo(["a"])
+
+func tenta() -> Resultado<Item, texto>:
+    retornar Ok(1)
+
+func recebe(l: Lista<Resultado<inteiro, Item>>):
+    imprimir(l)
+
+func fundo() -> Lista<Lista<Lista<Lista<Lista<Lista<texto>>>>>>:
+    retornar 1
+
+func principal():
+    imprimir("não deveria executar")
+    var a: Lista<Item> = [verdadeiro]
+    var b: Opcional<decimal> = Algo("x")
+    recebe([[1.5]])
+    adicionar([[1]], ["a"])
+    raiz([])

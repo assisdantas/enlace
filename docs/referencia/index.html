@@ -481,9 +481,9 @@ O programa continua.</pre>
         imprimir(<span class="t">"por fora: {erro}"</span>)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">por dentro
 por fora: linha 4: divisão por zero</pre>
-<p><strong>Podem ser capturados:</strong> posição inexistente em lista, campo ou método inexistente, <code>combinar</code> sem caso que sirva, <code>para cada</code> em algo que não é lista, conta que não cabe em 64 bits, divisão por zero, operação entre tipos que não a aceitam, chamada de algo que não é função e falhas de arquivo.</p>
-<p><strong>Sempre encerram o programa:</strong> excesso de chamadas umas dentro das outras, falta de memória e argumentos errados passados a uma <code>Funcao</code>.</p>
-<p>Um erro que ninguém captura mostra a mensagem com a linha e encerra o programa com código 1. Para falhas esperadas, prefira <code>Resultado</code>: ele aparece no tipo da função, e quem chama precisa tratá-lo.</p>
+<p><strong>Podem ser capturados:</strong> posição inexistente em lista, campo ou método inexistente, <code>combinar</code> sem caso que sirva, <code>para cada</code> em algo que não é lista, conta que não cabe em 64 bits, divisão por zero, operação entre tipos que não a aceitam, chamada de algo que não é função, argumento errado que só aparece ao executar, em função embutida ou em <code>Funcao</code>, e falhas de arquivo.</p>
+<p><strong>Sempre encerram o programa:</strong> excesso de chamadas umas dentro das outras e falta de memória.</p>
+<p>Um erro que ninguém captura mostra a mensagem e encerra o programa com código 1. A mensagem traz a linha, exceto quando o erro vem de dentro de uma função embutida ou dos argumentos de uma <code>Funcao</code>. Para falhas esperadas, prefira <code>Resultado</code>: ele aparece no tipo da função, e quem chama precisa tratá-lo.</p>
 <h2 id="módulos">Módulos<a class="elo" href="#módulos" aria-label="Link para esta seção">#</a></h2>
 <p><code>importar</code> traz funções e tipos de outro arquivo, com um apelido.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: geometria.enlace</span>

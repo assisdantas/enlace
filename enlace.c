@@ -1775,20 +1775,20 @@ static Value chamar_funcao(Node *decl, Env *closure, Value *args, char **arg_nom
         int idx = -1;
         if (nome) for (int i = 0; i < n_fixos; i++) if (strcmp(decl->names[i], nome) == 0) { idx = i; break; }
         if (nome) {
-            if (idx < 0) erro_fatal("argumento nomeado '%s' não existe nesta função", nome);
-            if (preenchido[idx]) erro_fatal("parâmetro '%s' informado duas vezes", nome);
+            if (idx < 0) lancar_erro("argumento nomeado '%s' não existe nesta função", nome);
+            if (preenchido[idx]) lancar_erro("parâmetro '%s' informado duas vezes", nome);
             resolved[idx] = args[j]; preenchido[idx] = 1;
         } else if (pos_fixo < n_fixos) {
-            if (preenchido[pos_fixo]) erro_fatal("parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
+            if (preenchido[pos_fixo]) lancar_erro("parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
             resolved[pos_fixo] = args[j]; preenchido[pos_fixo] = 1; pos_fixo++;
         } else if (decl->variadico) {
             rclist_push(extra, args[j]);
-        } else erro_fatal("função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
+        } else lancar_erro("função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
     }
     for (int i = 0; i < n_fixos; i++) {
         if (!preenchido[i]) {
             if (decl->defaults && decl->defaults[i]) resolved[i] = avaliar(decl->defaults[i], local);
-            else erro_fatal("parâmetro '%s' não informado", decl->names[i]);
+            else lancar_erro("parâmetro '%s' não informado", decl->names[i]);
         }
         env_definir(local, decl->names[i], resolved[i]);
     }
@@ -2094,7 +2094,7 @@ static Value avaliar(Node *n, Env *env) {
         }
         case ND_PROPAGATE: {
             Value v = avaliar(n->a, env);
-            if (v.tipo != V_TAGGED) erro_fatal("linha %d: operador '?' requer Opcional/Resultado", n->linha);
+            if (v.tipo != V_TAGGED) { value_release(v); lancar_erro("linha %d: operador '?' requer Opcional/Resultado", n->linha); }
             if (strcmp(v.str, "Ok") == 0 || strcmp(v.str, "Algo") == 0) {
                 Value r = (v.list && v.list->len) ? *v.list->itens[0] : v_nulo();
                 value_retain(r);
@@ -2126,23 +2126,23 @@ static Value builtin_imprimir(Value *args, int nargs) {
     return v_nulo();
 }
 static Value builtin_tamanho(Value *args, int nargs) {
-    if (nargs != 1) erro_fatal("tamanho() espera 1 argumento");
+    if (nargs != 1) lancar_erro("tamanho() espera 1 argumento");
     if (args[0].tipo == V_LIST) return v_int(args[0].list ? args[0].list->len : 0);
     if (args[0].tipo == V_STR) {
         long long n = 0;   /* caracteres, não bytes: os bytes 10xxxxxx continuam um caractere UTF-8 */
         for (const char *p = args[0].str; *p; p++) n += ((unsigned char)*p & 0xC0) != 0x80;
         return v_int(n);
     }
-    erro_fatal("tamanho() não suportado para este tipo");
+    lancar_erro("tamanho() espera uma lista ou um texto");
 }
 static Value builtin_adicionar(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_LIST) erro_fatal("adicionar() espera (lista, valor)");
+    if (nargs != 2 || args[0].tipo != V_LIST) lancar_erro("adicionar() espera (lista, valor)");
     value_retain(args[1]);
     rclist_push(args[0].list, args[1]);
     return v_nulo();
 }
 static Value builtin_remover(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_LIST || args[1].tipo != V_INT) erro_fatal("remover() espera (lista, indice)");
+    if (nargs != 2 || args[0].tipo != V_LIST || args[1].tipo != V_INT) lancar_erro("remover() espera (lista, indice)");
     int n = args[0].list ? args[0].list->len : 0;
     if (args[1].ival < 0 || args[1].ival >= n) lancar_erro("remover(): índice fora dos limites");
     return rclist_remove_at(args[0].list, (int)args[1].ival);
@@ -2162,19 +2162,19 @@ static void trocar_caixa(unsigned char *p, int maiuscula) {
     }
 }
 static Value builtin_maiusculo(Value *args, int nargs) {
-    if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("maiusculo() espera 1 argumento texto");
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro("maiusculo() espera 1 argumento texto");
     char *buf = xstrdup(args[0].str);
     trocar_caixa((unsigned char *)buf, 1);
     Value r = v_str(buf); free(buf); return r;
 }
 static Value builtin_minusculo(Value *args, int nargs) {
-    if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("minusculo() espera 1 argumento texto");
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro("minusculo() espera 1 argumento texto");
     char *buf = xstrdup(args[0].str);
     trocar_caixa((unsigned char *)buf, 0);
     Value r = v_str(buf); free(buf); return r;
 }
 static Value builtin_aparar(Value *args, int nargs) {
-    if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("aparar() espera 1 argumento texto");
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro("aparar() espera 1 argumento texto");
     const char *s = args[0].str;
     while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
     size_t n = strlen(s);
@@ -2183,12 +2183,12 @@ static Value builtin_aparar(Value *args, int nargs) {
     Value r = v_str(buf); free(buf); return r;
 }
 static Value builtin_contem(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) erro_fatal("contem() espera (texto, texto)");
+    if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) lancar_erro("contem() espera (texto, texto)");
     return v_bool(strstr(args[0].str, args[1].str) != NULL);
 }
 static Value builtin_substituir(Value *args, int nargs) {
     if (nargs != 3 || args[0].tipo != V_STR || args[1].tipo != V_STR || args[2].tipo != V_STR)
-        erro_fatal("substituir() espera (texto, de, para)");
+        lancar_erro("substituir() espera (texto, de, para)");
     const char *s = args[0].str, *de = args[1].str, *para = args[2].str;
     size_t de_len = strlen(de), para_len = strlen(para);
     if (de_len == 0) return v_str(s);
@@ -2207,7 +2207,7 @@ static Value builtin_substituir(Value *args, int nargs) {
     Value r = v_str(buf); free(buf); return r;
 }
 static Value builtin_dividir_texto(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) erro_fatal("dividir_texto() espera (texto, separador)");
+    if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) lancar_erro("dividir_texto() espera (texto, separador)");
     Value r = {0}; r.tipo = V_LIST; r.list = rclist_new();
     const char *s = args[0].str, *sep = args[1].str;
     size_t sep_len = strlen(sep);
@@ -2225,7 +2225,7 @@ static Value builtin_dividir_texto(Value *args, int nargs) {
     return r;
 }
 static Value builtin_unir_texto(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_LIST || args[1].tipo != V_STR) erro_fatal("unir_texto() espera (lista, separador)");
+    if (nargs != 2 || args[0].tipo != V_LIST || args[1].tipo != V_STR) lancar_erro("unir_texto() espera (lista, separador)");
     int n = args[0].list ? args[0].list->len : 0;
     size_t cap = 1, len = 0;
     char *buf = xmalloc(cap); buf[0] = 0;
@@ -2242,7 +2242,7 @@ static Value builtin_unir_texto(Value *args, int nargs) {
 
 /* ---- stdlib básica: matemática ---- */
 static Value builtin_abs(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("abs() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("abs() espera 1 argumento numérico");
     if (args[0].tipo == V_DEC) return v_dec(fabs(args[0].dval));
     if (args[0].ival == LLONG_MIN) lancar_erro("abs(): o resultado passa do limite de inteiro64");
     return v_int(args[0].ival < 0 ? -args[0].ival : args[0].ival);
@@ -2254,35 +2254,35 @@ static Value inteiro_de(double d, const char *nome) {
     return v_int((long long)d);
 }
 static Value builtin_piso(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("piso() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("piso() espera 1 argumento numérico");
     return args[0].tipo == V_INT ? args[0] : inteiro_de(floor(args[0].dval), "piso");
 }
 static Value builtin_teto(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("teto() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("teto() espera 1 argumento numérico");
     return args[0].tipo == V_INT ? args[0] : inteiro_de(ceil(args[0].dval), "teto");
 }
 static Value builtin_arredondar(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("arredondar() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("arredondar() espera 1 argumento numérico");
     return args[0].tipo == V_INT ? args[0] : inteiro_de(round(args[0].dval), "arredondar");
 }
 static Value builtin_decimal(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("decimal() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("decimal() espera 1 argumento numérico");
     return v_dec(to_double(args[0]));
 }
 static Value builtin_raiz(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("raiz() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("raiz() espera 1 argumento numérico");
     return v_dec(sqrt(to_double(args[0])));
 }
 static Value builtin_potencia(Value *args, int nargs) {
-    if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) erro_fatal("potencia() espera 2 argumentos numéricos");
+    if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) lancar_erro("potencia() espera 2 argumentos numéricos");
     return v_dec(pow(to_double(args[0]), to_double(args[1])));
 }
 static Value builtin_minimo(Value *args, int nargs) {
-    if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) erro_fatal("minimo() espera 2 argumentos numéricos");
+    if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) lancar_erro("minimo() espera 2 argumentos numéricos");
     return comparar_numeros(args[0], args[1]) <= 0 ? args[0] : args[1];
 }
 static Value builtin_maximo(Value *args, int nargs) {
-    if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) erro_fatal("maximo() espera 2 argumentos numéricos");
+    if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) lancar_erro("maximo() espera 2 argumentos numéricos");
     return comparar_numeros(args[0], args[1]) >= 0 ? args[0] : args[1];
 }
 
@@ -2292,7 +2292,7 @@ static int cmp_value_asc(const void *a, const void *b) {
     return va->tipo == V_STR ? strcmp(va->str, vb->str) : comparar_numeros(*va, *vb);
 }
 static Value builtin_ordenar(Value *args, int nargs) {
-    if (nargs != 1 || args[0].tipo != V_LIST) erro_fatal("ordenar() espera 1 argumento lista");
+    if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro("ordenar() espera 1 argumento lista");
     int n = args[0].list ? args[0].list->len : 0, textos = 0, numeros = 0;
     for (int i = 0; i < n; i++) {
         textos += args[0].list->itens[i]->tipo == V_STR;
@@ -2303,7 +2303,7 @@ static Value builtin_ordenar(Value *args, int nargs) {
     return v_nulo();
 }
 static Value builtin_inverter(Value *args, int nargs) {
-    if (nargs != 1 || args[0].tipo != V_LIST) erro_fatal("inverter() espera 1 argumento lista");
+    if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro("inverter() espera 1 argumento lista");
     if (args[0].list) {
         Value **it = args[0].list->itens; int n = args[0].list->len;
         for (int i = 0; i < n / 2; i++) { Value *tmp = it[i]; it[i] = it[n - 1 - i]; it[n - 1 - i] = tmp; }
@@ -2344,7 +2344,7 @@ static FILE *abrir_arquivo(const char *caminho, const char *modo) {
 #endif
 }
 static Value builtin_ler_arquivo_texto(Value *args, int nargs) {
-    if (nargs != 1 || args[0].tipo != V_STR) erro_fatal("ler_arquivo_texto() espera 1 argumento texto");
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro("ler_arquivo_texto() espera 1 argumento texto");
     FILE *f = abrir_arquivo(args[0].str, "rb");
     if (!f) lancar_erro("não foi possível abrir '%s' pra leitura", args[0].str);
     size_t n = 0;
@@ -2357,7 +2357,7 @@ static Value builtin_ler_arquivo_texto(Value *args, int nargs) {
     return r;
 }
 static Value builtin_escrever_arquivo_texto(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) erro_fatal("escrever_arquivo_texto() espera (caminho, conteudo)");
+    if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) lancar_erro("escrever_arquivo_texto() espera (caminho, conteudo)");
     FILE *f = abrir_arquivo(args[0].str, "wb");
     if (!f) lancar_erro("não foi possível abrir '%s' pra escrita", args[0].str);
     size_t n = strlen(args[1].str);
@@ -2367,7 +2367,7 @@ static Value builtin_escrever_arquivo_texto(Value *args, int nargs) {
 }
 static Value builtin_agora_ms(Value *args, int nargs) {
     (void)args;
-    if (nargs != 0) erro_fatal("agora_ms() não espera argumentos");
+    if (nargs != 0) lancar_erro("agora_ms() não espera argumentos");
 #ifdef _WIN32
     FILETIME ft;
     GetSystemTimeAsFileTime(&ft);   /* centenas de nanossegundos desde 1601 */
@@ -2390,11 +2390,11 @@ static uint64_t sortear(void) {
 }
 static Value builtin_aleatorio(Value *args, int nargs) {
     (void)args;
-    if (nargs != 0) erro_fatal("aleatorio() não espera argumentos");
+    if (nargs != 0) lancar_erro("aleatorio() não espera argumentos");
     return v_dec((double)(sortear() >> 11) / 9007199254740992.0);   /* 53 bits / 2^53 */
 }
 static Value builtin_aleatorio_inteiro(Value *args, int nargs) {
-    if (nargs != 2 || args[0].tipo != V_INT || args[1].tipo != V_INT) erro_fatal("aleatorio_inteiro() espera (min, max)");
+    if (nargs != 2 || args[0].tipo != V_INT || args[1].tipo != V_INT) lancar_erro("aleatorio_inteiro() espera (min, max)");
     long long minv = args[0].ival, maxv = args[1].ival;
     if (maxv < minv) lancar_erro("aleatorio_inteiro(): max menor que min");
     uint64_t faixa = (uint64_t)maxv - (uint64_t)minv + 1;   /* 0 = todos os 2^64 valores */
@@ -2407,19 +2407,19 @@ static Value builtin_aleatorio_inteiro(Value *args, int nargs) {
     return v_int((long long)((uint64_t)minv + x));
 }
 static Value builtin_seno(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("seno() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("seno() espera 1 argumento numérico");
     return v_dec(sin(to_double(args[0])));
 }
 static Value builtin_cosseno(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("cosseno() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("cosseno() espera 1 argumento numérico");
     return v_dec(cos(to_double(args[0])));
 }
 static Value builtin_log(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("log() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("log() espera 1 argumento numérico");
     return v_dec(log(to_double(args[0])));
 }
 static Value builtin_log10(Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) erro_fatal("log10() espera 1 argumento numérico");
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro("log10() espera 1 argumento numérico");
     return v_dec(log10(to_double(args[0])));
 }
 
@@ -2771,19 +2771,42 @@ static int tipos_compativeis(Tipo *esperado, Tipo *real) {
     return 1;
 }
 
-static const char *tipo_nome_legivel(Tipo *t) {
-    if (!t) return "desconhecido";
-    switch (t->base) {
-        case TB_INT: return "inteiro";
-        case TB_DECIMAL: return "decimal";
-        case TB_TEXTO: return "texto";
-        case TB_BOOLEANO: return "booleano";
-        case TB_LISTA: return "Lista<...>";
-        case TB_OPCIONAL: return "Opcional<...>";
-        case TB_RESULTADO: return "Resultado<...>";
-        case TB_NOMEADO: return t->nome;
-        default: return "desconhecido";
+#define TAM_NOME_TIPO 240
+/* acrescenta a 'out' o tipo como se escreve no código; o que não se sabe, ou está fundo demais, vira "..." */
+static void escrever_tipo(char *out, Tipo *t, int nivel) {
+    const char *nome = "...";
+    Tipo *p1 = NULL, *p2 = NULL;
+    if (t && nivel < 5) switch (t->base) {
+        case TB_INT: nome = "inteiro"; break;
+        case TB_DECIMAL: nome = "decimal"; break;
+        case TB_TEXTO: nome = "texto"; break;
+        case TB_BOOLEANO: nome = "booleano"; break;
+        case TB_LISTA: nome = "Lista"; p1 = t->p1; break;
+        case TB_OPCIONAL: nome = "Opcional"; p1 = t->p1; break;
+        case TB_RESULTADO: nome = "Resultado"; p1 = t->p1; p2 = t->p2; break;
+        case TB_NOMEADO: nome = t->nome; break;
+        default: break;
     }
+    int composto = nome[0] != '.' && (t->base == TB_LISTA || t->base == TB_OPCIONAL || t->base == TB_RESULTADO);
+    size_t len = strlen(out);
+    snprintf(out + len, TAM_NOME_TIPO - len, "%s%s", nome, composto ? "<" : "");
+    if (!composto) return;
+    escrever_tipo(out, p1, nivel + 1);
+    if (t->base == TB_RESULTADO) {
+        len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ", ");
+        escrever_tipo(out, p2, nivel + 1);
+    }
+    len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ">");
+}
+/* o texto vale até a quarta chamada seguinte: uma mensagem cita no máximo dois tipos */
+static const char *tipo_nome_legivel(Tipo *t) {
+    static char textos[4][TAM_NOME_TIPO];
+    static int vez;
+    if (!t || t->base == TB_DESCONHECIDO) return "desconhecido";
+    char *out = textos[vez = (vez + 1) % 4];
+    out[0] = 0;
+    escrever_tipo(out, t, 0);
+    return out;
 }
 
 static Tipo *checar_expr(Node *n, EscopoTipo *esc);

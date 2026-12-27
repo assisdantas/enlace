@@ -6,7 +6,7 @@
   linha 12: função 'sem_retorno' declara -> inteiro, mas pode terminar sem 'retornar'
   linha 17: 'retornar' sem valor, mas a função declara -> inteiro
   linha 20: '?' exige que a função devolva Opcional ou Resultado, mas ela declara -> inteiro
-  linha 23: '?' sobre Resultado<...> numa função que devolve Opcional<...>
+  linha 23: '?' sobre Resultado<inteiro, texto> numa função que devolve Opcional<inteiro>
   linha 27: 'x' é inteiro, mas recebeu texto
   linha 29: 'a' é inteiro, mas recebeu texto
   linha 30: método 'dobro' espera 0 argumento(s), recebeu 1
@@ -31,7 +31,7 @@
   linha 45: valor do tipo inteiro não pode ser chamado como função
   linha 46: 'relancar' só pode ser usado dentro de um bloco 'capturar'
   linha 47: operador '?' requer Opcional/Resultado, mas expressão é do tipo inteiro
-  linha 49: caso 'Ok' nunca casa com Opcional<...>
+  linha 49: caso 'Ok' nunca casa com Opcional<inteiro>
   linha 50: caso 'Algo' recebeu 2 nome(s) entre parênteses
   linha 51: caso texto nunca casa com inteiro
   linha 53: 'combinar' não exaustivo: faltam os casos 'Algo' e/ou 'Nada' (ou um curinga '_')

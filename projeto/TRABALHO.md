@@ -10,9 +10,10 @@ Quem cuida de quê, como uma mudança entra e o que está em andamento.
 |---|---|---|
 | **Coordenação e núcleo** | Linguagem, interpretador, testes, versões, documentos e integração | Tudo, exceto trabalho em andamento de outra frente |
 | **Ferramentas** | Extensão do VS Code, servidor de linguagem, Enlace Studio e depurador | `tools/` e `projeto/ferramentas/` |
+| **Validação** | Enlace ERP Lab: aplicação de referência e testes da versão entregue | `enlace-erp-lab/` |
 
-A frente de ferramentas trabalha em um ramo próprio. Quando precisa de algo do interpretador, pede; não
-altera. Só a coordenação integra na `main`.
+As frentes de ferramentas e de validação trabalham em ramos próprios. Quando precisam de algo do interpretador, pedem;
+não alteram. Só a coordenação integra na `main`.
 
 ## Como uma mudança entra
 
@@ -84,6 +85,8 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E12 | `importar` a partir da pasta do arquivo (L9, D25) | Núcleo | Concluída | Mesmo resultado de qualquer pasta, nos oito ambientes; documentos e extensão atualizados |
 | E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Na fila, v0.8 | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
 | E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Na fila, v0.10 | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |
+| E15 | Enlace ERP Lab: sistema de gestão escrito em Enlace e validação completa da v0.7 | Validação | Em andamento: plano aprovado, em construção | Aplicação funcionando e parecer de liberação com evidências, sem defeito impeditivo |
+| E16 | Corrigir os achados médios da validação (T15, B10) | Núcleo | Em revisão | Testes cobrindo todas as funções embutidas; oito ambientes aprovados |
 
 ## Riscos acompanhados
 

@@ -1,0 +1,13 @@
+
+--- erros
+9 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'retornar' devolve Lista<inteiro>, mas a função declara -> Lista<texto>
+  linha 8: 'retornar' devolve Opcional<Lista<texto>>, mas a função declara -> Opcional<Lista<inteiro>>
+  linha 11: 'retornar' devolve Resultado<inteiro, ...>, mas a função declara -> Resultado<Item, texto>
+  linha 17: 'retornar' devolve inteiro, mas a função declara -> Lista<Lista<Lista<Lista<Lista<...>>>>>
+  linha 21: 'a' declarada como Lista<Item>, mas recebeu Lista<booleano>
+  linha 22: 'b' declarada como Opcional<decimal>, mas recebeu Opcional<texto>
+  linha 23: 'l' de 'recebe' espera Lista<Resultado<inteiro, Item>>, recebeu Lista<Lista<decimal>>
+  linha 24: a lista guarda Lista<inteiro>, mas recebeu Lista<texto>
+  linha 25: argumento 1 de 'raiz' espera número, recebeu Lista<...>
+--- codigo 1
