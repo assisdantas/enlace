@@ -1,0 +1,12 @@
+// recurso: L10: função guardada que usa o apelido e a variável de mesmo nome
+// esperado: cada uma mantém o seu
+importar "_mod/ap_c.enlace" como c
+func principal():
+    var fs := [func(): c.nome()]
+    var c := c.cria(7)
+    adicionar(fs, func(): "valor {c.valor}")
+    c.soma(1)
+    para cada f em fs:
+        imprimir(f())
+    var t := c.valor + (func(c: inteiro): c)(100)
+    imprimir(t)

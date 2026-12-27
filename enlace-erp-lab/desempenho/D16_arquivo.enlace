@@ -1,0 +1,19 @@
+// mede: gravar e ler 100 mil linhas de 60 letras
+func fase(nome: texto, inicio: inteiro) -> inteiro:
+    var agora := agora_ms()
+    imprimir("ms {nome}: {agora - inicio}")
+    retornar agora
+
+func principal():
+    var linhas: Lista<texto> = []
+    var i := 0
+    enquanto i < 100000:
+        adicionar(linhas, "{1000000 + i};registro com acentuação e tamanho fixo de sessenta letras.")
+        i = i + 1
+    var conteudo := unir_texto(linhas, "\n")
+    var t := agora_ms()
+    escrever_arquivo_texto("g.txt", conteudo)
+    t = fase("gravar", t)
+    var lido := ler_arquivo_texto("g.txt")
+    t = fase("ler", t)
+    imprimir(lido == conteudo, tamanho(dividir_texto(lido, "\n")))

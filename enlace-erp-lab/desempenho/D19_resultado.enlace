@@ -1,0 +1,16 @@
+// mede: 300 mil Resultados com ? e combinar
+func a(i: inteiro) -> Resultado<inteiro, texto>:
+    se i % 3 == 0:
+        retornar Erro("três")
+    retornar Ok(i)
+func b(i: inteiro) -> Resultado<inteiro, texto>:
+    retornar Ok(a(i)? + 1)
+func principal():
+    var bons := 0
+    var i := 0
+    enquanto i < 300000:
+        combinar b(i):
+            caso Ok(_): bons = bons + 1
+            caso Erro(_): bons = bons
+        i = i + 1
+    imprimir(bons)

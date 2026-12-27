@@ -1,6 +1,5 @@
 // recurso: argumentos de tarefa criada em laço
-// esperado: hoje são avaliados quando a tarefa começa, e não ao agendar; a referência não diz qual vale
-// limitacao: P12
+// esperado: referência: calculados ao agendar
 func f(n: inteiro):
     imprimir(n)
 func principal():

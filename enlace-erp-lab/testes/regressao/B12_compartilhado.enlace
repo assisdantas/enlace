@@ -1,0 +1,16 @@
+// recurso: B12: listas e tipos passados a tarefas
+// esperado: continuam compartilhados
+tipo P(n: inteiro, f: Funcao)
+func f(l: Lista<inteiro>, p: P):
+    adicionar(l, p.n)
+    p.n = -1
+func principal():
+    var l := [1]
+    var p := P(5, func(x: inteiro): imprimir("campo", x))
+    tarefa f(l, p)
+    tarefa p.f(p.n)
+    adicionar(l, 2)
+    p.n = 6
+    p.f = func(x: inteiro): imprimir("campo trocado", x)
+    ceder
+    imprimir(l, p.n)

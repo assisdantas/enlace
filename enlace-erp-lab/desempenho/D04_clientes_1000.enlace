@@ -1,0 +1,32 @@
+// mede: 1000 clientes no ERP: cadastrar, buscar, gravar e ler
+importar "../app/sistema.enlace" como sis
+
+func fase(nome: texto, inicio: inteiro) -> inteiro:
+    var agora := agora_ms()
+    imprimir("ms {nome}: {agora - inicio}")
+    retornar agora
+
+func principal():
+    var t := agora_ms()
+    var s := sis.novo()
+    var i := 1
+    enquanto i <= 1000:
+        s.clientes.cadastrar(i, "Cliente número {i}", "{10000000000 + i}", "Natal", "RN", "c{i}@exemplo.com")
+        i = i + 1
+    t = fase("cadastrar", t)
+    var achados := 0
+    i = 1
+    enquanto i <= 1000:
+        combinar s.clientes.buscar(i):
+            caso Algo(c): achados = achados + 1
+            caso Nada: achados = achados
+        i = i + 1
+    t = fase("buscar todos por código", t)
+    var nomes := tamanho(s.clientes.buscar_nome("número 1"))
+    t = fase("buscar por nome", t)
+    s.gravar(".")
+    t = fase("gravar", t)
+    combinar sis.carregar("."):
+        caso Ok(x): imprimir(achados, nomes, tamanho(x.clientes.lista))
+        caso Erro(m): imprimir(m)
+    fase("ler e conferir", t)

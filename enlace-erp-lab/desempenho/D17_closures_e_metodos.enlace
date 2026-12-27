@@ -1,0 +1,13 @@
+// mede: 300 mil chamadas de método e de função guardada
+tipo C(n: inteiro)
+func mais(self: C, x: inteiro) -> inteiro em C:
+    self.n = self.n + x
+    retornar self.n
+func principal():
+    var c := C(0)
+    var f := func(x: inteiro): c.mais(x)
+    var i := 0
+    enquanto i < 300000:
+        f(1)
+        i = i + 1
+    imprimir(c.n)

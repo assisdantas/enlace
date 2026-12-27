@@ -1,0 +1,11 @@
+// recurso: L10: variável de erro com o nome do apelido
+// esperado: dentro de capturar é o texto; depois, o módulo
+importar "_mod/ap_c.enlace" como c
+func principal():
+    tentar:
+        imprimir(1 / 0)
+    capturar c:
+        imprimir(tamanho(c) > 5)
+        var f := func(): c
+        imprimir(f() == c)
+    imprimir(c.nome(), c.cria(2).soma(3), c.T(1).valor)

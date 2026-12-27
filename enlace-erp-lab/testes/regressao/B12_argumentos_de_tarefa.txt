@@ -1,0 +1,13 @@
+0 padrão
+1 padrão
+2 padrão
+g 3
+método 1 1
+30 a
+[3, 4]
+embutida 3
+no lugar 103
+fim
+--- erros
+
+--- codigo 0

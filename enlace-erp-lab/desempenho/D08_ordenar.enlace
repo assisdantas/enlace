@@ -1,0 +1,13 @@
+// mede: ordenar 300 mil números e 100 mil textos
+func principal():
+    var l: Lista<inteiro> = []
+    var t: Lista<texto> = []
+    var i := 0
+    enquanto i < 300000:
+        adicionar(l, i * 7919 % 300000)
+        se i < 100000:
+            adicionar(t, "t{100000 + i * 7919 % 100000}")
+        i = i + 1
+    ordenar(l)
+    ordenar(t)
+    imprimir(l[0], l[299999], t[0], t[99999])

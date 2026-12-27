@@ -1,6 +1,5 @@
 // recurso: apelido igual a uma variável do próprio módulo importado
 // esperado: um módulo certo não passa a ter erro de tipo por causa do apelido
-// defeito: P11
 importar "_mod/variavel_c.enlace" como c
 func principal():
     imprimir(c.nome())

@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 7: '?' sobre Resultado<inteiro, inteiro> numa função que devolve Resultado<inteiro, texto>
+  linha 6: '?' sobre Resultado<inteiro, inteiro> numa função que devolve Resultado<inteiro, texto>
 --- codigo 1

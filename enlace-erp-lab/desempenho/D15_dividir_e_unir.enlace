@@ -1,0 +1,9 @@
+// mede: dividir e unir texto de 500 mil partes
+func principal():
+    var t := "ab,"
+    var i := 0
+    enquanto i < 19:
+        t = t + t
+        i = i + 1
+    var p := dividir_texto(t, ",")
+    imprimir(tamanho(p), unir_texto(p, ",") == t)
