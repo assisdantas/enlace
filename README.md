@@ -248,6 +248,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
 - [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
 - [`tools/vscode-extension`](tools/vscode-extension) — extensão do VS Code, em prévia e ainda não publicada.
 - `testes/` — suíte automatizada e casos de teste.
+- [`enlace-erp-lab/`](enlace-erp-lab) — pequeno sistema de gestão escrito em Enlace, com uma suíte que valida a linguagem.
 - `examples/*.enlace`:
   - `01_ola.enlace` — interpolação de texto básica.
   - `02_opcional.enlace` — `Opcional` (`Algo`/`Nada`) buscando num registro.
