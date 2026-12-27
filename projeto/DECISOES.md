@@ -6,7 +6,7 @@ aponta para a nova.
 
 **Quem decidiu:** "Mantenedor" é o dono do projeto; "Coordenação técnica" são escolhas técnicas feitas
 por delegação dele, que ele pode rever. O registro começou em 27 de dezembro de 2026; as decisões
-anteriores foram reunidas nessa data.
+anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são locais daquele documento.
 
 ## Índice
 

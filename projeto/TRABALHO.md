@@ -50,7 +50,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | ID | Tarefa | Frente | Situação | Pronta quando |
 |---|---|---|---|---|
 | E1 | Lançar a v0.7 | Núcleo | Bloqueada até janeiro e pela aprovação do mantenedor | Release revisada e publicada |
-| E2 | Plano das ferramentas | Ferramentas | Em revisão: conteúdo aceito, falta mover para `projeto/ferramentas/` | Documentos na `main` |
+| E2 | Plano das ferramentas | Ferramentas | Concluída | Documentos em [`projeto/ferramentas/`](ferramentas) |
 | E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Em andamento | Instala em um perfil limpo, colore os exemplos e executa sem abrir nada sozinha |
 | E4 | `enlace --verificar`, com erros estruturados | Núcleo | Na fila, primeiro item da v0.8 | Verifica sem executar; saída em texto não muda |
 | E5 | Diagnósticos no editor | Ferramentas | Bloqueada por E4 | Mesmos erros do interpretador em toda a suíte |

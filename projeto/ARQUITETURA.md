@@ -79,4 +79,5 @@ interpretador. O servidor seleciona e apresenta; nunca decide se um programa est
 enlace (C)  --análise em JSON-->  servidor de linguagem  -->  VS Code e Studio
 ```
 
-Essa parte está em construção. A análise em JSON depende da v0.8.
+Essa parte está em construção. A análise em JSON depende da v0.8. O desenho completo está em
+[`ferramentas/ARCHITECTURE.md`](ferramentas/ARCHITECTURE.md).
