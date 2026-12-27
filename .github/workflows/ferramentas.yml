@@ -1,0 +1,68 @@
+# Testes das ferramentas de desenvolvimento (tools/). Mesmas regras de custo zero de testes.yml:
+# só executores padrão, nada roda em repositório privado, e aqui nenhum artefato é guardado.
+# Também roda quando mudam o interpretador ou os programas que servem de gabarito para as cores.
+name: Ferramentas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - ".github/workflows/ferramentas.yml"
+      - "enlace.c"
+      - "examples/**"
+      - "testes/casos/**"
+  pull_request:
+    paths:
+      - "tools/**"
+      - ".github/workflows/ferramentas.yml"
+      - "enlace.c"
+      - "examples/**"
+      - "testes/casos/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ferramentas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extensao:
+    if: ${{ !github.event.repository.private }}
+    name: extensão ${{ matrix.nome }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: linux, sistema: ubuntu-latest, flags: "-lm", tela: "xvfb-run -a" }
+          - { nome: macos, sistema: macos-latest, flags: "-lm" }
+          - { nome: windows, sistema: windows-latest, flags: "-static", ext: ".exe" }
+          # a versão mais antiga que o package.json declara aceitar
+          - { nome: linux-vscode-minimo, sistema: ubuntu-latest, flags: "-lm", tela: "xvfb-run -a", vscode: "1.100.0" }
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/vscode-extension
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Compilar o interpretador
+        working-directory: .
+        run: gcc -std=c11 -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
+      - name: Instalar as dependências travadas, sem rodar scripts delas
+        run: npm ci --ignore-scripts
+      - name: Cores e interpretador
+        run: npm run testar
+      - name: Dentro do VS Code
+        env:
+          VERSAO_VSCODE: ${{ matrix.vscode }}
+        run: ${{ matrix.tela }} npm run testar:vscode
+      - name: Montar o pacote
+        run: npm run empacotar
