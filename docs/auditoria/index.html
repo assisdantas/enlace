@@ -143,7 +143,7 @@ footer a { color: #fff; }
 <li>Medição de memória e tempo em 10 programas, no Windows.</li>
 </ul>
 <p><strong>Limites:</strong> a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou depois, na integração contínua. Não houve auditoria por terceiros.</p>
-<p><strong>Situação atual:</strong> dos 63 defeitos encontrados, 50 estão corrigidos, inclusive todos os críticos, e 13 estão planejados para as <a href="../versoes/">próximas versões</a>. A auditoria encontrou 60; T15, B10 e B11 vieram depois, da validação da v0.7.</p>
+<p><strong>Situação atual:</strong> dos 68 defeitos encontrados, 54 estão corrigidos, inclusive todos os críticos, e 14 estão planejados para as <a href="../versoes/">próximas versões</a>. A auditoria encontrou 60; os outros oito (N13, T15 a T17, L10 e B10 a B12) vieram depois, da validação da v0.7.</p>
 <h2 id="conclusão">Conclusão<a class="elo" href="#conclusão" aria-label="Link para esta seção">#</a></h2>
 <p>A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e nenhuma dependência. Mas <strong>não estava pronta para a v0.7</strong>. Programas curtos e válidos derrubavam o interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e não as combinações entre recursos.</p>
 <p>Classificação: <strong>CRÍTICO</strong> impede confiabilidade ou segurança; <strong>ALTO</strong> compromete a evolução ou a qualidade; <strong>MÉDIO</strong> precisa ser resolvido antes da 1.0; <strong>BAIXO</strong> é melhoria desejável.</p>
@@ -186,6 +186,7 @@ footer a { color: #fff; }
 <tr><td>N10</td><td>MÉDIO</td><td>Divisão decimal por zero devolve <code>inf</code></td><td>Corrigido</td></tr>
 <tr><td>N11</td><td>MÉDIO</td><td>No Windows, <code>aleatorio_inteiro</code> nunca passa de 32.768 valores</td><td>Corrigido</td></tr>
 <tr><td>N12</td><td>MÉDIO</td><td><code>inteiro32</code> tem 64 bits</td><td>Planejado</td></tr>
+<tr><td>N13</td><td>BAIXO</td><td>Comparar <code>inteiro</code> com <code>decimal</code> perde exatidão acima de 2^53</td><td>Planejado</td></tr>
 </tbody></table></div>
 <h3 id="sistema-de-tipos">Sistema de tipos<a class="elo" href="#sistema-de-tipos" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -206,6 +207,8 @@ footer a { color: #fff; }
 <tr><td>T13</td><td>MÉDIO</td><td>Métodos recusam valores padrão, argumentos nomeados e variáveis</td><td>Corrigido</td></tr>
 <tr><td>T14</td><td>MÉDIO</td><td>Função passada como valor não tem tipo</td><td>Planejado</td></tr>
 <tr><td>T15</td><td>MÉDIO</td><td>A mensagem de tipos diferentes não mostra a diferença: <code>Lista&lt;...&gt;</code> contra <code>Lista&lt;...&gt;</code></td><td>Corrigido</td></tr>
+<tr><td>T16</td><td>MÉDIO</td><td><code>+</code> junta texto com número quando o tipo só é conhecido ao executar</td><td>Corrigido</td></tr>
+<tr><td>T17</td><td>MÉDIO</td><td><code>?</code> não confere o tipo do erro que pode devolver</td><td>Corrigido</td></tr>
 </tbody></table></div>
 <h3 id="léxico-sintaxe-e-módulos">Léxico, sintaxe e módulos<a class="elo" href="#léxico-sintaxe-e-módulos" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -220,6 +223,7 @@ footer a { color: #fff; }
 <tr><td>L7</td><td>MÉDIO</td><td>O que sobra dentro de <code>{1 2 3}</code> é ignorado</td><td>Corrigido</td></tr>
 <tr><td>L8</td><td>MÉDIO</td><td>Declaração <code>privado</code> é visível para quem importa, e método de <code>tipo</code> privado não funciona</td><td>Corrigido</td></tr>
 <tr><td>L9</td><td>MÉDIO</td><td>Caminho de <code>importar</code> depende da pasta de onde o programa é executado</td><td>Corrigido</td></tr>
+<tr><td>L10</td><td>ALTO</td><td>O apelido de um módulo vale dentro de outros arquivos e passa na frente de variáveis: pode chamar a função errada, sem aviso</td><td>Corrigido</td></tr>
 </tbody></table></div>
 <h3 id="biblioteca-tarefas-e-segurança">Biblioteca, tarefas e segurança<a class="elo" href="#biblioteca-tarefas-e-segurança" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -236,6 +240,7 @@ footer a { color: #fff; }
 <tr><td>B9</td><td>MÉDIO</td><td>A saída que não vai para um terminal fica retida e se perde se o programa for interrompido</td><td>Planejado</td></tr>
 <tr><td>B10</td><td>MÉDIO</td><td>Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de <code>tentar</code></td><td>Corrigido</td></tr>
 <tr><td>B11</td><td>BAIXO</td><td>Erro vindo de função embutida ou dos argumentos de uma <code>Funcao</code> não informa a linha</td><td>Planejado</td></tr>
+<tr><td>B12</td><td>MÉDIO</td><td>Os argumentos de <code>tarefa f(i)</code> só são calculados quando a tarefa começa: em um laço, todas recebem o último valor</td><td>Corrigido</td></tr>
 </tbody></table></div>
 <h2 id="avaliação-por-área">Avaliação por área<a class="elo" href="#avaliação-por-área" aria-label="Link para esta seção">#</a></h2>
 <p><strong>Arquitetura.</strong> As fases (léxico, sintaxe, tipos, execução) estão bem separadas em ordem, mas dividem um arquivo e variáveis globais. O arquivo único ajudou a chegar até aqui; com o crescimento previsto, vira obstáculo.</p>

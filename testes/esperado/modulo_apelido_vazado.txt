@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 5: variável não definida: 'x'
+--- codigo 1

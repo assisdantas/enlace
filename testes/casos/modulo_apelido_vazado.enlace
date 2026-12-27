@@ -1,0 +1,5 @@
+// o apelido 'x', declarado dentro do módulo, não existe aqui
+importar "modulos/apelido_a.enlace" como a
+
+func principal():
+    imprimir(x.rotulo())

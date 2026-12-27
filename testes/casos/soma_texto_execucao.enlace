@@ -1,0 +1,10 @@
+// '+' entre texto e outro valor é erro também quando só se descobre ao executar
+func principal():
+    var l := []
+    adicionar(l, 1)
+    adicionar(l, "a")
+    para cada par em [[0, 1], [1, 0], [1, 1], [0, 0]]:
+        tentar:
+            imprimir(l[par[0]] + l[par[1]])
+        capturar motivo:
+            imprimir(motivo)

@@ -1,0 +1,7 @@
+linha 8: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 8: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+aa
+2
+--- erros
+
+--- codigo 0

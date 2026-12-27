@@ -464,7 +464,7 @@ falhou: não dá para dividir 20 por zero
 
 O `?` depois de um valor retira o conteúdo de `Ok` ou `Algo`. Se for `Erro` ou `Nada`, a função atual termina ali e
 devolve isso a quem a chamou. Por esse motivo, ele só vale em funções que também devolvem `Resultado` ou
-`Opcional`.
+`Opcional`. Com `Resultado`, o tipo do erro precisa ser o mesmo nas duas.
 
 ## `combinar` e `caso`
 
@@ -589,6 +589,7 @@ func principal():
 - **O caminho** parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use `/` para entrar
   em uma pasta e `..` para voltar: `importar "../comum/datas.enlace" como datas`.
 - **Só o `importar` funciona assim.** Os arquivos que o programa lê e grava partem da pasta em que ele é executado.
+- **O apelido** vale só no arquivo que faz o `importar`. Uma variável local com o mesmo nome o esconde.
 - **`privado`** impede o uso de uma função ou tipo fora do próprio arquivo.
 - **Dois arquivos não podem se importar** um ao outro, nem em círculo.
 - **Cada importação é independente:** se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são
@@ -619,6 +620,8 @@ A: 2
 B: 2
 ```
 
+- **A função e os argumentos** são calculados na hora em que `tarefa` é executada; só a chamada fica para depois. Uma
+  variável que mudar em seguida não muda o que a tarefa recebeu. Listas e `tipo`s continuam compartilhados.
 - **O programa termina com `principal`.** Tarefas que ainda não acabaram são abandonadas.
 - **O valor devolvido** pela função é descartado. Para receber um resultado, passe uma lista e acrescente nela.
 - **Não há paralelismo:** tarefas não usam mais de um núcleo do processador.
