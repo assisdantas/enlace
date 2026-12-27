@@ -39,6 +39,8 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
 | D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor, para a v0.8 |
 | D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, para a v0.10 |
+| D28 | Decisões do dia a dia ficam com a coordenação técnica | Em vigor |
+| D29 | `tarefa` calcula os argumentos ao agendar | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -277,6 +279,22 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **`=` e `:=` hoje são equivalentes**, com ou sem tipo. Em grupos, a diferença entre os dois recursos dependeria só
   desse sinal. Proposta: em grupos, `=` com tipo repete o valor, `:=` sem tipo recebe vários resultados, e as outras
   combinações são recusadas.
+
+## D28 — Decisões do dia a dia ficam com a coordenação técnica
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** O trabalho parava à espera de confirmações que não dependiam dele.
+- **Consequência:** A coordenação decide questões técnicas, prioridades e etapas, e registra aqui. Continuam com o
+  mantenedor: publicar versões, custos, contas, licença e mudanças na proposta da linguagem.
+
+## D29 — `tarefa` calcula os argumentos ao agendar
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Em um laço, todas as tarefas recebiam o último valor da variável, sem aviso. A referência não definia o
+  comportamento.
+- **Descartado:** Só documentar o comportamento antigo.
+- **Consequência:** Erro ao calcular um argumento acontece em quem agenda, e pode ser capturado ali. Listas e `tipo`s
+  continuam compartilhados.
 
 ## Em aberto
 

@@ -1,0 +1,12 @@
+P: método de P; função do módulo b
+método de parâmetro
+método de bloco
+função do módulo b
+laço método de laço
+método de lambda
+método de padrão
+função do módulo b
+variável método de variável
+--- erros
+
+--- codigo 0

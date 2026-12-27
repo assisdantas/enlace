@@ -1,0 +1,41 @@
+// 'tarefa' calcula a função, o objeto e os argumentos ao agendar; só a chamada fica pra depois
+tipo Conta(nome: texto)
+
+func mostrar(self: Conta, n: inteiro) em Conta:
+    imprimir(self.nome, n)
+
+func f(n: inteiro, nome: texto = "padrão"):
+    imprimir("recebeu", n, nome)
+    ceder
+    imprimir("continua", n, nome)
+
+func g(n: inteiro):
+    imprimir("g", n)
+
+func acrescentar(l: Lista<inteiro>):
+    adicionar(l, tamanho(l))
+
+func falha() -> inteiro:
+    retornar [1][5]
+
+func principal():
+    var i := 0
+    enquanto i < 3:
+        tarefa f(i, nome: "n{i}")
+        i = i + 1
+    var conta := Conta("primeira")
+    tarefa conta.mostrar(i)
+    conta = Conta("segunda")
+    i = 99
+    var h: Funcao = g
+    tarefa h(1)
+    h = f
+    var l := [10]
+    tarefa acrescentar(l)
+    tentar:
+        tarefa g(falha())
+    capturar motivo:
+        imprimir("ao agendar:", motivo)
+    para cada vez em [1, 2, 3]:
+        ceder
+    imprimir(l)

@@ -1,0 +1,13 @@
+ao agendar: linha 19: índice fora dos limites
+recebeu 0 n0
+recebeu 1 n1
+recebeu 2 n2
+primeira 3
+g 1
+continua 0 n0
+continua 1 n1
+continua 2 n2
+[10, 1]
+--- erros
+
+--- codigo 0

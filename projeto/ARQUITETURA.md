@@ -88,6 +88,9 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 
 - **Função criada no lugar é uma só expressão.** Dentro de parênteses o lexador não emite fim de linha, então não há
   como delimitar um bloco ali.
+- **Apelidos** valem por arquivo (`inicio_aliases`) e são resolvidos depois de cada declaração lida, por `renomear_nos`,
+  que sabe quais variáveis locais os escondem.
+- **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa.
 - **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
   forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
 - **Caminho de um módulo:** parte da pasta do arquivo que importa, que é o topo de `pilha_importacao`. `.` e `..` são
