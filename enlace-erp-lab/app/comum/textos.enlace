@@ -1,0 +1,76 @@
+// Conversão e apresentação de textos e números.
+
+// Converte "-12" em -12. Devolve Nada se houver qualquer outro caractere ou se o número não couber.
+func inteiro_de(t: texto) -> Opcional<inteiro>:
+    // Não há acesso a cada caractere: uma quebra depois de cada dígito separa todos eles.
+    var marcado := t
+    para cada d em ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-"]:
+        marcado = substituir(marcado, d, d + "\n")
+    var partes := dividir_texto(marcado, "\n")
+    var ultima := tamanho(partes) - 1
+    se partes[ultima] != "":
+        retornar Nada
+    var negativo := partes[0] == "-"
+    var i := 0
+    se negativo:
+        i = 1
+    se i >= ultima:
+        retornar Nada
+    // Acumula em negativo, porque o menor inteiro não tem oposto.
+    var total := 0
+    tentar:
+        enquanto i < ultima:
+            // O valor de um dígito é a posição dele aqui; qualquer outro texto deixa os 10 caracteres inteiros.
+            var d := tamanho(dividir_texto("0123456789", partes[i])[0])
+            se d == 10:
+                retornar Nada
+            total = total * 10 - d
+            i = i + 1
+        se nao negativo:
+            total = -total
+    capturar falha:
+        retornar Nada
+    retornar Algo(total)
+
+// 1234567 centavos viram "R$ 12.345,67".
+func moeda(centavos: inteiro) -> texto:
+    var reais := abs(centavos / 100)
+    var resto := abs(centavos % 100)
+    var t := "{resto}"
+    se resto < 10:
+        t = "0" + t
+    t = "," + t
+    enquanto reais >= 1000:
+        var grupo := "{reais % 1000}"
+        enquanto tamanho(grupo) < 3:
+            grupo = "0" + grupo
+        t = "." + grupo + t
+        reais = reais / 1000
+    t = "R$ {reais}" + t
+    se centavos < 0:
+        t = "-" + t
+    retornar t
+
+// Completa com espaços. Um texto maior que a largura fica inteiro.
+func alinhar(t: texto, largura: inteiro, direita: booleano = falso) -> texto:
+    var falta := largura - tamanho(t)
+    se falta <= 0:
+        retornar t
+    var espacos := ""
+    enquanto falta > 0:
+        espacos = espacos + " "
+        falta = falta - 1
+    se direita:
+        retornar espacos + t
+    retornar t + espacos
+
+func sim_nao(b: booleano) -> texto:
+    se b:
+        retornar "S"
+    retornar "N"
+
+func booleano_de(t: texto) -> Opcional<booleano>:
+    combinar t:
+        caso "S": retornar Algo(verdadeiro)
+        caso "N": retornar Algo(falso)
+        caso _: retornar Nada

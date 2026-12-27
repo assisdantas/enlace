@@ -1,0 +1,180 @@
+// Contas a receber e pagamentos. Todos os valores são inteiros em centavos.
+
+importar "comum/textos.enlace" como textos
+importar "comum/datas.enlace" como datas
+importar "comum/indice.enlace" como indice
+
+// O comprovante identifica o pagamento e impede que ele seja baixado duas vezes na mesma conta.
+tipo Pagamento(data: inteiro, valor: inteiro, comprovante: texto)
+tipo Conta(id: inteiro, pedido: inteiro, cliente: inteiro, original: inteiro, recebido: inteiro, vencimento: inteiro, cancelada: booleano, pagamentos: Lista<Pagamento>)
+tipo Financeiro(lista: Lista<Conta>, por_id: indice.Indice, por_pedido: indice.Indice, ultimo: inteiro)
+tipo Resumo(contas: inteiro, original: inteiro, recebido: inteiro, pendente: inteiro, vencido: inteiro)
+
+func novo() -> Financeiro:
+    retornar Financeiro([], indice.novo(), indice.novo(), 0)
+
+// O saldo é sempre calculado: não há como divergir do valor original e do recebido.
+func saldo(self: Conta) -> inteiro em Conta:
+    se self.cancelada:
+        retornar 0
+    retornar self.original - self.recebido
+
+func situacao(self: Conta) -> texto em Conta:
+    se self.cancelada:
+        retornar "cancelada"
+    se self.recebido == self.original:
+        retornar "paga"
+    se self.recebido > 0:
+        retornar "parcial"
+    retornar "aberta"
+
+func vencida(self: Conta, hoje: inteiro) -> booleano em Conta:
+    retornar self.saldo() > 0 e self.vencimento < hoje
+
+func buscar(self: Financeiro, id: inteiro) -> Opcional<Conta> em Financeiro:
+    para cada i em self.por_id.candidatos(id):
+        se self.lista[i].id == id:
+            retornar Algo(self.lista[i])
+    retornar Nada
+
+func exigir(self: Financeiro, id: inteiro) -> Resultado<Conta, texto> em Financeiro:
+    combinar self.buscar(id):
+        caso Algo(c): retornar Ok(c)
+        caso Nada: retornar Erro("FIN-001: conta {id} não encontrada")
+
+func do_pedido(self: Financeiro, pedido: inteiro) -> Opcional<Conta> em Financeiro:
+    para cada i em self.por_pedido.candidatos(pedido):
+        se self.lista[i].pedido == pedido:
+            retornar Algo(self.lista[i])
+    retornar Nada
+
+// Confere se a conta pode ser gerada, sem alterar nada.
+func conferir_nova(self: Financeiro, pedido: inteiro, valor: inteiro, vencimento: inteiro) -> Resultado<inteiro, texto> em Financeiro:
+    se valor <= 0:
+        retornar Erro("FIN-002: o valor da conta precisa ser positivo")
+    se nao datas.valida(vencimento):
+        retornar Erro("FIN-003: vencimento inválido: {vencimento}")
+    combinar self.do_pedido(pedido):
+        caso Algo(c): retornar Erro("FIN-004: o pedido {pedido} já tem a conta {c.id}")
+        caso Nada: retornar Ok(self.ultimo + 1)
+
+privado func incluir(self: Financeiro, c: Conta) em Financeiro:
+    self.por_id.incluir(c.id, tamanho(self.lista))
+    self.por_pedido.incluir(c.pedido, tamanho(self.lista))
+    adicionar(self.lista, c)
+    self.ultimo = maximo(self.ultimo, c.id)
+
+func gerar(self: Financeiro, pedido: inteiro, cliente: inteiro, valor: inteiro, vencimento: inteiro) -> Resultado<Conta, texto> em Financeiro:
+    var id := self.conferir_nova(pedido, valor, vencimento)?
+    var c := Conta(id, pedido, cliente, valor, 0, vencimento, falso, [])
+    self.incluir(c)
+    retornar Ok(c)
+
+func receber(self: Financeiro, id: inteiro, data: inteiro, valor: inteiro, comprovante: texto) -> Resultado<Conta, texto> em Financeiro:
+    var c := self.exigir(id)?
+    var comprovante := aparar(comprovante)
+    se c.cancelada:
+        retornar Erro("FIN-005: a conta {id} está cancelada")
+    se nao datas.valida(data):
+        retornar Erro("FIN-006: data inválida: {data}")
+    se valor <= 0:
+        retornar Erro("FIN-007: o valor recebido precisa ser positivo")
+    se comprovante == "":
+        retornar Erro("FIN-008: comprovante obrigatório")
+    para cada p em c.pagamentos:
+        se p.comprovante == comprovante:
+            retornar Erro("FIN-009: o comprovante '{comprovante}' já foi baixado na conta {id}")
+    se c.saldo() == 0:
+        retornar Erro("FIN-010: a conta {id} já está paga")
+    se valor > c.saldo():
+        retornar Erro("FIN-011: {textos.moeda(valor)} passa do saldo de {textos.moeda(c.saldo())} da conta {id}")
+    adicionar(c.pagamentos, Pagamento(data, valor, comprovante))
+    c.recebido = c.recebido + valor
+    retornar Ok(c)
+
+// Só quem nada recebeu pode ser cancelada.
+func conferir_cancelamento(self: Financeiro, pedido: inteiro) -> Resultado<Conta, texto> em Financeiro:
+    combinar self.do_pedido(pedido):
+        caso Nada: retornar Erro("FIN-012: o pedido {pedido} não tem conta")
+        caso Algo(c):
+            se c.recebido > 0:
+                retornar Erro("FIN-013: a conta {c.id} já recebeu {textos.moeda(c.recebido)}")
+            retornar Ok(c)
+
+func vencidas(self: Financeiro, hoje: inteiro) -> Lista<Conta> em Financeiro:
+    var achadas: Lista<Conta> = []
+    para cada c em self.lista:
+        se c.vencida(hoje):
+            adicionar(achadas, c)
+    retornar achadas
+
+// Códigos dos clientes com conta vencida, sem repetição, na ordem das contas.
+func inadimplentes(self: Financeiro, hoje: inteiro) -> Lista<inteiro> em Financeiro:
+    var vistos := indice.novo()
+    var codigos: Lista<inteiro> = []
+    para cada c em self.vencidas(hoje):
+        var novo := verdadeiro
+        para cada i em vistos.candidatos(c.cliente):
+            se codigos[i] == c.cliente:
+                novo = falso
+        se novo:
+            vistos.incluir(c.cliente, tamanho(codigos))
+            adicionar(codigos, c.cliente)
+    retornar codigos
+
+// Contas canceladas ficam fora.
+func resumo(self: Financeiro, hoje: inteiro) -> Resultado<Resumo, texto> em Financeiro:
+    var r := Resumo(0, 0, 0, 0, 0)
+    tentar:
+        para cada c em self.lista:
+            se nao c.cancelada:
+                r.contas = r.contas + 1
+                r.original = r.original + c.original
+                r.recebido = r.recebido + c.recebido
+                r.pendente = r.pendente + c.saldo()
+                se c.vencida(hoje):
+                    r.vencido = r.vencido + c.saldo()
+    capturar falha:
+        retornar Erro("FIN-014: a soma das contas passa do limite")
+    retornar Ok(r)
+
+func campos(self: Conta) -> Lista<texto> em Conta:
+    retornar ["{self.id}", "{self.pedido}", "{self.cliente}", "{self.original}", "{self.recebido}", "{self.saldo()}", "{self.vencimento}", self.situacao()]
+
+// Um registro por pagamento: conta, data, valor e comprovante.
+func campos_pagamentos(self: Conta) -> Lista<Lista<texto>> em Conta:
+    var linhas: Lista<Lista<texto>> = []
+    para cada p em self.pagamentos:
+        adicionar(linhas, ["{self.id}", "{p.data}", "{p.valor}", p.comprovante])
+    retornar linhas
+
+privado func numero(t: texto, nome: texto) -> Resultado<inteiro, texto>:
+    combinar textos.inteiro_de(t):
+        caso Algo(n): retornar Ok(n)
+        caso Nada: retornar Erro("FIN-015: {nome} não numérico: '{t}'")
+
+// Refaz a conta pelos seus pagamentos e confere recebido, saldo e situação.
+func restaurar(self: Financeiro, campos: Lista<texto>, linhas: Lista<Lista<texto>>) -> Resultado<Conta, texto> em Financeiro:
+    var id := numero(campos[0], "conta")?
+    var pedido := numero(campos[1], "pedido")?
+    var cliente := numero(campos[2], "cliente")?
+    var original := numero(campos[3], "valor original")?
+    var recebido := numero(campos[4], "valor recebido")?
+    var saldo := numero(campos[5], "saldo")?
+    var vencimento := numero(campos[6], "vencimento")?
+    self.conferir_nova(pedido, original, vencimento)?
+    combinar self.buscar(id):
+        caso Algo(_): retornar Erro("FIN-016: já existe a conta {id}")
+        caso Nada:
+            se id <= 0:
+                retornar Erro("FIN-017: o número da conta precisa ser positivo")
+    var c := Conta(id, pedido, cliente, original, 0, vencimento, falso, [])
+    self.incluir(c)
+    para cada l em linhas:
+        var data := numero(l[1], "data")?
+        var valor := numero(l[2], "valor")?
+        self.receber(id, data, valor, l[3])?
+    c.cancelada = campos[7] == "cancelada" e c.recebido == 0
+    se c.recebido != recebido ou c.saldo() != saldo ou c.situacao() != campos[7]:
+        retornar Erro("FIN-018: a conta {id} não confere: original {original}, recebido {recebido}, saldo {saldo}, situação {campos[7]}; os pagamentos somam {c.recebido}")
+    retornar Ok(c)
