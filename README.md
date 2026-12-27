@@ -2,7 +2,7 @@
 
 **Uma linguagem em português para regras de negócio, automação e aplicações profissionais.**
 
-[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](https://assisdantas.github.io/enlace/referencia/)
+[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Versões](https://assisdantas.github.io/enlace/versoes/) · [Referência da linguagem](https://assisdantas.github.io/enlace/referencia/)
 
 ```enlace
 func principal():
@@ -226,7 +226,7 @@ Só a v0.7 tem data. As demais saem quando cumprem seus critérios.
 
 | Versão | Entrega principal |
 |---|---|
-| **v0.7** (janeiro de 2027) | Primeira release, com os defeitos da [auditoria](projeto/AUDITORIA.md) corrigidos |
+| **v0.7** (janeiro de 2027) | Primeira versão pública, com os defeitos críticos da [auditoria](https://assisdantas.github.io/enlace/auditoria/) corrigidos |
 | **v0.8** | Base interna: fuzzing contínuo e interpretador sem estado global |
 | **v0.9** | Decimal exato |
 | **v0.10** | Genéricos reais e interfaces |
@@ -234,13 +234,14 @@ Só a v0.7 tem data. As demais saem quando cumprem seus critérios.
 | **v0.12** | Uso embutido em outros sistemas, com permissões |
 | **v1.0** | Linguagem estável, com especificação formal |
 
-O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROADMAP.md).
+O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
+[Versões](https://assisdantas.github.io/enlace/versoes/).
 
 ## Arquivos
 
 - `enlace.c` — lexador, parser, checador de tipos, avaliador e escalonador.
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje, publicada [no site](https://assisdantas.github.io/enlace/referencia/).
-- [`ROADMAP.md`](ROADMAP.md) — versões planejadas e visão de futuro.
+- [`ROADMAP.md`](ROADMAP.md) — versões planejadas, publicadas [no site](https://assisdantas.github.io/enlace/versoes/).
 - [`projeto/`](projeto) — documentos do projeto: [escopo](projeto/ESCOPO.md),
   [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md),
   [tarefas](projeto/TRABALHO.md) e [auditoria](projeto/AUDITORIA.md).

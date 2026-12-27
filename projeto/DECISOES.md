@@ -34,6 +34,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D20 | Empacotador próprio para a extensão | Em vigor |
 | D21 | Referência no site, gerada de uma fonte só | Em vigor |
 | D22 | Dividir o `enlace.c` só depois da v0.7 | Em vigor |
+| D23 | Versões e auditoria também no site | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -191,6 +192,14 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Descartado:** Dividir antes do lançamento.
 - **Consequência:** O plano detalhado também fica para depois. A proposta é separar por responsabilidade, sem mudar o
   comportamento, e só então tirar as variáveis globais, com testes e medição de desempenho a cada passo.
+
+## D23 — Versões e auditoria também no site
+
+- **Quem decidiu:** Mantenedor (versões no site, atualizadas a cada mudança); coordenação técnica (incluir a auditoria).
+- **Motivo:** Quem visita o site não deve precisar ir ao GitHub para saber o que está pronto e o que vem depois.
+- **Descartado:** Manter os links para os arquivos do repositório.
+- **Consequência:** Estende a D21 a `ROADMAP.md` e `projeto/AUDITORIA.md`. Os demais documentos internos seguem só no
+  repositório.
 
 ## Em aberto
 

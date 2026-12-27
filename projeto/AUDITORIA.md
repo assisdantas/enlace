@@ -16,6 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
+**Situação atual:** dos 60 defeitos encontrados, 47 estão corrigidos, inclusive todos os críticos, e 13 estão
+planejados para as [próximas versões](../ROADMAP.md).
+
 ## Conclusão
 
 A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e

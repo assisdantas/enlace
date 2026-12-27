@@ -94,11 +94,21 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   parâmetro e dos itens de `[]` sem anotação.
 - **O checador** para em 256 erros. Cada função é conferida separadamente, a partir das assinaturas das outras.
 
-## Referência da linguagem no site
+## Páginas do site geradas dos documentos
 
-`LINGUAGEM.md` é a única fonte. `testes/referencia.py` gera `docs/referencia/index.html` com o modelo
-`testes/referencia.modelo.html` e confere três coisas: os exemplos produzem a saída mostrada, toda palavra reservada
-e função embutida de `enlace.c` está documentada e a página está em dia.
+| Documento, que é a única fonte | Página |
+|---|---|
+| `LINGUAGEM.md` | `docs/referencia/` |
+| `ROADMAP.md` | `docs/versoes/` |
+| `projeto/AUDITORIA.md` | `docs/auditoria/` |
+
+`testes/paginas.py` gera as três com o modelo `testes/pagina.modelo.html`. Ele também confere:
+
+- os exemplos da referência, do README e da página inicial produzem a saída mostrada;
+- toda palavra reservada e função embutida de `enlace.c` está documentada;
+- a lista de versões da página inicial é igual à tabela de `ROADMAP.md`;
+- a contagem de defeitos da auditoria é a das tabelas;
+- os links entre documentos existem, e as páginas estão em dia.
 
 ## Limites da arquitetura atual
 

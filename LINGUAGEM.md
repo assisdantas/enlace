@@ -778,4 +778,4 @@ O que ainda não existe:
 Valores que se referem uns aos outros em círculo, como uma lista que contém a si mesma, só são liberados da memória
 quando o programa termina.
 
-O que está previsto, e em que ordem, está no [planejamento](ROADMAP.md).
+O que está previsto, e em que ordem, está em [Versões](ROADMAP.md).

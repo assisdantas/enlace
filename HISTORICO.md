@@ -1,6 +1,6 @@
 # Histórico do Enlace
 
-O que foi construído em cada fase até aqui. Para o que vem depois, veja o [ROADMAP](ROADMAP.md).
+O que foi construído em cada fase até aqui. Para o que vem depois, veja as [versões](https://assisdantas.github.io/enlace/versoes/).
 
 ## Base: checador de tipos e listas multilinha
 
@@ -146,7 +146,7 @@ Ver `examples/14_fase7.enlace` + `examples/lib_privado.enlace`.
 
 ## Auditoria e correções da v0.7
 
-A [auditoria](projeto/AUDITORIA.md) encontrou falhas que os exemplos não revelavam. Principais
+A [auditoria](https://assisdantas.github.io/enlace/auditoria/) encontrou falhas que os exemplos não revelavam. Principais
 mudanças para quem escreve programas:
 
 - **`caso Nada:`** agora é o construtor. Antes, em primeiro lugar, casava com qualquer valor.

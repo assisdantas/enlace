@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<!-- Página gerada por testes/referencia.py a partir de LINGUAGEM.md. Não edite aqui. -->
+<!-- Página gerada por testes/paginas.py a partir de LINGUAGEM.md. Não edite aqui. -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Referência da linguagem Enlace</title>
+<title>Referência da linguagem | Enlace</title>
 <meta name="description" content="Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.">
 <link rel="canonical" href="https://assisdantas.github.io/enlace/referencia/">
-<meta property="og:title" content="Referência da linguagem Enlace">
-<meta property="og:description" content="Sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.">
+<meta property="og:title" content="Referência da linguagem | Enlace">
+<meta property="og:description" content="Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.">
 <meta property="og:url" content="https://assisdantas.github.io/enlace/referencia/">
 <meta property="og:locale" content="pt_BR">
 <meta name="theme-color" content="#1b45c2">
@@ -36,9 +36,12 @@ a { color: var(--azulejo); text-underline-offset: .2em; }
 .pular { position: absolute; left: -99rem; }
 .pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
 
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 .cabeca { background: var(--azulejo); color: #fff; padding: 1.75rem var(--margem) 2.75rem; }
 .topo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
 .topo a { color: #fff; font-size: 1rem; text-decoration: none; padding: .35rem 0; }
+.topo a[aria-current] { font-weight: 700; border-bottom: 3px solid var(--elo); }
 .topo a:hover { text-decoration: underline; }
 .topo .marca { font-size: 1.6rem; font-weight: 800; margin-right: auto; }
 h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin-top: 3rem; text-wrap: balance; }
@@ -60,6 +63,11 @@ main > h3 { font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; }
 main ul { padding-left: 1.3rem; }
 main li + li { margin-top: .5rem; }
 main li::marker { color: var(--azulejo); }
+main ul.tarefas { list-style: none; padding: 0; }
+.tarefas li { position: relative; padding-left: 2.1rem; }
+.tarefas li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.2rem; height: 1.2rem; border: .22rem solid #9fb2e0; border-radius: 50%; }
+.tarefas .feito::before { border-color: var(--azulejo); background: var(--azulejo); }
+.tarefas .feito::after { content: ""; position: absolute; left: .42rem; top: .5em; width: .36rem; height: .62rem; border: solid #fff; border-width: 0 .16rem .16rem 0; transform: rotate(45deg); }
 code { font-family: var(--codigo); font-size: .9em; background: var(--nevoa); padding: .1em .3em; border-radius: .2em; overflow-wrap: break-word; }
 :is(h2, h3, .menu) code { background: none; padding: 0; }
 pre { font: 400 .95rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; background: var(--nevoa); padding: 1.3rem 1.5rem; border-radius: .35rem; }
@@ -86,6 +94,11 @@ footer a { color: #fff; }
   table { table-layout: fixed; font-size: 1rem; }
   th, td { padding-right: .6rem; }
   th:first-child { width: 38%; }
+  :is(.versoes, .auditoria) td, :is(.versoes, .auditoria) th { font-size: .95rem; overflow-wrap: break-word; hyphens: auto; }
+  .versoes th:first-child { width: 4rem; } .versoes th:nth-child(2) { width: 6.6rem; }
+  .auditoria table:has(th:nth-child(4)) :is(th:first-child, th:nth-child(4)) { width: 2.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(2) { width: 4.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(4) { width: 5.4rem; }
   td { overflow-wrap: anywhere; }
   td code { font-size: .82em; background: none; padding: 0; overflow-wrap: anywhere; }
 }
@@ -93,20 +106,21 @@ footer a { color: #fff; }
 @media print { .topo, .menu, footer, .elo { display: none; } .corpo { display: block; } }
 </style>
 </head>
-<body>
+<body class="referencia">
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="cabeca">
   <nav class="topo" aria-label="Principal">
     <a class="marca" href="../">Enlace</a>
     <a href="../#instalar">Instalar</a>
-    <a href="../#exemplos">Exemplos</a>
+    <a href="../referencia/" aria-current="page">Referência</a>
+    <a href="../versoes/">Versões</a>
     <a href="https://github.com/assisdantas/enlace">GitHub</a>
   </nav>
   <h1>Referência da linguagem</h1>
   <p class="versao">Enlace 0.7.0</p>
 </header>
 <div class="corpo">
-<nav class="menu" aria-label="Seções da referência">
+<nav class="menu" aria-label="Seções da página">
 <ul>
 <li><a href="#primeiro-programa">Primeiro programa</a></li>
 <li><a href="#estrutura-do-código">Estrutura do código</a></li>
@@ -633,7 +647,7 @@ Esse arquivo não existe.</pre>
 <li>uso do Enlace dentro de outros programas.</li>
 </ul>
 <p>Valores que se referem uns aos outros em círculo, como uma lista que contém a si mesma, só são liberados da memória quando o programa termina.</p>
-<p>O que está previsto, e em que ordem, está no <a href="https://github.com/assisdantas/enlace/blob/main/ROADMAP.md">planejamento</a>.</p>
+<p>O que está previsto, e em que ordem, está em <a href="../versoes/">Versões</a>.</p>
 </main>
 </div>
 <footer>
