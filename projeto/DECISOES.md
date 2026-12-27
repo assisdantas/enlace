@@ -33,6 +33,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D19 | v0.7 fechada para recursos novos | Em vigor |
 | D20 | Empacotador próprio para a extensão | Em vigor |
 | D21 | Referência no site, gerada de uma fonte só | Em vigor |
+| D22 | Dividir o `enlace.c` só depois da v0.7 | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -182,6 +183,14 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
   dependências.
 - **Consequência:** `LINGUAGEM.md` é a fonte e descreve só o que o usuário percebe; os detalhes internos ficam em
   `ARQUITETURA.md`. Página desatualizada ou exemplo errado reprova o envio.
+
+## D22 — Dividir o `enlace.c` só depois da v0.7
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** A divisão facilita a revisão e o uso das partes em separado, mas mexe em tudo, e a v0.7 já está testada.
+- **Descartado:** Dividir antes do lançamento.
+- **Consequência:** O plano detalhado também fica para depois. A proposta é separar por responsabilidade, sem mudar o
+  comportamento, e só então tirar as variáveis globais, com testes e medição de desempenho a cada passo.
 
 ## Em aberto
 
