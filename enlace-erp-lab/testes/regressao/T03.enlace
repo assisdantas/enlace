@@ -1,0 +1,12 @@
+// recurso: função que pode terminar sem devolver valor
+// esperado: todos os caminhos precisam de retornar
+func a(x: inteiro) -> inteiro:
+    se x > 0:
+        retornar 1
+func b() -> texto:
+    retornar
+func c(x: inteiro) -> inteiro:
+    para cada i em [1]:
+        retornar i
+func principal():
+    imprimir("MARCADOR")

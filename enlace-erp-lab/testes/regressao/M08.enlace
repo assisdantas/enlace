@@ -1,0 +1,1505 @@
+// recurso: 300 funções, 300 tipos, 300 métodos e 10 parâmetros de tipo
+// esperado: 1+299 e 2+299
+func f0(x: inteiro) -> inteiro:
+    retornar x + 0
+tipo T0(v: inteiro)
+func m0(self: T0) -> inteiro em T0:
+    retornar self.v + 0
+func f1(x: inteiro) -> inteiro:
+    retornar x + 1
+tipo T1(v: inteiro)
+func m1(self: T1) -> inteiro em T1:
+    retornar self.v + 1
+func f2(x: inteiro) -> inteiro:
+    retornar x + 2
+tipo T2(v: inteiro)
+func m2(self: T2) -> inteiro em T2:
+    retornar self.v + 2
+func f3(x: inteiro) -> inteiro:
+    retornar x + 3
+tipo T3(v: inteiro)
+func m3(self: T3) -> inteiro em T3:
+    retornar self.v + 3
+func f4(x: inteiro) -> inteiro:
+    retornar x + 4
+tipo T4(v: inteiro)
+func m4(self: T4) -> inteiro em T4:
+    retornar self.v + 4
+func f5(x: inteiro) -> inteiro:
+    retornar x + 5
+tipo T5(v: inteiro)
+func m5(self: T5) -> inteiro em T5:
+    retornar self.v + 5
+func f6(x: inteiro) -> inteiro:
+    retornar x + 6
+tipo T6(v: inteiro)
+func m6(self: T6) -> inteiro em T6:
+    retornar self.v + 6
+func f7(x: inteiro) -> inteiro:
+    retornar x + 7
+tipo T7(v: inteiro)
+func m7(self: T7) -> inteiro em T7:
+    retornar self.v + 7
+func f8(x: inteiro) -> inteiro:
+    retornar x + 8
+tipo T8(v: inteiro)
+func m8(self: T8) -> inteiro em T8:
+    retornar self.v + 8
+func f9(x: inteiro) -> inteiro:
+    retornar x + 9
+tipo T9(v: inteiro)
+func m9(self: T9) -> inteiro em T9:
+    retornar self.v + 9
+func f10(x: inteiro) -> inteiro:
+    retornar x + 10
+tipo T10(v: inteiro)
+func m10(self: T10) -> inteiro em T10:
+    retornar self.v + 10
+func f11(x: inteiro) -> inteiro:
+    retornar x + 11
+tipo T11(v: inteiro)
+func m11(self: T11) -> inteiro em T11:
+    retornar self.v + 11
+func f12(x: inteiro) -> inteiro:
+    retornar x + 12
+tipo T12(v: inteiro)
+func m12(self: T12) -> inteiro em T12:
+    retornar self.v + 12
+func f13(x: inteiro) -> inteiro:
+    retornar x + 13
+tipo T13(v: inteiro)
+func m13(self: T13) -> inteiro em T13:
+    retornar self.v + 13
+func f14(x: inteiro) -> inteiro:
+    retornar x + 14
+tipo T14(v: inteiro)
+func m14(self: T14) -> inteiro em T14:
+    retornar self.v + 14
+func f15(x: inteiro) -> inteiro:
+    retornar x + 15
+tipo T15(v: inteiro)
+func m15(self: T15) -> inteiro em T15:
+    retornar self.v + 15
+func f16(x: inteiro) -> inteiro:
+    retornar x + 16
+tipo T16(v: inteiro)
+func m16(self: T16) -> inteiro em T16:
+    retornar self.v + 16
+func f17(x: inteiro) -> inteiro:
+    retornar x + 17
+tipo T17(v: inteiro)
+func m17(self: T17) -> inteiro em T17:
+    retornar self.v + 17
+func f18(x: inteiro) -> inteiro:
+    retornar x + 18
+tipo T18(v: inteiro)
+func m18(self: T18) -> inteiro em T18:
+    retornar self.v + 18
+func f19(x: inteiro) -> inteiro:
+    retornar x + 19
+tipo T19(v: inteiro)
+func m19(self: T19) -> inteiro em T19:
+    retornar self.v + 19
+func f20(x: inteiro) -> inteiro:
+    retornar x + 20
+tipo T20(v: inteiro)
+func m20(self: T20) -> inteiro em T20:
+    retornar self.v + 20
+func f21(x: inteiro) -> inteiro:
+    retornar x + 21
+tipo T21(v: inteiro)
+func m21(self: T21) -> inteiro em T21:
+    retornar self.v + 21
+func f22(x: inteiro) -> inteiro:
+    retornar x + 22
+tipo T22(v: inteiro)
+func m22(self: T22) -> inteiro em T22:
+    retornar self.v + 22
+func f23(x: inteiro) -> inteiro:
+    retornar x + 23
+tipo T23(v: inteiro)
+func m23(self: T23) -> inteiro em T23:
+    retornar self.v + 23
+func f24(x: inteiro) -> inteiro:
+    retornar x + 24
+tipo T24(v: inteiro)
+func m24(self: T24) -> inteiro em T24:
+    retornar self.v + 24
+func f25(x: inteiro) -> inteiro:
+    retornar x + 25
+tipo T25(v: inteiro)
+func m25(self: T25) -> inteiro em T25:
+    retornar self.v + 25
+func f26(x: inteiro) -> inteiro:
+    retornar x + 26
+tipo T26(v: inteiro)
+func m26(self: T26) -> inteiro em T26:
+    retornar self.v + 26
+func f27(x: inteiro) -> inteiro:
+    retornar x + 27
+tipo T27(v: inteiro)
+func m27(self: T27) -> inteiro em T27:
+    retornar self.v + 27
+func f28(x: inteiro) -> inteiro:
+    retornar x + 28
+tipo T28(v: inteiro)
+func m28(self: T28) -> inteiro em T28:
+    retornar self.v + 28
+func f29(x: inteiro) -> inteiro:
+    retornar x + 29
+tipo T29(v: inteiro)
+func m29(self: T29) -> inteiro em T29:
+    retornar self.v + 29
+func f30(x: inteiro) -> inteiro:
+    retornar x + 30
+tipo T30(v: inteiro)
+func m30(self: T30) -> inteiro em T30:
+    retornar self.v + 30
+func f31(x: inteiro) -> inteiro:
+    retornar x + 31
+tipo T31(v: inteiro)
+func m31(self: T31) -> inteiro em T31:
+    retornar self.v + 31
+func f32(x: inteiro) -> inteiro:
+    retornar x + 32
+tipo T32(v: inteiro)
+func m32(self: T32) -> inteiro em T32:
+    retornar self.v + 32
+func f33(x: inteiro) -> inteiro:
+    retornar x + 33
+tipo T33(v: inteiro)
+func m33(self: T33) -> inteiro em T33:
+    retornar self.v + 33
+func f34(x: inteiro) -> inteiro:
+    retornar x + 34
+tipo T34(v: inteiro)
+func m34(self: T34) -> inteiro em T34:
+    retornar self.v + 34
+func f35(x: inteiro) -> inteiro:
+    retornar x + 35
+tipo T35(v: inteiro)
+func m35(self: T35) -> inteiro em T35:
+    retornar self.v + 35
+func f36(x: inteiro) -> inteiro:
+    retornar x + 36
+tipo T36(v: inteiro)
+func m36(self: T36) -> inteiro em T36:
+    retornar self.v + 36
+func f37(x: inteiro) -> inteiro:
+    retornar x + 37
+tipo T37(v: inteiro)
+func m37(self: T37) -> inteiro em T37:
+    retornar self.v + 37
+func f38(x: inteiro) -> inteiro:
+    retornar x + 38
+tipo T38(v: inteiro)
+func m38(self: T38) -> inteiro em T38:
+    retornar self.v + 38
+func f39(x: inteiro) -> inteiro:
+    retornar x + 39
+tipo T39(v: inteiro)
+func m39(self: T39) -> inteiro em T39:
+    retornar self.v + 39
+func f40(x: inteiro) -> inteiro:
+    retornar x + 40
+tipo T40(v: inteiro)
+func m40(self: T40) -> inteiro em T40:
+    retornar self.v + 40
+func f41(x: inteiro) -> inteiro:
+    retornar x + 41
+tipo T41(v: inteiro)
+func m41(self: T41) -> inteiro em T41:
+    retornar self.v + 41
+func f42(x: inteiro) -> inteiro:
+    retornar x + 42
+tipo T42(v: inteiro)
+func m42(self: T42) -> inteiro em T42:
+    retornar self.v + 42
+func f43(x: inteiro) -> inteiro:
+    retornar x + 43
+tipo T43(v: inteiro)
+func m43(self: T43) -> inteiro em T43:
+    retornar self.v + 43
+func f44(x: inteiro) -> inteiro:
+    retornar x + 44
+tipo T44(v: inteiro)
+func m44(self: T44) -> inteiro em T44:
+    retornar self.v + 44
+func f45(x: inteiro) -> inteiro:
+    retornar x + 45
+tipo T45(v: inteiro)
+func m45(self: T45) -> inteiro em T45:
+    retornar self.v + 45
+func f46(x: inteiro) -> inteiro:
+    retornar x + 46
+tipo T46(v: inteiro)
+func m46(self: T46) -> inteiro em T46:
+    retornar self.v + 46
+func f47(x: inteiro) -> inteiro:
+    retornar x + 47
+tipo T47(v: inteiro)
+func m47(self: T47) -> inteiro em T47:
+    retornar self.v + 47
+func f48(x: inteiro) -> inteiro:
+    retornar x + 48
+tipo T48(v: inteiro)
+func m48(self: T48) -> inteiro em T48:
+    retornar self.v + 48
+func f49(x: inteiro) -> inteiro:
+    retornar x + 49
+tipo T49(v: inteiro)
+func m49(self: T49) -> inteiro em T49:
+    retornar self.v + 49
+func f50(x: inteiro) -> inteiro:
+    retornar x + 50
+tipo T50(v: inteiro)
+func m50(self: T50) -> inteiro em T50:
+    retornar self.v + 50
+func f51(x: inteiro) -> inteiro:
+    retornar x + 51
+tipo T51(v: inteiro)
+func m51(self: T51) -> inteiro em T51:
+    retornar self.v + 51
+func f52(x: inteiro) -> inteiro:
+    retornar x + 52
+tipo T52(v: inteiro)
+func m52(self: T52) -> inteiro em T52:
+    retornar self.v + 52
+func f53(x: inteiro) -> inteiro:
+    retornar x + 53
+tipo T53(v: inteiro)
+func m53(self: T53) -> inteiro em T53:
+    retornar self.v + 53
+func f54(x: inteiro) -> inteiro:
+    retornar x + 54
+tipo T54(v: inteiro)
+func m54(self: T54) -> inteiro em T54:
+    retornar self.v + 54
+func f55(x: inteiro) -> inteiro:
+    retornar x + 55
+tipo T55(v: inteiro)
+func m55(self: T55) -> inteiro em T55:
+    retornar self.v + 55
+func f56(x: inteiro) -> inteiro:
+    retornar x + 56
+tipo T56(v: inteiro)
+func m56(self: T56) -> inteiro em T56:
+    retornar self.v + 56
+func f57(x: inteiro) -> inteiro:
+    retornar x + 57
+tipo T57(v: inteiro)
+func m57(self: T57) -> inteiro em T57:
+    retornar self.v + 57
+func f58(x: inteiro) -> inteiro:
+    retornar x + 58
+tipo T58(v: inteiro)
+func m58(self: T58) -> inteiro em T58:
+    retornar self.v + 58
+func f59(x: inteiro) -> inteiro:
+    retornar x + 59
+tipo T59(v: inteiro)
+func m59(self: T59) -> inteiro em T59:
+    retornar self.v + 59
+func f60(x: inteiro) -> inteiro:
+    retornar x + 60
+tipo T60(v: inteiro)
+func m60(self: T60) -> inteiro em T60:
+    retornar self.v + 60
+func f61(x: inteiro) -> inteiro:
+    retornar x + 61
+tipo T61(v: inteiro)
+func m61(self: T61) -> inteiro em T61:
+    retornar self.v + 61
+func f62(x: inteiro) -> inteiro:
+    retornar x + 62
+tipo T62(v: inteiro)
+func m62(self: T62) -> inteiro em T62:
+    retornar self.v + 62
+func f63(x: inteiro) -> inteiro:
+    retornar x + 63
+tipo T63(v: inteiro)
+func m63(self: T63) -> inteiro em T63:
+    retornar self.v + 63
+func f64(x: inteiro) -> inteiro:
+    retornar x + 64
+tipo T64(v: inteiro)
+func m64(self: T64) -> inteiro em T64:
+    retornar self.v + 64
+func f65(x: inteiro) -> inteiro:
+    retornar x + 65
+tipo T65(v: inteiro)
+func m65(self: T65) -> inteiro em T65:
+    retornar self.v + 65
+func f66(x: inteiro) -> inteiro:
+    retornar x + 66
+tipo T66(v: inteiro)
+func m66(self: T66) -> inteiro em T66:
+    retornar self.v + 66
+func f67(x: inteiro) -> inteiro:
+    retornar x + 67
+tipo T67(v: inteiro)
+func m67(self: T67) -> inteiro em T67:
+    retornar self.v + 67
+func f68(x: inteiro) -> inteiro:
+    retornar x + 68
+tipo T68(v: inteiro)
+func m68(self: T68) -> inteiro em T68:
+    retornar self.v + 68
+func f69(x: inteiro) -> inteiro:
+    retornar x + 69
+tipo T69(v: inteiro)
+func m69(self: T69) -> inteiro em T69:
+    retornar self.v + 69
+func f70(x: inteiro) -> inteiro:
+    retornar x + 70
+tipo T70(v: inteiro)
+func m70(self: T70) -> inteiro em T70:
+    retornar self.v + 70
+func f71(x: inteiro) -> inteiro:
+    retornar x + 71
+tipo T71(v: inteiro)
+func m71(self: T71) -> inteiro em T71:
+    retornar self.v + 71
+func f72(x: inteiro) -> inteiro:
+    retornar x + 72
+tipo T72(v: inteiro)
+func m72(self: T72) -> inteiro em T72:
+    retornar self.v + 72
+func f73(x: inteiro) -> inteiro:
+    retornar x + 73
+tipo T73(v: inteiro)
+func m73(self: T73) -> inteiro em T73:
+    retornar self.v + 73
+func f74(x: inteiro) -> inteiro:
+    retornar x + 74
+tipo T74(v: inteiro)
+func m74(self: T74) -> inteiro em T74:
+    retornar self.v + 74
+func f75(x: inteiro) -> inteiro:
+    retornar x + 75
+tipo T75(v: inteiro)
+func m75(self: T75) -> inteiro em T75:
+    retornar self.v + 75
+func f76(x: inteiro) -> inteiro:
+    retornar x + 76
+tipo T76(v: inteiro)
+func m76(self: T76) -> inteiro em T76:
+    retornar self.v + 76
+func f77(x: inteiro) -> inteiro:
+    retornar x + 77
+tipo T77(v: inteiro)
+func m77(self: T77) -> inteiro em T77:
+    retornar self.v + 77
+func f78(x: inteiro) -> inteiro:
+    retornar x + 78
+tipo T78(v: inteiro)
+func m78(self: T78) -> inteiro em T78:
+    retornar self.v + 78
+func f79(x: inteiro) -> inteiro:
+    retornar x + 79
+tipo T79(v: inteiro)
+func m79(self: T79) -> inteiro em T79:
+    retornar self.v + 79
+func f80(x: inteiro) -> inteiro:
+    retornar x + 80
+tipo T80(v: inteiro)
+func m80(self: T80) -> inteiro em T80:
+    retornar self.v + 80
+func f81(x: inteiro) -> inteiro:
+    retornar x + 81
+tipo T81(v: inteiro)
+func m81(self: T81) -> inteiro em T81:
+    retornar self.v + 81
+func f82(x: inteiro) -> inteiro:
+    retornar x + 82
+tipo T82(v: inteiro)
+func m82(self: T82) -> inteiro em T82:
+    retornar self.v + 82
+func f83(x: inteiro) -> inteiro:
+    retornar x + 83
+tipo T83(v: inteiro)
+func m83(self: T83) -> inteiro em T83:
+    retornar self.v + 83
+func f84(x: inteiro) -> inteiro:
+    retornar x + 84
+tipo T84(v: inteiro)
+func m84(self: T84) -> inteiro em T84:
+    retornar self.v + 84
+func f85(x: inteiro) -> inteiro:
+    retornar x + 85
+tipo T85(v: inteiro)
+func m85(self: T85) -> inteiro em T85:
+    retornar self.v + 85
+func f86(x: inteiro) -> inteiro:
+    retornar x + 86
+tipo T86(v: inteiro)
+func m86(self: T86) -> inteiro em T86:
+    retornar self.v + 86
+func f87(x: inteiro) -> inteiro:
+    retornar x + 87
+tipo T87(v: inteiro)
+func m87(self: T87) -> inteiro em T87:
+    retornar self.v + 87
+func f88(x: inteiro) -> inteiro:
+    retornar x + 88
+tipo T88(v: inteiro)
+func m88(self: T88) -> inteiro em T88:
+    retornar self.v + 88
+func f89(x: inteiro) -> inteiro:
+    retornar x + 89
+tipo T89(v: inteiro)
+func m89(self: T89) -> inteiro em T89:
+    retornar self.v + 89
+func f90(x: inteiro) -> inteiro:
+    retornar x + 90
+tipo T90(v: inteiro)
+func m90(self: T90) -> inteiro em T90:
+    retornar self.v + 90
+func f91(x: inteiro) -> inteiro:
+    retornar x + 91
+tipo T91(v: inteiro)
+func m91(self: T91) -> inteiro em T91:
+    retornar self.v + 91
+func f92(x: inteiro) -> inteiro:
+    retornar x + 92
+tipo T92(v: inteiro)
+func m92(self: T92) -> inteiro em T92:
+    retornar self.v + 92
+func f93(x: inteiro) -> inteiro:
+    retornar x + 93
+tipo T93(v: inteiro)
+func m93(self: T93) -> inteiro em T93:
+    retornar self.v + 93
+func f94(x: inteiro) -> inteiro:
+    retornar x + 94
+tipo T94(v: inteiro)
+func m94(self: T94) -> inteiro em T94:
+    retornar self.v + 94
+func f95(x: inteiro) -> inteiro:
+    retornar x + 95
+tipo T95(v: inteiro)
+func m95(self: T95) -> inteiro em T95:
+    retornar self.v + 95
+func f96(x: inteiro) -> inteiro:
+    retornar x + 96
+tipo T96(v: inteiro)
+func m96(self: T96) -> inteiro em T96:
+    retornar self.v + 96
+func f97(x: inteiro) -> inteiro:
+    retornar x + 97
+tipo T97(v: inteiro)
+func m97(self: T97) -> inteiro em T97:
+    retornar self.v + 97
+func f98(x: inteiro) -> inteiro:
+    retornar x + 98
+tipo T98(v: inteiro)
+func m98(self: T98) -> inteiro em T98:
+    retornar self.v + 98
+func f99(x: inteiro) -> inteiro:
+    retornar x + 99
+tipo T99(v: inteiro)
+func m99(self: T99) -> inteiro em T99:
+    retornar self.v + 99
+func f100(x: inteiro) -> inteiro:
+    retornar x + 100
+tipo T100(v: inteiro)
+func m100(self: T100) -> inteiro em T100:
+    retornar self.v + 100
+func f101(x: inteiro) -> inteiro:
+    retornar x + 101
+tipo T101(v: inteiro)
+func m101(self: T101) -> inteiro em T101:
+    retornar self.v + 101
+func f102(x: inteiro) -> inteiro:
+    retornar x + 102
+tipo T102(v: inteiro)
+func m102(self: T102) -> inteiro em T102:
+    retornar self.v + 102
+func f103(x: inteiro) -> inteiro:
+    retornar x + 103
+tipo T103(v: inteiro)
+func m103(self: T103) -> inteiro em T103:
+    retornar self.v + 103
+func f104(x: inteiro) -> inteiro:
+    retornar x + 104
+tipo T104(v: inteiro)
+func m104(self: T104) -> inteiro em T104:
+    retornar self.v + 104
+func f105(x: inteiro) -> inteiro:
+    retornar x + 105
+tipo T105(v: inteiro)
+func m105(self: T105) -> inteiro em T105:
+    retornar self.v + 105
+func f106(x: inteiro) -> inteiro:
+    retornar x + 106
+tipo T106(v: inteiro)
+func m106(self: T106) -> inteiro em T106:
+    retornar self.v + 106
+func f107(x: inteiro) -> inteiro:
+    retornar x + 107
+tipo T107(v: inteiro)
+func m107(self: T107) -> inteiro em T107:
+    retornar self.v + 107
+func f108(x: inteiro) -> inteiro:
+    retornar x + 108
+tipo T108(v: inteiro)
+func m108(self: T108) -> inteiro em T108:
+    retornar self.v + 108
+func f109(x: inteiro) -> inteiro:
+    retornar x + 109
+tipo T109(v: inteiro)
+func m109(self: T109) -> inteiro em T109:
+    retornar self.v + 109
+func f110(x: inteiro) -> inteiro:
+    retornar x + 110
+tipo T110(v: inteiro)
+func m110(self: T110) -> inteiro em T110:
+    retornar self.v + 110
+func f111(x: inteiro) -> inteiro:
+    retornar x + 111
+tipo T111(v: inteiro)
+func m111(self: T111) -> inteiro em T111:
+    retornar self.v + 111
+func f112(x: inteiro) -> inteiro:
+    retornar x + 112
+tipo T112(v: inteiro)
+func m112(self: T112) -> inteiro em T112:
+    retornar self.v + 112
+func f113(x: inteiro) -> inteiro:
+    retornar x + 113
+tipo T113(v: inteiro)
+func m113(self: T113) -> inteiro em T113:
+    retornar self.v + 113
+func f114(x: inteiro) -> inteiro:
+    retornar x + 114
+tipo T114(v: inteiro)
+func m114(self: T114) -> inteiro em T114:
+    retornar self.v + 114
+func f115(x: inteiro) -> inteiro:
+    retornar x + 115
+tipo T115(v: inteiro)
+func m115(self: T115) -> inteiro em T115:
+    retornar self.v + 115
+func f116(x: inteiro) -> inteiro:
+    retornar x + 116
+tipo T116(v: inteiro)
+func m116(self: T116) -> inteiro em T116:
+    retornar self.v + 116
+func f117(x: inteiro) -> inteiro:
+    retornar x + 117
+tipo T117(v: inteiro)
+func m117(self: T117) -> inteiro em T117:
+    retornar self.v + 117
+func f118(x: inteiro) -> inteiro:
+    retornar x + 118
+tipo T118(v: inteiro)
+func m118(self: T118) -> inteiro em T118:
+    retornar self.v + 118
+func f119(x: inteiro) -> inteiro:
+    retornar x + 119
+tipo T119(v: inteiro)
+func m119(self: T119) -> inteiro em T119:
+    retornar self.v + 119
+func f120(x: inteiro) -> inteiro:
+    retornar x + 120
+tipo T120(v: inteiro)
+func m120(self: T120) -> inteiro em T120:
+    retornar self.v + 120
+func f121(x: inteiro) -> inteiro:
+    retornar x + 121
+tipo T121(v: inteiro)
+func m121(self: T121) -> inteiro em T121:
+    retornar self.v + 121
+func f122(x: inteiro) -> inteiro:
+    retornar x + 122
+tipo T122(v: inteiro)
+func m122(self: T122) -> inteiro em T122:
+    retornar self.v + 122
+func f123(x: inteiro) -> inteiro:
+    retornar x + 123
+tipo T123(v: inteiro)
+func m123(self: T123) -> inteiro em T123:
+    retornar self.v + 123
+func f124(x: inteiro) -> inteiro:
+    retornar x + 124
+tipo T124(v: inteiro)
+func m124(self: T124) -> inteiro em T124:
+    retornar self.v + 124
+func f125(x: inteiro) -> inteiro:
+    retornar x + 125
+tipo T125(v: inteiro)
+func m125(self: T125) -> inteiro em T125:
+    retornar self.v + 125
+func f126(x: inteiro) -> inteiro:
+    retornar x + 126
+tipo T126(v: inteiro)
+func m126(self: T126) -> inteiro em T126:
+    retornar self.v + 126
+func f127(x: inteiro) -> inteiro:
+    retornar x + 127
+tipo T127(v: inteiro)
+func m127(self: T127) -> inteiro em T127:
+    retornar self.v + 127
+func f128(x: inteiro) -> inteiro:
+    retornar x + 128
+tipo T128(v: inteiro)
+func m128(self: T128) -> inteiro em T128:
+    retornar self.v + 128
+func f129(x: inteiro) -> inteiro:
+    retornar x + 129
+tipo T129(v: inteiro)
+func m129(self: T129) -> inteiro em T129:
+    retornar self.v + 129
+func f130(x: inteiro) -> inteiro:
+    retornar x + 130
+tipo T130(v: inteiro)
+func m130(self: T130) -> inteiro em T130:
+    retornar self.v + 130
+func f131(x: inteiro) -> inteiro:
+    retornar x + 131
+tipo T131(v: inteiro)
+func m131(self: T131) -> inteiro em T131:
+    retornar self.v + 131
+func f132(x: inteiro) -> inteiro:
+    retornar x + 132
+tipo T132(v: inteiro)
+func m132(self: T132) -> inteiro em T132:
+    retornar self.v + 132
+func f133(x: inteiro) -> inteiro:
+    retornar x + 133
+tipo T133(v: inteiro)
+func m133(self: T133) -> inteiro em T133:
+    retornar self.v + 133
+func f134(x: inteiro) -> inteiro:
+    retornar x + 134
+tipo T134(v: inteiro)
+func m134(self: T134) -> inteiro em T134:
+    retornar self.v + 134
+func f135(x: inteiro) -> inteiro:
+    retornar x + 135
+tipo T135(v: inteiro)
+func m135(self: T135) -> inteiro em T135:
+    retornar self.v + 135
+func f136(x: inteiro) -> inteiro:
+    retornar x + 136
+tipo T136(v: inteiro)
+func m136(self: T136) -> inteiro em T136:
+    retornar self.v + 136
+func f137(x: inteiro) -> inteiro:
+    retornar x + 137
+tipo T137(v: inteiro)
+func m137(self: T137) -> inteiro em T137:
+    retornar self.v + 137
+func f138(x: inteiro) -> inteiro:
+    retornar x + 138
+tipo T138(v: inteiro)
+func m138(self: T138) -> inteiro em T138:
+    retornar self.v + 138
+func f139(x: inteiro) -> inteiro:
+    retornar x + 139
+tipo T139(v: inteiro)
+func m139(self: T139) -> inteiro em T139:
+    retornar self.v + 139
+func f140(x: inteiro) -> inteiro:
+    retornar x + 140
+tipo T140(v: inteiro)
+func m140(self: T140) -> inteiro em T140:
+    retornar self.v + 140
+func f141(x: inteiro) -> inteiro:
+    retornar x + 141
+tipo T141(v: inteiro)
+func m141(self: T141) -> inteiro em T141:
+    retornar self.v + 141
+func f142(x: inteiro) -> inteiro:
+    retornar x + 142
+tipo T142(v: inteiro)
+func m142(self: T142) -> inteiro em T142:
+    retornar self.v + 142
+func f143(x: inteiro) -> inteiro:
+    retornar x + 143
+tipo T143(v: inteiro)
+func m143(self: T143) -> inteiro em T143:
+    retornar self.v + 143
+func f144(x: inteiro) -> inteiro:
+    retornar x + 144
+tipo T144(v: inteiro)
+func m144(self: T144) -> inteiro em T144:
+    retornar self.v + 144
+func f145(x: inteiro) -> inteiro:
+    retornar x + 145
+tipo T145(v: inteiro)
+func m145(self: T145) -> inteiro em T145:
+    retornar self.v + 145
+func f146(x: inteiro) -> inteiro:
+    retornar x + 146
+tipo T146(v: inteiro)
+func m146(self: T146) -> inteiro em T146:
+    retornar self.v + 146
+func f147(x: inteiro) -> inteiro:
+    retornar x + 147
+tipo T147(v: inteiro)
+func m147(self: T147) -> inteiro em T147:
+    retornar self.v + 147
+func f148(x: inteiro) -> inteiro:
+    retornar x + 148
+tipo T148(v: inteiro)
+func m148(self: T148) -> inteiro em T148:
+    retornar self.v + 148
+func f149(x: inteiro) -> inteiro:
+    retornar x + 149
+tipo T149(v: inteiro)
+func m149(self: T149) -> inteiro em T149:
+    retornar self.v + 149
+func f150(x: inteiro) -> inteiro:
+    retornar x + 150
+tipo T150(v: inteiro)
+func m150(self: T150) -> inteiro em T150:
+    retornar self.v + 150
+func f151(x: inteiro) -> inteiro:
+    retornar x + 151
+tipo T151(v: inteiro)
+func m151(self: T151) -> inteiro em T151:
+    retornar self.v + 151
+func f152(x: inteiro) -> inteiro:
+    retornar x + 152
+tipo T152(v: inteiro)
+func m152(self: T152) -> inteiro em T152:
+    retornar self.v + 152
+func f153(x: inteiro) -> inteiro:
+    retornar x + 153
+tipo T153(v: inteiro)
+func m153(self: T153) -> inteiro em T153:
+    retornar self.v + 153
+func f154(x: inteiro) -> inteiro:
+    retornar x + 154
+tipo T154(v: inteiro)
+func m154(self: T154) -> inteiro em T154:
+    retornar self.v + 154
+func f155(x: inteiro) -> inteiro:
+    retornar x + 155
+tipo T155(v: inteiro)
+func m155(self: T155) -> inteiro em T155:
+    retornar self.v + 155
+func f156(x: inteiro) -> inteiro:
+    retornar x + 156
+tipo T156(v: inteiro)
+func m156(self: T156) -> inteiro em T156:
+    retornar self.v + 156
+func f157(x: inteiro) -> inteiro:
+    retornar x + 157
+tipo T157(v: inteiro)
+func m157(self: T157) -> inteiro em T157:
+    retornar self.v + 157
+func f158(x: inteiro) -> inteiro:
+    retornar x + 158
+tipo T158(v: inteiro)
+func m158(self: T158) -> inteiro em T158:
+    retornar self.v + 158
+func f159(x: inteiro) -> inteiro:
+    retornar x + 159
+tipo T159(v: inteiro)
+func m159(self: T159) -> inteiro em T159:
+    retornar self.v + 159
+func f160(x: inteiro) -> inteiro:
+    retornar x + 160
+tipo T160(v: inteiro)
+func m160(self: T160) -> inteiro em T160:
+    retornar self.v + 160
+func f161(x: inteiro) -> inteiro:
+    retornar x + 161
+tipo T161(v: inteiro)
+func m161(self: T161) -> inteiro em T161:
+    retornar self.v + 161
+func f162(x: inteiro) -> inteiro:
+    retornar x + 162
+tipo T162(v: inteiro)
+func m162(self: T162) -> inteiro em T162:
+    retornar self.v + 162
+func f163(x: inteiro) -> inteiro:
+    retornar x + 163
+tipo T163(v: inteiro)
+func m163(self: T163) -> inteiro em T163:
+    retornar self.v + 163
+func f164(x: inteiro) -> inteiro:
+    retornar x + 164
+tipo T164(v: inteiro)
+func m164(self: T164) -> inteiro em T164:
+    retornar self.v + 164
+func f165(x: inteiro) -> inteiro:
+    retornar x + 165
+tipo T165(v: inteiro)
+func m165(self: T165) -> inteiro em T165:
+    retornar self.v + 165
+func f166(x: inteiro) -> inteiro:
+    retornar x + 166
+tipo T166(v: inteiro)
+func m166(self: T166) -> inteiro em T166:
+    retornar self.v + 166
+func f167(x: inteiro) -> inteiro:
+    retornar x + 167
+tipo T167(v: inteiro)
+func m167(self: T167) -> inteiro em T167:
+    retornar self.v + 167
+func f168(x: inteiro) -> inteiro:
+    retornar x + 168
+tipo T168(v: inteiro)
+func m168(self: T168) -> inteiro em T168:
+    retornar self.v + 168
+func f169(x: inteiro) -> inteiro:
+    retornar x + 169
+tipo T169(v: inteiro)
+func m169(self: T169) -> inteiro em T169:
+    retornar self.v + 169
+func f170(x: inteiro) -> inteiro:
+    retornar x + 170
+tipo T170(v: inteiro)
+func m170(self: T170) -> inteiro em T170:
+    retornar self.v + 170
+func f171(x: inteiro) -> inteiro:
+    retornar x + 171
+tipo T171(v: inteiro)
+func m171(self: T171) -> inteiro em T171:
+    retornar self.v + 171
+func f172(x: inteiro) -> inteiro:
+    retornar x + 172
+tipo T172(v: inteiro)
+func m172(self: T172) -> inteiro em T172:
+    retornar self.v + 172
+func f173(x: inteiro) -> inteiro:
+    retornar x + 173
+tipo T173(v: inteiro)
+func m173(self: T173) -> inteiro em T173:
+    retornar self.v + 173
+func f174(x: inteiro) -> inteiro:
+    retornar x + 174
+tipo T174(v: inteiro)
+func m174(self: T174) -> inteiro em T174:
+    retornar self.v + 174
+func f175(x: inteiro) -> inteiro:
+    retornar x + 175
+tipo T175(v: inteiro)
+func m175(self: T175) -> inteiro em T175:
+    retornar self.v + 175
+func f176(x: inteiro) -> inteiro:
+    retornar x + 176
+tipo T176(v: inteiro)
+func m176(self: T176) -> inteiro em T176:
+    retornar self.v + 176
+func f177(x: inteiro) -> inteiro:
+    retornar x + 177
+tipo T177(v: inteiro)
+func m177(self: T177) -> inteiro em T177:
+    retornar self.v + 177
+func f178(x: inteiro) -> inteiro:
+    retornar x + 178
+tipo T178(v: inteiro)
+func m178(self: T178) -> inteiro em T178:
+    retornar self.v + 178
+func f179(x: inteiro) -> inteiro:
+    retornar x + 179
+tipo T179(v: inteiro)
+func m179(self: T179) -> inteiro em T179:
+    retornar self.v + 179
+func f180(x: inteiro) -> inteiro:
+    retornar x + 180
+tipo T180(v: inteiro)
+func m180(self: T180) -> inteiro em T180:
+    retornar self.v + 180
+func f181(x: inteiro) -> inteiro:
+    retornar x + 181
+tipo T181(v: inteiro)
+func m181(self: T181) -> inteiro em T181:
+    retornar self.v + 181
+func f182(x: inteiro) -> inteiro:
+    retornar x + 182
+tipo T182(v: inteiro)
+func m182(self: T182) -> inteiro em T182:
+    retornar self.v + 182
+func f183(x: inteiro) -> inteiro:
+    retornar x + 183
+tipo T183(v: inteiro)
+func m183(self: T183) -> inteiro em T183:
+    retornar self.v + 183
+func f184(x: inteiro) -> inteiro:
+    retornar x + 184
+tipo T184(v: inteiro)
+func m184(self: T184) -> inteiro em T184:
+    retornar self.v + 184
+func f185(x: inteiro) -> inteiro:
+    retornar x + 185
+tipo T185(v: inteiro)
+func m185(self: T185) -> inteiro em T185:
+    retornar self.v + 185
+func f186(x: inteiro) -> inteiro:
+    retornar x + 186
+tipo T186(v: inteiro)
+func m186(self: T186) -> inteiro em T186:
+    retornar self.v + 186
+func f187(x: inteiro) -> inteiro:
+    retornar x + 187
+tipo T187(v: inteiro)
+func m187(self: T187) -> inteiro em T187:
+    retornar self.v + 187
+func f188(x: inteiro) -> inteiro:
+    retornar x + 188
+tipo T188(v: inteiro)
+func m188(self: T188) -> inteiro em T188:
+    retornar self.v + 188
+func f189(x: inteiro) -> inteiro:
+    retornar x + 189
+tipo T189(v: inteiro)
+func m189(self: T189) -> inteiro em T189:
+    retornar self.v + 189
+func f190(x: inteiro) -> inteiro:
+    retornar x + 190
+tipo T190(v: inteiro)
+func m190(self: T190) -> inteiro em T190:
+    retornar self.v + 190
+func f191(x: inteiro) -> inteiro:
+    retornar x + 191
+tipo T191(v: inteiro)
+func m191(self: T191) -> inteiro em T191:
+    retornar self.v + 191
+func f192(x: inteiro) -> inteiro:
+    retornar x + 192
+tipo T192(v: inteiro)
+func m192(self: T192) -> inteiro em T192:
+    retornar self.v + 192
+func f193(x: inteiro) -> inteiro:
+    retornar x + 193
+tipo T193(v: inteiro)
+func m193(self: T193) -> inteiro em T193:
+    retornar self.v + 193
+func f194(x: inteiro) -> inteiro:
+    retornar x + 194
+tipo T194(v: inteiro)
+func m194(self: T194) -> inteiro em T194:
+    retornar self.v + 194
+func f195(x: inteiro) -> inteiro:
+    retornar x + 195
+tipo T195(v: inteiro)
+func m195(self: T195) -> inteiro em T195:
+    retornar self.v + 195
+func f196(x: inteiro) -> inteiro:
+    retornar x + 196
+tipo T196(v: inteiro)
+func m196(self: T196) -> inteiro em T196:
+    retornar self.v + 196
+func f197(x: inteiro) -> inteiro:
+    retornar x + 197
+tipo T197(v: inteiro)
+func m197(self: T197) -> inteiro em T197:
+    retornar self.v + 197
+func f198(x: inteiro) -> inteiro:
+    retornar x + 198
+tipo T198(v: inteiro)
+func m198(self: T198) -> inteiro em T198:
+    retornar self.v + 198
+func f199(x: inteiro) -> inteiro:
+    retornar x + 199
+tipo T199(v: inteiro)
+func m199(self: T199) -> inteiro em T199:
+    retornar self.v + 199
+func f200(x: inteiro) -> inteiro:
+    retornar x + 200
+tipo T200(v: inteiro)
+func m200(self: T200) -> inteiro em T200:
+    retornar self.v + 200
+func f201(x: inteiro) -> inteiro:
+    retornar x + 201
+tipo T201(v: inteiro)
+func m201(self: T201) -> inteiro em T201:
+    retornar self.v + 201
+func f202(x: inteiro) -> inteiro:
+    retornar x + 202
+tipo T202(v: inteiro)
+func m202(self: T202) -> inteiro em T202:
+    retornar self.v + 202
+func f203(x: inteiro) -> inteiro:
+    retornar x + 203
+tipo T203(v: inteiro)
+func m203(self: T203) -> inteiro em T203:
+    retornar self.v + 203
+func f204(x: inteiro) -> inteiro:
+    retornar x + 204
+tipo T204(v: inteiro)
+func m204(self: T204) -> inteiro em T204:
+    retornar self.v + 204
+func f205(x: inteiro) -> inteiro:
+    retornar x + 205
+tipo T205(v: inteiro)
+func m205(self: T205) -> inteiro em T205:
+    retornar self.v + 205
+func f206(x: inteiro) -> inteiro:
+    retornar x + 206
+tipo T206(v: inteiro)
+func m206(self: T206) -> inteiro em T206:
+    retornar self.v + 206
+func f207(x: inteiro) -> inteiro:
+    retornar x + 207
+tipo T207(v: inteiro)
+func m207(self: T207) -> inteiro em T207:
+    retornar self.v + 207
+func f208(x: inteiro) -> inteiro:
+    retornar x + 208
+tipo T208(v: inteiro)
+func m208(self: T208) -> inteiro em T208:
+    retornar self.v + 208
+func f209(x: inteiro) -> inteiro:
+    retornar x + 209
+tipo T209(v: inteiro)
+func m209(self: T209) -> inteiro em T209:
+    retornar self.v + 209
+func f210(x: inteiro) -> inteiro:
+    retornar x + 210
+tipo T210(v: inteiro)
+func m210(self: T210) -> inteiro em T210:
+    retornar self.v + 210
+func f211(x: inteiro) -> inteiro:
+    retornar x + 211
+tipo T211(v: inteiro)
+func m211(self: T211) -> inteiro em T211:
+    retornar self.v + 211
+func f212(x: inteiro) -> inteiro:
+    retornar x + 212
+tipo T212(v: inteiro)
+func m212(self: T212) -> inteiro em T212:
+    retornar self.v + 212
+func f213(x: inteiro) -> inteiro:
+    retornar x + 213
+tipo T213(v: inteiro)
+func m213(self: T213) -> inteiro em T213:
+    retornar self.v + 213
+func f214(x: inteiro) -> inteiro:
+    retornar x + 214
+tipo T214(v: inteiro)
+func m214(self: T214) -> inteiro em T214:
+    retornar self.v + 214
+func f215(x: inteiro) -> inteiro:
+    retornar x + 215
+tipo T215(v: inteiro)
+func m215(self: T215) -> inteiro em T215:
+    retornar self.v + 215
+func f216(x: inteiro) -> inteiro:
+    retornar x + 216
+tipo T216(v: inteiro)
+func m216(self: T216) -> inteiro em T216:
+    retornar self.v + 216
+func f217(x: inteiro) -> inteiro:
+    retornar x + 217
+tipo T217(v: inteiro)
+func m217(self: T217) -> inteiro em T217:
+    retornar self.v + 217
+func f218(x: inteiro) -> inteiro:
+    retornar x + 218
+tipo T218(v: inteiro)
+func m218(self: T218) -> inteiro em T218:
+    retornar self.v + 218
+func f219(x: inteiro) -> inteiro:
+    retornar x + 219
+tipo T219(v: inteiro)
+func m219(self: T219) -> inteiro em T219:
+    retornar self.v + 219
+func f220(x: inteiro) -> inteiro:
+    retornar x + 220
+tipo T220(v: inteiro)
+func m220(self: T220) -> inteiro em T220:
+    retornar self.v + 220
+func f221(x: inteiro) -> inteiro:
+    retornar x + 221
+tipo T221(v: inteiro)
+func m221(self: T221) -> inteiro em T221:
+    retornar self.v + 221
+func f222(x: inteiro) -> inteiro:
+    retornar x + 222
+tipo T222(v: inteiro)
+func m222(self: T222) -> inteiro em T222:
+    retornar self.v + 222
+func f223(x: inteiro) -> inteiro:
+    retornar x + 223
+tipo T223(v: inteiro)
+func m223(self: T223) -> inteiro em T223:
+    retornar self.v + 223
+func f224(x: inteiro) -> inteiro:
+    retornar x + 224
+tipo T224(v: inteiro)
+func m224(self: T224) -> inteiro em T224:
+    retornar self.v + 224
+func f225(x: inteiro) -> inteiro:
+    retornar x + 225
+tipo T225(v: inteiro)
+func m225(self: T225) -> inteiro em T225:
+    retornar self.v + 225
+func f226(x: inteiro) -> inteiro:
+    retornar x + 226
+tipo T226(v: inteiro)
+func m226(self: T226) -> inteiro em T226:
+    retornar self.v + 226
+func f227(x: inteiro) -> inteiro:
+    retornar x + 227
+tipo T227(v: inteiro)
+func m227(self: T227) -> inteiro em T227:
+    retornar self.v + 227
+func f228(x: inteiro) -> inteiro:
+    retornar x + 228
+tipo T228(v: inteiro)
+func m228(self: T228) -> inteiro em T228:
+    retornar self.v + 228
+func f229(x: inteiro) -> inteiro:
+    retornar x + 229
+tipo T229(v: inteiro)
+func m229(self: T229) -> inteiro em T229:
+    retornar self.v + 229
+func f230(x: inteiro) -> inteiro:
+    retornar x + 230
+tipo T230(v: inteiro)
+func m230(self: T230) -> inteiro em T230:
+    retornar self.v + 230
+func f231(x: inteiro) -> inteiro:
+    retornar x + 231
+tipo T231(v: inteiro)
+func m231(self: T231) -> inteiro em T231:
+    retornar self.v + 231
+func f232(x: inteiro) -> inteiro:
+    retornar x + 232
+tipo T232(v: inteiro)
+func m232(self: T232) -> inteiro em T232:
+    retornar self.v + 232
+func f233(x: inteiro) -> inteiro:
+    retornar x + 233
+tipo T233(v: inteiro)
+func m233(self: T233) -> inteiro em T233:
+    retornar self.v + 233
+func f234(x: inteiro) -> inteiro:
+    retornar x + 234
+tipo T234(v: inteiro)
+func m234(self: T234) -> inteiro em T234:
+    retornar self.v + 234
+func f235(x: inteiro) -> inteiro:
+    retornar x + 235
+tipo T235(v: inteiro)
+func m235(self: T235) -> inteiro em T235:
+    retornar self.v + 235
+func f236(x: inteiro) -> inteiro:
+    retornar x + 236
+tipo T236(v: inteiro)
+func m236(self: T236) -> inteiro em T236:
+    retornar self.v + 236
+func f237(x: inteiro) -> inteiro:
+    retornar x + 237
+tipo T237(v: inteiro)
+func m237(self: T237) -> inteiro em T237:
+    retornar self.v + 237
+func f238(x: inteiro) -> inteiro:
+    retornar x + 238
+tipo T238(v: inteiro)
+func m238(self: T238) -> inteiro em T238:
+    retornar self.v + 238
+func f239(x: inteiro) -> inteiro:
+    retornar x + 239
+tipo T239(v: inteiro)
+func m239(self: T239) -> inteiro em T239:
+    retornar self.v + 239
+func f240(x: inteiro) -> inteiro:
+    retornar x + 240
+tipo T240(v: inteiro)
+func m240(self: T240) -> inteiro em T240:
+    retornar self.v + 240
+func f241(x: inteiro) -> inteiro:
+    retornar x + 241
+tipo T241(v: inteiro)
+func m241(self: T241) -> inteiro em T241:
+    retornar self.v + 241
+func f242(x: inteiro) -> inteiro:
+    retornar x + 242
+tipo T242(v: inteiro)
+func m242(self: T242) -> inteiro em T242:
+    retornar self.v + 242
+func f243(x: inteiro) -> inteiro:
+    retornar x + 243
+tipo T243(v: inteiro)
+func m243(self: T243) -> inteiro em T243:
+    retornar self.v + 243
+func f244(x: inteiro) -> inteiro:
+    retornar x + 244
+tipo T244(v: inteiro)
+func m244(self: T244) -> inteiro em T244:
+    retornar self.v + 244
+func f245(x: inteiro) -> inteiro:
+    retornar x + 245
+tipo T245(v: inteiro)
+func m245(self: T245) -> inteiro em T245:
+    retornar self.v + 245
+func f246(x: inteiro) -> inteiro:
+    retornar x + 246
+tipo T246(v: inteiro)
+func m246(self: T246) -> inteiro em T246:
+    retornar self.v + 246
+func f247(x: inteiro) -> inteiro:
+    retornar x + 247
+tipo T247(v: inteiro)
+func m247(self: T247) -> inteiro em T247:
+    retornar self.v + 247
+func f248(x: inteiro) -> inteiro:
+    retornar x + 248
+tipo T248(v: inteiro)
+func m248(self: T248) -> inteiro em T248:
+    retornar self.v + 248
+func f249(x: inteiro) -> inteiro:
+    retornar x + 249
+tipo T249(v: inteiro)
+func m249(self: T249) -> inteiro em T249:
+    retornar self.v + 249
+func f250(x: inteiro) -> inteiro:
+    retornar x + 250
+tipo T250(v: inteiro)
+func m250(self: T250) -> inteiro em T250:
+    retornar self.v + 250
+func f251(x: inteiro) -> inteiro:
+    retornar x + 251
+tipo T251(v: inteiro)
+func m251(self: T251) -> inteiro em T251:
+    retornar self.v + 251
+func f252(x: inteiro) -> inteiro:
+    retornar x + 252
+tipo T252(v: inteiro)
+func m252(self: T252) -> inteiro em T252:
+    retornar self.v + 252
+func f253(x: inteiro) -> inteiro:
+    retornar x + 253
+tipo T253(v: inteiro)
+func m253(self: T253) -> inteiro em T253:
+    retornar self.v + 253
+func f254(x: inteiro) -> inteiro:
+    retornar x + 254
+tipo T254(v: inteiro)
+func m254(self: T254) -> inteiro em T254:
+    retornar self.v + 254
+func f255(x: inteiro) -> inteiro:
+    retornar x + 255
+tipo T255(v: inteiro)
+func m255(self: T255) -> inteiro em T255:
+    retornar self.v + 255
+func f256(x: inteiro) -> inteiro:
+    retornar x + 256
+tipo T256(v: inteiro)
+func m256(self: T256) -> inteiro em T256:
+    retornar self.v + 256
+func f257(x: inteiro) -> inteiro:
+    retornar x + 257
+tipo T257(v: inteiro)
+func m257(self: T257) -> inteiro em T257:
+    retornar self.v + 257
+func f258(x: inteiro) -> inteiro:
+    retornar x + 258
+tipo T258(v: inteiro)
+func m258(self: T258) -> inteiro em T258:
+    retornar self.v + 258
+func f259(x: inteiro) -> inteiro:
+    retornar x + 259
+tipo T259(v: inteiro)
+func m259(self: T259) -> inteiro em T259:
+    retornar self.v + 259
+func f260(x: inteiro) -> inteiro:
+    retornar x + 260
+tipo T260(v: inteiro)
+func m260(self: T260) -> inteiro em T260:
+    retornar self.v + 260
+func f261(x: inteiro) -> inteiro:
+    retornar x + 261
+tipo T261(v: inteiro)
+func m261(self: T261) -> inteiro em T261:
+    retornar self.v + 261
+func f262(x: inteiro) -> inteiro:
+    retornar x + 262
+tipo T262(v: inteiro)
+func m262(self: T262) -> inteiro em T262:
+    retornar self.v + 262
+func f263(x: inteiro) -> inteiro:
+    retornar x + 263
+tipo T263(v: inteiro)
+func m263(self: T263) -> inteiro em T263:
+    retornar self.v + 263
+func f264(x: inteiro) -> inteiro:
+    retornar x + 264
+tipo T264(v: inteiro)
+func m264(self: T264) -> inteiro em T264:
+    retornar self.v + 264
+func f265(x: inteiro) -> inteiro:
+    retornar x + 265
+tipo T265(v: inteiro)
+func m265(self: T265) -> inteiro em T265:
+    retornar self.v + 265
+func f266(x: inteiro) -> inteiro:
+    retornar x + 266
+tipo T266(v: inteiro)
+func m266(self: T266) -> inteiro em T266:
+    retornar self.v + 266
+func f267(x: inteiro) -> inteiro:
+    retornar x + 267
+tipo T267(v: inteiro)
+func m267(self: T267) -> inteiro em T267:
+    retornar self.v + 267
+func f268(x: inteiro) -> inteiro:
+    retornar x + 268
+tipo T268(v: inteiro)
+func m268(self: T268) -> inteiro em T268:
+    retornar self.v + 268
+func f269(x: inteiro) -> inteiro:
+    retornar x + 269
+tipo T269(v: inteiro)
+func m269(self: T269) -> inteiro em T269:
+    retornar self.v + 269
+func f270(x: inteiro) -> inteiro:
+    retornar x + 270
+tipo T270(v: inteiro)
+func m270(self: T270) -> inteiro em T270:
+    retornar self.v + 270
+func f271(x: inteiro) -> inteiro:
+    retornar x + 271
+tipo T271(v: inteiro)
+func m271(self: T271) -> inteiro em T271:
+    retornar self.v + 271
+func f272(x: inteiro) -> inteiro:
+    retornar x + 272
+tipo T272(v: inteiro)
+func m272(self: T272) -> inteiro em T272:
+    retornar self.v + 272
+func f273(x: inteiro) -> inteiro:
+    retornar x + 273
+tipo T273(v: inteiro)
+func m273(self: T273) -> inteiro em T273:
+    retornar self.v + 273
+func f274(x: inteiro) -> inteiro:
+    retornar x + 274
+tipo T274(v: inteiro)
+func m274(self: T274) -> inteiro em T274:
+    retornar self.v + 274
+func f275(x: inteiro) -> inteiro:
+    retornar x + 275
+tipo T275(v: inteiro)
+func m275(self: T275) -> inteiro em T275:
+    retornar self.v + 275
+func f276(x: inteiro) -> inteiro:
+    retornar x + 276
+tipo T276(v: inteiro)
+func m276(self: T276) -> inteiro em T276:
+    retornar self.v + 276
+func f277(x: inteiro) -> inteiro:
+    retornar x + 277
+tipo T277(v: inteiro)
+func m277(self: T277) -> inteiro em T277:
+    retornar self.v + 277
+func f278(x: inteiro) -> inteiro:
+    retornar x + 278
+tipo T278(v: inteiro)
+func m278(self: T278) -> inteiro em T278:
+    retornar self.v + 278
+func f279(x: inteiro) -> inteiro:
+    retornar x + 279
+tipo T279(v: inteiro)
+func m279(self: T279) -> inteiro em T279:
+    retornar self.v + 279
+func f280(x: inteiro) -> inteiro:
+    retornar x + 280
+tipo T280(v: inteiro)
+func m280(self: T280) -> inteiro em T280:
+    retornar self.v + 280
+func f281(x: inteiro) -> inteiro:
+    retornar x + 281
+tipo T281(v: inteiro)
+func m281(self: T281) -> inteiro em T281:
+    retornar self.v + 281
+func f282(x: inteiro) -> inteiro:
+    retornar x + 282
+tipo T282(v: inteiro)
+func m282(self: T282) -> inteiro em T282:
+    retornar self.v + 282
+func f283(x: inteiro) -> inteiro:
+    retornar x + 283
+tipo T283(v: inteiro)
+func m283(self: T283) -> inteiro em T283:
+    retornar self.v + 283
+func f284(x: inteiro) -> inteiro:
+    retornar x + 284
+tipo T284(v: inteiro)
+func m284(self: T284) -> inteiro em T284:
+    retornar self.v + 284
+func f285(x: inteiro) -> inteiro:
+    retornar x + 285
+tipo T285(v: inteiro)
+func m285(self: T285) -> inteiro em T285:
+    retornar self.v + 285
+func f286(x: inteiro) -> inteiro:
+    retornar x + 286
+tipo T286(v: inteiro)
+func m286(self: T286) -> inteiro em T286:
+    retornar self.v + 286
+func f287(x: inteiro) -> inteiro:
+    retornar x + 287
+tipo T287(v: inteiro)
+func m287(self: T287) -> inteiro em T287:
+    retornar self.v + 287
+func f288(x: inteiro) -> inteiro:
+    retornar x + 288
+tipo T288(v: inteiro)
+func m288(self: T288) -> inteiro em T288:
+    retornar self.v + 288
+func f289(x: inteiro) -> inteiro:
+    retornar x + 289
+tipo T289(v: inteiro)
+func m289(self: T289) -> inteiro em T289:
+    retornar self.v + 289
+func f290(x: inteiro) -> inteiro:
+    retornar x + 290
+tipo T290(v: inteiro)
+func m290(self: T290) -> inteiro em T290:
+    retornar self.v + 290
+func f291(x: inteiro) -> inteiro:
+    retornar x + 291
+tipo T291(v: inteiro)
+func m291(self: T291) -> inteiro em T291:
+    retornar self.v + 291
+func f292(x: inteiro) -> inteiro:
+    retornar x + 292
+tipo T292(v: inteiro)
+func m292(self: T292) -> inteiro em T292:
+    retornar self.v + 292
+func f293(x: inteiro) -> inteiro:
+    retornar x + 293
+tipo T293(v: inteiro)
+func m293(self: T293) -> inteiro em T293:
+    retornar self.v + 293
+func f294(x: inteiro) -> inteiro:
+    retornar x + 294
+tipo T294(v: inteiro)
+func m294(self: T294) -> inteiro em T294:
+    retornar self.v + 294
+func f295(x: inteiro) -> inteiro:
+    retornar x + 295
+tipo T295(v: inteiro)
+func m295(self: T295) -> inteiro em T295:
+    retornar self.v + 295
+func f296(x: inteiro) -> inteiro:
+    retornar x + 296
+tipo T296(v: inteiro)
+func m296(self: T296) -> inteiro em T296:
+    retornar self.v + 296
+func f297(x: inteiro) -> inteiro:
+    retornar x + 297
+tipo T297(v: inteiro)
+func m297(self: T297) -> inteiro em T297:
+    retornar self.v + 297
+func f298(x: inteiro) -> inteiro:
+    retornar x + 298
+tipo T298(v: inteiro)
+func m298(self: T298) -> inteiro em T298:
+    retornar self.v + 298
+func f299(x: inteiro) -> inteiro:
+    retornar x + 299
+tipo T299(v: inteiro)
+func m299(self: T299) -> inteiro em T299:
+    retornar self.v + 299
+tipo G<A, B, C, D, F, H, I, J, K, L>(a: A, l: L)
+func principal():
+    imprimir(f299(1), T299(2).m299(), G(1, "x"))

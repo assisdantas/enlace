@@ -1,0 +1,15 @@
+// recurso: menor inteiro por -1 e sorteio na faixa completa
+// esperado: a divisão não cabe; o resto é zero
+func principal():
+    var menor := -9223372036854775808
+    var maior := 9223372036854775807
+    tentar:
+        imprimir(menor / -1)
+    capturar falha:
+        imprimir(falha)
+    imprimir(menor % -1, menor / 1)
+    var i := 0
+    enquanto i < 1000:
+        aleatorio_inteiro(menor, maior)
+        i = i + 1
+    imprimir(aleatorio_inteiro(menor, menor), aleatorio_inteiro(maior, maior))

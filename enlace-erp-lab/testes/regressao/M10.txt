@@ -1,0 +1,6 @@
+200000
+No(-1, Nada)
+verdadeiro
+--- erros
+
+--- codigo 0

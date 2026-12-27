@@ -1,0 +1,15 @@
+// recurso: memória estável ao criar tipo, Algo, Ok e Erro
+// esperado: nenhum valor fica guardado
+// memoria: 1
+tipo P(a: inteiro)
+func r(i: inteiro) -> Resultado<P, texto>:
+    se i % 2 == 0:
+        retornar Erro("par")
+    retornar Ok(P(i))
+func principal():
+    var i := 0
+    enquanto i < 40000: // VOLTAS
+        var a := Algo(P(i))
+        var b := r(i)
+        i = i + 1
+    imprimir("fim")

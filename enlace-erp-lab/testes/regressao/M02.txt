@@ -1,0 +1,9 @@
+dentro linha 9: índice fora dos limites
+recebi linha 6: divisão por zero
+dentro linha 9: índice fora dos limites
+recebi linha 6: divisão por zero
+dentro linha 9: índice fora dos limites
+recebi linha 6: divisão por zero
+--- erros
+
+--- codigo 0

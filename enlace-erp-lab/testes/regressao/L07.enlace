@@ -1,0 +1,5 @@
+// recurso: sobra dentro das chaves de interpolação
+// esperado: recusada
+func principal():
+    imprimir("MARCADOR")
+    imprimir("{1 2 3}")

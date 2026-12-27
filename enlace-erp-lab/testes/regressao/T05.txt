@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: a condição de 'se' precisa ser booleano, mas é inteiro
+  linha 7: a condição de 'enquanto' precisa ser booleano, mas é texto
+--- codigo 1

@@ -1,0 +1,7 @@
+// recurso: tarefa com ? direto
+// esperado: recusado antes de executar
+func f() -> Opcional<inteiro>:
+    retornar Nada
+func principal():
+    imprimir("MARCADOR")
+    tarefa f()?

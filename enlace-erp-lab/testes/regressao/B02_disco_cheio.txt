@@ -1,0 +1,4 @@
+falha ao gravar '/dev/full'
+--- erros
+
+--- codigo 0

@@ -1,0 +1,9 @@
+// recurso: decimal sem precisão como tipo
+// esperado: referência: decimal é um tipo básico
+tipo Medida(valor: decimal)
+func metade(x: decimal) -> decimal:
+    retornar x / 2.0
+func principal():
+    var x: decimal = 2.5
+    var l: Lista<decimal> = [x, metade(x)]
+    imprimir(l, Medida(0.5).valor)

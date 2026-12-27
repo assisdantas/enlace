@@ -1,0 +1,8 @@
+// recurso: condição que não é booleana
+// esperado: recusada em se, enquanto e guarda
+func principal():
+    imprimir("MARCADOR")
+    se 1:
+        imprimir(1)
+    enquanto "a":
+        imprimir(2)

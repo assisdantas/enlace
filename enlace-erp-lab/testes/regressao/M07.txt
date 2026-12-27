@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 7: '?' não pode ser usado direto em 'tarefa': não há função de onde retornar
+--- codigo 1

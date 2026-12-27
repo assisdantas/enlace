@@ -1,0 +1,9 @@
+// recurso: falha ao gravar com o disco cheio
+// esperado: erro capturável
+// sistemas: linux
+func principal():
+    tentar:
+        escrever_arquivo_texto("/dev/full", "abc")
+        imprimir("gravou")
+    capturar falha:
+        imprimir(falha)

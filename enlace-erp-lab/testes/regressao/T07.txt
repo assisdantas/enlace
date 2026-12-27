@@ -1,0 +1,5 @@
+verdadeiro verdadeiro falso verdadeiro
+verdadeiro falso verdadeiro falso
+--- erros
+
+--- codigo 0

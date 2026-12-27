@@ -1,0 +1,8 @@
+// recurso: funções privadas de mesmo nome em módulos diferentes
+// esperado: cada módulo usa a sua
+importar "_mod/priv_a.enlace" como a
+importar "_mod/priv_b.enlace" como b
+func nome() -> texto:
+    retornar "principal"
+func principal():
+    imprimir(a.ver(), b.ver(), nome(), a.ver())

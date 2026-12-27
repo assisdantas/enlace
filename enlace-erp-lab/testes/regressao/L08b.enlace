@@ -1,0 +1,6 @@
+// recurso: privado: recusado para quem importa
+// esperado: função e tipo
+importar "_mod/geo.enlace" como g
+func principal():
+    imprimir("MARCADOR")
+    imprimir(g.oculta())

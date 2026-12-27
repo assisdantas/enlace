@@ -1,0 +1,16 @@
+// recurso: argumento de tipo errado em função embutida, só visto ao executar
+// esperado: capturável, e o programa segue
+func chama(f: Funcao, x: inteiro) -> texto:
+    retornar f(x)
+func principal():
+    var l := []
+    adicionar(l, 5)
+    tentar:
+        imprimir(tamanho(l[0]))
+    capturar falha:
+        imprimir("1:", falha)
+    tentar:
+        imprimir(chama(maiusculo, 3))
+    capturar falha:
+        imprimir("2:", falha)
+    imprimir(l)

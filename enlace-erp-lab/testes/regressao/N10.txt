@@ -1,0 +1,5 @@
+linha 5: divisão por zero
+linha 9: divisão por zero
+--- erros
+
+--- codigo 0

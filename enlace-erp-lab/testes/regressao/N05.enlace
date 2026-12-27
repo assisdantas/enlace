@@ -1,0 +1,9 @@
+// recurso: comparação exata de inteiros grandes
+// esperado: 2^53 e 2^53+1 são diferentes
+func principal():
+    var a := 9007199254740992
+    var b := 9007199254740993
+    imprimir(a == b, a < b, b > a, a != b, [a] == [b], maximo(a, b), minimo(a, b))
+    var l := [b, a, b - 2]
+    ordenar(l)
+    imprimir(l)

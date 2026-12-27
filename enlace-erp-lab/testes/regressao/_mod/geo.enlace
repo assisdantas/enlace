@@ -1,0 +1,8 @@
+tipo Ponto(x: inteiro)
+privado tipo Segredo(v: inteiro)
+privado func dobrar(self: Segredo) -> inteiro em Segredo:
+    retornar self.v * 2
+privado func oculta() -> inteiro:
+    retornar 1
+func usa(v: inteiro) -> inteiro:
+    retornar Segredo(v).dobrar() + oculta()

@@ -1,0 +1,7 @@
+// recurso: Algo com subpadrões demais e Algo sem valor
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    combinar Algo(1):
+        caso Algo(a, b): imprimir(a)
+        caso _: imprimir(0)

@@ -1,0 +1,4 @@
+// recurso: tamanho e maiúsculas com acento
+// esperado: caracteres, não bytes
+func principal():
+    imprimir(tamanho("ação"), maiusculo("ação útil"), minusculo("ÇÃÉÊÍÓÕÚ"), tamanho("😀é"))

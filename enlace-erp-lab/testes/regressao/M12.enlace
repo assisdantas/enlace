@@ -1,0 +1,19 @@
+// recurso: memória estável com retornar de dentro de se, para cada e combinar
+// esperado: 60.000 chamadas que devolvem 2
+// memoria: 1
+func f(l: Lista<inteiro>) -> inteiro:
+    para cada x em l:
+        se x > 1:
+            combinar x:
+                caso 2: retornar x
+                caso _: retornar 0
+    retornar 1
+
+func principal():
+    var i := 0
+    var erradas := 0
+    enquanto i < 60000: // VOLTAS
+        se f([1, 2, 3]) != 2:
+            erradas = erradas + 1
+        i = i + 1
+    imprimir(erradas)

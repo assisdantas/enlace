@@ -1,0 +1,4 @@
+// recurso: decimal impresso sem notação científica até 15 dígitos
+// esperado: o próprio literal
+func principal():
+    imprimir(1234567890.45, 123456789012.5, 0.001, 100000.0)
