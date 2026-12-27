@@ -163,6 +163,9 @@ mudanças para quem escreve programas:
   Quem escrevia o caminho desde a raiz do projeto precisa ajustá-lo. Ler e gravar arquivos não mudou.
 - **Argumentos errados percebidos só ao executar**, em funções embutidas e em `Funcao`, agora podem ser capturados com
   `tentar`. Antes, encerravam o programa.
+- **O apelido de um módulo** vale só no arquivo que o declara. Antes, podia trocar uma chamada dentro de outro módulo.
+- **`tarefa f(i)` calcula os argumentos ao agendar.** Antes, tarefas criadas em um laço recebiam todas o último valor.
+- **`+` entre texto e número** é erro também quando o tipo só é conhecido ao executar, e `?` confere o tipo do erro.
 - **Mensagens de tipo completas**: `Lista<inteiro>` contra `Lista<texto>`, em vez de `Lista<...>` nos dois lados.
 - **Escapes em textos**: `\n`, `\t`, `\"`, `\\`, `\{` e `\}`.
 - **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).

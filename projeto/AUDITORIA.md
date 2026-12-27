@@ -16,9 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 63 defeitos encontrados, 50 estão corrigidos, inclusive todos os críticos, e 13 estão
-planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; T15, B10 e B11 vieram depois, da
-validação da v0.7.
+**Situação atual:** dos 68 defeitos encontrados, 54 estão corrigidos, inclusive todos os críticos, e 14 estão
+planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros oito (N13, T15 a T17,
+L10 e B10 a B12) vieram depois, da validação da v0.7.
 
 ## Conclusão
 
@@ -72,6 +72,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | N10 | MÉDIO | Divisão decimal por zero devolve `inf` | Corrigido |
 | N11 | MÉDIO | No Windows, `aleatorio_inteiro` nunca passa de 32.768 valores | Corrigido |
 | N12 | MÉDIO | `inteiro32` tem 64 bits | Planejado |
+| N13 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53 | Planejado |
 
 ### Sistema de tipos
 
@@ -92,6 +93,8 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | T13 | MÉDIO | Métodos recusam valores padrão, argumentos nomeados e variáveis | Corrigido |
 | T14 | MÉDIO | Função passada como valor não tem tipo | Planejado |
 | T15 | MÉDIO | A mensagem de tipos diferentes não mostra a diferença: `Lista<...>` contra `Lista<...>` | Corrigido |
+| T16 | MÉDIO | `+` junta texto com número quando o tipo só é conhecido ao executar | Corrigido |
+| T17 | MÉDIO | `?` não confere o tipo do erro que pode devolver | Corrigido |
 
 ### Léxico, sintaxe e módulos
 
@@ -106,6 +109,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | L7 | MÉDIO | O que sobra dentro de `{1 2 3}` é ignorado | Corrigido |
 | L8 | MÉDIO | Declaração `privado` é visível para quem importa, e método de `tipo` privado não funciona | Corrigido |
 | L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Corrigido |
+| L10 | ALTO | O apelido de um módulo vale dentro de outros arquivos e passa na frente de variáveis: pode chamar a função errada, sem aviso | Corrigido |
 
 ### Biblioteca, tarefas e segurança
 
@@ -122,6 +126,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado |
 | B10 | MÉDIO | Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de `tentar` | Corrigido |
 | B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Planejado |
+| B12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa: em um laço, todas recebem o último valor | Corrigido |
 
 ## Avaliação por área
 

@@ -1,0 +1,11 @@
+importar "apelido_b.enlace" como x
+
+tipo P(nome: texto)
+
+func rotulo(self: P) -> texto em P:
+    retornar "método de " + self.nome
+
+// 'c' é apelido em quem importa, e aqui é só uma variável
+func testar() -> texto:
+    var c := P("P")
+    retornar "{c.nome}: {c.rotulo()}; {x.rotulo()}"

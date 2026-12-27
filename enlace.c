@@ -529,7 +529,10 @@ static Node *parse(Tokens toks);
    deveriam enxergar o MESMO tipo de A), os tipos de cada cópia não são intercambiáveis — ver
    LINGUAGEM.md. Pilha de importação em andamento detecta CICLO de verdade (A importa B
    importa A), que é sempre um erro em qualquer estratégia de cache. */
+/* apelidos dos arquivos em leitura; os do arquivo atual vão de 'inicio_aliases' em diante, e os
+   anteriores são de quem o importa, que ele não enxerga */
 static char **aliases_importados; static int n_aliases_importados = 0, cap_aliases_importados = 0;
+static int inicio_aliases = 0;
 static char **pilha_importacao; static int n_pilha_importacao = 0, cap_pilha_importacao = 0;
 static void pilha_importacao_push(const char *caminho) {
     CRESCER(pilha_importacao, n_pilha_importacao, cap_pilha_importacao);
@@ -589,7 +592,7 @@ static char *caminho_importado(const char *de, const char *caminho) {
 }
 
 static int eh_alias_importado(const char *nome) {
-    for (int i = 0; i < n_aliases_importados; i++) if (strcmp(aliases_importados[i], nome) == 0) return 1;
+    for (int i = inicio_aliases; i < n_aliases_importados; i++) if (strcmp(aliases_importados[i], nome) == 0) return 1;
     return 0;
 }
 static char *nome_qualificado(const char *apelido, const char *nome) {
@@ -603,7 +606,10 @@ static char *nome_qualificado(const char *apelido, const char *nome) {
    programa: "apelido.nome" pros públicos e "apelido::nome" pros 'privado'. '::' não existe na
    sintaxe, então quem importa não consegue escrever o nome de um privado, e privados iguais de
    módulos diferentes não colidem. */
-typedef struct { char **de, **para; int n, cap_de, cap_para; } Renomeacao;
+typedef struct {
+    char **de, **para; int n, cap_de, cap_para;
+    int apelidos;   /* 1 = trocar 'apelido.nome' pelo nome qualificado, em vez de renomear */
+} Renomeacao;
 
 static char *nome_privado(const char *apelido, const char *nome) {
     size_t tam = strlen(apelido) + strlen(nome) + 3;
@@ -653,6 +659,20 @@ static void renomear_nos(Node *n, const Renomeacao *r) {
         case ND_IDENT:
             if (!eh_tag_construtora(n->str) && !eh_sombra(n->str)) trocar_nome(&n->str, r);
             return;
+        case ND_FIELD:
+            /* 'apelido.nome' vira um identificador só, "apelido.nome", e segue o despacho de
+               função e de tipo que já existe: o apelido não é um valor em tempo de execução.
+               Uma variável local com o nome do apelido o esconde. */
+            if (r->apelidos && n->a->tipo == ND_IDENT && eh_alias_importado(n->a->str) && !eh_sombra(n->a->str)) {
+                char *q = nome_qualificado(n->a->str, n->str);
+                free(n->str);
+                n->str = q;
+                n->tipo = ND_IDENT;
+                n->a = NULL;
+                return;
+            }
+            renomear_nos(n->a, r);
+            break;
         case ND_FUNC_DECL: case ND_FUNC_LIT:
             for (int i = 0; i < n->names_len; i++) {
                 if (n->defaults) renomear_nos(n->defaults[i], r);
@@ -700,9 +720,6 @@ static void mesclar_importado(Node *prog, const char *pedido, const char *apelid
     char *caminho = caminho_importado(de, pedido);
     for (int i = 0; i < n_pilha_importacao; i++)
         if (strcmp(pilha_importacao[i], caminho) == 0) erro_fatal("importação cíclica envolvendo '%s'", caminho);
-    CRESCER(aliases_importados, n_aliases_importados, cap_aliases_importados);
-    aliases_importados[n_aliases_importados++] = xstrdup(apelido);
-
     FILE *f = abrir_arquivo(caminho, "rb");
     if (!f) erro_fatal("%s, linha %d: não foi possível abrir '%s'", de, linha, caminho);
     fclose(f);
@@ -711,7 +728,13 @@ static void mesclar_importado(Node *prog, const char *pedido, const char *apelid
     free(caminho);
     Tokens toks = lexar(fonte, 1);
     free(fonte);
+    int inicio_de_quem_importa = inicio_aliases;
+    inicio_aliases = n_aliases_importados;
     Node *sub = parse(toks);
+    while (n_aliases_importados > inicio_aliases) free(aliases_importados[--n_aliases_importados]);
+    inicio_aliases = inicio_de_quem_importa;
+    CRESCER(aliases_importados, n_aliases_importados, cap_aliases_importados);
+    aliases_importados[n_aliases_importados++] = xstrdup(apelido);
     n_pilha_importacao--;
 
     /* métodos ficam de fora: são acessados pela instância, nunca por nome livre. Os nomes são
@@ -750,7 +773,11 @@ static Node *parse_programa(Parser *p) {
     pula_newlines(p);
     while (!checa(p, T_EOF)) {
         if (checa(p, T_IMPORTAR)) parse_importar(p, prog);
-        else list_add(&prog->list, &prog->list_len, parse_declaracao_topo(p));
+        else {
+            Node *d = parse_declaracao_topo(p);
+            if (n_aliases_importados > inicio_aliases) renomear_nos(d, &(Renomeacao){ .apelidos = 1 });
+            list_add(&prog->list, &prog->list_len, d);
+        }
         pula_newlines(p);
     }
     return prog;
@@ -1284,20 +1311,10 @@ static Node *parse_postfixa(Parser *p) {
         } else if (checa(p, T_PONTO)) {
             int l = pk(p)->linha; avanca(p);
             const char *campo = espera(p, T_IDENT, "nome de campo")->texto;
-            if (expr->tipo == ND_IDENT && eh_alias_importado(expr->str)) {
-                /* 'apelido.nome' — reescreve pra um único ND_IDENT com nome qualificado
-                   "apelido.nome", reaproveitando 100% do despacho de função/tipo/construtor
-                   que já existe pra identificador simples (apelido não é uma variável em
-                   tempo de execução, é só um marcador reconhecido em tempo de parse) */
-                Node *n = node_new(ND_IDENT, l);
-                n->str = nome_qualificado(expr->str, campo);
-                expr = n;
-            } else {
-                Node *n = node_new(ND_FIELD, l);
-                n->a = expr;
-                n->str = xstrdup(campo);
-                expr = n;
-            }
+            Node *n = node_new(ND_FIELD, l);   /* 'apelido.nome' é resolvido em parse_programa */
+            n->a = expr;
+            n->str = xstrdup(campo);
+            expr = n;
         } else if (checa(p, T_ABRE_C)) {
             /* índice único 'lista[i]' ou slice 'lista[ini:fim]' (qualquer um dos dois lados
                do ':' pode faltar: 'lista[:fim]', 'lista[ini:]', 'lista[:]') */
@@ -1583,7 +1600,7 @@ typedef struct Tarefa {
 } Tarefa;
 
 static Tarefa *tarefa_atual;
-static Tarefa *tarefa_criar(Node *chamada, Env *env);
+static void agendar_tarefa(Node *n, Env *env);
 static void enfileirar_tarefa(Tarefa *t);
 static void trocar_para_escalonador(void);
 
@@ -1705,7 +1722,7 @@ static void sb_append(char **buf, size_t *len, size_t *cap, const char *s) {
     memcpy(*buf + *len, s, n + 1);
     *len += n;
 }
-/* texto de um valor, usado por imprimir(), pela interpolação e por '+' com texto */
+/* texto de um valor, usado por imprimir() e pela interpolação */
 static void valor_para_texto_sb(Value v, char **buf, size_t *len, size_t *cap) {
     char tmp[64];
     checar_pilha();
@@ -1926,7 +1943,11 @@ static Value avaliar(Node *n, Env *env) {
                 }
                 r = v_bool(op[0] == '<' ? (op[1] ? c <= 0 : c < 0) : (op[1] ? c >= 0 : c > 0));
             }
-            else if (op[0] == '+' && (a.tipo == V_STR || b.tipo == V_STR)) {
+            else if (op[0] == '+' && (a.tipo == V_STR) != (b.tipo == V_STR)) {
+                value_release(a); value_release(b);
+                lancar_erro("linha %d: '+' só junta texto com texto; para juntar outro valor, use \"{valor}\"", n->linha);
+            }
+            else if (op[0] == '+' && a.tipo == V_STR) {
                 char *sa = valor_para_texto(a), *sb = valor_para_texto(b);
                 size_t na = strlen(sa), nb = strlen(sb);
                 sa = xrealloc(sa, na + nb + 1);
@@ -2612,7 +2633,7 @@ static void executar(Node *n, Env *env) {
             soltar_tratadores(minha_exc);
             return;
         }
-        case ND_TASK: enfileirar_tarefa(tarefa_criar(n->a, env)); return;   /* enfileira, não roda na hora — ver escalonador */
+        case ND_TASK: agendar_tarefa(n, env); return;   /* enfileira, não roda na hora — ver escalonador */
         case ND_CEDER: trocar_para_escalonador(); return;
         case ND_RELANCAR: {
             Tarefa *t = tarefa_atual;
@@ -3096,7 +3117,8 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
             if (em_tarefa) erro_tipo(n->linha, "'?' não pode ser usado direto em 'tarefa': não há função de onde retornar");
             else if (tipo_conhecido(retorno_atual) && retorno_atual->base != TB_OPCIONAL && retorno_atual->base != TB_RESULTADO)
                 erro_tipo(n->linha, "'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> %s", tipo_nome_legivel(retorno_atual));
-            else if (tipo_conhecido(retorno_atual) && tipo_conhecido(alvo) && retorno_atual->base != alvo->base)
+            else if (tipo_conhecido(retorno_atual) && tipo_conhecido(alvo) &&
+                     (retorno_atual->base != alvo->base || !tipos_compativeis(retorno_atual->p2, alvo->p2)))
                 erro_tipo(n->linha, "'?' sobre %s numa função que devolve %s", tipo_nome_legivel(alvo), tipo_nome_legivel(retorno_atual));
             return alvo && alvo->p1 ? alvo->p1 : tipo_new(TB_DESCONHECIDO);
         }
@@ -3591,6 +3613,40 @@ static Tarefa *tarefa_criar(Node *chamada, Env *env) {
     t->env = env;
     env_retain(env); /* a tarefa pode rodar bem depois de quem a criou já ter saído de escopo */
     return t;
+}
+static Node *ident_oculto(int i, int linha) {
+    char nome[24];
+    snprintf(nome, sizeof nome, "tarefa:%d", i);   /* ':' não existe em nome de variável */
+    Node *n = node_new(ND_IDENT, linha);
+    n->str = xstrdup(nome);
+    return n;
+}
+/* 'tarefa f(x)' calcula 'f' e 'x' já, e deixa pra depois só a chamada: a tarefa recebe os
+   valores de quando foi agendada. Eles ficam num escopo próprio dela, e 'n->b' é a mesma chamada
+   lendo desse escopo (montada uma vez por 'tarefa' do código). */
+static void agendar_tarefa(Node *n, Env *env) {
+    Node *c = n->a;
+    if (c->tipo != ND_CALL) { enfileirar_tarefa(tarefa_criar(c, env)); return; }
+    int construtor = c->a->tipo == ND_IDENT && (eh_tag_construtora(c->a->str) || achar_tipo_decl(c->a->str));
+    int metodo = c->a->tipo == ND_FIELD;
+    if (!n->b) {
+        Node *d = node_new(ND_CALL, c->linha);
+        d->names = c->names;
+        for (int i = 0; i < c->list_len; i++) list_add(&d->list, &d->list_len, ident_oculto(i, c->linha));
+        Node *alvo = construtor ? c->a : ident_oculto(-1, c->linha);
+        if (metodo) {
+            d->a = node_new(ND_FIELD, c->a->linha);
+            d->a->str = c->a->str;
+            d->a->a = alvo;
+        } else d->a = alvo;
+        n->b = d;
+    }
+    int marca = tarefa_atual->n_vivos;
+    Env *valores = abrir_escopo(env);
+    if (!construtor) env_definir(valores, "tarefa:-1", avaliar(metodo ? c->a->a : c->a, env));
+    for (int i = 0; i < c->list_len; i++) env_definir(valores, n->b->list[i]->str, avaliar(c->list[i], env));
+    enfileirar_tarefa(tarefa_criar(n->b, valores));
+    soltar_vivos(marca);
 }
 static Tarefa *tarefa_criar_principal(Node *decl_principal) {
     Tarefa *t = tarefa_alocar_base();

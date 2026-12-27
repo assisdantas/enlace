@@ -424,7 +424,7 @@ verdadeiro</pre>
     mostrar(metade_da_divisao(20, 0))</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">deu 5
 falhou: não dá para dividir 20 por zero</pre>
-<p>O <code>?</code> depois de um valor retira o conteúdo de <code>Ok</code> ou <code>Algo</code>. Se for <code>Erro</code> ou <code>Nada</code>, a função atual termina ali e devolve isso a quem a chamou. Por esse motivo, ele só vale em funções que também devolvem <code>Resultado</code> ou <code>Opcional</code>.</p>
+<p>O <code>?</code> depois de um valor retira o conteúdo de <code>Ok</code> ou <code>Algo</code>. Se for <code>Erro</code> ou <code>Nada</code>, a função atual termina ali e devolve isso a quem a chamou. Por esse motivo, ele só vale em funções que também devolvem <code>Resultado</code> ou <code>Opcional</code>. Com <code>Resultado</code>, o tipo do erro precisa ser o mesmo nas duas.</p>
 <h2 id="combinar-e-caso"><code>combinar</code> e <code>caso</code><a class="elo" href="#combinar-e-caso" aria-label="Link para esta seção">#</a></h2>
 <p><code>combinar</code> compara um valor com vários padrões, de cima para baixo, e executa o primeiro que servir.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> descrever(n: Opcional&lt;inteiro&gt;) -&gt; texto:
@@ -503,6 +503,7 @@ por fora: linha 4: divisão por zero</pre>
 <ul>
 <li><strong>O caminho</strong> parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use <code>/</code> para entrar em uma pasta e <code>..</code> para voltar: <code>importar "../comum/datas.enlace" como datas</code>.</li>
 <li><strong>Só o <code>importar</code> funciona assim.</strong> Os arquivos que o programa lê e grava partem da pasta em que ele é executado.</li>
+<li><strong>O apelido</strong> vale só no arquivo que faz o <code>importar</code>. Uma variável local com o mesmo nome o esconde.</li>
 <li><strong><code>privado</code></strong> impede o uso de uma função ou tipo fora do próprio arquivo.</li>
 <li><strong>Dois arquivos não podem se importar</strong> um ao outro, nem em círculo.</li>
 <li><strong>Cada importação é independente:</strong> se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são diferentes entre si.</li>
@@ -524,6 +525,7 @@ B: 1
 A: 2
 B: 2</pre>
 <ul>
+<li><strong>A função e os argumentos</strong> são calculados na hora em que <code>tarefa</code> é executada; só a chamada fica para depois. Uma variável que mudar em seguida não muda o que a tarefa recebeu. Listas e <code>tipo</code>s continuam compartilhados.</li>
 <li><strong>O programa termina com <code>principal</code>.</strong> Tarefas que ainda não acabaram são abandonadas.</li>
 <li><strong>O valor devolvido</strong> pela função é descartado. Para receber um resultado, passe uma lista e acrescente nela.</li>
 <li><strong>Não há paralelismo:</strong> tarefas não usam mais de um núcleo do processador.</li>

@@ -1,0 +1,12 @@
+// '?' também confere o tipo do erro que pode devolver
+func a() -> Resultado<inteiro, inteiro>:
+    retornar Erro(1)
+
+func b() -> Resultado<inteiro, texto>:
+    retornar Ok(a()?)
+
+func certo() -> Resultado<texto, inteiro>:
+    retornar Ok("{a()?}")
+
+func principal():
+    imprimir(b(), certo())

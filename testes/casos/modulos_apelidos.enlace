@@ -1,0 +1,34 @@
+// o apelido vale só no arquivo que o declara, e uma variável local de mesmo nome o esconde
+importar "modulos/apelido_b.enlace" como c
+importar "modulos/apelido_a.enlace" como a
+
+tipo P(nome: texto)
+
+func rotulo(self: P) -> texto em P:
+    retornar "método de " + self.nome
+
+func parametro(c: P) -> texto:
+    retornar c.rotulo()
+
+func apos_bloco() -> texto:
+    se verdadeiro:
+        var c := P("bloco")
+        imprimir(c.rotulo())
+    retornar c.rotulo()
+
+func principal():
+    imprimir(a.testar())
+    imprimir(parametro(P("parâmetro")))
+    imprimir(apos_bloco())
+    para cada c em [P("laço")]:
+        imprimir(c.nome, "{c.rotulo()}")
+    var f := func(c: P) -> texto: c.rotulo()
+    imprimir(f(P("lambda")))
+    combinar Algo(P("padrão")):
+        caso Algo(c):
+            imprimir(c.rotulo())
+        caso Nada:
+            imprimir("nada")
+    imprimir("{c.rotulo()}")
+    var c := P("variável")
+    imprimir(c.nome, c.rotulo())
