@@ -160,3 +160,5 @@ mudanças para quem escreve programas:
 - **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).
 - **Memória**: sair de um bloco com `retornar`, `?` ou erro não vaza mais. O teste que chegava a
   600 MB fica em 1,1 MB.
+- **Licença**: de GPL 3.0 para Mozilla Public License 2.0, para que o Enlace possa ser usado dentro de
+  sistemas fechados.

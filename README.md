@@ -291,7 +291,14 @@ No Windows, use o Git Bash. Um teste novo é um programa em `testes/casos`, com 
 
 ## Licença
 
-[GNU General Public License v3.0](LICENSE).
+O Enlace usa a [Mozilla Public License 2.0](LICENSE), que vale para todos os arquivos deste
+repositório. O código-fonte está em <https://github.com/assisdantas/enlace>. Em resumo, sem substituir
+o texto da licença:
+
+- Os programas que você escreve em Enlace são seus, sob a licença que quiser.
+- O Enlace pode fazer parte de um sistema fechado, inclusive comercial.
+- Quem distribuir o Enlace com arquivos modificados precisa oferecer o código desses arquivos sob a
+  mesma licença.
 
 O [site](https://assisdantas.github.io/enlace/) usa as fontes
 [Gabarito](https://github.com/naipefoundry/gabarito) e
