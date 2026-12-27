@@ -1,0 +1,7 @@
+tipo Conta(nome: texto, itens: Lista<texto>)
+func incluir(self: Conta, s: texto) -> Conta em Conta:
+    adicionar(self.itens, maiusculo(aparar(s)))
+    ordenar(self.itens)
+    retornar self
+func resumo(self: Conta) -> texto em Conta:
+    retornar "{self.nome}: {unir_texto(self.itens, \", \")} ({tamanho(self.itens)})"

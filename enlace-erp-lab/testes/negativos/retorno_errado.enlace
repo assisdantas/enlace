@@ -1,0 +1,6 @@
+// recurso: retorno de outro tipo
+// esperado: mensagem e linha da referência; nada executa
+func f() -> texto:
+    retornar 1
+func principal():
+    imprimir("MARCADOR")

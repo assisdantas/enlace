@@ -1,0 +1,6 @@
+// recurso: índice sem valor
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    var l := [1]
+    imprimir(l[])

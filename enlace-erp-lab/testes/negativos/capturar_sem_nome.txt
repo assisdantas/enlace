@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 7: esperado nome da variável de erro
+--- codigo 1

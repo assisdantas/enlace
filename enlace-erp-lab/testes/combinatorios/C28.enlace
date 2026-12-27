@@ -1,0 +1,10 @@
+// recurso: erro dentro de interpolação, em método de módulo
+// esperado: capturado; a linha é a do módulo
+importar "_mod/falha_interp.enlace" como m
+func principal():
+    var t := m.T([5])
+    imprimir(t.ver(0))
+    tentar:
+        imprimir("[{t.ver(1)}]")
+    capturar falha:
+        imprimir(falha)

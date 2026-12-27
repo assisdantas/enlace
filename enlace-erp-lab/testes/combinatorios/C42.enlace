@@ -1,0 +1,21 @@
+// recurso: recursão de 400 chamadas em 20 tarefas, com erro no fundo
+// esperado: todas capturam
+func f(n: inteiro) -> inteiro:
+    se n == 0:
+        ceder
+        retornar [1][3]
+    retornar f(n - 1) + 1
+func t(c: Lista<inteiro>):
+    tentar:
+        imprimir(f(400))
+    capturar falha:
+        c[0] = c[0] + 1
+func principal():
+    var c := [0]
+    var i := 0
+    enquanto i < 20:
+        tarefa t(c)
+        i = i + 1
+    enquanto c[0] < 20:
+        ceder
+    imprimir(c[0])

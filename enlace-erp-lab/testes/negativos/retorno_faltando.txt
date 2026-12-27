@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 3: função 'f' declara -> inteiro, mas pode terminar sem 'retornar'
+--- codigo 1

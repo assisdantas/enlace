@@ -1,0 +1,4 @@
+[falhou, conteúdo de a.txt, conteúdo de c.txt]
+--- erros
+
+--- codigo 0

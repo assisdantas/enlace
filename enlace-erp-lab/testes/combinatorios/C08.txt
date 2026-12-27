@@ -1,0 +1,8 @@
+pula Algo(1)
+pula Nada
+4
+pula Nada
+-1
+--- erros
+
+--- codigo 0

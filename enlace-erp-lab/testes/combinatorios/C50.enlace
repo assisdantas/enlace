@@ -1,0 +1,12 @@
+// recurso: lista acrescentada nela mesma
+// esperado: tamanho, acesso e impressão sem travar
+func principal():
+    var i := 0
+    enquanto i < 100:
+        var l := []
+        adicionar(l, l)
+        adicionar(l, [l, l])
+        se tamanho(l[1][0]) != 2 ou tamanho("{l}") == 0:
+            imprimir("errado")
+        i = i + 1
+    imprimir("fim")

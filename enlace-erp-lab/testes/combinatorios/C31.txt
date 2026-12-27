@@ -1,0 +1,4 @@
+[Pedido([Item(1), Item(7)]), Pedido([Item(7), Item(3)])]
+--- erros
+
+--- codigo 0

@@ -1,0 +1,6 @@
+// recurso: campo que não existe
+// esperado: mensagem e linha da referência; nada executa
+tipo P(nome: texto)
+func principal():
+    imprimir("MARCADOR")
+    imprimir(P("a").nomes)

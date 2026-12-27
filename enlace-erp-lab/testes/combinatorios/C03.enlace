@@ -1,0 +1,10 @@
+// recurso: Resultado recursivo com ? em cada nível
+// esperado: 5+4+3+2+1; erro no 3
+func soma(n: inteiro, ruim: inteiro) -> Resultado<inteiro, texto>:
+    se n == ruim:
+        retornar Erro("parou em {n}")
+    se n == 0:
+        retornar Ok(0)
+    retornar Ok(n + soma(n - 1, ruim)?)
+func principal():
+    imprimir(soma(5, -1), soma(5, 3), soma(300, -1), soma(300, 0))

@@ -1,0 +1,19 @@
+// recurso: sombra em cada bloco, com closure da variável de fora
+// esperado: a closure segue a de fora
+func principal():
+    var x := "fora"
+    var f := func(): x
+    se verdadeiro:
+        var x := "se"
+        imprimir(x, f())
+    para cada x em ["cada"]:
+        imprimir(x, f())
+    combinar Algo("caso"):
+        caso Algo(x): imprimir(x, f())
+        caso _: imprimir("nunca")
+    tentar:
+        imprimir(1 / 0)
+    capturar x:
+        imprimir(tamanho(x) > 0, f())
+    x = "nova"
+    imprimir(f())

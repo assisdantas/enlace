@@ -1,0 +1,5 @@
+// recurso: byte 0xFF dentro de um texto
+// esperado: hoje Ã© aceito; o arquivo deveria ser recusado
+// limitacao: P6
+func principal():
+    imprimir(tamanho("aÿb") > 0)

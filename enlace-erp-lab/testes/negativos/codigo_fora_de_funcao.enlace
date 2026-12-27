@@ -1,0 +1,5 @@
+// recurso: instrução fora de função
+// esperado: mensagem e linha da referência; nada executa
+imprimir("MARCADOR")
+func principal():
+    imprimir(1)

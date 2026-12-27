@@ -1,0 +1,6 @@
+// recurso: parâmetro variável antes de outro
+// esperado: mensagem e linha da referência; nada executa
+func f(...x: inteiro, y: inteiro):
+    imprimir(y)
+func principal():
+    imprimir("MARCADOR")

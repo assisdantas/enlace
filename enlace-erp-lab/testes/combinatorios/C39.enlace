@@ -1,0 +1,10 @@
+// recurso: remover o próprio item em uso no laço
+// esperado: o item continua válido; sai a, depois b: resta c
+tipo P(n: texto)
+func principal():
+    var l := [P("a"), P("b"), P("c")]
+    para cada p em l:
+        remover(l, 0)
+        p.n = p.n + "!"
+        imprimir(p.n)
+    imprimir(l)

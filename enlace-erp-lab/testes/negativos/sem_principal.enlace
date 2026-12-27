@@ -1,0 +1,4 @@
+// recurso: programa sem principal
+// esperado: mensagem e linha da referência; nada executa
+func f():
+    imprimir("MARCADOR")

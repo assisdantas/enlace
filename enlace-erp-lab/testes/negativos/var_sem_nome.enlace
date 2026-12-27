@@ -1,0 +1,5 @@
+// recurso: declaração sem nome
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    var := 1

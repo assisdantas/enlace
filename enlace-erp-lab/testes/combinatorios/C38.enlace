@@ -1,0 +1,9 @@
+// recurso: método sobre o resultado de remover
+// esperado: o item sai da lista e continua válido
+tipo P(n: inteiro)
+func dobro(self: P) -> P em P:
+    retornar P(self.n * 2)
+func principal():
+    var l := [P(1), P(2)]
+    imprimir(remover(l, 0).dobro().dobro().n, l)
+    imprimir(remover(l, 0).dobro(), l)

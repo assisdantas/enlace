@@ -1,0 +1,17 @@
+// recurso: gravação que falha em uma tarefa
+// esperado: as outras seguem
+func grava(nome: texto, s: Lista<texto>):
+    ceder
+    tentar:
+        escrever_arquivo_texto(nome, "conteúdo de {nome}")
+        ceder
+        adicionar(s, ler_arquivo_texto(nome))
+    capturar falha:
+        adicionar(s, "falhou")
+func principal():
+    var s: Lista<texto> = []
+    para cada n em ["a.txt", "sem pasta/b.txt", "c.txt"]:
+        tarefa grava(n, s)
+    enquanto tamanho(s) < 3:
+        ceder
+    imprimir(s)

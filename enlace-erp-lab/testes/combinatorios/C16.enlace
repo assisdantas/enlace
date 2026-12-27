@@ -1,0 +1,12 @@
+// recurso: closure que altera por método um tipo capturado
+// esperado: 0+5, depois 5+5
+tipo C(n: inteiro)
+func soma(self: C, x: inteiro) -> inteiro em C:
+    self.n = self.n + x
+    retornar self.n
+func principal():
+    var c := C(0)
+    var f := func(): c.soma(5)
+    imprimir(f(), f(), c)
+    c = C(100)
+    imprimir(f(), c)

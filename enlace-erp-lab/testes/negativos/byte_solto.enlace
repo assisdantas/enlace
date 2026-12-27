@@ -1,0 +1,5 @@
+// recurso: byte 0xFF fora de texto
+// esperado: recusado com a linha
+func principal():
+    imprimir("MARCADOR")
+    var x := 1 ÿ 2

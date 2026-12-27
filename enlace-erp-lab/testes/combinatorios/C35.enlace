@@ -1,0 +1,9 @@
+// recurso: argumentos variáveis que recebem closures
+// esperado: aplicadas em ordem: ((2+3)*4)-1
+func encadeia(x: inteiro, ...fs: Funcao) -> inteiro:
+    para cada f em fs:
+        x = f(x)
+    retornar x
+func principal():
+    var n := 3
+    imprimir(encadeia(2, func(x: inteiro): x + n, func(x: inteiro): x * 4, func(x: inteiro): x - 1), encadeia(9))

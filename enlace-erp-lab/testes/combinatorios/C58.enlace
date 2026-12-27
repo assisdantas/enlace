@@ -1,0 +1,12 @@
+// recurso: enquanto cuja condição chama método que altera estado
+// esperado: três voltas; a quarta avaliação encerra
+tipo C(n: inteiro)
+func proximo(self: C) -> booleano em C:
+    self.n = self.n + 1
+    retornar self.n <= 3
+func principal():
+    var c := C(0)
+    var voltas := 0
+    enquanto c.proximo():
+        voltas = voltas + 1
+    imprimir(voltas, c.n)

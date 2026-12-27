@@ -1,0 +1,6 @@
+a!
+c!
+[P(c!)]
+--- erros
+
+--- codigo 0

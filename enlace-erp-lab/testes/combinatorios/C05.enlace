@@ -1,0 +1,6 @@
+// recurso: módulo com tipo, métodos e funções embutidas
+// esperado: aparado, em maiúsculas e ordenado
+importar "_mod/conta.enlace" como c
+func principal():
+    var x := c.Conta("feira", [])
+    imprimir(x.incluir(" uva ").incluir("maçã").incluir("abacate").resumo())

@@ -1,0 +1,12 @@
+// recurso: duas tarefas que percorrem a mesma lista e cedem
+// esperado: alternância item a item
+func anda(nome: texto, l: Lista<inteiro>):
+    para cada x em l:
+        imprimir(nome, x)
+        ceder
+func principal():
+    var l := [1, 2]
+    tarefa anda("a", l)
+    tarefa anda("b", l)
+    para cada i em [1, 2, 3]:
+        ceder

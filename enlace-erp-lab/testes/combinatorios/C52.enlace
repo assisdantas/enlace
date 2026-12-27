@@ -1,0 +1,12 @@
+// recurso: estouro dentro de método
+// esperado: o campo fica intacto
+tipo C(v: inteiro)
+func soma(self: C, x: inteiro) -> Resultado<inteiro, texto> em C:
+    tentar:
+        self.v = self.v + x
+        retornar Ok(self.v)
+    capturar falha:
+        retornar Erro("estouro")
+func principal():
+    var c := C(9223372036854775800)
+    imprimir(c.soma(7), c.soma(1), c)

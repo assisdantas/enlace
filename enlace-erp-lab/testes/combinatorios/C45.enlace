@@ -1,0 +1,6 @@
+// recurso: módulo, pasta e arquivo com acento
+// esperado: conteúdo lido
+importar "_mod/área/função é.enlace" como m
+func principal():
+    escrever_arquivo_texto("anotação número 1.txt", "çã")
+    imprimir(m.ler("anotação número 1.txt"))

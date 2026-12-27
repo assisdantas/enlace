@@ -1,0 +1,6 @@
+// recurso: parâmetro sem tipo
+// esperado: mensagem e linha da referência; nada executa
+func f(x):
+    imprimir(x)
+func principal():
+    imprimir("MARCADOR")

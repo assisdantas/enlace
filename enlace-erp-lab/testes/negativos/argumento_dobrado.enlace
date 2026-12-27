@@ -1,0 +1,7 @@
+// recurso: argumento por posição e por nome
+// esperado: mensagem e linha da referência; nada executa
+func f(a: inteiro, b: inteiro):
+    imprimir(a, b)
+func principal():
+    imprimir("MARCADOR")
+    f(1, a: 2)

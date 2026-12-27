@@ -1,0 +1,6 @@
+3
+linha 4: divisão por zero
+4
+--- erros
+
+--- codigo 0

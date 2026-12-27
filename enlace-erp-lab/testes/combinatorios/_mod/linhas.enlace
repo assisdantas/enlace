@@ -1,0 +1,2 @@
+func contar(t: texto) -> inteiro:
+    retornar tamanho(dividir_texto(t, "\n"))

@@ -1,0 +1,17 @@
+// recurso: ? dentro de tentar, seguido de erro em quem chamou
+// esperado: o tentar abandonado não captura nada
+func a() -> Resultado<inteiro, texto>:
+    retornar Erro("a")
+func b() -> Resultado<inteiro, texto>:
+    tentar:
+        var x := a()?
+        retornar Ok(x)
+    capturar falha:
+        imprimir("nunca")
+        retornar Ok(0)
+func principal():
+    tentar:
+        imprimir(b())
+        imprimir([1][1])
+    capturar falha:
+        imprimir("certo")
