@@ -1,7 +1,8 @@
 # Roadmap do Enlace Developer Tools
 
-**Situação:** aprovado. Em andamento: Fase 1A (itens 1.1 a 1.4 e 1.8). As fases são uma ordem, sem datas. Uma fase termina
-quando cumpre seus critérios. Decisões em [ARCHITECTURE.md](ARCHITECTURE.md); os códigos N são as
+**Situação:** aprovado. Fase 1A (itens 1.1 a 1.4 e 1.8) feita e à espera de revisão; o que falta
+verificar está em [VSCODE_EXTENSION.md](VSCODE_EXTENSION.md#o-que-foi-verificado). As fases são uma
+ordem, sem datas. Uma fase termina quando cumpre seus critérios. Decisões em [ARCHITECTURE.md](ARCHITECTURE.md); os códigos N são as
 [propostas ao núcleo](ARCHITECTURE.md#7-propostas-ao-núcleo).
 
 ## Dependência do núcleo
@@ -25,13 +26,14 @@ da release, para não disputar o `enlace.c`.
 | 1.2 | Extensão mínima: linguagem, ícone, indentação, comentários | – | VSIX instala em perfil limpo do VS Code |
 | 1.3 | Selecionar interpretador e detectar versão | – | Ausente, 0.7 e versão desconhecida têm mensagem própria |
 | 1.4 | Executar arquivo e interromper | – | Saída, erros e código visíveis; caminhos com espaço e acento; nada roda sem comando |
-| 1.5 | Contrato JSON fechado, com casos em `testes/analise` | Revisão do Tech Lead, na v0.8 | Casos cobrem cada fase de erro e um módulo |
+| 1.5 | Contrato JSON fechado, com casos em `testes/analise` | Revisão da coordenação, na v0.8 | Casos cobrem cada fase de erro e um módulo |
 | 1.6 | N1 e N2 no núcleo | v0.7 publicada | Suíte com 80 repetições; saída em texto inalterada |
 | 1.7 | Protótipo do servidor: abrir, alterar, diagnosticar | 1.5, 1.6 | Paridade com `--verificar` em `examples` e `testes/casos` |
 | 1.8 | Integração contínua de `tools/`, separada e gratuita | 1.1 | Mudança em `tools/` não dispara a suíte do núcleo |
 
 O protótipo do editor é a própria extensão. O do Studio fica para a Fase 4, para validar antes a
-arquitetura comum. Documentos: `VSCODE_EXTENSION.md`, `BUILD.md` e `CONTRIBUTING.md`.
+arquitetura comum. Documentos: [VSCODE_EXTENSION.md](VSCODE_EXTENSION.md),
+[BUILD.md](BUILD.md) e [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Fase 2 — Extensão VS Code
 
@@ -98,4 +100,4 @@ pagar por assinatura de código. O identificador `enlace-language.enlace-vscode`
 | Recuperação de erros no parser gera erros em cascata | Testes com programas cortados; limite de erros por região |
 | Contrato JSON muda a cada versão | Campo `formato` e casos versionados |
 | Linux reprova o Tauri | Teste 4.1 antes de qualquer tela; alternativas já definidas |
-| Ferramentas atrasam a linguagem | Mudança no núcleo só pelo Tech Lead; Fase 1A independe dele |
+| Ferramentas atrasam a linguagem | Mudança no núcleo só pela coordenação; Fase 1A independe disso |

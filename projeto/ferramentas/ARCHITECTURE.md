@@ -1,6 +1,6 @@
 # Arquitetura do Enlace Developer Tools
 
-**Situação:** aprovada pelo Tech Lead em 27 de dezembro de 2026, com D6 aceita só como hipótese. O
+**Situação:** aprovada pela coordenação em 27 de dezembro de 2026, com D6 aceita só como hipótese. O
 contrato da seção 5 continua sendo proposta e depende de revisão própria.
 **Base:** auditoria feita no commit `0acbd92`, versão 0.7.0. As referências `enlace.c:N` foram
 atualizadas para o commit `a2009a1`, com 3.613 linhas.
@@ -257,7 +257,7 @@ Cuidados com o que já existe:
 
 ## 7. Propostas ao núcleo
 
-Nenhuma muda a semântica, salvo N12. A ordem abaixo foi decidida pelo Tech Lead, que também executa
+Nenhuma muda a semântica, salvo N12. A ordem abaixo foi decidida pela coordenação, que também executa
 as mudanças e ajusta o [roadmap da linguagem](../../ROADMAP.md).
 
 | ID | Proposta | Versão | Necessária para |
