@@ -16,6 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
+**Situação atual:** dos 60 defeitos encontrados, 47 estão corrigidos, inclusive todos os críticos, e 13 estão
+planejados para as [próximas versões](../ROADMAP.md).
+
 ## Conclusão
 
 A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e
@@ -113,6 +116,8 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Planejado |
 | B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução | Planejado |
 | B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Planejado |
+| B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
+| B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado |
 
 ## Avaliação por área
 

@@ -1,0 +1,163 @@
+{
+  "name": "enlace-vscode",
+  "publisher": "enlace-language",
+  "displayName": "Enlace for Visual Studio Code",
+  "description": "Suporte à linguagem Enlace: cores, edição e execução de programas .enlace.",
+  "version": "0.1.0",
+  "preview": true,
+  "license": "MPL-2.0",
+  "icon": "images/icone.png",
+  "homepage": "https://assisdantas.github.io/enlace/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/assisdantas/enlace.git",
+    "directory": "tools/vscode-extension"
+  },
+  "bugs": {
+    "url": "https://github.com/assisdantas/enlace/issues"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "enlace",
+    "português",
+    "interpretador"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Em uma pasta não confiável, só as cores e os recursos de edição funcionam. O interpretador não é chamado.",
+      "restrictedConfigurations": [
+        "enlace.interpretador.caminho",
+        "enlace.execucao.pastaDeTrabalho"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Só as cores e os recursos de edição funcionam. Executar exige arquivos no disco."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "enlace",
+        "aliases": [
+          "Enlace"
+        ],
+        "extensions": [
+          ".enlace"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/arquivo.svg",
+          "dark": "./images/arquivo.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "enlace",
+        "scopeName": "source.enlace",
+        "path": "./syntaxes/enlace.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[enlace]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.unicodeHighlight.nonBasicASCII": false
+      }
+    },
+    "configuration": {
+      "title": "Enlace",
+      "properties": {
+        "enlace.interpretador.caminho": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Caminho completo do interpretador `enlace`. Vazio: procura nas pastas da variável `PATH`."
+        },
+        "enlace.execucao.pastaDeTrabalho": {
+          "type": "string",
+          "enum": [
+            "projeto",
+            "arquivo"
+          ],
+          "enumDescriptions": [
+            "A pasta aberta no VS Code que contém o arquivo.",
+            "A pasta onde está o arquivo executado."
+          ],
+          "default": "projeto",
+          "scope": "resource",
+          "markdownDescription": "Pasta de onde o programa é executado. Os caminhos de `importar` e dos arquivos lidos ou gravados partem dela."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "enlace.executarArquivo",
+        "category": "Enlace",
+        "title": "Executar Arquivo",
+        "icon": "$(play)",
+        "enablement": "isWorkspaceTrusted && !enlace.emExecucao"
+      },
+      {
+        "command": "enlace.interromper",
+        "category": "Enlace",
+        "title": "Interromper Execução",
+        "icon": "$(debug-stop)",
+        "enablement": "enlace.emExecucao"
+      },
+      {
+        "command": "enlace.selecionarInterpretador",
+        "category": "Enlace",
+        "title": "Selecionar Interpretador",
+        "enablement": "isWorkspaceTrusted"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "enlace.executarArquivo",
+          "when": "editorLangId == enlace"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "enlace.executarArquivo",
+          "group": "navigation@1",
+          "when": "resourceLangId == enlace && !enlace.emExecucao"
+        },
+        {
+          "command": "enlace.interromper",
+          "group": "navigation@1",
+          "when": "resourceLangId == enlace && enlace.emExecucao"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compilar": "tsc",
+    "testar": "npm run compilar && node --test out/test/gramatica.test.js out/test/interpretador.test.js",
+    "testar:vscode": "npm run compilar && node out/test/integracao/iniciar.js",
+    "empacotar": "npm run compilar && node scripts/empacotar.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "4.0.0",
+    "jszip": "3.10.2",
+    "typescript": "7.1.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  }
+}

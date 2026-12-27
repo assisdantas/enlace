@@ -1,0 +1,168 @@
+linha 1
+  tipo  ->  storage.type
+  Cliente  ->  entity.name.type
+  (  ->  punctuation.definition.parameters.begin
+  codigo  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  nome  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  texto  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+linha 3
+  func  ->  storage.type.function
+  dividir  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  a  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  b  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  Resultado  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  texto  ->  support.type.primitive
+  >  ->  punctuation.definition.typeparameters.end
+  :  ->  punctuation.section.block.begin
+linha 4
+  se  ->  keyword.control
+  b  ->  variable.other.readwrite
+  ==  ->  keyword.operator.comparison
+  0  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 5
+  retornar  ->  keyword.control
+  Erro  ->  support.function.constructor
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  divisão por zero  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 6
+  retornar  ->  keyword.control
+  Ok  ->  support.function.constructor
+  (  ->  punctuation.section.parens.begin
+  a  ->  variable.other.readwrite
+  /  ->  keyword.operator.arithmetic
+  b  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+linha 8
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 9
+  var  ->  storage.type
+  x  ->  variable.other.declaration
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  =  ->  keyword.operator.assignment
+  10  ->  constant.numeric.integer
+linha 10
+  var  ->  storage.type
+  y  ->  variable.other.declaration
+  :  ->  punctuation.separator.annotation
+  decimal  ->  support.type.primitive
+  (  ->  punctuation.section.parens.begin
+  18  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  2  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  =  ->  keyword.operator.assignment
+  3.5  ->  constant.numeric.decimal
+linha 11
+  var  ->  storage.type
+  z  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  x  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  y  ->  variable.other.readwrite
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  erro: inteiro + decimal sem conversão  ->  comment.line.double-slash
+linha 13
+  var  ->  storage.type
+  c  ->  variable.other.declaration
+  =  ->  keyword.operator.assignment
+  Cliente  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  1  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Padaria  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 14
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  c  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  endereco  ->  variable.other.property
+  )  ->  punctuation.section.parens.end
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  erro: campo 'endereco' não existe em Cliente  ->  comment.line.double-slash
+linha 16
+  combinar  ->  keyword.control
+  dividir  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  10  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  2  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  :  ->  punctuation.separator.colon
+linha 17
+  caso  ->  keyword.control
+  Ok  ->  support.function.constructor
+  (  ->  punctuation.section.parens.begin
+  r  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  :  ->  punctuation.separator.colon
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  r  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  erro: falta o caso Erro (não exaustivo)  ->  comment.line.double-slash
+linha 19
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  saldo_inexistente  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  erro: variável não definida  ->  comment.line.double-slash
+linha 21
+  var  ->  storage.type
+  lista  ->  variable.other.declaration
+  =  ->  keyword.operator.assignment
+  [  ->  punctuation.section.brackets.begin
+  1  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  2  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  3  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+linha 22
+  var  ->  storage.type
+  extra  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  lista  ->  variable.other.readwrite
+  ?  ->  keyword.operator.propagation
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  erro: '?' num tipo que não é Opcional/Resultado  ->  comment.line.double-slash
+linha 24
+  processa_pedido  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  1  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  2  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  3  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  erro: função não existe  ->  comment.line.double-slash

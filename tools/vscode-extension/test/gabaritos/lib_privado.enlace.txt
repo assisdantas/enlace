@@ -1,0 +1,85 @@
+linha 1
+  privado  ->  storage.modifier
+  func  ->  storage.type.function
+  media  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  itens  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  inteiro64  ->  support.type.primitive
+  >  ->  punctuation.definition.typeparameters.end
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  :  ->  punctuation.section.block.begin
+linha 2
+  var  ->  storage.type
+  total  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  0  ->  constant.numeric.integer
+linha 3
+  para  ->  keyword.control
+  cada  ->  keyword.control
+  x  ->  variable.other.readwrite
+  em  ->  keyword.control
+  itens  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 4
+  total  ->  variable.other.readwrite
+  =  ->  keyword.operator.assignment
+  total  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  x  ->  variable.other.readwrite
+linha 5
+  retornar  ->  keyword.control
+  total  ->  variable.other.readwrite
+  /  ->  keyword.operator.arithmetic
+  tamanho  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  itens  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+linha 7
+  func  ->  storage.type.function
+  media_dos_primeiros  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  itens  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  inteiro64  ->  support.type.primitive
+  >  ->  punctuation.definition.typeparameters.end
+  ,  ->  punctuation.separator
+  n  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  :  ->  punctuation.section.block.begin
+linha 8
+  tentar  ->  keyword.control.exception
+  :  ->  punctuation.separator.colon
+linha 9
+  retornar  ->  keyword.control
+  media  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  itens  ->  variable.other.readwrite
+  [  ->  punctuation.section.brackets.begin
+  :  ->  punctuation.separator.colon
+  n  ->  variable.other.readwrite
+  ]  ->  punctuation.section.brackets.end
+  )  ->  punctuation.section.parens.end
+linha 10
+  capturar  ->  keyword.control.exception
+  erro  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 11
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  media_dos_primeiros: propagando erro  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 12
+  relancar  ->  keyword.control.exception

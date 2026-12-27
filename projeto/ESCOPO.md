@@ -1,0 +1,45 @@
+# Escopo do Enlace
+
+O que o projeto se propõe a fazer, o que já entrega e o que fica de fora. O detalhe de cada versão está
+no [roadmap](../ROADMAP.md).
+
+## Objetivo
+
+Uma linguagem interpretada, com tipos conferidos antes da execução e em português, para regras de
+negócio, automação e aplicações profissionais.
+
+Três diferenciais decidem as prioridades:
+
+1. Programação empresarial em português.
+2. Segurança e previsibilidade.
+3. Integração com sistemas que já existem.
+
+## Dentro do escopo
+
+| Área | Hoje | Ainda falta |
+|---|---|---|
+| Linguagem | Tipos, `Opcional`, `Resultado`, closures, métodos, módulos, exceções | Genéricos reais, interfaces, imutabilidade |
+| Números | Inteiro de 64 bits com limite conferido | Decimal exato e larguras de inteiro |
+| Memória | Contagem de referências | Ciclos e limites configuráveis |
+| Concorrência | Tarefas cooperativas | Esperar, receber resultado e cancelar |
+| Segurança | Checagem antes de executar | Permissões e limites de execução |
+| Biblioteca | Texto, matemática, listas, arquivos de texto | Mapas, datas, JSON, rede e bancos de dados |
+| Integração | – | API em C, com exemplos em Python, Delphi e Lazarus |
+| Ferramentas | – | Verificador, formatador, extensão do VS Code, Enlace Studio e depurador |
+| Sistemas | Windows x64; Linux e macOS em x64 e ARM64 | – |
+
+"Ainda falta" é compromisso de direção, não de data.
+
+## Fora do escopo
+
+- **Compilar para binário nativo.** O mesmo arquivo `.enlace` roda onde houver o interpretador.
+- **Herança de implementação.** Interfaces e composição atendem aos mesmos casos.
+- **Regras da linguagem reescritas nas ferramentas.** A fonte é sempre o interpretador.
+- **Dependências no interpretador** além da biblioteca padrão do C.
+- **Telemetria ou envio de código do usuário** para serviços externos.
+
+## Não prometido ainda
+
+- Sintaxe estável: só a partir da v1.0.
+- Uso em produção e cálculo financeiro exato: `decimal` ainda é ponto flutuante.
+- Execução segura de programas de terceiros: não há permissões antes da v0.12.

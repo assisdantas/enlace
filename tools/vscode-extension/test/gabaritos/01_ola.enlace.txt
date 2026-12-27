@@ -1,0 +1,26 @@
+linha 1
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 2
+  var  ->  storage.type
+  nome  ->  variable.other.declaration
+  :  ->  punctuation.separator.annotation
+  texto  ->  support.type.primitive
+  =  ->  keyword.operator.assignment
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  mundo  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+linha 3
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Olá,  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  nome  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  !  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end

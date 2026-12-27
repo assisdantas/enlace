@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<!-- Página gerada por testes/paginas.py a partir de LINGUAGEM.md. Não edite aqui. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referência da linguagem | Enlace</title>
+<meta name="description" content="Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.">
+<link rel="canonical" href="https://assisdantas.github.io/enlace/referencia/">
+<meta property="og:title" content="Referência da linguagem | Enlace">
+<meta property="og:description" content="Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.">
+<meta property="og:url" content="https://assisdantas.github.io/enlace/referencia/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1b45c2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231b45c2' d='M0 0h100v100H0z'/%3E%3Cg fill='none' stroke-width='26'%3E%3Cpath stroke='%23ffc53d' d='M50 0A50 50 0 0 1 0 50'/%3E%3Cpath stroke='%23fff' d='M100 50A50 50 0 0 0 50 100'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Red+Hat+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --azulejo: #1b45c2;
+  --anil: #0f1f5c;
+  --elo: #ffc53d;
+  --nevoa: #e9effc;
+  --tinta: #121a38;
+  --texto: Gabarito, "Trebuchet MS", sans-serif;
+  --codigo: "Red Hat Mono", Consolas, Menlo, monospace;
+  --margem: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: light;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.6 var(--texto); color: var(--tinta); background: #fff; }
+a { color: var(--azulejo); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--elo); outline-offset: 3px; box-shadow: 0 0 0 3px var(--anil); }
+.pular { position: absolute; left: -99rem; }
+.pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.cabeca { background: var(--azulejo); color: #fff; padding: 1.75rem var(--margem) 2.75rem; }
+.topo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
+.topo a { color: #fff; font-size: 1rem; text-decoration: none; padding: .35rem 0; }
+.topo a[aria-current] { font-weight: 700; border-bottom: 3px solid var(--elo); }
+.topo a:hover { text-decoration: underline; }
+.topo .marca { font-size: 1.6rem; font-weight: 800; margin-right: auto; }
+h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin-top: 3rem; text-wrap: balance; }
+.versao { margin-top: .9rem; }
+
+.corpo { display: grid; grid-template-columns: 15rem minmax(0, 46rem); gap: clamp(2rem, 6vw, 6rem); padding: 0 var(--margem); }
+.menu { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 3rem 0 2rem; }
+.menu ul { list-style: none; padding: 0; }
+.menu a { display: block; padding: .35rem .8rem; font-size: 1rem; line-height: 1.35; color: var(--tinta); text-decoration: none; border-left: 4px solid var(--nevoa); }
+.menu a:hover { background: var(--nevoa); }
+.menu a[aria-current] { border-color: var(--elo); font-weight: 700; color: var(--azulejo); }
+main { padding: 3rem 0 5rem; }
+main > * + * { margin-top: 1.1rem; }
+h2, h3 { line-height: 1.12; text-wrap: balance; color: var(--anil); }
+main > h2 { font-size: clamp(1.75rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -.015em; margin-top: 4.5rem; }
+main > h3 { font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; }
+.elo { margin-left: .4em; font-weight: 400; text-decoration: none; opacity: 0; }
+:is(h2, h3):hover .elo, .elo:focus-visible { opacity: 1; }
+main ul { padding-left: 1.3rem; }
+main li + li { margin-top: .5rem; }
+main li::marker { color: var(--azulejo); }
+main ul.tarefas { list-style: none; padding: 0; }
+.tarefas li { position: relative; padding-left: 2.1rem; }
+.tarefas li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.2rem; height: 1.2rem; border: .22rem solid #9fb2e0; border-radius: 50%; }
+.tarefas .feito::before { border-color: var(--azulejo); background: var(--azulejo); }
+.tarefas .feito::after { content: ""; position: absolute; left: .42rem; top: .5em; width: .36rem; height: .62rem; border: solid #fff; border-width: 0 .16rem .16rem 0; transform: rotate(45deg); }
+code { font-family: var(--codigo); font-size: .9em; background: var(--nevoa); padding: .1em .3em; border-radius: .2em; overflow-wrap: break-word; }
+:is(h2, h3, .menu) code { background: none; padding: 0; }
+pre { font: 400 .95rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; background: var(--nevoa); padding: 1.3rem 1.5rem; border-radius: .35rem; }
+main > pre.enlace:has(+ .saida) { border-radius: .35rem .35rem 0 0; }
+main > pre.saida { margin-top: 0; background: #d3dff9; font-weight: 600; white-space: pre-wrap; border-radius: 0 0 .35rem .35rem; }
+.p { color: #1b45c2; font-weight: 600; } .t { color: #7a4300; } .c { color: #55607f; }
+.tabela { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid #c3d0ee; }
+th { border-bottom: 2px solid var(--anil); font-weight: 700; }
+
+footer { background: var(--azulejo); color: #fff; padding: 3rem var(--margem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+footer p { margin-right: auto; }
+footer a { color: #fff; }
+
+@media (max-width: 860px) {
+  .corpo { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .menu { position: static; max-height: none; padding: 2rem 0 0; }
+  .menu ul { columns: 2; column-gap: 1rem; }
+  .menu li { break-inside: avoid; }
+  .menu a[aria-current] { border-color: var(--nevoa); font-weight: 400; color: var(--tinta); }
+  main { padding-top: 2rem; }
+  pre { font-size: .875rem; padding: 1.1rem; }
+  table { table-layout: fixed; font-size: 1rem; }
+  th, td { padding-right: .6rem; }
+  th:first-child { width: 38%; }
+  :is(.versoes, .auditoria) td, :is(.versoes, .auditoria) th { font-size: .95rem; overflow-wrap: break-word; hyphens: auto; }
+  .versoes th:first-child { width: 4rem; } .versoes th:nth-child(2) { width: 6.6rem; }
+  .auditoria table:has(th:nth-child(4)) :is(th:first-child, th:nth-child(4)) { width: 2.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(2) { width: 4.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(4) { width: 5.4rem; }
+  td { overflow-wrap: anywhere; }
+  td code { font-size: .82em; background: none; padding: 0; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .topo, .menu, footer, .elo { display: none; } .corpo { display: block; } }
+</style>
+</head>
+<body class="referencia">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="cabeca">
+  <nav class="topo" aria-label="Principal">
+    <a class="marca" href="../">Enlace</a>
+    <a href="../#instalar">Instalar</a>
+    <a href="../referencia/" aria-current="page">Referência</a>
+    <a href="../versoes/">Versões</a>
+    <a href="https://github.com/assisdantas/enlace">GitHub</a>
+  </nav>
+  <h1>Referência da linguagem</h1>
+  <p class="versao">Enlace 0.7.0</p>
+</header>
+<div class="corpo">
+<nav class="menu" aria-label="Seções da página">
+<ul>
+<li><a href="#primeiro-programa">Primeiro programa</a></li>
+<li><a href="#estrutura-do-código">Estrutura do código</a></li>
+<li><a href="#tipos-básicos">Tipos básicos</a></li>
+<li><a href="#variáveis">Variáveis</a></li>
+<li><a href="#texto">Texto</a></li>
+<li><a href="#operadores">Operadores</a></li>
+<li><a href="#decisões-e-repetições">Decisões e repetições</a></li>
+<li><a href="#funções">Funções</a></li>
+<li><a href="#listas">Listas</a></li>
+<li><a href="#tipos-próprios">Tipos próprios</a></li>
+<li><a href="#opcional-e-resultado"><code>Opcional</code> e <code>Resultado</code></a></li>
+<li><a href="#combinar-e-caso"><code>combinar</code> e <code>caso</code></a></li>
+<li><a href="#erros-durante-a-execução">Erros durante a execução</a></li>
+<li><a href="#módulos">Módulos</a></li>
+<li><a href="#tarefas">Tarefas</a></li>
+<li><a href="#funções-embutidas">Funções embutidas</a></li>
+<li><a href="#o-que-é-conferido-antes-de-executar">O que é conferido antes de executar</a></li>
+<li><a href="#limitações">Limitações</a></li>
+</ul>
+</nav>
+<main id="conteudo">
+<p>Tudo o que a linguagem faz hoje. Os exemplos desta página são executados a cada alteração do projeto, e a saída mostrada é a do interpretador.</p>
+<p>O Enlace ainda é um protótipo: a sintaxe pode mudar até a versão 1.0. O que ainda não existe está em <a href="#limitações">Limitações</a>.</p>
+<h2 id="primeiro-programa">Primeiro programa<a class="elo" href="#primeiro-programa" aria-label="Link para esta seção">#</a></h2>
+<p>Um programa é um arquivo de texto com a extensão <code>.enlace</code>. A execução começa na função <code>principal</code>, que é obrigatória e não recebe parâmetros.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> nome := <span class="t">"mundo"</span>
+    imprimir(<span class="t">"Olá, {nome}!"</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Olá, mundo!</pre>
+<p>Para executar, passe o arquivo ao interpretador:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">./enlace programa.enlace</pre>
+<p>No Windows, use <code>.\enlace.exe programa.enlace</code>. A opção <code>--versao</code> mostra a versão instalada.</p>
+<p>Antes de executar, o Enlace confere o programa inteiro. Se houver erro, nenhuma instrução roda. O programa termina com código 0 quando dá certo e 1 quando há erro.</p>
+<h2 id="estrutura-do-código">Estrutura do código<a class="elo" href="#estrutura-do-código" aria-label="Link para esta seção">#</a></h2>
+<p>Fora das funções só pode haver importações de <a href="#módulos">módulos</a>, funções e tipos. Não há variáveis globais. A ordem das funções e dos tipos não importa, mas um módulo precisa ser importado antes de ser usado.</p>
+<ul>
+<li><strong>Blocos</strong> são marcados pela indentação, como em Python. Use quatro espaços; um tab vale quatro colunas.</li>
+<li><strong>Bloco de uma instrução</strong> pode ficar na mesma linha: <code>se x &gt; 0: imprimir(x)</code>. No corpo de uma função, não.</li>
+<li><strong>Linhas longas</strong> podem ser quebradas livremente dentro de <code>(...)</code> e <code>[...]</code>.</li>
+<li><strong>Comentários</strong> começam com <code>//</code> e vão até o fim da linha. Não há comentário de bloco.</li>
+<li><strong>O arquivo</strong> deve estar em UTF-8. Quebras de linha do Windows e do Linux funcionam.</li>
+</ul>
+<h3 id="nomes">Nomes<a class="elo" href="#nomes" aria-label="Link para esta seção">#</a></h3>
+<p>Nomes podem ter letras, números e <code>_</code>, mas não começam por número. Acentos são aceitos e fazem parte do nome: <code>preço</code> e <code>preco</code> são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no mesmo lugar e, se você usar o errado, sugere o certo.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> preço := 10
+    imprimir(preco)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1 erro(s) de tipo -- o programa não foi executado:
+  linha 3: variável não definida: 'preco'. Você quis dizer 'preço'?</pre>
+<h3 id="palavras-reservadas">Palavras reservadas<a class="elo" href="#palavras-reservadas" aria-label="Link para esta seção">#</a></h3>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">func  funcao  tipo  escopo  privado  importar  como  var
+se  senao  senaose  enquanto  para  cada  em  combinar  caso  retornar
+tentar  capturar  relancar  tarefa  ceder
+verdadeiro  falso  e  ou  nao</pre>
+<p><code>func</code> e <code>funcao</code> são a mesma palavra. As formas com acento também valem: <code>função</code>, <code>senão</code>, <code>senãose</code>, <code>não</code> e <code>relançar</code>. A palavra <code>escopo</code>, aceita em <code>tipo escopo Nome(...)</code>, está reservada e não tem efeito.</p>
+<h2 id="tipos-básicos">Tipos básicos<a class="elo" href="#tipos-básicos" aria-label="Link para esta seção">#</a></h2>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">Exemplos</th></tr></thead>
+<tbody>
+<tr><td><code>inteiro</code></td><td>Números inteiros de 64 bits</td><td><code>42</code>, <code>-7</code>, <code>1_000_000</code></td></tr>
+<tr><td><code>decimal</code></td><td>Números com casas decimais</td><td><code>3.14</code>, <code>10.0</code></td></tr>
+<tr><td><code>texto</code></td><td>Texto em Unicode</td><td><code>"São Paulo"</code></td></tr>
+<tr><td><code>booleano</code></td><td>Verdadeiro ou falso</td><td><code>verdadeiro</code>, <code>falso</code></td></tr>
+</tbody></table></div>
+<p><code>inteiro32</code> e <code>inteiro64</code> são aceitos e hoje significam o mesmo que <code>inteiro</code>. <code>decimal(10, 2)</code> também é aceito, mas a precisão declarada é ignorada.</p>
+<p><strong>Não use <code>decimal</code> para dinheiro.</strong> Ele é ponto flutuante, com os arredondamentos de costume:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    imprimir(0.1 + 0.2 == 0.3)
+    imprimir(0.1 + 0.2)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">falso
+0.3</pre>
+<p>A segunda linha parece certa porque <code>imprimir</code> mostra até 15 dígitos significativos. Até a chegada do decimal exato, guarde valores em centavos, como <code>inteiro</code>.</p>
+<h2 id="variáveis">Variáveis<a class="elo" href="#variáveis" aria-label="Link para esta seção">#</a></h2>
+<p><code>var</code> cria uma variável. O tipo é descoberto pelo valor, ou declarado por você.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> total := 0
+    <span class="p">var</span> cidade: texto = <span class="t">"Recife"</span>
+    total = total + 5
+    imprimir(cidade, total)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Recife 5</pre>
+<p>O costume é usar <code>:=</code> sem tipo e <code>=</code> com tipo, mas os dois são aceitos em ambos os casos. Toda variável recebe um valor ao ser criada, e o tipo dela não muda depois.</p>
+<p>Uma variável existe até o fim do bloco em que foi criada. Repetir <code>var</code> com o mesmo nome cria outra variável, que pode ter outro tipo.</p>
+<h2 id="texto">Texto<a class="elo" href="#texto" aria-label="Link para esta seção">#</a></h2>
+<p>Textos ficam entre aspas duplas e podem ocupar várias linhas. Dentro deles, <code>{...}</code> insere o valor de uma expressão.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> itens := [<span class="t">"caneta"</span>, <span class="t">"papel"</span>]
+    imprimir(<span class="t">"São {tamanho(itens)} itens, e o primeiro é {itens[0]}."</span>)
+    imprimir(<span class="t">"Chaves de verdade: \{assim\}"</span>)
+    imprimir(<span class="t">"Total: "</span> + <span class="t">"R$ 10"</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">São 2 itens, e o primeiro é caneta.
+Chaves de verdade: {assim}
+Total: R$ 10</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Escreva</th><th scope="col">Para obter</th></tr></thead>
+<tbody>
+<tr><td><code>\n</code></td><td>Nova linha</td></tr>
+<tr><td><code>\t</code></td><td>Tabulação</td></tr>
+<tr><td><code>\r</code></td><td>Retorno de carro</td></tr>
+<tr><td><code>\"</code></td><td>Aspas</td></tr>
+<tr><td><code>\\</code></td><td>Barra invertida</td></tr>
+<tr><td><code>\{</code> e <code>\}</code></td><td>Chaves</td></tr>
+</tbody></table></div>
+<p>O <code>+</code> só junta texto com texto. Para juntar outros valores, use <code>{...}</code>. Dentro das chaves, aspas são escritas <code>\"</code>. Ainda não há como definir largura ou casas decimais.</p>
+<h2 id="operadores">Operadores<a class="elo" href="#operadores" aria-label="Link para esta seção">#</a></h2>
+<p>Da menor para a maior precedência:</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Operadores</th><th scope="col">Função</th></tr></thead>
+<tbody>
+<tr><td><code>ou</code></td><td>Um dos dois é verdadeiro</td></tr>
+<tr><td><code>e</code></td><td>Os dois são verdadeiros</td></tr>
+<tr><td><code>==</code> <code>!=</code></td><td>Igual, diferente</td></tr>
+<tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>Comparação</td></tr>
+<tr><td><code>+</code> <code>-</code></td><td>Soma, subtração; <code>+</code> também junta textos</td></tr>
+<tr><td><code>*</code> <code>/</code> <code>%</code></td><td>Multiplicação, divisão, resto</td></tr>
+<tr><td><code>nao</code> <code>!</code> <code>-</code></td><td>Negação, número negativo</td></tr>
+<tr><td><code>f(x)</code> <code>x.campo</code> <code>x[i]</code> <code>x?</code></td><td>Chamada, campo, item, propagação</td></tr>
+</tbody></table></div>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    imprimir(7 / 2, -7 / 2, 7 % 3)
+    imprimir(7.0 / 2.0, decimal(7) / 2.0)
+    imprimir([1, 2] == [1, 2], <span class="t">"Z"</span> &lt; <span class="t">"a"</span>)
+    imprimir(<span class="p">verdadeiro</span> <span class="p">e</span> <span class="p">nao</span> <span class="p">falso</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">3 -3 1
+3.5 3.5
+verdadeiro verdadeiro
+verdadeiro</pre>
+<ul>
+<li><strong>Divisão entre inteiros</strong> descarta a parte decimal. Para obtê-la, converta com <code>decimal(x)</code>.</li>
+<li><strong>Inteiro e decimal</strong> não se misturam em contas sem essa conversão.</li>
+<li><strong>Conta que não cabe</strong> em 64 bits é erro, assim como divisão e resto por zero. O número nunca dá a volta.</li>
+<li><strong><code>==</code> compara o conteúdo</strong>, inclusive de listas e de valores de um <code>tipo</code>. Só compare valores do mesmo tipo.</li>
+<li><strong>Textos</strong> são ordenados pelos bytes em UTF-8: maiúsculas vêm antes de minúsculas, e letras acentuadas, depois do <code>z</code>.</li>
+<li><strong><code>e</code> e <code>ou</code></strong> só avaliam o lado direito quando precisam.</li>
+<li><strong>Condições</strong> são sempre booleanas: <code>se 1:</code> não é aceito.</li>
+</ul>
+<h2 id="decisões-e-repetições">Decisões e repetições<a class="elo" href="#decisões-e-repetições" aria-label="Link para esta seção">#</a></h2>
+<h3 id="se-senaose-senao"><code>se</code>, <code>senaose</code>, <code>senao</code><a class="elo" href="#se-senaose-senao" aria-label="Link para esta seção">#</a></h3>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> situacao(nota: inteiro) -&gt; texto:
+    <span class="p">se</span> nota &gt;= 7:
+        <span class="p">retornar</span> <span class="t">"aprovado"</span>
+    <span class="p">senaose</span> nota &gt;= 5:
+        <span class="p">retornar</span> <span class="t">"recuperação"</span>
+    <span class="p">senao</span>:
+        <span class="p">retornar</span> <span class="t">"reprovado"</span>
+
+<span class="p">func</span> principal():
+    imprimir(situacao(8), situacao(5), situacao(2))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">aprovado recuperação reprovado</pre>
+<h3 id="enquanto"><code>enquanto</code><a class="elo" href="#enquanto" aria-label="Link para esta seção">#</a></h3>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> i := 1
+    <span class="p">enquanto</span> i &lt;= 3:
+        imprimir(<span class="t">"contagem: {i}"</span>)
+        i = i + 1</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">contagem: 1
+contagem: 2
+contagem: 3</pre>
+<h3 id="para-cada"><code>para cada</code><a class="elo" href="#para-cada" aria-label="Link para esta seção">#</a></h3>
+<p>Percorre os itens de uma lista.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">para</span> <span class="p">cada</span> fruta <span class="p">em</span> [<span class="t">"uva"</span>, <span class="t">"manga"</span>]:
+        imprimir(fruta)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">uva
+manga</pre>
+<p>Itens acrescentados durante o laço ficam de fora, e remover itens o encurta. Não há instrução para sair do laço antes da hora; dentro de uma função, use <code>retornar</code>.</p>
+<h2 id="funções">Funções<a class="elo" href="#funções" aria-label="Link para esta seção">#</a></h2>
+<p>Todo parâmetro tem tipo. Se a função devolve um valor, o tipo dele vem depois de <code>-&gt;</code>, e todos os caminhos precisam chegar a um <code>retornar</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dobro(n: inteiro) -&gt; inteiro:
+    <span class="p">retornar</span> n * 2
+
+<span class="p">func</span> saudar(nome: texto, saudacao: texto = <span class="t">"Olá"</span>):
+    imprimir(<span class="t">"{saudacao}, {nome}!"</span>)
+
+<span class="p">func</span> somar(...numeros: inteiro) -&gt; inteiro:
+    <span class="p">var</span> total := 0
+    <span class="p">para</span> <span class="p">cada</span> n <span class="p">em</span> numeros:
+        total = total + n
+    <span class="p">retornar</span> total
+
+<span class="p">func</span> principal():
+    imprimir(dobro(21))
+    saudar(<span class="t">"Ana"</span>)
+    saudar(saudacao: <span class="t">"Bom dia"</span>, nome: <span class="t">"Beto"</span>)
+    imprimir(somar(1, 2, 3))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">42
+Olá, Ana!
+Bom dia, Beto!
+6</pre>
+<ul>
+<li><strong>Valor padrão:</strong> <code>saudacao: texto = "Olá"</code> torna o argumento opcional.</li>
+<li><strong>Argumentos com nome</strong> podem vir em qualquer ordem.</li>
+<li><strong><code>...</code> no último parâmetro</strong> aceita vários valores, que chegam como uma lista.</li>
+</ul>
+<h3 id="funções-como-valores">Funções como valores<a class="elo" href="#funções-como-valores" aria-label="Link para esta seção">#</a></h3>
+<p>Uma função pode ser guardada, passada adiante e criada no lugar. O tipo desse valor é <code>Funcao</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> aplicar(itens: Lista&lt;inteiro&gt;, f: Funcao) -&gt; Lista&lt;inteiro&gt;:
+    <span class="p">var</span> saida := []
+    <span class="p">para</span> <span class="p">cada</span> item <span class="p">em</span> itens:
+        adicionar(saida, f(item))
+    <span class="p">retornar</span> saida
+
+<span class="p">func</span> triplo(n: inteiro) -&gt; inteiro:
+    <span class="p">retornar</span> n * 3
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> fator := 10
+    imprimir(aplicar([1, 2], triplo))
+    imprimir(aplicar([1, 2], <span class="p">func</span>(n: inteiro): n * fator))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[3, 6]
+[10, 20]</pre>
+<p>A função criada no lugar é sempre uma única expressão, sem <code>retornar</code>. Ela enxerga as variáveis em volta e acompanha as mudanças delas, mesmo depois que a função de fora termina.</p>
+<p>O Enlace não confere os argumentos de uma <code>Funcao</code> antes de executar: se estiverem errados, o erro só aparece na hora da chamada.</p>
+<h3 id="limite-de-chamadas">Limite de chamadas<a class="elo" href="#limite-de-chamadas" aria-label="Link para esta seção">#</a></h3>
+<p>Uma função pode chamar a si mesma. O limite é de 512 chamadas umas dentro das outras em cada tarefa, incluindo <code>principal</code>; passar dele encerra o programa. Uma chamada aceita até 1000 argumentos.</p>
+<h2 id="listas">Listas<a class="elo" href="#listas" aria-label="Link para esta seção">#</a></h2>
+<p><code>Lista&lt;T&gt;</code> guarda itens do mesmo tipo, a partir da posição 0.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> notas := [7, 9, 4]
+    adicionar(notas, 10)
+    notas[2] = 6
+    imprimir(notas, tamanho(notas))
+    imprimir(notas[0], notas[1:3], notas[:1], notas[2:])
+    ordenar(notas)
+    imprimir(notas)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[7, 9, 6, 10] 4
+7 [9, 6] [7] [6, 10]
+[6, 7, 9, 10]</pre>
+<ul>
+<li><strong>Posição inexistente</strong> é erro, que pode ser <a href="#erros-durante-a-execução">capturado</a>. Não há posição negativa.</li>
+<li><strong><code>lista[início:fim]</code></strong> cria uma lista nova, sem incluir o fim. Limites fora da lista são ajustados.</li>
+<li><strong>A lista vazia</strong> <code>[]</code> aceita qualquer tipo de item. Declare o tipo para que os itens sejam conferidos: <code>var nomes: Lista&lt;texto&gt; = []</code>.</li>
+</ul>
+<h3 id="listas-são-compartilhadas">Listas são compartilhadas<a class="elo" href="#listas-são-compartilhadas" aria-label="Link para esta seção">#</a></h3>
+<p>Atribuir uma lista a outra variável, ou passá-la a uma função, não faz cópia. Para copiar, use <code>lista[:]</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> a := [1, 2]
+    <span class="p">var</span> b := a
+    <span class="p">var</span> copia := a[:]
+    adicionar(b, 3)
+    imprimir(a, copia)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[1, 2, 3] [1, 2]</pre>
+<h2 id="tipos-próprios">Tipos próprios<a class="elo" href="#tipos-próprios" aria-label="Link para esta seção">#</a></h2>
+<p><code>tipo</code> reúne valores com nome. Para criar um, chame o tipo como uma função.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Cliente(codigo: inteiro, nome: texto)
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> c := Cliente(1, <span class="t">"Ana"</span>)
+    c.nome = <span class="t">"Ana Maria"</span>
+    imprimir(c.nome)
+    imprimir(c == Cliente(nome: <span class="t">"Ana Maria"</span>, codigo: 1))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Ana Maria
+verdadeiro</pre>
+<p>Como as listas, esses valores são compartilhados: duas variáveis podem se referir ao mesmo cliente.</p>
+<h3 id="métodos">Métodos<a class="elo" href="#métodos" aria-label="Link para esta seção">#</a></h3>
+<p>Um método é uma função declarada com <code>em Tipo</code>. O primeiro parâmetro recebe o valor antes do ponto; o costume é chamá-lo de <code>self</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Conta(saldo: inteiro)
+
+<span class="p">func</span> depositar(self: Conta, valor: inteiro) <span class="p">em</span> Conta:
+    self.saldo = self.saldo + valor
+
+<span class="p">func</span> positiva(self: Conta) -&gt; booleano <span class="p">em</span> Conta:
+    <span class="p">retornar</span> self.saldo &gt; 0
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> conta := Conta(0)
+    conta.depositar(50)
+    imprimir(conta.saldo, conta.positiva())</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">50 verdadeiro</pre>
+<p>Se um campo e um método tiverem o mesmo nome, vale o campo.</p>
+<h3 id="tipos-com-parâmetro">Tipos com parâmetro<a class="elo" href="#tipos-com-parâmetro" aria-label="Link para esta seção">#</a></h3>
+<p>Um tipo pode deixar em aberto o tipo do que guarda.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Pilha&lt;T&gt;(itens: Lista&lt;T&gt;)
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> numeros := Pilha([1, 2])
+    <span class="p">var</span> nomes := Pilha([<span class="t">"Ana"</span>])
+    imprimir(numeros, nomes)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Pilha([1, 2]) Pilha([Ana])</pre>
+<p>Por enquanto isso é só uma forma de escrever: o Enlace não confere se o mesmo <code>T</code> é usado do começo ao fim, nem estende o <code>T</code> aos métodos.</p>
+<h2 id="opcional-e-resultado"><code>Opcional</code> e <code>Resultado</code><a class="elo" href="#opcional-e-resultado" aria-label="Link para esta seção">#</a></h2>
+<p>Uma função que pode não ter resposta devolve <code>Opcional&lt;T&gt;</code>: <code>Algo(valor)</code> ou <code>Nada</code>. Uma função que pode falhar devolve <code>Resultado&lt;T, E&gt;</code>: <code>Ok(valor)</code> ou <code>Erro(motivo)</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dividir(a: inteiro, b: inteiro) -&gt; Resultado&lt;inteiro, texto&gt;:
+    <span class="p">se</span> b == 0:
+        <span class="p">retornar</span> Erro(<span class="t">"não dá para dividir {a} por zero"</span>)
+    <span class="p">retornar</span> Ok(a / b)
+
+<span class="p">func</span> metade_da_divisao(a: inteiro, b: inteiro) -&gt; Resultado&lt;inteiro, texto&gt;:
+    <span class="p">var</span> parte := dividir(a, b)?
+    <span class="p">retornar</span> Ok(parte / 2)
+
+<span class="p">func</span> mostrar(r: Resultado&lt;inteiro, texto&gt;):
+    <span class="p">combinar</span> r:
+        <span class="p">caso</span> Ok(valor):
+            imprimir(<span class="t">"deu {valor}"</span>)
+        <span class="p">caso</span> Erro(motivo):
+            imprimir(<span class="t">"falhou: {motivo}"</span>)
+
+<span class="p">func</span> principal():
+    mostrar(metade_da_divisao(20, 2))
+    mostrar(metade_da_divisao(20, 0))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">deu 5
+falhou: não dá para dividir 20 por zero</pre>
+<p>O <code>?</code> depois de um valor retira o conteúdo de <code>Ok</code> ou <code>Algo</code>. Se for <code>Erro</code> ou <code>Nada</code>, a função atual termina ali e devolve isso a quem a chamou. Por esse motivo, ele só vale em funções que também devolvem <code>Resultado</code> ou <code>Opcional</code>.</p>
+<h2 id="combinar-e-caso"><code>combinar</code> e <code>caso</code><a class="elo" href="#combinar-e-caso" aria-label="Link para esta seção">#</a></h2>
+<p><code>combinar</code> compara um valor com vários padrões, de cima para baixo, e executa o primeiro que servir.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> descrever(n: Opcional&lt;inteiro&gt;) -&gt; texto:
+    <span class="p">combinar</span> n:
+        <span class="p">caso</span> Algo(0):
+            <span class="p">retornar</span> <span class="t">"zero"</span>
+        <span class="p">caso</span> Algo(x) <span class="p">se</span> x &gt; 100:
+            <span class="p">retornar</span> <span class="t">"grande: {x}"</span>
+        <span class="p">caso</span> Algo(x):
+            <span class="p">retornar</span> <span class="t">"número {x}"</span>
+        <span class="p">caso</span> Nada:
+            <span class="p">retornar</span> <span class="t">"sem número"</span>
+
+<span class="p">func</span> principal():
+    imprimir(descrever(Algo(0)))
+    imprimir(descrever(Algo(500)))
+    imprimir(descrever(Algo(7)))
+    imprimir(descrever(Nada))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">zero
+grande: 500
+número 7
+sem número</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Padrão</th><th scope="col">Aceita</th></tr></thead>
+<tbody>
+<tr><td><code>caso 0</code>, <code>caso "x"</code>, <code>caso verdadeiro</code></td><td>Exatamente aquele valor</td></tr>
+<tr><td><code>caso x</code></td><td>Qualquer valor, que recebe o nome <code>x</code></td></tr>
+<tr><td><code>caso _</code></td><td>Qualquer valor, sem dar nome</td></tr>
+<tr><td><code>caso Algo(x)</code>, <code>caso Ok(Algo(x))</code></td><td>Aquela forma, com o conteúdo em <code>x</code></td></tr>
+<tr><td><code>caso Ok</code></td><td>Aquela forma, com qualquer conteúdo</td></tr>
+<tr><td><code>caso x se x &gt; 10</code></td><td>O padrão, desde que a condição seja verdadeira</td></tr>
+</tbody></table></div>
+<p>Para <code>Opcional</code> e <code>Resultado</code>, o Enlace exige que todos os casos sejam tratados. Um caso com condição, ou que só aceita certo conteúdo, não conta. Para os outros valores isso não é conferido antes, e chegar ao fim sem nenhum caso é erro na execução.</p>
+<h2 id="erros-durante-a-execução">Erros durante a execução<a class="elo" href="#erros-durante-a-execução" aria-label="Link para esta seção">#</a></h2>
+<p><code>tentar</code> protege um bloco. Se algo falhar ali dentro, mesmo em uma função chamada por ele, a execução passa para <code>capturar</code>, que recebe a mensagem como texto.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> precos := [100, 200]
+    <span class="p">tentar</span>:
+        imprimir(precos[10])
+    <span class="p">capturar</span> erro:
+        imprimir(<span class="t">"Capturado: {erro}"</span>)
+    imprimir(<span class="t">"O programa continua."</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Capturado: linha 4: índice fora dos limites
+O programa continua.</pre>
+<p>Dentro de <code>capturar</code>, <code>relancar</code> passa o mesmo erro para o <code>tentar</code> de fora:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">tentar</span>:
+        <span class="p">tentar</span>:
+            imprimir(1 / 0)
+        <span class="p">capturar</span> erro:
+            imprimir(<span class="t">"por dentro"</span>)
+            <span class="p">relancar</span>
+    <span class="p">capturar</span> erro:
+        imprimir(<span class="t">"por fora: {erro}"</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">por dentro
+por fora: linha 4: divisão por zero</pre>
+<p><strong>Podem ser capturados:</strong> posição inexistente em lista, campo ou método inexistente, <code>combinar</code> sem caso que sirva, <code>para cada</code> em algo que não é lista, conta que não cabe em 64 bits, divisão por zero, operação entre tipos que não a aceitam, chamada de algo que não é função e falhas de arquivo.</p>
+<p><strong>Sempre encerram o programa:</strong> excesso de chamadas umas dentro das outras, falta de memória e argumentos errados passados a uma <code>Funcao</code>.</p>
+<p>Um erro que ninguém captura mostra a mensagem com a linha e encerra o programa com código 1. Para falhas esperadas, prefira <code>Resultado</code>: ele aparece no tipo da função, e quem chama precisa tratá-lo.</p>
+<h2 id="módulos">Módulos<a class="elo" href="#módulos" aria-label="Link para esta seção">#</a></h2>
+<p><code>importar</code> traz funções e tipos de outro arquivo, com um apelido.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: geometria.enlace</span>
+<span class="p">tipo</span> Retangulo(largura: inteiro, altura: inteiro)
+
+<span class="p">func</span> area(r: Retangulo) -&gt; inteiro:
+    <span class="p">retornar</span> multiplicar(r.largura, r.altura)
+
+<span class="p">privado</span> <span class="p">func</span> multiplicar(a: inteiro, b: inteiro) -&gt; inteiro:
+    <span class="p">retornar</span> a * b</pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">importar</span> <span class="t">"geometria.enlace"</span> <span class="p">como</span> geo
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> r := geo.Retangulo(3, 4)
+    imprimir(geo.area(r))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">12</pre>
+<ul>
+<li><strong>O caminho</strong> parte da pasta em que você executa o interpretador, não da pasta do arquivo que importa.</li>
+<li><strong><code>privado</code></strong> impede o uso de uma função ou tipo fora do próprio arquivo.</li>
+<li><strong>Dois arquivos não podem se importar</strong> um ao outro, nem em círculo.</li>
+<li><strong>Cada importação é independente:</strong> se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são diferentes entre si.</li>
+</ul>
+<h2 id="tarefas">Tarefas<a class="elo" href="#tarefas" aria-label="Link para esta seção">#</a></h2>
+<p><code>tarefa</code> agenda uma chamada, e <code>ceder</code> passa a vez. As tarefas se revezam: só uma roda por vez, e a troca acontece apenas em <code>ceder</code> ou quando uma tarefa termina.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> contar(nome: texto):
+    <span class="p">para</span> <span class="p">cada</span> i <span class="p">em</span> [1, 2]:
+        imprimir(<span class="t">"{nome}: {i}"</span>)
+        <span class="p">ceder</span>
+
+<span class="p">func</span> principal():
+    <span class="p">tarefa</span> contar(<span class="t">"A"</span>)
+    <span class="p">tarefa</span> contar(<span class="t">"B"</span>)
+    <span class="p">para</span> <span class="p">cada</span> i <span class="p">em</span> [1, 2, 3]:
+        <span class="p">ceder</span></pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">A: 1
+B: 1
+A: 2
+B: 2</pre>
+<ul>
+<li><strong>O programa termina com <code>principal</code>.</strong> Tarefas que ainda não acabaram são abandonadas.</li>
+<li><strong>O valor devolvido</strong> pela função é descartado. Para receber um resultado, passe uma lista e acrescente nela.</li>
+<li><strong>Não há paralelismo:</strong> tarefas não usam mais de um núcleo do processador.</li>
+<li><strong>Ainda não é possível</strong> esperar por uma tarefa específica nem cancelá-la.</li>
+</ul>
+<h2 id="funções-embutidas">Funções embutidas<a class="elo" href="#funções-embutidas" aria-label="Link para esta seção">#</a></h2>
+<p>Estão sempre disponíveis, sem importar nada. "Número" significa <code>inteiro</code> ou <code>decimal</code>.</p>
+<h3 id="funções-gerais">Funções gerais<a class="elo" href="#funções-gerais" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>imprimir(...)</code></td><td>Mostra os valores, separados por espaço, e pula de linha</td></tr>
+<tr><td><code>tamanho(x)</code></td><td>Quantidade de itens da lista ou de caracteres do texto</td></tr>
+<tr><td><code>agora_ms()</code></td><td>Milissegundos desde 1970, como <code>inteiro</code></td></tr>
+</tbody></table></div>
+<h3 id="funções-de-lista">Funções de lista<a class="elo" href="#funções-de-lista" aria-label="Link para esta seção">#</a></h3>
+<p>Todas alteram a própria lista.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>adicionar(lista, valor)</code></td><td>Acrescenta o valor ao fim</td></tr>
+<tr><td><code>remover(lista, posicao)</code></td><td>Retira o item da posição e o devolve</td></tr>
+<tr><td><code>ordenar(lista)</code></td><td>Coloca em ordem crescente; só números ou só textos</td></tr>
+<tr><td><code>inverter(lista)</code></td><td>Inverte a ordem</td></tr>
+</tbody></table></div>
+<h3 id="funções-de-texto">Funções de texto<a class="elo" href="#funções-de-texto" aria-label="Link para esta seção">#</a></h3>
+<p>Nenhuma altera o texto original: todas devolvem o resultado.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>maiusculo(s)</code>, <code>minusculo(s)</code></td><td>Troca maiúsculas e minúsculas, inclusive letras acentuadas do português</td></tr>
+<tr><td><code>aparar(s)</code></td><td>Retira espaços e quebras de linha das pontas</td></tr>
+<tr><td><code>contem(s, trecho)</code></td><td>Diz se o trecho aparece no texto</td></tr>
+<tr><td><code>substituir(s, de, para)</code></td><td>Troca todas as ocorrências</td></tr>
+<tr><td><code>dividir_texto(s, separador)</code></td><td>Separa o texto em uma lista</td></tr>
+<tr><td><code>unir_texto(lista, separador)</code></td><td>Junta os itens em um texto</td></tr>
+</tbody></table></div>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> partes := dividir_texto(<span class="t">"maçã,pera,uva"</span>, <span class="t">","</span>)
+    imprimir(partes, maiusculo(partes[0]))
+    imprimir(unir_texto(partes, <span class="t">" e "</span>))
+    imprimir(substituir(<span class="t">"banana"</span>, <span class="t">"a"</span>, <span class="t">"o"</span>), contem(<span class="t">"banana"</span>, <span class="t">"nan"</span>))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[maçã, pera, uva] MAÇÃ
+maçã e pera e uva
+bonono verdadeiro</pre>
+<h3 id="funções-de-números">Funções de números<a class="elo" href="#funções-de-números" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th><th scope="col">Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>abs(x)</code></td><td>Valor sem sinal</td><td>O tipo de <code>x</code></td></tr>
+<tr><td><code>piso(x)</code>, <code>teto(x)</code></td><td>Inteiro logo abaixo, logo acima</td><td><code>inteiro</code></td></tr>
+<tr><td><code>arredondar(x)</code></td><td>Inteiro mais próximo; metade se afasta do zero</td><td><code>inteiro</code></td></tr>
+<tr><td><code>decimal(x)</code></td><td>Converte um número em decimal</td><td><code>decimal</code></td></tr>
+<tr><td><code>raiz(x)</code></td><td>Raiz quadrada</td><td><code>decimal</code></td></tr>
+<tr><td><code>potencia(base, expoente)</code></td><td>Potência</td><td><code>decimal</code></td></tr>
+<tr><td><code>minimo(a, b)</code>, <code>maximo(a, b)</code></td><td>O menor, o maior</td><td>O tipo do escolhido</td></tr>
+<tr><td><code>seno(x)</code>, <code>cosseno(x)</code></td><td>Ângulo em radianos</td><td><code>decimal</code></td></tr>
+<tr><td><code>log(x)</code>, <code>log10(x)</code></td><td>Logaritmo natural e na base 10</td><td><code>decimal</code></td></tr>
+<tr><td><code>aleatorio()</code></td><td>Número de 0 até antes de 1</td><td><code>decimal</code></td></tr>
+<tr><td><code>aleatorio_inteiro(min, max)</code></td><td>Inteiro entre os dois, inclusive</td><td><code>inteiro</code></td></tr>
+</tbody></table></div>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    imprimir(arredondar(2.5), piso(-1.5), teto(1.2))
+    imprimir(raiz(9.0), potencia(2, 10), maximo(3, 8))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">3 -2 2
+3 1024 8</pre>
+<p>Os números aleatórios não servem para senhas nem para segurança. Ainda não há função para converter texto em número.</p>
+<h3 id="funções-de-arquivo">Funções de arquivo<a class="elo" href="#funções-de-arquivo" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>ler_arquivo_texto(caminho)</code></td><td>Devolve o conteúdo de um arquivo de texto</td></tr>
+<tr><td><code>escrever_arquivo_texto(caminho, conteudo)</code></td><td>Grava o arquivo, substituindo o que havia</td></tr>
+</tbody></table></div>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    escrever_arquivo_texto(<span class="t">"lista.txt"</span>, <span class="t">"café\npão"</span>)
+    <span class="p">var</span> linhas := dividir_texto(ler_arquivo_texto(<span class="t">"lista.txt"</span>), <span class="t">"\n"</span>)
+    imprimir(tamanho(linhas), linhas[1])
+    <span class="p">tentar</span>:
+        ler_arquivo_texto(<span class="t">"outro.txt"</span>)
+    <span class="p">capturar</span> erro:
+        imprimir(<span class="t">"Esse arquivo não existe."</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">2 pão
+Esse arquivo não existe.</pre>
+<p>Um programa acessa os mesmos arquivos que você. Leia programas de terceiros antes de executá-los.</p>
+<h2 id="o-que-é-conferido-antes-de-executar">O que é conferido antes de executar<a class="elo" href="#o-que-é-conferido-antes-de-executar" aria-label="Link para esta seção">#</a></h2>
+<p>O Enlace mostra todos os erros de tipo de uma vez, com o número da linha:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Conta(saldo: inteiro)
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> c := Conta(<span class="t">"dez"</span>)
+    imprimir(c.sald)
+    imprimir(1 + 2.5)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">3 erro(s) de tipo -- o programa não foi executado:
+  linha 4: 'saldo' de 'Conta' espera inteiro, recebeu texto
+  linha 5: tipo 'Conta' não tem campo 'sald'
+  linha 6: '+' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois</pre>
+<p>Ele recusa:</p>
+<ul>
+<li>nome que não existe, nome repetido e nomes que só diferem no acento;</li>
+<li>argumento a mais, a menos, com nome errado ou de outro tipo;</li>
+<li>valor de um tipo em variável, campo ou lista de outro;</li>
+<li>conta ou comparação entre tipos que não combinam, e condição que não é booleana;</li>
+<li>campo inexistente em um <code>tipo</code>;</li>
+<li>função com <code>-&gt;</code> que pode terminar sem devolver valor;</li>
+<li><code>combinar</code> que esquece um caso de <code>Opcional</code> ou <code>Resultado</code>;</li>
+<li><code>?</code> onde não há <code>Opcional</code> ou <code>Resultado</code>, e <code>relancar</code> fora de <code>capturar</code>.</li>
+</ul>
+<p>Quando não tem certeza do tipo, como no conteúdo de uma lista criada com <code>[]</code> sem anotação, o Enlace aceita. Nesse caso o erro, se houver, aparece durante a execução.</p>
+<p>Erros de escrita, como um parêntese que falta, são mostrados um por vez.</p>
+<h2 id="limitações">Limitações<a class="elo" href="#limitações" aria-label="Link para esta seção">#</a></h2>
+<p>O que ainda não existe:</p>
+<ul>
+<li>decimal exato, com precisão e arredondamento definidos;</li>
+<li>conferência completa dos tipos com parâmetro, interfaces e herança;</li>
+<li>conversão de texto em número e formatação de números;</li>
+<li>argumentos da linha de comando e leitura do teclado;</li>
+<li>instrução para sair de um laço ou pular um item;</li>
+<li>rede, banco de dados e expressões regulares;</li>
+<li>espera e cancelamento de tarefas, e uso de vários núcleos;</li>
+<li>permissões: um programa acessa tudo o que você acessa;</li>
+<li>uso do Enlace dentro de outros programas.</li>
+</ul>
+<p>Valores que se referem uns aos outros em círculo, como uma lista que contém a si mesma, só são liberados da memória quando o programa termina.</p>
+<p>O que está previsto, e em que ordem, está em <a href="../versoes/">Versões</a>.</p>
+</main>
+</div>
+<footer>
+  <p>Enlace é software livre, sob a <a href="https://github.com/assisdantas/enlace/blob/main/LICENSE">Mozilla Public License 2.0</a>. Fontes <a href="https://github.com/naipefoundry/gabarito">Gabarito</a> e <a href="https://github.com/RedHatOfficial/RedHatFont">Red Hat Mono</a>, sob a <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.</p>
+  <a href="https://github.com/assisdantas/enlace/issues">Relatar um erro nesta página</a>
+</footer>
+<script>
+// Destaca no menu a seção que está sendo lida
+const elos = [...document.querySelectorAll('.menu a')];
+const secoes = elos.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+let atual = -1;
+const marcar = () => {
+  let n = 0;
+  secoes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .3) n = i; });
+  if (scrollY && innerHeight + scrollY >= document.body.scrollHeight - 4) n = secoes.length - 1;
+  if (n === atual) return;
+  elos[atual]?.removeAttribute('aria-current');
+  elos[atual = n].setAttribute('aria-current', 'true');
+  const menu = document.querySelector('.menu');
+  if (menu.scrollHeight > menu.clientHeight) menu.scrollTop = elos[n].offsetTop - menu.clientHeight / 2;
+};
+addEventListener('scroll', marcar, { passive: true });
+marcar();
+</script>
+</body>
+</html>

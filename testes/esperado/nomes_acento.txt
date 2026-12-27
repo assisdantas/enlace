@@ -1,0 +1,22 @@
+
+--- erros
+18 erro(s) de tipo -- o programa não foi executado:
+  linha 8: função 'media' só muda o acento de 'média', da linha 5
+  linha 2: campos de 'Peça' só diferem no acento: 'preço' e 'preco'
+  linha 17: já existe 'número'; 'numero' só muda o acento
+  linha 25: já existe 'preço'; 'preco' só muda o acento
+  linha 28: já existe 'preço'; 'prêço' só muda o acento
+  linha 29: já existe 'preço'; 'preçó' só muda o acento
+  linha 31: já existe 'preço'; 'preçô' só muda o acento
+  linha 33: variável não definida: 'sáldo'. Você quis dizer 'saldo'?
+  linha 34: variável não definida: 'sáldo'. Você quis dizer 'saldo'?
+  linha 36: tipo 'Ação' não tem campo 'codigo'. Você quis dizer 'código'?
+  linha 37: tipo 'Ação' não tem campo nem método 'valido'. Você quis dizer 'válido'?
+  linha 38: função 'calcular' não tem 'mes'. Você quis dizer 'mês'?
+  linha 39: função ou variável não definida: 'máximo'. Você quis dizer 'maximo'?
+  linha 40: tipo não existe: 'Acao'. Você quis dizer 'Ação'?
+  linha 40: 'b' declarada como Acao, mas recebeu Ação
+  linha 41: função ou variável não definida: 'Acao'. Você quis dizer 'Ação'?
+  linha 42: já existe 'preço'; 'preço' só muda o acento
+  linha 43: variável não definida: 'outra'
+--- codigo 1

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!-- Página gerada por testes/paginas.py a partir de projeto/AUDITORIA.md. Não edite aqui. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoria técnica | Enlace</title>
+<meta name="description" content="Defeitos encontrados na auditoria do interpretador Enlace, com a gravidade e a situação de cada um.">
+<link rel="canonical" href="https://assisdantas.github.io/enlace/auditoria/">
+<meta property="og:title" content="Auditoria técnica | Enlace">
+<meta property="og:description" content="Defeitos encontrados na auditoria do interpretador Enlace, com a gravidade e a situação de cada um.">
+<meta property="og:url" content="https://assisdantas.github.io/enlace/auditoria/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1b45c2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231b45c2' d='M0 0h100v100H0z'/%3E%3Cg fill='none' stroke-width='26'%3E%3Cpath stroke='%23ffc53d' d='M50 0A50 50 0 0 1 0 50'/%3E%3Cpath stroke='%23fff' d='M100 50A50 50 0 0 0 50 100'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Red+Hat+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --azulejo: #1b45c2;
+  --anil: #0f1f5c;
+  --elo: #ffc53d;
+  --nevoa: #e9effc;
+  --tinta: #121a38;
+  --texto: Gabarito, "Trebuchet MS", sans-serif;
+  --codigo: "Red Hat Mono", Consolas, Menlo, monospace;
+  --margem: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: light;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.6 var(--texto); color: var(--tinta); background: #fff; }
+a { color: var(--azulejo); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--elo); outline-offset: 3px; box-shadow: 0 0 0 3px var(--anil); }
+.pular { position: absolute; left: -99rem; }
+.pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.cabeca { background: var(--azulejo); color: #fff; padding: 1.75rem var(--margem) 2.75rem; }
+.topo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
+.topo a { color: #fff; font-size: 1rem; text-decoration: none; padding: .35rem 0; }
+.topo a[aria-current] { font-weight: 700; border-bottom: 3px solid var(--elo); }
+.topo a:hover { text-decoration: underline; }
+.topo .marca { font-size: 1.6rem; font-weight: 800; margin-right: auto; }
+h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin-top: 3rem; text-wrap: balance; }
+.versao { margin-top: .9rem; }
+
+.corpo { display: grid; grid-template-columns: 15rem minmax(0, 46rem); gap: clamp(2rem, 6vw, 6rem); padding: 0 var(--margem); }
+.menu { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 3rem 0 2rem; }
+.menu ul { list-style: none; padding: 0; }
+.menu a { display: block; padding: .35rem .8rem; font-size: 1rem; line-height: 1.35; color: var(--tinta); text-decoration: none; border-left: 4px solid var(--nevoa); }
+.menu a:hover { background: var(--nevoa); }
+.menu a[aria-current] { border-color: var(--elo); font-weight: 700; color: var(--azulejo); }
+main { padding: 3rem 0 5rem; }
+main > * + * { margin-top: 1.1rem; }
+h2, h3 { line-height: 1.12; text-wrap: balance; color: var(--anil); }
+main > h2 { font-size: clamp(1.75rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -.015em; margin-top: 4.5rem; }
+main > h3 { font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; }
+.elo { margin-left: .4em; font-weight: 400; text-decoration: none; opacity: 0; }
+:is(h2, h3):hover .elo, .elo:focus-visible { opacity: 1; }
+main ul { padding-left: 1.3rem; }
+main li + li { margin-top: .5rem; }
+main li::marker { color: var(--azulejo); }
+main ul.tarefas { list-style: none; padding: 0; }
+.tarefas li { position: relative; padding-left: 2.1rem; }
+.tarefas li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.2rem; height: 1.2rem; border: .22rem solid #9fb2e0; border-radius: 50%; }
+.tarefas .feito::before { border-color: var(--azulejo); background: var(--azulejo); }
+.tarefas .feito::after { content: ""; position: absolute; left: .42rem; top: .5em; width: .36rem; height: .62rem; border: solid #fff; border-width: 0 .16rem .16rem 0; transform: rotate(45deg); }
+code { font-family: var(--codigo); font-size: .9em; background: var(--nevoa); padding: .1em .3em; border-radius: .2em; overflow-wrap: break-word; }
+:is(h2, h3, .menu) code { background: none; padding: 0; }
+pre { font: 400 .95rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; background: var(--nevoa); padding: 1.3rem 1.5rem; border-radius: .35rem; }
+main > pre.enlace:has(+ .saida) { border-radius: .35rem .35rem 0 0; }
+main > pre.saida { margin-top: 0; background: #d3dff9; font-weight: 600; white-space: pre-wrap; border-radius: 0 0 .35rem .35rem; }
+.p { color: #1b45c2; font-weight: 600; } .t { color: #7a4300; } .c { color: #55607f; }
+.tabela { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid #c3d0ee; }
+th { border-bottom: 2px solid var(--anil); font-weight: 700; }
+
+footer { background: var(--azulejo); color: #fff; padding: 3rem var(--margem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+footer p { margin-right: auto; }
+footer a { color: #fff; }
+
+@media (max-width: 860px) {
+  .corpo { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .menu { position: static; max-height: none; padding: 2rem 0 0; }
+  .menu ul { columns: 2; column-gap: 1rem; }
+  .menu li { break-inside: avoid; }
+  .menu a[aria-current] { border-color: var(--nevoa); font-weight: 400; color: var(--tinta); }
+  main { padding-top: 2rem; }
+  pre { font-size: .875rem; padding: 1.1rem; }
+  table { table-layout: fixed; font-size: 1rem; }
+  th, td { padding-right: .6rem; }
+  th:first-child { width: 38%; }
+  :is(.versoes, .auditoria) td, :is(.versoes, .auditoria) th { font-size: .95rem; overflow-wrap: break-word; hyphens: auto; }
+  .versoes th:first-child { width: 4rem; } .versoes th:nth-child(2) { width: 6.6rem; }
+  .auditoria table:has(th:nth-child(4)) :is(th:first-child, th:nth-child(4)) { width: 2.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(2) { width: 4.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(4) { width: 5.4rem; }
+  td { overflow-wrap: anywhere; }
+  td code { font-size: .82em; background: none; padding: 0; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .topo, .menu, footer, .elo { display: none; } .corpo { display: block; } }
+</style>
+</head>
+<body class="auditoria">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="cabeca">
+  <nav class="topo" aria-label="Principal">
+    <a class="marca" href="../">Enlace</a>
+    <a href="../#instalar">Instalar</a>
+    <a href="../referencia/">Referência</a>
+    <a href="../versoes/">Versões</a>
+    <a href="https://github.com/assisdantas/enlace">GitHub</a>
+  </nav>
+  <h1>Auditoria técnica</h1>
+  <p class="versao">O que foi encontrado no interpretador e a situação de cada defeito</p>
+</header>
+<div class="corpo">
+<nav class="menu" aria-label="Seções da página">
+<ul>
+<li><a href="#como-foi-feita">Como foi feita</a></li>
+<li><a href="#conclusão">Conclusão</a></li>
+<li><a href="#defeitos-encontrados">Defeitos encontrados</a></li>
+<li><a href="#avaliação-por-área">Avaliação por área</a></li>
+<li><a href="#o-que-preservar">O que preservar</a></li>
+<li><a href="#o-que-redesenhar">O que redesenhar</a></li>
+<li><a href="#riscos">Riscos</a></li>
+<li><a href="#plano-priorizado">Plano priorizado</a></li>
+</ul>
+</nav>
+<main id="conteudo">
+<p><strong>Data:</strong> 26 de dezembro de 2026. <strong>Código auditado:</strong> commit <code>8c12699</code>, <code>enlace.c</code> com 3.080 linhas.</p>
+<p>Este documento descreve o que o interpretador faz de fato, inclusive onde isso contraria a documentação. Cada defeito listado foi reproduzido com um programa pequeno.</p>
+<h2 id="como-foi-feita">Como foi feita<a class="elo" href="#como-foi-feita" aria-label="Link para esta seção">#</a></h2>
+<ul>
+<li>Leitura integral do <code>enlace.c</code>, da referência, dos testes e do fluxo de integração.</li>
+<li>66 programas de sondagem, um por suspeita levantada na leitura.</li>
+<li>4.221 programas malformados, gerados por mutação dos exemplos, em um binário com detector de comportamento indefinido.</li>
+<li>Medição de memória e tempo em 10 programas, no Windows.</li>
+</ul>
+<p><strong>Limites:</strong> a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou depois, na integração contínua. Não houve auditoria por terceiros.</p>
+<p><strong>Situação atual:</strong> dos 60 defeitos encontrados, 47 estão corrigidos, inclusive todos os críticos, e 13 estão planejados para as <a href="../versoes/">próximas versões</a>.</p>
+<h2 id="conclusão">Conclusão<a class="elo" href="#conclusão" aria-label="Link para esta seção">#</a></h2>
+<p>A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e nenhuma dependência. Mas <strong>não estava pronta para a v0.7</strong>. Programas curtos e válidos derrubavam o interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e não as combinações entre recursos.</p>
+<p>Classificação: <strong>CRÍTICO</strong> impede confiabilidade ou segurança; <strong>ALTO</strong> compromete a evolução ou a qualidade; <strong>MÉDIO</strong> precisa ser resolvido antes da 1.0; <strong>BAIXO</strong> é melhoria desejável.</p>
+<h2 id="defeitos-encontrados">Defeitos encontrados<a class="elo" href="#defeitos-encontrados" aria-label="Link para esta seção">#</a></h2>
+<p>A descrição registra o que foi encontrado; a coluna "Situação", o estado atual. "Planejado" remete às etapas do plano, no fim do documento.</p>
+<h3 id="memória-e-execução">Memória e execução<a class="elo" href="#memória-e-execução" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Nível</th><th scope="col">Defeito</th><th scope="col">Situação</th></tr></thead>
+<tbody>
+<tr><td>M1</td><td>CRÍTICO</td><td><code>retornar</code> dentro de <code>tentar</code> ou <code>capturar</code> deixa um tratador de erro inválido; o erro seguinte derruba o programa</td><td>Corrigido</td></tr>
+<tr><td>M2</td><td>CRÍTICO</td><td><code>tentar</code> dentro de <code>capturar</code>, seguido de <code>relancar</code>, corrompe a memória</td><td>Corrigido</td></tr>
+<tr><td>M3</td><td>CRÍTICO</td><td>Reatribuir ou redeclarar uma variável que guarda função anônima libera o escopo ainda em uso</td><td>Corrigido</td></tr>
+<tr><td>M4</td><td>CRÍTICO</td><td>Duas funções com o mesmo nome corrompem a memória, inclusive funções <code>privado</code> de módulos diferentes</td><td>Corrigido</td></tr>
+<tr><td>M5</td><td>CRÍTICO</td><td>Remover itens da lista durante <code>para cada</code> lê memória já liberada</td><td>Corrigido</td></tr>
+<tr><td>M6</td><td>CRÍTICO</td><td><code>caso Algo(x)</code> sobre <code>Algo</code> sem valor, ou com subpadrões demais, lê fora dos limites</td><td>Corrigido</td></tr>
+<tr><td>M7</td><td>CRÍTICO</td><td><code>tarefa f()?</code> escreve fora da pilha de retorno</td><td>Corrigido</td></tr>
+<tr><td>M8</td><td>CRÍTICO</td><td>Mais de 256 funções, tipos ou métodos, 64 importações ou 8 parâmetros genéricos estouram vetores fixos</td><td>Corrigido</td></tr>
+<tr><td>M9</td><td>CRÍTICO</td><td>Aninhamento profundo no código-fonte estoura a pilha do parser e do checador</td><td>Corrigido</td></tr>
+<tr><td>M10</td><td>CRÍTICO</td><td>Liberar uma estrutura encadeada longa, ou imprimir uma lista que contém a si mesma, estoura a pilha</td><td>Corrigido</td></tr>
+<tr><td>M11</td><td>CRÍTICO</td><td>Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código)</td><td>Corrigido</td></tr>
+<tr><td>M12</td><td>ALTO</td><td><code>retornar</code> de dentro de <code>se</code>, <code>para cada</code> ou <code>combinar</code> vaza escopo e valores: cerca de 500 MB em 300 mil chamadas</td><td>Corrigido</td></tr>
+<tr><td>M13</td><td>ALTO</td><td>Cada <code>tipo</code>, <code>Algo</code>, <code>Ok</code> ou <code>Erro</code> criado vaza o próprio nome</td><td>Corrigido</td></tr>
+<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados</td><td>Planejado</td></tr>
+<tr><td>M15</td><td>MÉDIO</td><td>Valores temporários de uma expressão interrompida por erro ou <code>?</code> vazam</td><td>Planejado</td></tr>
+<tr><td>M16</td><td>MÉDIO</td><td>Falta de memória encerra o processo; não há limite configurável</td><td>Planejado</td></tr>
+</tbody></table></div>
+<h3 id="números">Números<a class="elo" href="#números" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Nível</th><th scope="col">Defeito</th><th scope="col">Situação</th></tr></thead>
+<tbody>
+<tr><td>N1</td><td>CRÍTICO</td><td><code>1_000</code> vale 1, embora o separador esteja documentado</td><td>Corrigido</td></tr>
+<tr><td>N2</td><td>CRÍTICO</td><td>O menor inteiro dividido por -1, e <code>aleatorio_inteiro</code> com a faixa completa, derrubam o programa</td><td>Corrigido</td></tr>
+<tr><td>N3</td><td>CRÍTICO</td><td>Soma, subtração e multiplicação que passam do limite dão a volta sem aviso</td><td>Corrigido</td></tr>
+<tr><td>N4</td><td>ALTO</td><td>Literal inteiro grande demais é trocado pelo valor máximo</td><td>Corrigido</td></tr>
+<tr><td>N5</td><td>ALTO</td><td>Inteiros grandes são comparados como ponto flutuante: 9007199254740993 é "igual" a 9007199254740992</td><td>Corrigido</td></tr>
+<tr><td>N6</td><td>ALTO</td><td><code>decimal</code> é ponto flutuante binário; precisão e escala são ignoradas</td><td>Planejado</td></tr>
+<tr><td>N7</td><td>ALTO</td><td><code>decimal</code> sem precisão não é reconhecido como tipo</td><td>Corrigido</td></tr>
+<tr><td>N8</td><td>ALTO</td><td><code>1234567890.45</code> é impresso como <code>1.23457e+09</code></td><td>Corrigido</td></tr>
+<tr><td>N9</td><td>MÉDIO</td><td><code>%</code> entre decimais sempre acusa divisão por zero</td><td>Corrigido</td></tr>
+<tr><td>N10</td><td>MÉDIO</td><td>Divisão decimal por zero devolve <code>inf</code></td><td>Corrigido</td></tr>
+<tr><td>N11</td><td>MÉDIO</td><td>No Windows, <code>aleatorio_inteiro</code> nunca passa de 32.768 valores</td><td>Corrigido</td></tr>
+<tr><td>N12</td><td>MÉDIO</td><td><code>inteiro32</code> tem 64 bits</td><td>Planejado</td></tr>
+</tbody></table></div>
+<h3 id="sistema-de-tipos">Sistema de tipos<a class="elo" href="#sistema-de-tipos" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Nível</th><th scope="col">Defeito</th><th scope="col">Situação</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>CRÍTICO</td><td><code>caso Nada:</code> é lido como variável e casa com qualquer valor</td><td>Corrigido</td></tr>
+<tr><td>T2</td><td>CRÍTICO</td><td>Atribuição não confere o tipo: <code>x = "texto"</code> é aceito para <code>x: inteiro64</code></td><td>Corrigido</td></tr>
+<tr><td>T3</td><td>CRÍTICO</td><td>Função com tipo de retorno pode terminar sem <code>retornar</code>, ou com <code>retornar</code> vazio, e devolver <code>nulo</code></td><td>Corrigido</td></tr>
+<tr><td>T4</td><td>ALTO</td><td><code>?</code> em função que não devolve <code>Opcional</code> nem <code>Resultado</code> é aceito</td><td>Corrigido</td></tr>
+<tr><td>T5</td><td>ALTO</td><td>Condição que não é booleana é aceita e vale sempre falso</td><td>Corrigido</td></tr>
+<tr><td>T6</td><td>ALTO</td><td><code>&lt;</code> e <code>&gt;</code> entre textos dão sempre falso; comparar tipos diferentes é aceito</td><td>Corrigido</td></tr>
+<tr><td>T7</td><td>ALTO</td><td>Listas, <code>tipo</code>s e <code>Algo(1) == Algo(1)</code> nunca são iguais, nem a si mesmos</td><td>Corrigido</td></tr>
+<tr><td>T8</td><td>ALTO</td><td>Funções embutidas não têm argumentos conferidos antes da execução</td><td>Corrigido</td></tr>
+<tr><td>T9</td><td>ALTO</td><td>Genéricos definidos pelo usuário não são checados</td><td>Planejado</td></tr>
+<tr><td>T10</td><td>ALTO</td><td>Função com mais de 64 variáveis no mesmo bloco acusa variável não definida</td><td>Corrigido</td></tr>
+<tr><td>T11</td><td>MÉDIO</td><td>Lista com elementos de tipos diferentes é aceita; índice de texto vale 0</td><td>Corrigido</td></tr>
+<tr><td>T12</td><td>MÉDIO</td><td>Nome de tipo inexistente é aceito em anotações</td><td>Corrigido</td></tr>
+<tr><td>T13</td><td>MÉDIO</td><td>Métodos recusam valores padrão, argumentos nomeados e variáveis</td><td>Corrigido</td></tr>
+<tr><td>T14</td><td>MÉDIO</td><td>Função passada como valor não tem tipo</td><td>Planejado</td></tr>
+</tbody></table></div>
+<h3 id="léxico-sintaxe-e-módulos">Léxico, sintaxe e módulos<a class="elo" href="#léxico-sintaxe-e-módulos" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Nível</th><th scope="col">Defeito</th><th scope="col">Situação</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>ALTO</td><td><code>não</code>, <code>senão</code> e <code>função</code>, com acento, não são reconhecidos</td><td>Corrigido</td></tr>
+<tr><td>L2</td><td>ALTO</td><td><code>\"</code> aparece com a barra, e não há quebra de linha nem <code>{</code> literal em textos</td><td>Corrigido</td></tr>
+<tr><td>L3</td><td>ALTO</td><td>Em módulos, uma variável local com o nome de uma função do arquivo é confundida com ela</td><td>Corrigido</td></tr>
+<tr><td>L4</td><td>ALTO</td><td>Tipo de módulo não pode ser usado em anotação (<code>v: geo.Vetor</code>)</td><td>Corrigido</td></tr>
+<tr><td>L5</td><td>MÉDIO</td><td>Texto sem aspas de fechamento engole o resto do arquivo</td><td>Corrigido</td></tr>
+<tr><td>L6</td><td>MÉDIO</td><td>Erro dentro de <code>{...}</code> ou depois de texto com várias linhas aponta a linha errada</td><td>Corrigido</td></tr>
+<tr><td>L7</td><td>MÉDIO</td><td>O que sobra dentro de <code>{1 2 3}</code> é ignorado</td><td>Corrigido</td></tr>
+<tr><td>L8</td><td>MÉDIO</td><td>Declaração <code>privado</code> é visível para quem importa, e método de <code>tipo</code> privado não funciona</td><td>Corrigido</td></tr>
+<tr><td>L9</td><td>MÉDIO</td><td>Caminho de <code>importar</code> depende da pasta de onde o programa é executado</td><td>Planejado</td></tr>
+</tbody></table></div>
+<h3 id="biblioteca-tarefas-e-segurança">Biblioteca, tarefas e segurança<a class="elo" href="#biblioteca-tarefas-e-segurança" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Nível</th><th scope="col">Defeito</th><th scope="col">Situação</th></tr></thead>
+<tbody>
+<tr><td>B1</td><td>MÉDIO</td><td><code>tamanho("ação")</code> dá 6 e <code>maiusculo("ação")</code> dá <code>AçãO</code></td><td>Corrigido</td></tr>
+<tr><td>B2</td><td>MÉDIO</td><td>Falha ao gravar (disco cheio) passa em silêncio</td><td>Corrigido</td></tr>
+<tr><td>B3</td><td>MÉDIO</td><td><code>agora_ms</code> tem origens diferentes no Windows e nos demais sistemas</td><td>Corrigido</td></tr>
+<tr><td>B4</td><td>ALTO</td><td>Erro não capturado em uma tarefa encerra o programa inteiro</td><td>Planejado</td></tr>
+<tr><td>B5</td><td>ALTO</td><td>Não há como esperar, cancelar ou receber o resultado de uma tarefa</td><td>Planejado</td></tr>
+<tr><td>B6</td><td>ALTO</td><td>Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução</td><td>Planejado</td></tr>
+<tr><td>B7</td><td>ALTO</td><td>Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema</td><td>Planejado</td></tr>
+<tr><td>B8</td><td>ALTO</td><td>No Windows, <code>importar</code> não acha arquivos com acento no nome, e <code>relatório.txt</code> é gravado como <code>relatÃ³rio.txt</code></td><td>Corrigido</td></tr>
+<tr><td>B9</td><td>MÉDIO</td><td>A saída que não vai para um terminal fica retida e se perde se o programa for interrompido</td><td>Planejado</td></tr>
+</tbody></table></div>
+<h2 id="avaliação-por-área">Avaliação por área<a class="elo" href="#avaliação-por-área" aria-label="Link para esta seção">#</a></h2>
+<p><strong>Arquitetura.</strong> As fases (léxico, sintaxe, tipos, execução) estão bem separadas em ordem, mas dividem um arquivo e variáveis globais. O arquivo único ajudou a chegar até aqui; com o crescimento previsto, vira obstáculo.</p>
+<p><strong>Lexer, parser e árvore.</strong> Simples e legíveis. Param no primeiro erro de sintaxe. A árvore atual basta para as próximas versões: não há evidência que justifique uma representação intermediária.</p>
+<p><strong>Tipos.</strong> É o maior diferencial prometido e a área mais distante da promessa. A regra "na dúvida, aceitar" é correta para o que não se sabe, mas estava sendo aplicada ao que se sabe.</p>
+<p><strong>Memória.</strong> Contagem de referências é uma escolha adequada, com regra de posse documentada. Os defeitos se concentram onde <code>longjmp</code> salta sobre a limpeza.</p>
+<p><strong>Execução.</strong> Cada operação compara o nome do operador como texto e cada variável é procurada por nome. Em um cálculo recursivo, <code>fib(25)</code>, o tempo foi cerca de 80 vezes o do Python na mesma máquina. Há ganho barato antes de pensar em máquina virtual.</p>
+<p><strong>Concorrência.</strong> A troca de tarefas é sólida nos seis ambientes. Falta o essencial para uso real: esperar, receber resultado e cancelar.</p>
+<p><strong>Segurança.</strong> Não há isolamento. Hoje, executar um programa Enlace equivale a executar qualquer programa com as permissões do usuário.</p>
+<p><strong>Biblioteca.</strong> 31 funções, sem mapas, datas ou JSON. Consistente nos nomes.</p>
+<p><strong>Testes.</strong> Boa repetição contra falhas intermitentes. Faltavam casos negativos, sanitizadores, fuzzing e um segundo compilador na integração contínua.</p>
+<h2 id="o-que-preservar">O que preservar<a class="elo" href="#o-que-preservar" aria-label="Link para esta seção">#</a></h2>
+<ul>
+<li>Português como sintaxe, incluindo mensagens de erro.</li>
+<li>"Se há erro de tipo, nada é executado", com todos os erros de uma vez.</li>
+<li><code>Opcional</code> e <code>Resultado</code> em vez de valores nulos.</li>
+<li>Nenhuma dependência além da biblioteca padrão, e nenhuma função obsoleta.</li>
+<li>Programas atuais que são corretos.</li>
+</ul>
+<h2 id="o-que-redesenhar">O que redesenhar<a class="elo" href="#o-que-redesenhar" aria-label="Link para esta seção">#</a></h2>
+<ul>
+<li>Números: tipo decimal exato, com precisão, escala, arredondamento e limite definidos.</li>
+<li>Genéricos e tipo de função, com parâmetros de verdade.</li>
+<li>Estado do interpretador, reunido em um contexto por instância.</li>
+<li>Módulos, com espaço de nomes próprio e caminho relativo ao arquivo.</li>
+</ul>
+<h2 id="riscos">Riscos<a class="elo" href="#riscos" aria-label="Link para esta seção">#</a></h2>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Risco</th><th scope="col">Efeito</th><th scope="col">Tratamento</th></tr></thead>
+<tbody>
+<tr><td>Decimal exato muda programas existentes</td><td>Quebra de compatibilidade</td><td>Entra antes da 1.0</td></tr>
+<tr><td>Coletor de ciclos com raiz esquecida</td><td>Uso de memória liberada</td><td>Só depois de sanitizadores na integração</td></tr>
+<tr><td>Dividir o arquivo junto com mudanças de comportamento</td><td>Regressão difícil de localizar</td><td>Divisão em commits sem mudança de comportamento</td></tr>
+<tr><td>Paralelismo com trava global</td><td>Ganho pequeno por muita complexidade</td><td>Medir e comparar com instâncias isoladas</td></tr>
+<tr><td>Checador mais rígido recusa programa válido</td><td>Perda de confiança</td><td>Todo caso novo tem teste positivo e negativo</td></tr>
+</tbody></table></div>
+<h2 id="plano-priorizado">Plano priorizado<a class="elo" href="#plano-priorizado" aria-label="Link para esta seção">#</a></h2>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Etapa</th><th scope="col">Conteúdo</th><th scope="col">Critério de aceitação</th></tr></thead>
+<tbody>
+<tr><td><strong>v0.7 Confiança</strong></td><td>Defeitos marcados como "Corrigido"</td><td>Cada correção com teste de regressão; suíte repetida 80 vezes nos seis ambientes; sanitizadores e segundo compilador na integração</td></tr>
+<tr><td><strong>v0.8 Base</strong></td><td>Fuzzing contínuo, contexto sem estado global, código em arquivos separados</td><td>Duas instâncias no mesmo processo sem interferência; nenhuma queda em uma hora de fuzzing</td></tr>
+<tr><td><strong>v0.9 Números</strong></td><td>Decimal exato e larguras de inteiro</td><td><code>0.1 + 0.2 == 0.3</code>; regras de arredondamento e limite especificadas e testadas</td></tr>
+<tr><td><strong>v0.10 Tipos</strong></td><td>Genéricos reais, interfaces, tipo de função, imutabilidade</td><td>Misturar tipos em <code>Pilha&lt;T&gt;</code> é erro antes da execução</td></tr>
+<tr><td><strong>v0.11 Memória</strong></td><td>Ciclos, limites, falhas de alocação, módulos isolados</td><td>Memória estável em programa que cria ciclos sem parar</td></tr>
+<tr><td><strong>v0.12 Incorporação</strong></td><td>API em C, permissões e primeira aplicação real</td><td>Um programa em C e outro em Lazarus executam uma regra e tratam seus erros</td></tr>
+<tr><td><strong>v1.0 Estabilidade</strong></td><td>Especificação independente do interpretador e compromisso de compatibilidade</td><td>Especificação completa, conferida por testes próprios</td></tr>
+</tbody></table></div>
+</main>
+</div>
+<footer>
+  <p>Enlace é software livre, sob a <a href="https://github.com/assisdantas/enlace/blob/main/LICENSE">Mozilla Public License 2.0</a>. Fontes <a href="https://github.com/naipefoundry/gabarito">Gabarito</a> e <a href="https://github.com/RedHatOfficial/RedHatFont">Red Hat Mono</a>, sob a <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.</p>
+  <a href="https://github.com/assisdantas/enlace/issues">Relatar um erro nesta página</a>
+</footer>
+<script>
+// Destaca no menu a seção que está sendo lida
+const elos = [...document.querySelectorAll('.menu a')];
+const secoes = elos.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+let atual = -1;
+const marcar = () => {
+  let n = 0;
+  secoes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .3) n = i; });
+  if (scrollY && innerHeight + scrollY >= document.body.scrollHeight - 4) n = secoes.length - 1;
+  if (n === atual) return;
+  elos[atual]?.removeAttribute('aria-current');
+  elos[atual = n].setAttribute('aria-current', 'true');
+  const menu = document.querySelector('.menu');
+  if (menu.scrollHeight > menu.clientHeight) menu.scrollTop = elos[n].offsetTop - menu.clientHeight / 2;
+};
+addEventListener('scroll', marcar, { passive: true });
+marcar();
+</script>
+</body>
+</html>

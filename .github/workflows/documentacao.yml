@@ -1,0 +1,36 @@
+# Confere as páginas do site geradas dos documentos, e os exemplos com o interpretador. Custo zero: um executor
+# padrão, por poucos segundos, sem artefatos, e nada roda se o repositório virar privado.
+name: Documentação
+
+on:
+  push:
+    branches: [main]
+    paths: &caminhos
+      - "enlace.c"
+      - "LINGUAGEM.md"
+      - "README.md"
+      - "docs/**"
+      - "ROADMAP.md"
+      - "projeto/AUDITORIA.md"
+      - "testes/pagina*"
+      - ".github/workflows/documentacao.yml"
+  pull_request:
+    paths: *caminhos
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paginas:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: gcc -std=c11 -O2 -o enlace enlace.c -lm
+      - run: python3 testes/paginas.py --conferir ./enlace

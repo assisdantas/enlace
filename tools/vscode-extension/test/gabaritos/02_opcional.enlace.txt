@@ -1,0 +1,166 @@
+linha 1
+  tipo  ->  storage.type
+  Cliente  ->  entity.name.type
+  (  ->  punctuation.definition.parameters.begin
+  codigo  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  nome  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  texto  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+linha 3
+  func  ->  storage.type.function
+  buscar_cliente  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  codigo  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  base  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  Cliente  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  Opcional  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  Cliente  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
+  :  ->  punctuation.section.block.begin
+linha 4
+  para  ->  keyword.control
+  cada  ->  keyword.control
+  c  ->  variable.other.readwrite
+  em  ->  keyword.control
+  base  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 5
+  se  ->  keyword.control
+  c  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  codigo  ->  variable.other.property
+  ==  ->  keyword.operator.comparison
+  codigo  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 6
+  retornar  ->  keyword.control
+  Algo  ->  support.function.constructor
+  (  ->  punctuation.section.parens.begin
+  c  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+linha 7
+  retornar  ->  keyword.control
+  Nada  ->  support.function.constructor
+linha 9
+  func  ->  storage.type.function
+  relatar  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  codigo  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  base  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  Cliente  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 10
+  combinar  ->  keyword.control
+  buscar_cliente  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  codigo  ->  variable.other.readwrite
+  ,  ->  punctuation.separator
+  base  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  :  ->  punctuation.separator.colon
+linha 11
+  caso  ->  keyword.control
+  Algo  ->  support.function.constructor
+  (  ->  punctuation.section.parens.begin
+  cliente  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  :  ->  punctuation.separator.colon
+linha 12
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Encontrado:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  cliente  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  .  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.accessor
+  nome  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.property
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  (codigo  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  cliente  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  .  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.accessor
+  codigo  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.property
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  )  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 13
+  caso  ->  keyword.control
+  Nada  ->  support.function.constructor
+  :  ->  punctuation.separator.colon
+linha 14
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Cliente  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  codigo  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  não existe na base  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 16
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 17
+  var  ->  storage.type
+  base  ->  variable.other.declaration
+  =  ->  keyword.operator.assignment
+  [  ->  punctuation.section.brackets.begin
+  Cliente  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  4521  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Padaria Bom Pão  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+  ,  ->  punctuation.separator
+  Cliente  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  7788  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Mercado Central  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+  ]  ->  punctuation.section.brackets.end
+linha 18
+  relatar  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  4521  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  base  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+linha 19
+  relatar  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  9999  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  base  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end

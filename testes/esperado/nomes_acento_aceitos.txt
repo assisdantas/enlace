@@ -1,0 +1,5 @@
+1
+20 1.5 3 pai e mãe Brasil
+--- erros
+
+--- codigo 0

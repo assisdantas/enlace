@@ -1,0 +1,181 @@
+linha 1
+  func  ->  storage.type.function
+  produtor  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  fila  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  inteiro64  ->  support.type.primitive
+  >  ->  punctuation.definition.typeparameters.end
+  ,  ->  punctuation.separator
+  quantos  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 2
+  var  ->  storage.type
+  i  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  0  ->  constant.numeric.integer
+linha 3
+  enquanto  ->  keyword.control
+  i  ->  variable.other.readwrite
+  <  ->  keyword.operator.comparison
+  quantos  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 4
+  adicionar  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  fila  ->  variable.other.readwrite
+  ,  ->  punctuation.separator
+  i  ->  variable.other.readwrite
+  *  ->  keyword.operator.arithmetic
+  10  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+linha 5
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  produziu  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  i  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  *  ->  string.quoted.double meta.interpolation meta.embedded.expression keyword.operator.arithmetic
+  10  ->  string.quoted.double meta.interpolation meta.embedded.expression constant.numeric.integer
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 6
+  ceder  ->  keyword.control
+linha 7
+  i  ->  variable.other.readwrite
+  =  ->  keyword.operator.assignment
+  i  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+linha 9
+  func  ->  storage.type.function
+  consumidor  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  fila  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  inteiro64  ->  support.type.primitive
+  >  ->  punctuation.definition.typeparameters.end
+  ,  ->  punctuation.separator
+  quantos  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 10
+  var  ->  storage.type
+  recebidos  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  0  ->  constant.numeric.integer
+linha 11
+  enquanto  ->  keyword.control
+  recebidos  ->  variable.other.readwrite
+  <  ->  keyword.operator.comparison
+  quantos  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 12
+  se  ->  keyword.control
+  tamanho  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  fila  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  >  ->  keyword.operator.comparison
+  0  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 13
+  var  ->  storage.type
+  item  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  remover  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  fila  ->  variable.other.readwrite
+  ,  ->  punctuation.separator
+  0  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+linha 14
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  consumiu  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  item  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 15
+  recebidos  ->  variable.other.readwrite
+  =  ->  keyword.operator.assignment
+  recebidos  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+linha 16
+  ceder  ->  keyword.control
+linha 18
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 19
+  var  ->  storage.type
+  fila  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  [  ->  punctuation.section.brackets.begin
+  ]  ->  punctuation.section.brackets.end
+linha 20
+  tarefa  ->  keyword.control
+  produtor  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  fila  ->  variable.other.readwrite
+  ,  ->  punctuation.separator
+  4  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+linha 21
+  tarefa  ->  keyword.control
+  consumidor  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  fila  ->  variable.other.readwrite
+  ,  ->  punctuation.separator
+  4  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+linha 23
+  var  ->  storage.type
+  i  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  0  ->  constant.numeric.integer
+linha 24
+  enquanto  ->  keyword.control
+  i  ->  variable.other.readwrite
+  <  ->  keyword.operator.comparison
+  20  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 25
+  ceder  ->  keyword.control
+linha 26
+  i  ->  variable.other.readwrite
+  =  ->  keyword.operator.assignment
+  i  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+linha 27
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  fila terminou com  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  tamanho  ->  string.quoted.double meta.interpolation meta.embedded.expression support.function.builtin
+  (  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.begin
+  fila  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  )  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.end
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  item(ns) sobrando  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end

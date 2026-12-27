@@ -1,4 +1,4 @@
-# Roadmap do Enlace
+# Versões do Enlace
 
 O Enlace quer ser uma linguagem moderna, em português, para regras de negócio, automação e
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
@@ -9,113 +9,122 @@ cumpre seus critérios.
 
 ## Visão geral
 
-| Versão | Tema | Depende de |
+| Versão | Tema | O que traz |
 |---|---|---|
-| v0.7 | Confiança: primeira release pública (atual) | – |
-| v0.8 | Base interna | v0.7 |
-| v0.9 | Números exatos | v0.7 |
-| v0.10 | Tipos | v0.8 |
-| v0.11 | Memória e módulos | v0.8 |
-| v0.12 | Incorporação e permissões | v0.8, v0.9 |
-| v1.0 | Linguagem estável | todas |
-| v2.0 | Uso profissional | v1.0 |
-| v3.0 | Ecossistema | v2.0 |
+| v0.7 | Confiança | Primeira versão pública |
+| v0.8 | Base | Interpretador pronto para viver dentro de outros programas |
+| v0.9 | Números | Decimal exato, com arredondamento definido |
+| v0.10 | Tipos | Genéricos conferidos de verdade e interfaces |
+| v0.11 | Memória | Limites configuráveis e módulos isolados |
+| v0.12 | Integração | API em C, permissões e a primeira aplicação real |
+| v1.0 | Estável | Linguagem especificada e compatível em toda a série 1 |
+| v2.0 | Uso profissional | Biblioteca e ferramentas maduras |
+| v3.0 | Ecossistema | Pacotes e integração com outras linguagens |
 
-O diagnóstico que embasa esta ordem está na [auditoria técnica](projeto/AUDITORIA.md). As Fases 1 a
-7, já concluídas, estão no [histórico](HISTORICO.md).
+## v0.7: Confiança
 
-## v0.7 — Confiança
+É a versão atual.
 
-- [x] Memória, closures, métodos, módulos, exceções e tarefas cooperativas
-- [x] Testes automatizados em Linux, macOS e Windows, com repetição para falhas intermitentes
-- [x] Troca de tarefas sem funções obsoletas do sistema
-- [x] Auditoria completa do interpretador
-- [x] Correção dos defeitos marcados para esta versão, cada um com teste de regressão
-- [x] Sanitizadores e um segundo compilador na integração contínua
-- [x] Binários prontos para baixar
+- [x] Tipos conferidos antes de executar, funções como valores, métodos, módulos, tratamento de erros e tarefas
+- [x] [Auditoria completa](projeto/AUDITORIA.md) do interpretador
+- [x] Correção dos defeitos marcados para esta versão, cada um com um teste que impede a volta
+- [x] Testes automáticos em Linux, macOS e Windows, repetidos para revelar falhas intermitentes
+- [x] Detectores de erro de memória e um segundo compilador nos testes
+- [x] Nenhuma função obsoleta dos sistemas
+- [x] Referência da linguagem com exemplos executados
+- [x] Programas prontos para baixar
 
-## v0.8 — Base interna
+## v0.8: Base
 
-- [ ] Estado do interpretador reunido em um contexto, sem variáveis globais
-- [ ] Código dividido em componentes, sem mudar o comportamento
-- [ ] Fuzzing contínuo do lexador e do parser, e testes de falta de memória
+Nesta ordem:
+
+- [ ] Conferir um programa sem executá-lo (`enlace --verificar`), com o código, o arquivo e a linha de cada erro
+- [ ] Mais de um programa Enlace rodando no mesmo processo, sem um interferir no outro
+- [ ] Interpretador dividido em partes, sem mudar o comportamento
+- [ ] Teste contínuo com programas malformados, gerados aos milhares, e com falta de memória
 - [ ] Erros internos devolvidos a quem chamou, em vez de encerrar o processo
-- [ ] Formatador e modo de só verificar (`enlace --verificar`)
+- [ ] Vários erros de escrita mostrados de uma vez, e análise do programa para editores
+- [ ] Saída entregue na hora a outros programas
+- [ ] Formatador de código
 
-**Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de
-fuzzing não produzir nenhuma queda.
+**Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de programas
+malformados não produzir nenhuma queda.
 
-## v0.9 — Números exatos
+## v0.9: Números
 
 - [ ] `decimal(P, E)` exato, com precisão, escala, arredondamento e limite definidos
-- [ ] Larguras de inteiro de verdade
+- [ ] `inteiro32` e `inteiro64` com tamanhos de verdade
 - [ ] Datas e formatação de valores
 
-**Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e
-testada.
+**Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e testada.
 
-## v0.10 — Tipos
+## v0.10: Tipos
 
 - [ ] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
 - [ ] Interfaces: declarar um contrato e conferir quem o cumpre
-- [ ] Tipo de função com assinatura, e valores imutáveis
+- [ ] Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados
 
-Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos com
-menos acoplamento.
+Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam
+menos dependência entre os tipos.
 
 **Pronta quando:** misturar tipos na mesma `Pilha<T>` for erro antes da execução, sem recusar
 programas corretos.
 
-## v0.11 — Memória e módulos
+## v0.11: Memória
 
-- [ ] Liberar estruturas que se referenciam em círculo
+- [ ] Liberar da memória valores que se referem uns aos outros em círculo
 - [ ] Limites de memória e de tempo configuráveis
-- [ ] Módulos com espaço de nomes próprio e caminho relativo ao arquivo
+- [ ] Módulos isolados entre si, com caminho a partir do arquivo que importa
 - [ ] Esperar uma tarefa, receber seu resultado e cancelá-la
 
-**Pronta quando:** um programa que cria ciclos sem parar mantiver a memória estável.
+**Pronta quando:** um programa que cria círculos sem parar mantiver a memória estável.
 
-## v0.12 — Incorporação e permissões
+## v0.12: Integração
 
 - [ ] API em C para executar regras em Enlace dentro de outros programas
 - [ ] Permissões: um programa só acessa o que foi autorizado
 - [ ] Primeira aplicação real, com exemplos em C, Python, Delphi e Lazarus
 
-**Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros
-sem que uma falha na regra derrube o sistema.
+**Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem
+que uma falha na regra derrube o sistema.
 
-## v1.0 — Linguagem estável
+## v1.0: Estável
 
 - [ ] Especificação da linguagem, independente deste interpretador
-- [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1.x
+- [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1
 - [ ] Tutorial para iniciantes e guia para quem vem de outras linguagens
-- [ ] Mensagens de erro com sugestão ("você quis dizer `imprimir`?")
+- [ ] Sugestão para qualquer engano de digitação nas mensagens de erro (hoje, só para acentos)
 
-**Pronta quando:** a especificação estiver completa e conferida por testes próprios, com memória e
-sistema de tipos validados.
+**Pronta quando:** a especificação estiver completa e conferida por testes próprios.
 
-## v2.0 — Uso profissional
+## v2.0: Uso profissional
 
-Biblioteca padrão madura (JSON, texto, rede, bancos de dados), depurador, suporte a editores,
-medição de desempenho e execução mais rápida, se as medições justificarem.
+Biblioteca madura, com JSON, texto, rede e bancos de dados; medição de desempenho; e execução mais
+rápida, se as medições mostrarem que faz falta.
 
-## v3.0 — Ecossistema
+## v3.0: Ecossistema
 
-Pacotes, integração com bibliotecas de outras linguagens, execução isolada e aplicações
-empresariais consolidadas.
+Pacotes, integração com bibliotecas de outras linguagens, execução isolada e aplicações empresariais
+consolidadas.
 
-## Projetos que orientam as decisões
+## Ferramentas
 
-Cada recurso precisa servir a pelo menos um destes: sistema financeiro, serviço de API, automação
-industrial, regras de ERP e linguagem embutida em outro produto.
+Têm versões próprias e não atrasam as da linguagem.
 
-## Decisões em estudo
+- [x] Extensão do VS Code com cores e execução, testada em Windows, Linux e macOS (ainda não publicada)
+- [ ] Extensão do VS Code com erros, sugestões e navegação (depende da v0.8)
+- [ ] Enlace Studio, um ambiente de desenvolvimento próprio
+- [ ] Depurador, no VS Code e no Studio (depois da v0.8)
 
-- **Paralelismo.** Uma trava global é simples, mas limita o ganho. A alternativa são instâncias
-  isoladas, uma por thread, trocando mensagens. A escolha depende de medições, depois da v0.8.
-- **Máquina virtual.** Só se a velocidade for um limite medido em programas reais.
+## Em estudo e fora dos planos
 
-## O que não está nos planos
+- **Vários núcleos ao mesmo tempo:** a forma depende de medições, depois da v0.8.
+- **Máquina virtual:** só se a velocidade for um limite medido em programas reais.
+- **Compilar para um programa nativo:** fora dos planos. O mesmo arquivo `.enlace` deve rodar em qualquer
+  sistema que tenha o interpretador.
 
-Compilar cada programa para um binário nativo. O Enlace é interpretado por decisão de projeto: o
-mesmo arquivo `.enlace` deve rodar em qualquer sistema que tenha o interpretador.
+Cada recurso precisa servir a pelo menos um destes projetos: sistema financeiro, serviço de API, automação
+industrial, regras de ERP ou linguagem embutida em outro produto.
+
+O que já foi construído está no [histórico](HISTORICO.md); os motivos das escolhas, nas
+[decisões](projeto/DECISOES.md).

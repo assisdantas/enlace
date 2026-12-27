@@ -1,0 +1,26 @@
+// o acento distingue nomes que não convivem, e não atrapalha funções embutidas
+tipo Média(valor: decimal)
+
+func primeira() -> inteiro:
+    var preço = 10
+    retornar preço
+
+func segunda() -> inteiro:
+    var preco = 20
+    retornar preco
+
+func total(preço: inteiro) -> inteiro:
+    retornar preço
+
+func principal():
+    var máximo = maximo(primeira(), segunda())
+    var média = Média(1.5)
+    se máximo > 5:
+        var opção = 1
+        imprimir(opção)
+    senão:
+        var opcao = 2
+        imprimir(opcao)
+    var pais = "pai e mãe"
+    var País = "Brasil"
+    imprimir("{máximo} {média.valor} {total(preço: 3)} {pais} {País}")

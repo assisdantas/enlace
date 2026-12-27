@@ -1,0 +1,127 @@
+linha 1
+  //  ->  comment.line.double-slash punctuation.definition.comment
+  recursão funda dentro do limite de 512 chamadas por tarefa, com expressão aninhada  ->  comment.line.double-slash
+linha 2
+  func  ->  storage.type.function
+  soma_ate  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  n  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  :  ->  punctuation.section.block.begin
+linha 3
+  se  ->  keyword.control
+  n  ->  variable.other.readwrite
+  ==  ->  keyword.operator.comparison
+  0  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 4
+  retornar  ->  keyword.control
+  0  ->  constant.numeric.integer
+linha 5
+  retornar  ->  keyword.control
+  (  ->  punctuation.section.parens.begin
+  0  ->  constant.numeric.integer
+  +  ->  keyword.operator.arithmetic
+  (  ->  punctuation.section.parens.begin
+  n  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  (  ->  punctuation.section.parens.begin
+  soma_ate  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  n  ->  variable.other.readwrite
+  -  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  +  ->  keyword.operator.arithmetic
+  0  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  )  ->  punctuation.section.parens.end
+  )  ->  punctuation.section.parens.end
+linha 7
+  func  ->  storage.type.function
+  fundo  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  n  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  :  ->  punctuation.section.block.begin
+linha 8
+  se  ->  keyword.control
+  n  ->  variable.other.readwrite
+  ==  ->  keyword.operator.comparison
+  0  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 9
+  var  ->  storage.type
+  itens  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  [  ->  punctuation.section.brackets.begin
+  1  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+linha 10
+  retornar  ->  keyword.control
+  itens  ->  variable.other.readwrite
+  [  ->  punctuation.section.brackets.begin
+  9  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+linha 11
+  retornar  ->  keyword.control
+  fundo  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  n  ->  variable.other.readwrite
+  -  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  +  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+linha 13
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 14
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  soma de 1 a 500:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  soma_ate  ->  string.quoted.double meta.interpolation meta.embedded.expression entity.name.function.call
+  (  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.begin
+  500  ->  string.quoted.double meta.interpolation meta.embedded.expression constant.numeric.integer
+  )  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.end
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 15
+  tentar  ->  keyword.control.exception
+  :  ->  punctuation.separator.colon
+linha 16
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  fundo  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  500  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  )  ->  punctuation.section.parens.end
+linha 17
+  capturar  ->  keyword.control.exception
+  erro  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 18
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  erro vindo de 500 chamadas abaixo:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  erro  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
