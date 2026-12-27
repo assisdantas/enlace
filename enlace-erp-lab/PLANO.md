@@ -1,14 +1,14 @@
 # Enlace ERP Lab: diagnóstico e plano
 
-**Situação:** aprovado em 27 de dezembro de 2026, com os três pontos da seção 8.3 aceitos como propostos. Etapas 1 a 7
-concluídas; faltam as etapas 8 e 9. O andamento está na seção 9.
+**Situação:** aprovado em 27 de dezembro de 2026, com os três pontos da seção 8.3 aceitos como propostos. Etapas 1 a 8
+concluídas; falta a etapa 9. O andamento está na seção 9.
 
 O ERP Lab é uma aplicação empresarial escrita em Enlace e uma suíte independente que valida a linguagem. Juntos, eles
 devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
 
 | O que foi avaliado | Valor |
 |---|---|
-| Commit em validação | `df02f35`, com P1 e P2 corrigidos. O diagnóstico partiu de `6eb84cf` |
+| Commit em validação | `ac43711`, com P1, P2, P8, P9, P11 e P12 corrigidos. O diagnóstico partiu de `6eb84cf` |
 | Versão | `Enlace 0.7.0` |
 | Compilador | GCC 15.2.0 (MSYS2, MinGW-w64), `-std=c11 -Wall -Wextra -Werror -O2` |
 | Sistema | Windows 11 x64, Intel i7-13650HX, 32 GB |
@@ -21,7 +21,7 @@ devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
 - **A estrutura sugerida precisa mudar em um ponto:** um `modelos.enlace` importado por vários módulos não funciona,
   porque cada importação cria tipos diferentes. A seção 5 propõe outra divisão, já testada.
 - O diagnóstico teve sete achados, nenhum crítico ou alto; os dois de nível médio foram corrigidos (seção 1.3). A
-  construção da suíte e do ERP trouxe mais cinco, **um deles alto: P11** (seção 9.2).
+  construção da suíte e do ERP trouxe mais seis, um deles alto, o P11. O P11 e os três médios foram corrigidos (seção 9.2).
 - Nesta máquina só dá para validar Windows com GCC. Linux, macOS, Clang e AddressSanitizer dependem de decisão
   (seção 8.3).
 
@@ -434,16 +434,13 @@ espaço para os testes de memória, que são mais longos.
 
 | Etapa | Situação | Resultado |
 |---|---|---|
-| 1. Executor | Concluída | Autoteste de 17 situações. `validar.py` reuniu o relatório e a medição de memória, que seriam ferramentas separadas |
-| 2. Regressão | Concluída | 54 testes: 52 aprovados, 2 ignorados por serem de outros sistemas |
-| 3. Linguagem | Concluída | 384 testes nas 10 categorias |
-| 4. Combinações e negativos | Concluída | 60 cenários e mais 1 de limitação, 45 negativos e 10.000 mutações sem nenhuma queda |
-| 5 a 7. ERP | Concluídas | Aplicação completa, 4 cenários e 64 testes de integração |
-| 8. Medição | A fazer | |
+| 1. Executor | Concluída | Autoteste de 18 situações. `validar.py` reuniu o relatório e a medição de memória, que seriam ferramentas separadas |
+| 2. Regressão | Concluída | 68 testes: 66 aprovados, 2 ignorados por serem de outros sistemas |
+| 3. Linguagem | Concluída | 385 testes nas 10 categorias |
+| 4. Combinações e negativos | Concluída | 61 cenários, 45 negativos e 10.000 mutações sem nenhuma queda |
+| 5 a 7. ERP | Concluídas | Aplicação completa, 4 cenários e 66 testes de integração |
+| 8. Medição | Concluída no Windows com GCC | Seção 9.3 e [DESEMPENHO.md](DESEMPENHO.md) |
 | 9. Plataformas e parecer | A fazer | |
-
-Nas 10.000 mutações, 9.368 foram recusadas com mensagem, 625 executaram e 7 não terminaram. Nas sete, a mutação apagou o
-`i = i + 1` de um laço: a repetição sem fim é do próprio programa.
 
 Doze falhas de regra foram introduzidas de propósito em cópias do ERP. Os testes de integração pegaram 11; a que escapou
 mostrou um teste fraco, que foi reforçado e passou a pegá-la.
@@ -455,14 +452,35 @@ foram conferidos à mão: totais, saldos, vencimentos e quantidade de registros.
 
 | ID | Nível proposto | Achado | Programa mínimo |
 |---|---|---|---|
-| P8 | MÉDIO | Com um valor de tipo não conhecido na checagem, `+` entre número e texto junta os dois em vez de dar erro. A referência diz que `+` só junta texto com texto | `linguagem/11_02_tipos/soma_texto_numero` |
-| P9 | MÉDIO | `?` não confere o tipo do erro: uma função `-> Resultado<inteiro, texto>` pode devolver `Erro(1)` | `linguagem/11_02_tipos/resultado_negativo` |
-| P10 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53: `9007199254740993 == 9007199254740992.0` é verdadeiro | `linguagem/11_09_numeros/comparacao_inteiro_decimal` |
-| **P11** | **ALTO** | **O apelido de uma importação vale também dentro dos outros arquivos e passa na frente das variáveis locais.** Se quem importa usa o apelido `c`, um módulo importado que tenha uma variável `c` deixa de funcionar. Quase sempre aparece um erro de tipo sem sentido, mas `c.nome` ou `c.rotulo()` pode usar **a função de outro módulo, sem aviso** | `linguagem/11_07_modulos/apelido_troca_funcao`, `apelido_como_variavel` e `apelido_invade_modulo` |
-| P12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa. Tarefas criadas em um laço recebem todas o último valor de `i`. A referência não diz qual é o comportamento | `combinatorios/tarefa_argumento_em_laco` |
+| P8 | MÉDIO, corrigido (T16) | Com um valor de tipo não conhecido na checagem, `+` entre número e texto junta os dois em vez de dar erro. A referência diz que `+` só junta texto com texto | `linguagem/11_02_tipos/soma_texto_numero` |
+| P9 | MÉDIO, corrigido (T17) | `?` não confere o tipo do erro: uma função `-> Resultado<inteiro, texto>` pode devolver `Erro(1)` | `linguagem/11_02_tipos/resultado_negativo` |
+| P10 | BAIXO, planejado (N13) | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53: `9007199254740993 == 9007199254740992.0` é verdadeiro | `linguagem/11_09_numeros/comparacao_inteiro_decimal` |
+| **P11** | **ALTO**, corrigido (L10) | **O apelido de uma importação vale também dentro dos outros arquivos e passa na frente das variáveis locais.** Se quem importa usa o apelido `c`, um módulo importado que tenha uma variável `c` deixa de funcionar. Quase sempre aparece um erro de tipo sem sentido, mas `c.nome` ou `c.rotulo()` pode usar **a função de outro módulo, sem aviso** | `linguagem/11_07_modulos/apelido_troca_funcao`, `apelido_como_variavel` e `apelido_invade_modulo` |
+| P12 | MÉDIO, corrigido (B12) | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa. Tarefas criadas em um laço recebem todas o último valor de `i`. A referência não diz qual é o comportamento | `combinatorios/tarefa_argumento_em_laco` |
+| P13 | BAIXO | Uma variável com o nome de um `tipo`, ou de `Algo`, `Ok` e `Erro`, não o esconde quando é chamada: `Q(1)` cria o tipo. Com o nome de uma função, vale a variável | `linguagem/11_03_funcoes/sombra_de_tipo` |
 
-P8, P9 e P11 têm testes que exigem o comportamento certo e hoje aparecem como defeito confirmado. P10 e P12 registram o
-comportamento de hoje como limitação.
+A tabela descreve o comportamento de antes das correções, feitas pelo núcleo em `ac43711`. Elas foram atacadas aqui com 14
+testes novos em `regressao/` e cerca de 20 programas avulsos, sem nenhuma falha. No interpretador anterior, 11 dos 14
+testes reprovam; os outros três medem memória ou confirmam o que já funcionava. P10 e P13 contam como limitações
+conhecidas.
 
-**Contorno no ERP:** apelidos de importação que não coincidem com nomes de variáveis, e uma variável própria por volta
-para os argumentos de tarefas.
+### 9.3 Resultado da medição
+
+Windows 11 x64 com GCC 15.2.0, interpretador do commit `ac43711`.
+
+| Verificação | Resultado |
+|---|---|
+| Suíte com 80 repetições | 625 testes, 49.840 execuções: 611 aprovados, 12 limitações conhecidas, 2 ignorados, 0 reprovados |
+| Tarefas e exceções, à parte, com 200 repetições | Nenhuma falha |
+| Suíte com o detector de comportamento indefinido, 3 repetições | Mesmo resultado |
+| 10.000 mutações, com o detector | 9.391 recusadas com mensagem, 599 executadas, 10 sem fim e nenhuma queda |
+| Desempenho | 20 programas com resultado certo |
+
+**Dois testes foram repetidos à parte.** Na passagem completa, `integracao/memoria_leitura` e `memoria_recusas` reprovaram por
+defeito do executor: ele copiava o programa para outra pasta, e o `importar` não achava o módulo. O executor foi
+corrigido, ganhou uma situação no autoteste, e os dois passaram com 80 repetições e com o detector.
+
+**As 10 mutações sem fim** foram lidas uma a uma. Em nove, a mutação apagou o avanço do contador; na outra, apagou o
+`ceder` que deixava as tarefas andarem. A repetição é do próprio programa.
+
+**O M15 continua medido** por dois testes de memória, um para valores em construção e outro para argumentos de funções.

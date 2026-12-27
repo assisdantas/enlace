@@ -49,6 +49,11 @@ python enlace-erp-lab/ferramentas/mutar.py CAMINHO_DO_INTERPRETADOR -n 10000
 A mesma semente gera sempre os mesmos programas, enquanto os arquivos de origem não mudarem. `--parte 1/2` e
 `--parte 2/2` dividem o trabalho.
 
+## Desempenho
+
+A medição roda um programa por vez e não faz parte da suíte. Os resultados e o comando estão em
+[DESEMPENHO.md](DESEMPENHO.md).
+
 ## Escrever um teste
 
 Um programa `.enlace` e um `.txt` de mesmo nome, com a saída, uma linha `--- erros`, os erros e `--- codigo N`. O
