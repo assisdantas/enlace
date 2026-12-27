@@ -1,5 +1,5 @@
-importar "testes/casos/modulos/a.enlace" como a
-importar "testes/casos/modulos/b.enlace" como b
+importar "modulos/a.enlace" como a
+importar "modulos/b.enlace" como b
 
 func abrir(c: a.Caixa) -> inteiro64:
     retornar c.valor

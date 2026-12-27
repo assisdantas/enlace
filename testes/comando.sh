@@ -31,6 +31,26 @@ na_temp() { (cd "$temp" && "$@"); }
 conferir nomes_com_acento 0 "conteúdo do módulo" na_temp "$abs" "ação_привет.enlace"
 conferir nome_gravado 0 "conteúdo do módulo" cat "$temp/relatório.txt"
 
+# 'importar' parte da pasta do arquivo; o que o programa grava, da pasta em que ele é executado
+mkdir -p "$temp/projeto/partes" "$temp/outra"
+printf 'func nome() -> texto:\n    retornar "achado"\n' >"$temp/projeto/partes/base.enlace"
+printf 'importar "base.enlace" como b\nfunc nome() -> texto:\n    retornar b.nome()\n' >"$temp/projeto/partes/meio.enlace"
+printf 'importar "partes/meio.enlace" como m\nfunc principal():\n    imprimir(m.nome())\n    escrever_arquivo_texto("gravado.txt", "x")\n' >"$temp/projeto/a.enlace"
+printf 'importar "volta.enlace" como v\nfunc principal():\n    imprimir(1)\n' >"$temp/projeto/ida.enlace"
+printf 'importar "../projeto/ida.enlace" como i\n' >"$temp/projeto/volta.enlace"
+em() { (cd "$temp/$1" && shift && "$@"); }
+conferir importar_mesma_pasta 0 achado em projeto "$abs" a.enlace
+conferir importar_de_outra_pasta 0 achado em outra "$abs" ../projeto/a.enlace
+conferir importar_caminho_completo 0 achado em outra "$abs" "$temp/projeto/a.enlace"
+conferir gravacao_na_pasta_de_execucao 0 x cat "$temp/outra/gravado.txt"
+conferir ciclo_relativo 1 "importação cíclica" em projeto "$abs" ida.enlace
+conferir ciclo_caminho_completo 1 "importação cíclica" em outra "$abs" "$temp/projeto/ida.enlace"
+printf 'importar "%s" como m\nfunc principal():\n    imprimir(m.nome())\n' "$(cygpath -m "$temp" 2>/dev/null || echo "$temp")/projeto/partes/meio.enlace" >"$temp/outra/completo.enlace"
+conferir importar_modulo_por_caminho_completo 0 achado "$bin" "$temp/outra/completo.enlace"
+if [ "${OS:-}" = Windows_NT ]; then
+    conferir importar_com_barra_do_windows 0 achado em outra "$abs" '..\projeto\a.enlace'
+fi
+
 if [ "$(uname)" = Linux ]; then
     printf 'func principal():\n    escrever_arquivo_texto("/dev/full", "abc")\n' >"$temp/cheio.enlace"
     conferir disco_cheio 1 "falha ao gravar" "$bin" "$temp/cheio.enlace"

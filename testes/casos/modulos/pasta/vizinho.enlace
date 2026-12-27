@@ -1,0 +1,2 @@
+func quem() -> texto:
+    retornar "vizinho"

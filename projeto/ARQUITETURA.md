@@ -90,6 +90,8 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   como delimitar um bloco ali.
 - **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
   forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
+- **Caminho de um módulo:** parte da pasta do arquivo que importa, que é o topo de `pilha_importacao`. `.` e `..` são
+  resolvidos no texto, para que o mesmo arquivo tenha um nome só e uma importação em círculo seja sempre reconhecida.
 - **Tipo desconhecido** (`TB_DESCONHECIDO`) é compatível com qualquer outro. É o caso do `T` de um `tipo` com
   parâmetro e dos itens de `[]` sem anotação.
 - **O checador** para em 256 erros. Cada função é conferida separadamente, a partir das assinaturas das outras.
@@ -118,7 +120,7 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 | Um arquivo só | Difícil dividir trabalho e revisar | v0.8 |
 | Erros só com a linha, e um erro de sintaxe por vez | Editores não conseguem apontar o trecho | v0.8 |
 | Não há como verificar sem executar | Sem diagnóstico seguro em editores | v0.8 |
-| Módulos juntados em uma árvore, com nomes prefixados | Caminho depende da pasta de execução | v0.11 |
+| Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
 | Ciclos indiretos não são liberados | Memória cresce em alguns programas | v0.11 |
 | Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |
 

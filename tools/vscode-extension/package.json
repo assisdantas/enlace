@@ -3,7 +3,7 @@
   "publisher": "enlace-language",
   "displayName": "Enlace for Visual Studio Code",
   "description": "Suporte à linguagem Enlace: cores, edição e execução de programas .enlace.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "preview": true,
   "license": "MPL-2.0",
   "icon": "images/icone.png",
@@ -100,7 +100,7 @@
           ],
           "default": "projeto",
           "scope": "resource",
-          "markdownDescription": "Pasta de onde o programa é executado. Os caminhos de `importar` e dos arquivos lidos ou gravados partem dela."
+          "markdownDescription": "Pasta de onde o programa é executado. Os arquivos lidos ou gravados pelo programa partem dela; `importar` parte sempre da pasta do arquivo que importa."
         }
       }
     },

@@ -1,0 +1,5 @@
+// o círculo passa por outra pasta: "../" não pode esconder que o arquivo é o mesmo
+importar "modulos/pasta/volta.enlace" como v
+
+func principal():
+    imprimir("não deveria executar")

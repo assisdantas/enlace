@@ -1,0 +1,7 @@
+// cada caminho parte da pasta deste arquivo
+importar "vizinho.enlace" como v
+importar "../a.enlace" como a
+importar ".//./../pasta/../b.enlace" como b
+
+func todos() -> texto:
+    retornar "{v.quem()} {a.quem()} {b.quem()}"

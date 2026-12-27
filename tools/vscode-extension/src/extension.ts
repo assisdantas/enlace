@@ -134,7 +134,7 @@ async function preparar(recurso?: vscode.Uri): Promise<vscode.Task | undefined> 
   return tarefa;
 }
 
-/** Sem pasta aberta, o VS Code só inicia terminais na pasta pessoal, onde `importar` e os arquivos do programa se perderiam. */
+/** Sem pasta aberta, o VS Code só inicia terminais na pasta pessoal, onde os arquivos do programa se perderiam. */
 function oferecerPasta(arquivo: string): void {
   const abrir = 'Abrir a Pasta';
   void vscode.window.showWarningMessage('Para executar, abra a pasta do programa. O arquivo será reaberto nela.', abrir).then(async (botao) => {

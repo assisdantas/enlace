@@ -585,7 +585,9 @@ func principal():
 12
 ```
 
-- **O caminho** parte da pasta em que você executa o interpretador, não da pasta do arquivo que importa.
+- **O caminho** parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use `/` para entrar
+  em uma pasta e `..` para voltar: `importar "../comum/datas.enlace" como datas`.
+- **Só o `importar` funciona assim.** Os arquivos que o programa lê e grava partem da pasta em que ele é executado.
 - **`privado`** impede o uso de uma função ou tipo fora do próprio arquivo.
 - **Dois arquivos não podem se importar** um ao outro, nem em círculo.
 - **Cada importação é independente:** se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são

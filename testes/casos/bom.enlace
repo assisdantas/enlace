@@ -1,4 +1,4 @@
-﻿importar "testes/casos/modulos/bom.enlace" como m
+﻿importar "modulos/bom.enlace" como m
 
 // arquivo salvo como "UTF-8 com BOM", comum no Windows
 func principal():

@@ -68,9 +68,9 @@ Limites da linguagem que o editor precisa respeitar, sem inventar resposta:
 
 ## Pasta de trabalho e módulos
 
-`importar` parte da pasta de trabalho do processo. O servidor usa a pasta aberta no editor, ou a
-configurada em `enlace.diretorioDeTrabalho`, e **a execução usa a mesma**. Quando N10 chegar, a regra
-nova vem do núcleo e a configuração só vale para versões antigas.
+`importar` parte da pasta do arquivo que importa, então a análise não depende da pasta de trabalho. O servidor não
+refaz essa regra: usa o caminho que o núcleo informar. A pasta de trabalho só importa na execução, para os arquivos que
+o programa lê e grava.
 
 ## Testes
 

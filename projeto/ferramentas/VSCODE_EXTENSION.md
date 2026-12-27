@@ -9,7 +9,7 @@
 |---|---|
 | Identificador | `enlace-language.enlace-vscode` (proposto; o publicador ainda não foi criado) |
 | Nome | Enlace for Visual Studio Code |
-| Versão | 0.1.1, prévia |
+| Versão | 0.1.2, prévia |
 | VS Code mínimo | 1.100 |
 | Dependências no pacote | nenhuma |
 
@@ -30,8 +30,8 @@ Limite conhecido: uma gramática TextMate lê linha a linha. Um cabeçalho de fu
 
 ## Arquivo aberto sem pasta
 
-Sem pasta aberta, o VS Code recusa qualquer terminal que não comece na pasta pessoal do usuário. Executar ali quebraria
-`importar` e gravaria arquivos no lugar errado. Por isso a extensão salva o arquivo e oferece abrir a pasta dele.
+Sem pasta aberta, o VS Code recusa qualquer terminal que não comece na pasta pessoal do usuário. Executar ali gravaria
+arquivos no lugar errado. Por isso a extensão salva o arquivo e oferece abrir a pasta dele.
 Como isso recarrega a janela, ela guarda o caminho e reabre o arquivo depois; `workspaceContains:*.enlace` faz a
 extensão iniciar nesse momento.
 
