@@ -1,0 +1,13 @@
+// recurso: memória: fatias, remover e inverter
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        var l := ["a{i}", "b", "c"]
+        var m := l[1:]
+        remover(l, 0)
+        inverter(m)
+        ordenar(m)
+        i = i + 1
+    imprimir("fim")

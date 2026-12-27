@@ -1,0 +1,5 @@
+Erro(CLI-008: já existe cliente com o código 1)
+2 falso C A
+--- erros
+
+--- codigo 0

@@ -1,0 +1,4 @@
+Q(1) variável
+--- erros
+
+--- codigo 0

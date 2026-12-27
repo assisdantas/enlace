@@ -1,0 +1,7 @@
+// recurso: tentar sem capturar
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    tentar:
+        imprimir(1)
+    imprimir(2)

@@ -1,0 +1,5 @@
+// recurso: nome não começa por número
+// esperado: erro na linha certa
+func principal():
+    imprimir("MARCADOR")
+    var 1x := 1

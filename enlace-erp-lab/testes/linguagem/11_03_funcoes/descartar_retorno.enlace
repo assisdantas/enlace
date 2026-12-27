@@ -1,0 +1,8 @@
+// recurso: chamar sem usar o valor devolvido
+// esperado: só o efeito
+func f() -> texto:
+    imprimir("efeito")
+    retornar "valor"
+func principal():
+    f()
+    f() + f()

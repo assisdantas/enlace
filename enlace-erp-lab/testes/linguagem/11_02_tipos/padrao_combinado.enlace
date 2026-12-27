@@ -1,0 +1,10 @@
+// recurso: padrão que chama função
+// esperado: avaliado só quando falta o argumento
+func caro() -> inteiro:
+    imprimir("avaliou")
+    retornar 7
+func f(a: inteiro = caro()) -> inteiro:
+    retornar a
+func principal():
+    imprimir(f(1))
+    imprimir(f())

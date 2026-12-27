@@ -1,0 +1,36 @@
+// recurso: tarefa que falha e captura não atrapalha as outras
+// esperado: 50 pedidos em 10 tarefas; cada uma provoca e trata um erro
+importar "../../app/sistema.enlace" como sis
+func principal():
+    var s := sis.novo()
+    s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
+    s.produtos.cadastrar(1, "Bala", "un", 1)
+    s.produtos.entrada(20270101, 1, 50)
+    var i := 1
+    enquanto i <= 50:
+        s.criar_pedido(1, 20270102, [[1, 1]])
+        i = i + 1
+    // Tarefas concluídas e erros capturados.
+    var c := [0, 0]
+    i = 0
+    enquanto i < 10:
+        // Uma variável por volta: os argumentos da tarefa só são avaliados quando ela começa.
+        var primeiro := i * 5 + 1
+        tarefa cinco(s, primeiro, c)
+        i = i + 1
+    enquanto c[0] < 10:
+        ceder
+    imprimir(c, s.produtos.saldo(1), tamanho(s.financeiro.lista))
+func cinco(s: sis.Sistema, primeiro: inteiro, c: Lista<inteiro>):
+    var k := 0
+    enquanto k < 5:
+        s.finalizar(primeiro + k, 20270102)
+        ceder
+        tentar:
+            imprimir(c[primeiro + 100])
+        capturar falha:
+            ceder
+            se k == 0:
+                c[1] = c[1] + 1
+        k = k + 1
+    c[0] = c[0] + 1

@@ -1,0 +1,9 @@
+
+--- erros
+5 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'substituir' espera 3 argumento(s), recebeu 0
+  linha 6: função 'substituir' espera 3 argumento(s), recebeu 4
+  linha 7: argumento 1 de 'substituir' espera texto, recebeu inteiro
+  linha 8: argumento 2 de 'substituir' espera texto, recebeu inteiro
+  linha 9: argumento 3 de 'substituir' espera texto, recebeu inteiro
+--- codigo 1

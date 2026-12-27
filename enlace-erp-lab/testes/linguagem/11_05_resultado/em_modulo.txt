@@ -1,0 +1,4 @@
+Ok(2) Erro(zero)
+--- erros
+
+--- codigo 0

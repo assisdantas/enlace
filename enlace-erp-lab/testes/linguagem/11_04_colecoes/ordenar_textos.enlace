@@ -1,0 +1,6 @@
+// recurso: maiúsculas, vazios e acentos
+// esperado: referência: maiúsculas antes, acentuadas depois do z
+func principal():
+    var l := ["banana", "", "Zebra", "é", "abacaxi", "ab", "z", "Á"]
+    ordenar(l)
+    imprimir(l)

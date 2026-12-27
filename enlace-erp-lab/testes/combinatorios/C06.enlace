@@ -1,0 +1,11 @@
+// recurso: lista de tipos alterados por métodos
+// esperado: contas à mão
+tipo P(n: inteiro, preco: inteiro)
+func reajustar(self: P, por_cento: inteiro) em P:
+    self.preco = self.preco + self.preco * por_cento / 100
+func principal():
+    var l := [P(1, 1000), P(2, 250), P(3, 99)]
+    para cada p em l:
+        se p.n != 2:
+            p.reajustar(10)
+    imprimir(l)

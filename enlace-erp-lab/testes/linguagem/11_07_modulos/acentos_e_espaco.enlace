@@ -1,0 +1,5 @@
+// recurso: pasta e arquivo com acento e espaço
+// esperado: funciona em todos os sistemas
+importar "_mod/pasta ç/módulo é.enlace" como m
+func principal():
+    imprimir(m.nome())

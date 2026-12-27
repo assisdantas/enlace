@@ -1,0 +1,18 @@
+// recurso: palavras da linguagem com acento
+// esperado: equivalem às formas sem acento
+função f(x: booleano) -> texto:
+    se não x:
+        retornar "não"
+    senãose x e nao falso:
+        retornar "sim"
+    senão:
+        retornar "nunca"
+func principal():
+    imprimir(f(verdadeiro), f(falso))
+    tentar:
+        tentar:
+            imprimir(1 / 0)
+        capturar falha:
+            relançar
+    capturar falha:
+        imprimir(falha)

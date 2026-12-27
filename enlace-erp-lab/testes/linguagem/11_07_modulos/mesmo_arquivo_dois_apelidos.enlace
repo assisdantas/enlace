@@ -1,0 +1,8 @@
+// recurso: um arquivo com dois apelidos
+// esperado: funções iguais, tipos diferentes
+importar "_mod/base.enlace" como a
+importar "_mod/base.enlace" como b
+func principal():
+    imprimir("MARCADOR")
+    imprimir(a.nome() == b.nome())
+    var c: a.Conta = b.nova()

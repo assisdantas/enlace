@@ -1,0 +1,7 @@
+// recurso: valor de tipo que veio de dois níveis abaixo
+// esperado: métodos funcionam sem nomear o tipo
+importar "_mod/camada1.enlace" como m
+func principal():
+    var c := m.conta()
+    c.depositar(3)
+    imprimir(c.saldo)

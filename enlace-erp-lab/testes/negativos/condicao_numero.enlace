@@ -1,0 +1,8 @@
+// recurso: número como condição
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    se 1:
+        imprimir(1)
+    enquanto "a":
+        imprimir(2)

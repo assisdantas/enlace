@@ -1,0 +1,6 @@
+módulo c
+valor 8
+108
+--- erros
+
+--- codigo 0

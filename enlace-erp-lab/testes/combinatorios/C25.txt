@@ -1,0 +1,5 @@
+Erro(a)
+certo
+--- erros
+
+--- codigo 0

@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'a' de 'f' informado duas vezes
+  linha 7: falta 'b' na chamada de 'f'
+--- codigo 1

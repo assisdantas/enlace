@@ -1,0 +1,7 @@
+Ok(17)
+verdadeiro verdadeiro
+3 Ok(2) Ok(7)
+Erro(FIN-009: o comprovante 'PIX | 1\' já foi baixado na conta 1)
+--- erros
+
+--- codigo 0

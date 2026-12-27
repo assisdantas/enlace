@@ -1,0 +1,9 @@
+// recurso: substituir: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    substituir()
+    substituir("a", "a", "a", 1)
+    substituir(1, "a", "a")
+    substituir("a", 1, "a")
+    substituir("a", "a", 1)

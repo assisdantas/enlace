@@ -1,0 +1,8 @@
+// recurso: closure de módulo que usa função privada
+// esperado: 5 * 2 + 1
+importar "_mod/fecha_privado.enlace" como m
+func dobro(x: inteiro) -> inteiro:
+    retornar -1
+func principal():
+    var f := m.fabrica(1)
+    imprimir(f(5), dobro(5))

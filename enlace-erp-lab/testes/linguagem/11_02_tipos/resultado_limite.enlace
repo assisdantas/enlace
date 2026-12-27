@@ -1,0 +1,8 @@
+// recurso: ? com tipos de sucesso diferentes
+// esperado: aceito: só o erro precisa combinar
+func a() -> Resultado<Lista<inteiro>, texto>:
+    retornar Ok([1, 2])
+func b() -> Resultado<texto, texto>:
+    retornar Ok("tem {tamanho(a()?)}")
+func principal():
+    imprimir(b())

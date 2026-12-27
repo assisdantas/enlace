@@ -1,0 +1,6 @@
+// recurso: função privada
+// esperado: recusada fora do módulo
+importar "_mod/base.enlace" como b
+func principal():
+    imprimir("MARCADOR")
+    imprimir(b.segredo())

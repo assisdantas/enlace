@@ -1,0 +1,8 @@
+// recurso: tipo e método de módulo
+// esperado: 0 + 5 + 7
+importar "_mod/base.enlace" como b
+func principal():
+    var c := b.Conta(5)
+    imprimir(c.depositar(7), c.saldo, c)
+    var d: b.Conta = b.nova()
+    imprimir(d.depositar(1))

@@ -1,0 +1,11 @@
+// recurso: letras, números, sublinhado e acentos
+// esperado: referência, seção Nomes
+func ação_1(ñ: inteiro) -> inteiro:
+    retornar ñ + 1
+func principal():
+    var _x := 1
+    var x1 := 2
+    var preço_médio := 3
+    var переменная := 4
+    var __ := 5
+    imprimir(_x, x1, preço_médio, переменная, __, ação_1(9))

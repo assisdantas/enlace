@@ -1,0 +1,9 @@
+// recurso: combinar sobre função embutida
+// esperado: primeiro caso que serve
+func f(t: texto) -> texto:
+    combinar tamanho(dividir_texto(t, ",")):
+        caso 1: retornar "uma"
+        caso n se n > 3: retornar "muitas"
+        caso n: retornar "{n}"
+func principal():
+    imprimir(f("a"), f("a,b"), f("a,b,c,d"), f(""))

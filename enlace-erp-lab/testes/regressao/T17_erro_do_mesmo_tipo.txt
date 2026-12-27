@@ -1,0 +1,4 @@
+Ok(4) Erro(A(9))
+--- erros
+
+--- codigo 0

@@ -1,0 +1,9 @@
+// recurso: Lista com tipo declarado
+// esperado: aceita o tipo certo
+func f(l: Lista<texto>) -> texto:
+    retornar unir_texto(l, "-")
+func principal():
+    var l: Lista<texto> = []
+    adicionar(l, "a")
+    adicionar(l, "b")
+    imprimir(f(l))

@@ -1,0 +1,12 @@
+// recurso: memória: objetos temporários em expressão
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+tipo P(a: inteiro, t: texto)
+func soma(self: P, o: P) -> P em P:
+    retornar P(self.a + o.a, self.t)
+func principal():
+    var i := 0
+    enquanto i < 30000: // VOLTAS
+        var x := P(i, "a").soma(P(1, "b")).soma(P(2, "c")).a
+        i = i + 1
+    imprimir("fim")

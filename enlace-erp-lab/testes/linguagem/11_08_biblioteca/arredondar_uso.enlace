@@ -1,0 +1,12 @@
+// recurso: arredondar: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(arredondar(2.5))
+    imprimir(arredondar(-2.5))
+    imprimir(arredondar(2.4999))
+    imprimir(arredondar(0.5))
+    imprimir(arredondar(7))
+    tentar:
+        imprimir(arredondar(-9300000000000000000.0))
+    capturar falha:
+        imprimir(falha)

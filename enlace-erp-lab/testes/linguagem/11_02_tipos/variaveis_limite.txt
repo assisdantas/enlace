@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 3: parâmetro '...' variádico precisa ser o último
+--- codigo 1

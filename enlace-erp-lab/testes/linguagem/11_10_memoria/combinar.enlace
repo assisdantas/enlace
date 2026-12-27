@@ -1,0 +1,13 @@
+// recurso: memória: combinar com guardas e subpadrões
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        combinar Algo(Algo("t{i}")):
+            caso Algo(Algo(x)) se x == "nada": imprimir("nunca")
+            caso Algo(Nada): imprimir("nunca")
+            caso Algo(y): var z := y
+            caso _: imprimir("nunca")
+        i = i + 1
+    imprimir("fim")

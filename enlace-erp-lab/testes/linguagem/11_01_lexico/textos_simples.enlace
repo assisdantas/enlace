@@ -1,0 +1,7 @@
+// recurso: textos vazios, com espaços e com Unicode
+// esperado: o próprio literal
+func principal():
+    imprimir("")
+    imprimir("  a  ")
+    imprimir("São Paulo — 中文 😀 ñ")
+    imprimir("'aspas simples' `crase`")

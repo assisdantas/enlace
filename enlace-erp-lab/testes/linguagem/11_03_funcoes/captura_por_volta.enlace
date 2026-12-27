@@ -1,0 +1,8 @@
+// recurso: closure criada em laço captura a variável de cada volta
+// esperado: uma variável por volta
+func principal():
+    var fs := []
+    para cada x em [1, 2, 3]:
+        adicionar(fs, func(): x * 10)
+    para cada f em fs:
+        imprimir(f())

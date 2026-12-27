@@ -1,0 +1,9 @@
+// recurso: conversão explícita dentro de lista e função
+// esperado: contas à mão
+func media(l: Lista<inteiro>) -> decimal:
+    var t := 0
+    para cada x em l:
+        t = t + x
+    retornar decimal(t) / decimal(tamanho(l))
+func principal():
+    imprimir(media([1, 2, 4, 3]), [decimal(1), 2.5])

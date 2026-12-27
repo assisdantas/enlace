@@ -1,0 +1,10 @@
+// recurso: função anônima que captura e devolve lista
+// esperado: lista nova a cada chamada
+func principal():
+    var a := 1
+    var f := func(b: inteiro): [a, b, a + b]
+    var x := f(2)
+    a = 10
+    var y := f(2)
+    adicionar(x, 0)
+    imprimir(x, y, f(3))

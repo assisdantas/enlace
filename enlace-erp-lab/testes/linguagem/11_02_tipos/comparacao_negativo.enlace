@@ -1,0 +1,9 @@
+// recurso: comparar tipos diferentes ou sem ordem
+// esperado: recusado
+tipo P(a: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1 == "1")
+    imprimir(verdadeiro < falso)
+    imprimir(P(1) < P(2))
+    imprimir([1] == ["a"])

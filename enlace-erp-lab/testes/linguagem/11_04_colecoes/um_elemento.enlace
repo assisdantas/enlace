@@ -1,0 +1,8 @@
+// recurso: lista com um item
+// esperado: o mesmo item
+func principal():
+    var l := [7]
+    ordenar(l)
+    inverter(l)
+    imprimir(l, l[0], l[0:1], l[1:], tamanho(l))
+    imprimir(remover(l, 0), l)

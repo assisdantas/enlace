@@ -1,0 +1,106 @@
+// Arquivos de texto com um registro por linha e campos separados por '|'.
+//   ENLACE-ERP|1|clientes|7     formato, versão, conteúdo e número da gravação
+//   1|Ana|...
+//   FIM|1                       quantidade de registros: sem ela, o arquivo foi cortado
+// Nos campos: '\' vira '\\', '|' vira '\p', quebra de linha vira '\n' e retorno vira '\r'.
+//
+// Não há transação: a linguagem não renomeia arquivos. O número da gravação, igual em todos os arquivos, revela
+// arquivos de momentos diferentes, e a cópia '.anterior' permite voltar à gravação passada.
+
+importar "comum/textos.enlace" como textos
+
+func proteger(t: texto) -> texto:
+    var s := substituir(t, "\\", "\\\\")
+    s = substituir(s, "|", "\\p")
+    s = substituir(s, "\n", "\\n")
+    retornar substituir(s, "\r", "\\r")
+
+func desproteger(t: texto) -> texto:
+    se nao contem(t, "\\"):
+        retornar t
+    // As barras duplas separam as partes, para '\\n' não ser confundido com uma quebra de linha.
+    var partes := dividir_texto(t, "\\\\")
+    var i := 0
+    enquanto i < tamanho(partes):
+        var s := substituir(partes[i], "\\p", "|")
+        s = substituir(s, "\\n", "\n")
+        partes[i] = substituir(s, "\\r", "\r")
+        i = i + 1
+    retornar unir_texto(partes, "\\")
+
+func montar(conteudo: texto, gravacao: inteiro, registros: Lista<Lista<texto>>) -> texto:
+    var linhas := ["ENLACE-ERP|1|{conteudo}|{gravacao}"]
+    para cada r em registros:
+        var campos: Lista<texto> = []
+        para cada c em r:
+            adicionar(campos, proteger(c))
+        adicionar(linhas, unir_texto(campos, "|"))
+    adicionar(linhas, "FIM|{tamanho(registros)}")
+    retornar unir_texto(linhas, "\n") + "\n"
+
+func ler_texto(caminho: texto) -> Resultado<texto, texto>:
+    tentar:
+        retornar Ok(ler_arquivo_texto(caminho))
+    capturar falha:
+        retornar Erro("ARQ-001: {falha}")
+
+// Grava e lê de volta: um arquivo incompleto é percebido na hora.
+func gravar_texto(caminho: texto, conteudo: texto) -> Resultado<inteiro, texto>:
+    tentar:
+        escrever_arquivo_texto(caminho, conteudo)
+    capturar falha:
+        retornar Erro("ARQ-002: {falha}")
+    var lido := ler_texto(caminho)?
+    se lido != conteudo:
+        retornar Erro("ARQ-003: '{caminho}' não ficou igual ao que foi gravado")
+    retornar Ok(tamanho(conteudo))
+
+// Um arquivo conferido na forma: cabeçalho, quantidade de campos e rodapé.
+tipo Arquivo(caminho: texto, gravacao: inteiro, registros: Lista<Lista<texto>>)
+
+func interpretar(caminho: texto, texto_lido: texto, conteudo: texto, colunas: inteiro) -> Resultado<Arquivo, texto>:
+    se aparar(texto_lido) == "":
+        retornar Erro("ARQ-004: '{caminho}' está vazio")
+    // Um editor do Windows pode ter trocado as quebras de linha; dentro dos campos elas são '\r' e '\n' escritos.
+    var linhas := dividir_texto(substituir(texto_lido, "\r\n", "\n"), "\n")
+    var cabecalho := dividir_texto(linhas[0], "|")
+    se tamanho(cabecalho) != 4 ou cabecalho[0] != "ENLACE-ERP":
+        retornar Erro("ARQ-005: '{caminho}' não é um arquivo do ERP")
+    se cabecalho[1] != "1":
+        retornar Erro("ARQ-006: '{caminho}' está na versão {cabecalho[1]}, e só a 1 é conhecida")
+    se cabecalho[2] != conteudo:
+        retornar Erro("ARQ-007: '{caminho}' guarda {cabecalho[2]}, e não {conteudo}")
+    combinar textos.inteiro_de(cabecalho[3]):
+        caso Nada: retornar Erro("ARQ-005: '{caminho}' não é um arquivo do ERP")
+        caso Algo(gravacao):
+            // A última linha termina em quebra; por isso, a última parte é vazia e a penúltima é o rodapé.
+            var fim := tamanho(linhas) - 2
+            se fim < 1 ou linhas[fim + 1] != "" ou linhas[fim] != "FIM|{fim - 1}":
+                retornar Erro("ARQ-008: '{caminho}' está incompleto ou com registros a mais")
+            var registros: Lista<Lista<texto>> = []
+            var i := 1
+            enquanto i < fim:
+                var campos := dividir_texto(linhas[i], "|")
+                se tamanho(campos) != colunas:
+                    retornar Erro("ARQ-009: '{caminho}', linha {i + 1}: esperados {colunas} campos, há {tamanho(campos)}")
+                var k := 0
+                enquanto k < colunas:
+                    campos[k] = desproteger(campos[k])
+                    k = k + 1
+                adicionar(registros, campos)
+                i = i + 1
+            retornar Ok(Arquivo(caminho, gravacao, registros))
+
+func ler(caminho: texto, conteudo: texto, colunas: inteiro) -> Resultado<Arquivo, texto>:
+    retornar interpretar(caminho, ler_texto(caminho)?, conteudo, colunas)
+
+// Acrescenta arquivo e linha ao erro de um registro.
+func no_registro(a: Arquivo, posicao: inteiro, falha: texto) -> texto:
+    retornar "ARQ-010: '{a.caminho}', linha {posicao + 2}: {falha}"
+
+// Número da gravação no cabeçalho, sem conferir o resto. Nada se não houver.
+func gravacao_de(texto_lido: texto) -> Opcional<inteiro>:
+    var partes := dividir_texto(substituir(dividir_texto(texto_lido, "\n")[0], "\r", ""), "|")
+    se tamanho(partes) != 4:
+        retornar Nada
+    retornar textos.inteiro_de(partes[3])

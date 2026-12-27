@@ -1,0 +1,4 @@
+verdadeiro falso 1.5 -3 Algo(1) Nada Ok(a) Erro(2) P(1, z) []
+--- erros
+
+--- codigo 0

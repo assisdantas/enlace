@@ -1,0 +1,54 @@
+// Muitos cadastros e pedidos. Os totais são conferidos por fórmula, não pela própria soma.
+
+importar "../app/sistema.enlace" como sis
+
+// Todo pedido compra 1 unidade de cada um de 'itens' produtos, a partir do produto 1. O produto k custa k centavos.
+func montar(clientes: inteiro, produtos: inteiro, pedidos: inteiro, itens: inteiro) -> Resultado<sis.Sistema, texto>:
+    var s := sis.novo()
+    var i := 1
+    enquanto i <= clientes:
+        s.clientes.cadastrar(i, "Cliente {i}", "{10000000000 + i}", "Natal", "RN")?
+        i = i + 1
+    i = 1
+    enquanto i <= produtos:
+        s.produtos.cadastrar(i, "Produto {i}", "un", i)?
+        s.produtos.entrada(20270101, i, pedidos)?
+        i = i + 1
+    var lista: Lista<Lista<inteiro>> = []
+    i = 1
+    enquanto i <= itens:
+        adicionar(lista, [i, 1])
+        i = i + 1
+    i = 1
+    enquanto i <= pedidos:
+        s.criar_pedido(i % clientes + 1, 20270102, lista)?
+        s.finalizar(i, 20270102)?
+        // Metade dos pedidos é paga por inteiro.
+        se i % 2 == 0:
+            s.receber(i, 20270103, itens * (itens + 1) / 2, "REC {i}")?
+        i = i + 1
+    retornar Ok(s)
+
+func ler_de_volta(pasta: texto) -> Resultado<sis.Sistema, texto>:
+    retornar sis.carregar(pasta)
+
+func conferir(clientes: inteiro, produtos: inteiro, pedidos: inteiro, itens: inteiro):
+    combinar montar(clientes, produtos, pedidos, itens):
+        caso Erro(m): imprimir(m)
+        caso Ok(s):
+            var por_pedido := itens * (itens + 1) / 2
+            imprimir("clientes:", tamanho(s.clientes.lista) == clientes, "produtos:", tamanho(s.produtos.lista) == produtos)
+            combinar s.financeiro.resumo(20270301):
+                caso Erro(m): imprimir(m)
+                caso Ok(r):
+                    imprimir("faturado:", r.original == por_pedido * pedidos, "recebido:", r.recebido == por_pedido * (pedidos / 2), "pendente:", r.pendente == r.vencido e r.vencido == por_pedido * (pedidos - pedidos / 2))
+            imprimir("estoque zerado:", s.produtos.saldo(1) == Ok(0), "movimentos:", tamanho(s.produtos.movimentos) == produtos + pedidos * itens)
+            combinar s.gravar("."):
+                caso Erro(m): imprimir(m)
+                caso Ok(n): imprimir("registros:", n == clientes + produtos * 2 + pedidos * itens * 2 + pedidos * 2 + pedidos / 2)
+            combinar sis.carregar("."):
+                caso Erro(m): imprimir(m)
+                caso Ok(lido): imprimir("lido igual:", lido == s)
+
+func principal():
+    conferir(1000, 200, 500, 10)

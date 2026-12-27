@@ -1,0 +1,9 @@
+// recurso: atribuição em cadeia de campos e itens
+// esperado: só o alvo muda
+tipo I(q: inteiro)
+tipo P(itens: Lista<I>)
+func principal():
+    var ps := [P([I(1), I(2)]), P([I(3)])]
+    ps[0].itens[1].q = 20
+    ps[1].itens[0] = I(30)
+    imprimir(ps)

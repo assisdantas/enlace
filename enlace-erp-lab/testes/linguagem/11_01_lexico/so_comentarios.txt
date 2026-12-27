@@ -1,0 +1,4 @@
+
+--- erros
+erro: função 'principal' não encontrada
+--- codigo 1

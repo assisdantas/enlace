@@ -1,0 +1,9 @@
+// recurso: agora_ms: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var a := agora_ms()
+    var i := 0
+    enquanto agora_ms() - a < 30 e i < 100000000:
+        i = i + 1
+    var gasto := agora_ms() - a
+    imprimir(a > 1796083200000, gasto >= 30, gasto < 20000)

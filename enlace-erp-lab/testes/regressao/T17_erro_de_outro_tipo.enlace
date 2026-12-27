@@ -1,0 +1,14 @@
+// recurso: T17: ? com erro de tipo diferente do declarado
+// esperado: recusado, também dentro de listas e entre tipos próprios
+tipo A(x: inteiro)
+tipo B(x: inteiro)
+func a() -> Resultado<inteiro, A>:
+    retornar Erro(A(1))
+func l() -> Resultado<inteiro, Lista<texto>>:
+    retornar Ok(1)
+func f() -> Resultado<inteiro, B>:
+    retornar Ok(a()?)
+func g() -> Resultado<inteiro, Lista<inteiro>>:
+    retornar Ok(l()?)
+func principal():
+    imprimir("MARCADOR")

@@ -1,0 +1,7 @@
+// recurso: campo e método com o mesmo nome
+// esperado: referência: vale o campo
+tipo P(f: Funcao)
+func f(self: P) -> texto em P:
+    retornar "método"
+func principal():
+    imprimir(P(func(): "campo").f())

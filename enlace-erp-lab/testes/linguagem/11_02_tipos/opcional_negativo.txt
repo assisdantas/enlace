@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 7: operador '+' não se aplica entre Opcional<inteiro> e inteiro
+  linha 8: 'x' declarada como inteiro, mas recebeu Opcional<inteiro>
+  linha 10: operador '+' não se aplica entre inteiro e texto
+--- codigo 1

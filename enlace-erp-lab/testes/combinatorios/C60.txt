@@ -1,0 +1,4 @@
+6 [ímpar 1, ímpar 3] []
+--- erros
+
+--- codigo 0

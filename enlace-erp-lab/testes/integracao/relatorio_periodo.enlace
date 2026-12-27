@@ -1,0 +1,15 @@
+// recurso: faturamento por período
+// esperado: limites inclusive; aberto e cancelado ficam fora
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    var i := 1
+    para cada d em [20270109, 20270110, 20270120, 20270121, 20270115, 20270115]:
+        s.criar_pedido(1, d, [[3, i]])
+        se i != 5:
+            s.finalizar(i, d)
+        i = i + 1
+    s.cancelar(6, 20270116)
+    var r := s.relatorio_faturamento(20270110, 20270120)
+    imprimir(tamanho(r), r[tamanho(r) - 1])
+    imprimir(s.relatorio_faturamento(20270201, 20270228)[2])

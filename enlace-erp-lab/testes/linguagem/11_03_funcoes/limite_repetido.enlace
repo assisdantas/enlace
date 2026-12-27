@@ -1,0 +1,13 @@
+// recurso: recursão até o limite, muitas vezes
+// esperado: 200 * 500
+func desce(n: inteiro) -> inteiro:
+    se n == 0:
+        retornar 0
+    retornar 1 + desce(n - 1)
+func principal():
+    var t := 0
+    var i := 0
+    enquanto i < 200:
+        t = t + desce(500)
+        i = i + 1
+    imprimir(t)

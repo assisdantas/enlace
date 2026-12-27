@@ -1,0 +1,5 @@
+// recurso: importar sem como
+// esperado: recusado
+importar "_mod/base.enlace"
+func principal():
+    imprimir("MARCADOR")

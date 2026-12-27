@@ -1,0 +1,11 @@
+// recurso: adicionar: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var l: Lista<inteiro> = []
+    adicionar(l, 9223372036854775807)
+    adicionar(l, -1)
+    adicionar(l, l[0])
+    var m := [[1]]
+    adicionar(m, l)
+    adicionar(l, 0)
+    imprimir(l, m)

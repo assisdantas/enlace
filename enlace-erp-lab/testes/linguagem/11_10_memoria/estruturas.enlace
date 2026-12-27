@@ -1,0 +1,13 @@
+// recurso: memória: tipo dentro de Opcional dentro de lista
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+tipo P(o: Opcional<Lista<texto>>)
+func principal():
+    var i := 0
+    enquanto i < 15000: // VOLTAS
+        var x := [P(Algo(["a{i}"])), P(Nada)]
+        combinar x[0].o:
+            caso Algo(l): adicionar(l, "b")
+            caso Nada: imprimir("nunca")
+        i = i + 1
+    imprimir("fim")

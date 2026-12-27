@@ -1,0 +1,8 @@
+// recurso: raiz: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(raiz(9.0))
+    imprimir(raiz(0))
+    imprimir(raiz(2))
+    imprimir(raiz(0.25))
+    imprimir(raiz(1000000000000))

@@ -1,0 +1,4 @@
+[P(20), P(3)] P(10) verdadeiro
+--- erros
+
+--- codigo 0

@@ -1,0 +1,8 @@
+// recurso: tipos básicos trocados
+// esperado: um erro por linha
+func principal():
+    imprimir("MARCADOR")
+    var a: inteiro = 1.0
+    var b: decimal = 1
+    var c: texto = verdadeiro
+    var d: booleano = "falso"

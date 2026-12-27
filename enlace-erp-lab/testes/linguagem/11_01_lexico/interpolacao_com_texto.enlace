@@ -1,0 +1,5 @@
+// recurso: texto com aspas dentro da interpolação
+// esperado: concatenação
+func principal():
+    var n := "x"
+    imprimir("a{"b" + n}c")

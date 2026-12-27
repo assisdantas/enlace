@@ -1,0 +1,5 @@
+// recurso: operador sem lado direito
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1 +)

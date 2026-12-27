@@ -1,0 +1,8 @@
+// recurso: texto em várias linhas guarda a indentação
+// esperado: o próprio literal
+func principal():
+    imprimir("um
+  dois
+
+    três")
+    imprimir("fim")

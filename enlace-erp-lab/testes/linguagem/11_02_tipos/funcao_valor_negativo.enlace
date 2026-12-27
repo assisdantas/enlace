@@ -1,0 +1,9 @@
+// recurso: passar o que não é função
+// esperado: recusado
+func duas(f: Funcao) -> inteiro:
+    retornar f(1)
+func principal():
+    imprimir("MARCADOR")
+    duas(3)
+    var x := 1
+    x(2)

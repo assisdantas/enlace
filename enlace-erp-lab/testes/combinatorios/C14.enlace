@@ -1,0 +1,14 @@
+// recurso: recursão com tentar que falha em cada nível
+// esperado: cada nível captura o próprio erro e soma 1
+func f(n: inteiro, l: Lista<inteiro>) -> inteiro:
+    se n == 0:
+        retornar 0
+    tentar:
+        retornar l[n + 5]
+    capturar falha:
+        tentar:
+            retornar f(n - 1, l) + 1
+        capturar outra:
+            retornar -1000
+func principal():
+    imprimir(f(200, [1]), f(3, []))

@@ -1,0 +1,12 @@
+// recurso: memória: erro capturado
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 30000: // VOLTAS
+        tentar:
+            var x := [1][3]
+        capturar falha:
+            var y := falha + "."
+        i = i + 1
+    imprimir("fim")

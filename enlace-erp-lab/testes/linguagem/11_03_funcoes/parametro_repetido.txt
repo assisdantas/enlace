@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 7: função 'g' repete o nome usado na linha 5
+  linha 3: parâmetro repetido: 'a'
+--- codigo 1

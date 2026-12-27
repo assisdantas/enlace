@@ -1,0 +1,9 @@
+5
+5
+0
+2.5
+9223372036854775807
+abs(): o resultado passa do limite de inteiro64
+--- erros
+
+--- codigo 0

@@ -1,0 +1,7 @@
+// recurso: L10: módulo que usa o apelido de quem o importa
+// esperado: o apelido não existe ali: recusado
+importar "_mod/ap_c.enlace" como c
+importar "_mod/ap_usa_alheio.enlace" como m
+func principal():
+    imprimir("MARCADOR")
+    imprimir(m.usa())

@@ -1,0 +1,11 @@
+// recurso: variável com o nome de um tipo, chamada como função
+// esperado: hoje vale o tipo; com nome de função, vale a variável
+// limitacao: P13
+tipo Q(a: inteiro)
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+func usa(Q: Funcao, dobro: Funcao) -> texto:
+    retornar "{Q(1)} {dobro(1)}"
+func principal():
+    var v := func(x: inteiro): "variável"
+    imprimir(usa(v, v))

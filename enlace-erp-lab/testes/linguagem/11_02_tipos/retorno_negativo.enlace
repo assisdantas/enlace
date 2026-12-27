@@ -1,0 +1,10 @@
+// recurso: retorno de tipo errado
+// esperado: recusado em todos os caminhos
+func f(x: inteiro) -> texto:
+    se x > 0:
+        retornar x
+    retornar "a"
+func g() -> Opcional<inteiro>:
+    retornar 1
+func principal():
+    imprimir("MARCADOR")

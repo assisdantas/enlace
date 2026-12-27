@@ -1,0 +1,12 @@
+// recurso: closures criadas em enquanto, cada uma com a variável do bloco
+// esperado: a de fora é dividida; a de dentro, não
+func principal():
+    var fora: Lista<Funcao> = []
+    var dentro: Lista<Funcao> = []
+    var i := 0
+    enquanto i < 3:
+        var j := i
+        adicionar(fora, func(): i)
+        adicionar(dentro, func(): j)
+        i = i + 1
+    imprimir(fora[0](), fora[2](), dentro[0](), dentro[2]())

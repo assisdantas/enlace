@@ -1,0 +1,5 @@
+// recurso: palavra reservada como nome
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    var enquanto := 1

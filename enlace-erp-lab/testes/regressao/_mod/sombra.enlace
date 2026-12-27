@@ -1,0 +1,9 @@
+func total() -> inteiro:
+    retornar 5
+func usa() -> inteiro:
+    var total := 40
+    retornar total + 2
+func parametro(total: inteiro) -> inteiro:
+    retornar total * 2
+func chama() -> inteiro:
+    retornar total()

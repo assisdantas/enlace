@@ -1,0 +1,8 @@
+// recurso: arquivo com acentos e emoji processado por dois módulos
+// esperado: três linhas
+importar "_mod/linhas.enlace" como l
+importar "_mod/caixa_alta.enlace" como m
+func principal():
+    escrever_arquivo_texto("dados.txt", "ação\nñandú 😀\nüber")
+    var t := ler_arquivo_texto("dados.txt")
+    imprimir(l.contar(t), m.todas(t), tamanho(m.todas(t)[1]))

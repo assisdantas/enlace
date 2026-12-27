@@ -1,0 +1,6 @@
+// recurso: lista com tipos diferentes e troca de item
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    var l: Lista<inteiro> = [1, "a"]
+    l[0] = "b"

@@ -1,0 +1,6 @@
+a linha 7: índice fora dos limites
+b linha 10: divisão por zero
+c linha 13: divisão por zero
+--- erros
+
+--- codigo 0

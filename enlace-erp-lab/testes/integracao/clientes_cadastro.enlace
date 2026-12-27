@@ -1,0 +1,7 @@
+// recurso: cadastrar e consultar cliente
+// esperado: seção 4 da especificação; documento sem pontuação, UF maiúscula
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.vazio()
+    imprimir(s.clientes.cadastrar(5, "  João D'Ávila  ", "123.456.789-01", " Belém ", "pa", " j@x.com ", "+55 (91) 98888-7777"))
+    imprimir(s.clientes.buscar(5) == Nada, s.clientes.buscar(6))

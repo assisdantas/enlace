@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'imprimir' não aceita argumento nomeado
+  linha 6: 'imprimir' é uma função e não pode ser trocada
+--- codigo 1

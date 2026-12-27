@@ -1,0 +1,5 @@
+// recurso: erro de tipo em função de módulo que nem é chamada
+// esperado: nada executa
+importar "_mod/erro_tipo.enlace" como m
+func principal():
+    imprimir("MARCADOR")

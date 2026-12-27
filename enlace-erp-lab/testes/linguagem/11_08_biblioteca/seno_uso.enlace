@@ -1,0 +1,7 @@
+// recurso: seno: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(seno(0))
+    imprimir(arredondar(seno(1.5707963267949) * 1000.0))
+    imprimir(arredondar(seno(0.5235987755983) * 1000.0))
+    imprimir(seno(-1) == -seno(1))

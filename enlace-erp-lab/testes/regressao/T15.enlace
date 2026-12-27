@@ -1,0 +1,7 @@
+// recurso: mensagem mostra em que os tipos diferem
+// esperado: referência: mostra o tipo completo
+func f() -> Lista<texto>:
+    retornar [1]
+func principal():
+    imprimir("MARCADOR")
+    var o: Opcional<inteiro> = Algo("a")

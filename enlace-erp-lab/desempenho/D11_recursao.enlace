@@ -1,0 +1,7 @@
+// mede: fib(25), cerca de 243 mil chamadas
+func fib(n: inteiro) -> inteiro:
+    se n < 2:
+        retornar n
+    retornar fib(n - 1) + fib(n - 2)
+func principal():
+    imprimir(fib(25))

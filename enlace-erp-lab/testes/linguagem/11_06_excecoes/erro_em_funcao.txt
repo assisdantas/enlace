@@ -1,0 +1,4 @@
+linha 4: índice fora dos limites
+--- erros
+
+--- codigo 0

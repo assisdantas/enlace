@@ -1,0 +1,10 @@
+// recurso: erro no meio de para cada
+// esperado: os itens anteriores foram processados
+func principal():
+    var feitos := []
+    tentar:
+        para cada x em [4, 2, 0, 1]:
+            adicionar(feitos, 8 / x)
+    capturar falha:
+        imprimir(falha)
+    imprimir(feitos)

@@ -1,0 +1,5 @@
+linha 6: o resultado passa do limite de inteiro64
+9223372036854775807
+--- erros
+
+--- codigo 0

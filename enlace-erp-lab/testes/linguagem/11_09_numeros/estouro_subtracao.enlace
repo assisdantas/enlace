@@ -1,0 +1,11 @@
+// recurso: subtração além dos limites
+// esperado: erro nos dois lados
+func s(a: inteiro, b: inteiro) -> texto:
+    tentar:
+        retornar "{a - b}"
+    capturar falha:
+        retornar "erro"
+func principal():
+    var x := 9223372036854775807
+    var n := -9223372036854775808
+    imprimir(s(n, 1), s(x, -1), s(0, n), s(-1, n), s(x, x), s(n, n))

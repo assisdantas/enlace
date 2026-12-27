@@ -1,0 +1,4 @@
+// recurso: separador em literais
+// esperado: 1_000 vale mil
+func principal():
+    imprimir(1_000, 1_000 == 1000, 12_34, 1_0.2_5, 9_223_372_036_854_775_807)

@@ -1,0 +1,5 @@
+1 39000 aberto 2
+2 39781
+--- erros
+
+--- codigo 0

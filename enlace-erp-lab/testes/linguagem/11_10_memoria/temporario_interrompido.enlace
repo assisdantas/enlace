@@ -1,0 +1,13 @@
+// recurso: memória: valor em construção interrompido por erro
+// esperado: defeito planejado: hoje cresce
+// memoria: 1
+// limitacao: M15
+func principal():
+    var i := 0
+    enquanto i < 40000: // VOLTAS
+        tentar:
+            var x := [Algo("a{i}"), Algo("b{[1][5]}")]
+        capturar falha:
+            var y := 1
+        i = i + 1
+    imprimir("fim")

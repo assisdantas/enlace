@@ -1,0 +1,11 @@
+// recurso: entradas, saídas e saldo
+// esperado: 10 + 5 - 12 - 3 = 0
+importar "_mod/base.enlace" como b
+func principal():
+    var p := b.montar().produtos
+    imprimir(p.entrada(20270102, 1, 5), p.saida(20270103, 1, 12), p.saida(20270103, 1, 3), p.saldo(1))
+    var soma := 0
+    para cada m em p.movimentos:
+        se m.produto == 1:
+            soma = soma + m.quantidade
+    imprimir(soma, tamanho(p.movimentos))

@@ -1,0 +1,15 @@
+// recurso: liberar cadeia de 200 mil valores e imprimir lista que contém a si mesma
+// esperado: termina sem queda
+tipo No(v: inteiro, p: Opcional<No>)
+func principal():
+    var no := No(0, Nada)
+    var i := 0
+    enquanto i < 200000:
+        i = i + 1
+        no = No(i, Algo(no))
+    imprimir(no.v)
+    no = No(-1, Nada)
+    imprimir(no)
+    var l := [[]]
+    adicionar(l, l)
+    imprimir(tamanho("{l}") > 0)

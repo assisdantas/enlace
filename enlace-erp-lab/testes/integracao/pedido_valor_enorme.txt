@@ -1,0 +1,7 @@
+Erro(PED-005: o total do pedido passa do limite)
+Erro(PED-005: o total do pedido passa do limite)
+Erro(PED-009: o desconto de R$ 9.223.372.036.854.775,81 passa do limite de R$ 9.223.372.036.854.775,80)
+Ok(1) 8301034833169298227
+--- erros
+
+--- codigo 0

@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 3: tipo não existe: 'Sumiu'
+  linha 4: tipo não existe: 'Outro'
+  linha 8: tipo não existe: 'Nenhum'
+--- codigo 1

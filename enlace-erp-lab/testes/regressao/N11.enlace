@@ -1,0 +1,14 @@
+// recurso: aleatorio_inteiro passa de 32.768 valores
+// esperado: em 2.000 sorteios até um milhão, a chance de não passar é nula na prática
+func principal():
+    var i := 0
+    var acima := 0
+    var fora := 0
+    enquanto i < 2000:
+        var n := aleatorio_inteiro(1, 1000000)
+        se n > 32768:
+            acima = acima + 1
+        se n < 1 ou n > 1000000:
+            fora = fora + 1
+        i = i + 1
+    imprimir(acima > 1800, fora)

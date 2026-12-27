@@ -1,0 +1,15 @@
+// recurso: relancar em 300 níveis
+// esperado: a mensagem original chega ao topo
+func f(n: inteiro):
+    tentar:
+        se n == 0:
+            imprimir([1][1])
+        senao:
+            f(n - 1)
+    capturar falha:
+        relancar
+func principal():
+    tentar:
+        f(300)
+    capturar falha:
+        imprimir(falha)

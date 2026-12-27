@@ -1,0 +1,10 @@
+// recurso: dividir_texto: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(dividir_texto("a,b,c", ","))
+    imprimir(tamanho(dividir_texto("", ",")))
+    imprimir(tamanho(dividir_texto(",a,,", ",")))
+    imprimir(dividir_texto("abc", ""))
+    imprimir(dividir_texto("a--b---c", "--"))
+    imprimir(dividir_texto("maçã→pera", "→"))
+    imprimir(dividir_texto("abc", "x"))

@@ -1,0 +1,8 @@
+
+abc xyz 1!
+áàâãéêíóôõúüç ñ
+×
+verdadeiro
+--- erros
+
+--- codigo 0

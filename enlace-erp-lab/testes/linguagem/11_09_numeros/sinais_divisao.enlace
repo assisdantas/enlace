@@ -1,0 +1,5 @@
+// recurso: divisão e resto com sinais
+// esperado: descarta a parte decimal; o resto tem o sinal do dividendo
+func principal():
+    imprimir(7 / 2, -7 / 2, 7 / -2, -7 / -2)
+    imprimir(7 % 3, -7 % 3, 7 % -3, -7 % -3)

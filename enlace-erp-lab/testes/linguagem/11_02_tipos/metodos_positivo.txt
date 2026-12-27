@@ -1,0 +1,5 @@
+falso
+50 verdadeiro
+--- erros
+
+--- codigo 0

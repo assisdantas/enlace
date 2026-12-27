@@ -1,0 +1,5 @@
+// recurso: escape que não existe
+// esperado: erro com sugestão
+func principal():
+    imprimir("MARCADOR")
+    imprimir("a\zb")

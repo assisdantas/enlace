@@ -1,0 +1,6 @@
+// recurso: argumentos na ordem
+// esperado: 10 - 3
+func f(a: inteiro, b: inteiro) -> inteiro:
+    retornar a - b
+func principal():
+    imprimir(f(10, 3))

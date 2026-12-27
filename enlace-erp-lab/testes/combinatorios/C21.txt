@@ -1,0 +1,5 @@
+segue
+aviso: linha 8: índice fora dos limites
+--- erros
+
+--- codigo 0

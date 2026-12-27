@@ -1,0 +1,5 @@
+// recurso: importar parte da pasta do arquivo
+// esperado: cada teste roda em uma pasta vazia, longe do programa
+importar "_mod/pasta/fundo.enlace" como f
+func principal():
+    imprimir(f.dez())

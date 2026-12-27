@@ -1,0 +1,5 @@
+// recurso: vírgula antes de fechar a chamada
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1,)

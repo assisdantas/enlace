@@ -1,0 +1,18 @@
+// recurso: tentar dentro de laço com combinar
+// esperado: cada item segue o próprio caminho
+func f(x: inteiro) -> Opcional<inteiro>:
+    se x < 0:
+        retornar Nada
+    retornar Algo(12 / x)
+func principal():
+    var i := 0
+    var l := [3, 0, -1, 4]
+    enquanto i < tamanho(l):
+        tentar:
+            combinar f(l[i]):
+                caso Algo(v) se v == 3: imprimir("três")
+                caso Algo(v): imprimir(v)
+                caso Nada: imprimir("nada")
+        capturar falha:
+            imprimir("erro em", l[i])
+        i = i + 1

@@ -1,0 +1,6 @@
+passou 2
+Ok(20)
+Erro(6 é demais)
+--- erros
+
+--- codigo 0

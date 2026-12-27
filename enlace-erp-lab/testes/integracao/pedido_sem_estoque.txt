@@ -1,0 +1,6 @@
+Erro(EST-002: saldo insuficiente do produto 2: há 20)
+verdadeiro 3 0
+Ok(1) Ok(6) Ok(0)
+--- erros
+
+--- codigo 0

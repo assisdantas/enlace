@@ -1,0 +1,6 @@
+// recurso: closure captura variável de fora
+// esperado: 3 * 10
+func principal():
+    var fator := 10
+    var f := func(x: inteiro) -> inteiro: x * fator
+    imprimir(f(3))

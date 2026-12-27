@@ -1,0 +1,30 @@
+// recurso: produtor e consumidor com Resultado em cada item
+// esperado: 0+2+4 certos; 1 e 3 com erro
+func produtor(fila: Lista<Resultado<inteiro, texto>>, n: inteiro):
+    var i := 0
+    enquanto i < n:
+        se i % 2 == 0:
+            adicionar(fila, Ok(i))
+        senao:
+            adicionar(fila, Erro("ímpar {i}"))
+        ceder
+        i = i + 1
+func consumidor(fila: Lista<Resultado<inteiro, texto>>, n: inteiro, s: Lista<inteiro>, falhas: Lista<texto>):
+    var vistos := 0
+    enquanto vistos < n:
+        enquanto tamanho(fila) > 0:
+            combinar remover(fila, 0):
+                caso Ok(v): s[0] = s[0] + v
+                caso Erro(m): adicionar(falhas, m)
+            vistos = vistos + 1
+        ceder
+    s[1] = 1
+func principal():
+    var fila: Lista<Resultado<inteiro, texto>> = []
+    var s := [0, 0]
+    var falhas: Lista<texto> = []
+    tarefa produtor(fila, 5)
+    tarefa consumidor(fila, 5, s, falhas)
+    enquanto s[1] == 0:
+        ceder
+    imprimir(s[0], falhas, fila)

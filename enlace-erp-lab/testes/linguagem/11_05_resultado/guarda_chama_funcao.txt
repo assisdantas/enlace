@@ -1,0 +1,8 @@
+nada
+compara 5
+pequeno
+compara 50
+grande
+--- erros
+
+--- codigo 0

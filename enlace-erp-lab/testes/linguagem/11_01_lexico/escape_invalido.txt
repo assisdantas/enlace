@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 5: '\z' não é um escape conhecido (use \\ para uma barra invertida)
+--- codigo 1

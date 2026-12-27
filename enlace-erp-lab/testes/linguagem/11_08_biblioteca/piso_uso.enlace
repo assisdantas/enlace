@@ -1,0 +1,12 @@
+// recurso: piso: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(piso(1.9))
+    imprimir(piso(-1.1))
+    imprimir(piso(3))
+    imprimir(piso(-0.5))
+    imprimir(piso(9007199254740992.0))
+    tentar:
+        imprimir(piso(9300000000000000000.0))
+    capturar falha:
+        imprimir(falha)

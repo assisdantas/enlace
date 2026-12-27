@@ -1,0 +1,12 @@
+// recurso: 513 chamadas encerram o programa, mesmo com tentar
+// esperado: referência
+func desce(n: inteiro) -> inteiro:
+    se n == 1:
+        retornar 1
+    retornar 1 + desce(n - 1)
+func principal():
+    imprimir("antes")
+    tentar:
+        imprimir(desce(512))
+    capturar falha:
+        imprimir("não pode capturar")

@@ -1,0 +1,16 @@
+// recurso: ordenar 50 mil números embaralhados
+// esperado: (i * 7919) mod 50000 passa por todos, pois 7919 é primo e não divide 50000
+func principal():
+    var l: Lista<inteiro> = []
+    var i := 0
+    enquanto i < 50000:
+        adicionar(l, i * 7919 % 50000)
+        i = i + 1
+    ordenar(l)
+    var erradas := 0
+    i = 0
+    enquanto i < 50000:
+        se l[i] != i:
+            erradas = erradas + 1
+        i = i + 1
+    imprimir(erradas)

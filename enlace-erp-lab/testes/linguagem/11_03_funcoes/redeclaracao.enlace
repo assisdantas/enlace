@@ -1,0 +1,7 @@
+// recurso: repetir var com outro tipo
+// esperado: referência
+func principal():
+    var x := 1
+    var x := "agora é {x}"
+    var x := [x]
+    imprimir(x)

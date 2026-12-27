@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 8: função 'f' espera 0 argumento(s), recebeu 1
+--- codigo 1

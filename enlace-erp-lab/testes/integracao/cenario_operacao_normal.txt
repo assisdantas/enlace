@@ -1,0 +1,74 @@
+Pedidos lançados: 4
+
+CLIENTES CADASTRADOS
+Código  Nome                    Documento       Cidade            Ativo
+     1  José da Conceição       12345678901     Natal/RN          S
+     2  Panificação Açaí & Cia  12ABC34501DE35  São Paulo/SP      S
+     3  Márcia Ângela | Ateliê  98765432100     Florianópolis/SC  S
+Clientes: 3, ativos: 3
+
+PRODUTOS CADASTRADOS
+Código  Descrição      Unidade      Preço  Ativo
+    10  Café torrado   KG       R$ 130,00  S
+    20  Pão de queijo  UN        R$ 10,05  S
+    30  Açúcar 1 kg    PC         R$ 4,99  S
+Produtos: 3
+
+ESTOQUE ATUAL
+Código  Descrição      Saldo  Unidade        Valor
+    10  Café torrado      16  KG       R$ 2.080,00
+    20  Pão de queijo     58  UN         R$ 582,90
+    30  Açúcar 1 kg        5  PC          R$ 24,95
+Valor em estoque: R$ 2.687,85
+
+PRODUTOS ABAIXO DO ESTOQUE MÍNIMO
+Código  Descrição      Saldo  Mínimo  Falta
+    20  Pão de queijo     58      60      2
+    30  Açúcar 1 kg        5      10      5
+Produtos: 2
+
+PEDIDOS POR SITUAÇÃO
+Situação    Pedidos      Total
+aberto            1    R$ 4,99
+finalizado        2  R$ 967,80
+cancelado         1  R$ 251,80
+Pedidos: 4
+
+FATURAMENTO DE 01/01/2027 A 31/01/2027
+Pedido  Data        Cliente                 Desconto      Total
+     1  05/01/2027  José da Conceição        R$ 7,80  R$ 390,00
+     2  10/01/2027  Panificação Açaí & Cia   R$ 0,00  R$ 577,80
+Faturamento: R$ 967,80
+
+CONTAS A RECEBER
+Conta  Pedido  Cliente                 Vencimento   Original   Recebido      Saldo  Situação
+    1       1  José da Conceição       04/02/2027  R$ 390,00  R$ 390,00    R$ 0,00  paga
+    2       2  Panificação Açaí & Cia  10/02/2027  R$ 577,80  R$ 100,00  R$ 477,80  parcial
+    3       3  Márcia Ângela | Ateliê  14/02/2027  R$ 251,80    R$ 0,00    R$ 0,00  cancelada
+Saldo: R$ 477,80
+
+CONTAS VENCIDAS EM 28/02/2027
+Conta  Pedido  Cliente                 Vencimento   Original   Recebido      Saldo  Situação
+    2       2  Panificação Açaí & Cia  10/02/2027  R$ 577,80  R$ 100,00  R$ 477,80  parcial
+Vencido: R$ 477,80
+
+TOTAL RECEBIDO
+Data        Conta  Cliente                 Comprovante      Valor
+20/01/2027      1  José da Conceição       PIX 001      R$ 190,00
+01/02/2027      1  José da Conceição       PIX 002      R$ 200,00
+25/01/2027      2  Panificação Açaí & Cia  BOLETO 77    R$ 100,00
+Recebido: R$ 490,00
+
+SALDO FINANCEIRO PENDENTE
+Item          Valor
+Original  R$ 967,80
+Recebido  R$ 490,00
+Pendente  R$ 477,80
+Vencido   R$ 477,80
+Clientes inadimplentes: 1
+
+Registros gravados: 33
+Sistema lido igual ao gravado: verdadeiro
+--- erros
+
+--- codigo 0

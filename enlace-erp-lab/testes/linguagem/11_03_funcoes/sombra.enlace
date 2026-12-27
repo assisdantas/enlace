@@ -1,0 +1,14 @@
+// recurso: variável de bloco com o nome de fora
+// esperado: a de fora não muda
+func principal():
+    var x := 1
+    se verdadeiro:
+        var x := 2
+        x = 3
+        imprimir(x)
+    para cada x em [7]:
+        imprimir(x)
+    combinar Algo(8):
+        caso Algo(x): imprimir(x)
+        caso _: imprimir(0)
+    imprimir(x)

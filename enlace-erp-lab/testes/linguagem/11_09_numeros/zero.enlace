@@ -1,0 +1,4 @@
+// recurso: contas com zero
+// esperado: aritmética
+func principal():
+    imprimir(0 + 0, 0 * -5, 0 / 7, 0 % 7, 0 - 0, -0, 0 == -0, 0.0 == -0.0)

@@ -1,0 +1,5 @@
+// recurso: função criada no lugar não aceita retornar
+// esperado: referência
+func principal():
+    imprimir("MARCADOR")
+    var f := func(x: inteiro): retornar x

@@ -1,0 +1,23 @@
+// recurso: e-mail e telefone
+// esperado: opcionais, mas conferidos quando informados
+importar "_mod/base.enlace" como b
+func principal():
+    var bons := 0
+    var maus := 0
+    para cada m em ["a@b.c", "nome.sobrenome@sub.dominio.com.br", ""]:
+        combinar b.vazio().clientes.cadastrar(1, "A", "12345678901", "Natal", "RN", m):
+            caso Ok: bons = bons + 1
+            caso Erro(f): imprimir(f)
+    para cada m em ["a", "@b.c", "a@", "a@b", "a@@b.c", "a@b..c", "a@.c", "a b@c.d", "a@b.c."]:
+        combinar b.vazio().clientes.cadastrar(1, "A", "12345678901", "Natal", "RN", m):
+            caso Ok: imprimir("aceitou", m)
+            caso Erro(f): maus = maus + 1
+    para cada t em ["8432221111", "(84) 99999-1234", "+55 84 99999-1234"]:
+        combinar b.vazio().clientes.cadastrar(1, "A", "12345678901", "Natal", "RN", "", t):
+            caso Ok: bons = bons + 1
+            caso Erro(f): imprimir(f)
+    para cada t em ["123", "84 9999a-1234", "12345678901234"]:
+        combinar b.vazio().clientes.cadastrar(1, "A", "12345678901", "Natal", "RN", "", t):
+            caso Ok: imprimir("aceitou", t)
+            caso Erro(f): maus = maus + 1
+    imprimir(bons, maus)

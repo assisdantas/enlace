@@ -1,0 +1,6 @@
+// recurso: ? em função que não devolve Opcional nem Resultado
+// esperado: recusado
+func f(o: Opcional<inteiro>) -> inteiro:
+    retornar o?
+func principal():
+    imprimir("MARCADOR")

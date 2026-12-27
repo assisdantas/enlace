@@ -1,0 +1,4 @@
+// recurso: principal com parâmetro
+// esperado: recusado
+func principal(x: inteiro):
+    imprimir("MARCADOR")

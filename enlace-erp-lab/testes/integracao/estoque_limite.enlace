@@ -1,0 +1,8 @@
+// recurso: saldo no maior inteiro
+// esperado: 9223372036854775797 + 10 cabe; mais 1, não
+importar "_mod/base.enlace" como b
+func principal():
+    var p := b.montar().produtos
+    imprimir(p.entrada(20270102, 1, 9223372036854775797))
+    imprimir(p.entrada(20270102, 1, 1))
+    imprimir(p.saida(20270102, 1, 9223372036854775807))

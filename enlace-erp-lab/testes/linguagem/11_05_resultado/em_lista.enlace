@@ -1,0 +1,16 @@
+// recurso: lista de Resultado percorrida e contada
+// esperado: 2 certos, 1 erro
+func f(x: inteiro) -> Resultado<inteiro, texto>:
+    se x == 2:
+        retornar Erro("dois")
+    retornar Ok(x)
+func principal():
+    var l: Lista<Resultado<inteiro, texto>> = []
+    para cada x em [1, 2, 3]:
+        adicionar(l, f(x))
+    var bons := 0
+    para cada r em l:
+        combinar r:
+            caso Ok: bons = bons + 1
+            caso Erro(m): imprimir(m)
+    imprimir(bons, l)

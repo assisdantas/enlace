@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 4: operador '?' requer Opcional/Resultado, mas expressão é do tipo Lista<inteiro>
+--- codigo 1

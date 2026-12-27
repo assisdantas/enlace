@@ -1,0 +1,11 @@
+// recurso: memória: redeclarar no mesmo bloco
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 30000: // VOLTAS
+        var x := [i]
+        var x := "t{i}"
+        var x := i
+        i = i + 1
+    imprimir("fim")

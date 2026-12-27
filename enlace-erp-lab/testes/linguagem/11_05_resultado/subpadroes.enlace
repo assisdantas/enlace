@@ -1,0 +1,13 @@
+// recurso: padrões dentro de padrões
+// esperado: a forma mais específica primeiro
+func v(r: Resultado<Opcional<inteiro>, texto>) -> texto:
+    combinar r:
+        caso Ok(Algo(0)): retornar "zero"
+        caso Ok(Algo(x)) se x < 0: retornar "negativo"
+        caso Ok(Algo(x)): retornar "{x}"
+        caso Ok(Nada): retornar "vazio"
+        caso Erro("fatal"): retornar "FATAL"
+        caso Erro(m): retornar m
+        caso _: retornar "?"
+func principal():
+    imprimir(v(Ok(Algo(0))), v(Ok(Algo(-2))), v(Ok(Algo(3))), v(Ok(Nada)), v(Erro("fatal")), v(Erro("leve")))

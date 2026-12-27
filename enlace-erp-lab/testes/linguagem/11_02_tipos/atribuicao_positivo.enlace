@@ -1,0 +1,11 @@
+// recurso: atribuição a variável, campo e item
+// esperado: valores novos
+tipo P(a: inteiro)
+func principal():
+    var x := 1
+    var p := P(1)
+    var l := [1, 2]
+    x = 5
+    p.a = x * 2
+    l[1] = p.a + x
+    imprimir(x, p, l)

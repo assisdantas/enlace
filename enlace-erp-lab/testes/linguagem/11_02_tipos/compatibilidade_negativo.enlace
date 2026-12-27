@@ -1,0 +1,7 @@
+// recurso: inteiro e decimal não se misturam em contas
+// esperado: referência
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1 + 2.5)
+    imprimir(2.0 * 3)
+    var l := [1, 2.0]

@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 7: função 'f' espera 2 argumento(s), recebeu 1
+  linha 8: função 'f' espera 2 argumento(s), recebeu 3
+  linha 9: 'b' de 'f' espera inteiro, recebeu texto
+--- codigo 1

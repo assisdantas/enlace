@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: '<' só compara números entre si ou textos entre si, não inteiro e texto
+  linha 6: '>' só compara números entre si ou textos entre si, não Lista<inteiro> e Lista<inteiro>
+--- codigo 1

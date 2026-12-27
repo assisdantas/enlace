@@ -1,0 +1,6 @@
+// recurso: senao sem se
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    senao:
+        imprimir(1)

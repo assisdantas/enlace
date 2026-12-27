@@ -1,0 +1,5 @@
+func todas(t: texto) -> Lista<texto>:
+    var s: Lista<texto> = []
+    para cada l em dividir_texto(t, "\n"):
+        adicionar(s, maiusculo(l))
+    retornar s

@@ -1,0 +1,7 @@
+// recurso: maiusculo: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    maiusculo()
+    maiusculo("a", 1)
+    maiusculo(1)

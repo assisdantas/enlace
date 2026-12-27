@@ -1,0 +1,6 @@
+// recurso: nome importado por um módulo não passa adiante
+// esperado: recusado
+importar "_mod/camada1.enlace" como m
+func principal():
+    imprimir("MARCADOR")
+    imprimir(m.b.nome())

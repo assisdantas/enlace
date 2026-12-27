@@ -1,0 +1,14 @@
+// recurso: consulta por trecho do nome
+// esperado: sem diferenciar maiúsculas, com acentos
+importar "_mod/base.enlace" como b
+func principal():
+    var c := b.vazio().clientes
+    var i := 1
+    para cada nome em ["ÁGUA Boa", "água viva", "Outro", "Boa Água"]:
+        c.cadastrar(i, nome, "{10000000000 + i}", "Natal", "RN")
+        i = i + 1
+    para cada t em ["água", "BOA", "xyz", ""]:
+        var achados: Lista<inteiro> = []
+        para cada x em c.buscar_nome(t):
+            adicionar(achados, x.codigo)
+        imprimir(achados)

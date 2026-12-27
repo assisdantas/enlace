@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 6: esperado ']'
+--- codigo 1

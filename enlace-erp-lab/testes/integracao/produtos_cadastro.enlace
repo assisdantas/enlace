@@ -1,0 +1,13 @@
+// recurso: cadastrar, consultar e recusar produto
+// esperado: seção 5 da especificação
+importar "_mod/base.enlace" como b
+func principal():
+    var p := b.vazio().produtos
+    imprimir(p.cadastrar(1, " Café ", "kg", 12590, 5))
+    imprimir(p.cadastrar(1, "Outro", "kg", 1))
+    imprimir(p.cadastrar(0, "A", "kg", 1))
+    imprimir(p.cadastrar(2, "", "kg", 1))
+    imprimir(p.cadastrar(2, "A", " ", 1))
+    imprimir(p.cadastrar(2, "A", "kg", -1))
+    imprimir(p.cadastrar(2, "A", "kg", 1, -1))
+    imprimir(tamanho(p.lista), p.buscar(2))

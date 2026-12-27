@@ -1,0 +1,4 @@
+erro [1]
+--- erros
+
+--- codigo 0

@@ -1,0 +1,5 @@
+// recurso: bloco sem cabeçalho
+// esperado: erro com a linha
+func principal():
+    imprimir("MARCADOR")
+        imprimir(2)

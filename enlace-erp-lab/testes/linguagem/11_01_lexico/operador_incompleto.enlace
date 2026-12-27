@@ -1,0 +1,5 @@
+// recurso: operador sem o lado direito
+// esperado: erro com a linha
+func principal():
+    imprimir("MARCADOR")
+    var x := 1 +

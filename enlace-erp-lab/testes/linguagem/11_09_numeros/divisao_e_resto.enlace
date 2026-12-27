@@ -1,0 +1,10 @@
+// recurso: (a / b) * b + a % b == a
+// esperado: identidade para todos os pares
+func principal():
+    var ns := [-9223372036854775807, -100, -7, -1, 1, 3, 10, 9223372036854775807]
+    var erradas := 0
+    para cada a em ns:
+        para cada b em ns:
+            se a / b * b + a % b != a:
+                erradas = erradas + 1
+    imprimir(erradas)

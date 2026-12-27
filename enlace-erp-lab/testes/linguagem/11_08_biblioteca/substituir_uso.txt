@@ -1,0 +1,10 @@
+bonono
+ba
+abc
+ac
+aa
+manhã
+15
+--- erros
+
+--- codigo 0

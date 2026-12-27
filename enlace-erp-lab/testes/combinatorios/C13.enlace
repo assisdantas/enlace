@@ -1,0 +1,11 @@
+// recurso: mesmo nome em três módulos, como valor
+// esperado: cada uma, a sua
+importar "_mod/nome_a.enlace" como a
+importar "_mod/nome_b.enlace" como b
+func nome() -> texto:
+    retornar "daqui"
+func principal():
+    var t := ""
+    para cada f em [a.nome, b.nome, nome, a.nome]:
+        t = t + f() + ";"
+    imprimir(t)

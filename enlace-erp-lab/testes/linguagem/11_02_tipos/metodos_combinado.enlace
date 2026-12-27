@@ -1,0 +1,10 @@
+// recurso: mesmo nome de método em dois tipos, chamados em cadeia
+// esperado: contas à mão
+tipo A(x: inteiro)
+tipo B(a: A)
+func mais(self: A, n: inteiro) -> A em A:
+    retornar A(self.x + n)
+func mais(self: B, n: inteiro) -> B em B:
+    retornar B(self.a.mais(n * 10))
+func principal():
+    imprimir(B(A(1)).mais(2).mais(3).a.mais(4).x)

@@ -1,0 +1,7 @@
+// recurso: igualdade entre tipos de importações diferentes
+// esperado: não são iguais, e com tipo conhecido são recusados
+importar "_mod/conta.enlace" como a
+importar "_mod/conta.enlace" como b
+func principal():
+    imprimir("MARCADOR")
+    imprimir(a.Conta("x", []) == b.Conta("x", []))

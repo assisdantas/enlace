@@ -1,0 +1,11 @@
+// recurso: todos os erros de uma vez, e nada executa
+// esperado: referência
+func f() -> inteiro:
+    imprimir("nunca")
+    retornar "x"
+func principal():
+    imprimir("MARCADOR")
+    escrever_arquivo_texto("nunca.txt", "x")
+    imprimir(a)
+    imprimir(b)
+    f(1)

@@ -1,0 +1,4 @@
+// recurso: inteiro e decimal na comparação
+// esperado: referência: só contas exigem conversão
+func principal():
+    imprimir(1 == 1.0, 1 < 1.5, 2 > 1.5)

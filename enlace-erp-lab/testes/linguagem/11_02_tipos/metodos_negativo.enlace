@@ -1,0 +1,11 @@
+// recurso: método inexistente, de outro tipo e com argumento errado
+// esperado: recusado
+tipo A(x: inteiro)
+tipo B(x: inteiro)
+func m(self: A, v: inteiro) em A:
+    self.x = v
+func principal():
+    imprimir("MARCADOR")
+    B(1).m(1)
+    A(1).m("a")
+    m(A(1), 2)

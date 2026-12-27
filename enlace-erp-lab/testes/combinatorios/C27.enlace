@@ -1,0 +1,13 @@
+// recurso: erro no valor padrão de um parâmetro
+// esperado: só quando o padrão é usado
+func ruim() -> inteiro:
+    retornar 1 / 0
+func f(a: inteiro, b: inteiro = ruim()) -> inteiro:
+    retornar a + b
+func principal():
+    imprimir(f(1, 2))
+    tentar:
+        imprimir(f(1))
+    capturar falha:
+        imprimir(falha)
+    imprimir(f(b: 3, a: 1))

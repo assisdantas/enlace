@@ -1,0 +1,5 @@
+// recurso: ./ e pasta/../ no caminho
+// esperado: mesmo arquivo
+importar "./_mod/../_mod/./base.enlace" como b
+func principal():
+    imprimir(b.nome())

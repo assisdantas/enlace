@@ -1,0 +1,16 @@
+// recurso: limites do inteiro em listas
+// esperado: ordenação e comparação exatas; a soma estoura
+func principal():
+    var maior := 9223372036854775807
+    var l := [maior, 0, -maior - 1, maior - 1]
+    ordenar(l)
+    imprimir(l, l[2] < l[3], l == [-maior - 1, 0, maior - 1, maior])
+    var s := 0
+    var lidos := 0
+    tentar:
+        para cada x em l:
+            s = s + x
+            lidos = lidos + 1
+    capturar falha:
+        imprimir("estouro")
+    imprimir(s, lidos)

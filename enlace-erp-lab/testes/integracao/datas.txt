@@ -1,0 +1,5 @@
+verdadeiro falso verdadeiro falso falso falso falso falso falso falso falso
+20270101 20270201 20280101 20290101 20280229 20280101
+--- erros
+
+--- codigo 0

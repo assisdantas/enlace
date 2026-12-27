@@ -1,0 +1,10 @@
+// recurso: remoção durante o laço, feita por método
+// esperado: remove o primeiro a cada visita: vê 1, 3, 5
+tipo Fila(itens: Lista<inteiro>)
+func tira(self: Fila) -> inteiro em Fila:
+    retornar remover(self.itens, 0)
+func principal():
+    var f := Fila([1, 2, 3, 4, 5])
+    para cada x em f.itens:
+        imprimir(x, f.tira())
+    imprimir(f)

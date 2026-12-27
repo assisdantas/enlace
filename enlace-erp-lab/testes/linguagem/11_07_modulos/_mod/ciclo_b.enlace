@@ -1,0 +1,3 @@
+importar "sub/../ciclo_a.enlace" como a
+func f() -> inteiro:
+    retornar 2

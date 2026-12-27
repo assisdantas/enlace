@@ -1,0 +1,5 @@
+// recurso: literal inteiro maior que o limite
+// esperado: recusado, sem trocar o valor
+func principal():
+    imprimir("MARCADOR")
+    imprimir(99999999999999999999)

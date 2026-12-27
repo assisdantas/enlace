@@ -1,0 +1,4 @@
+// recurso: menor e maior literal, zeros à esquerda
+// esperado: referência: 64 bits
+func principal():
+    imprimir(0, 9223372036854775807, -9223372036854775808, 007, -0)

@@ -1,0 +1,13 @@
+// recurso: erro em operação de lista
+// esperado: a lista não muda
+func principal():
+    var l := [1, 2, 3]
+    tentar:
+        remover(l, 3)
+    capturar falha:
+        imprimir(falha)
+    tentar:
+        l[tamanho(l)] = 9
+    capturar falha:
+        imprimir("troca")
+    imprimir(l)

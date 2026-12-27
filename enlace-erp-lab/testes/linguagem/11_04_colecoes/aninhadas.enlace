@@ -1,0 +1,8 @@
+// recurso: listas de listas de tamanhos diferentes
+// esperado: acesso e troca
+func principal():
+    var m := [[1], [2, 3], []]
+    adicionar(m[2], 4)
+    m[1][0] = 20
+    adicionar(m, [5, 6])
+    imprimir(m, m[3][1], tamanho(m))

@@ -1,0 +1,9 @@
+// recurso: closure acompanha mudanças da variável
+// esperado: referência
+func principal():
+    var x := 1
+    var f := func(): x
+    x = 2
+    imprimir(f())
+    x = 3
+    imprimir(f())

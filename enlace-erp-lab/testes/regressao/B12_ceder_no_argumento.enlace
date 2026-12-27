@@ -1,0 +1,18 @@
+// recurso: B12: argumento que cede a vez e que agenda outra tarefa
+// esperado: cada tarefa recebe os próprios valores
+func espera(x: inteiro) -> inteiro:
+    ceder
+    retornar x
+func outra(x: inteiro) -> inteiro:
+    tarefa mostra("interna", x)
+    retornar x + 1
+func mostra(r: texto, x: inteiro):
+    imprimir(r, x)
+func agenda(k: inteiro):
+    tarefa mostra("agendada", espera(k) + espera(k * 10))
+func principal():
+    para cada k em [1, 2, 3]:
+        tarefa agenda(k)
+    tarefa mostra("externa", outra(5))
+    para cada k em [1, 2, 3, 4, 5]:
+        ceder

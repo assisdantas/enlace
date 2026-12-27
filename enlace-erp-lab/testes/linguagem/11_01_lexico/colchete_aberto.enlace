@@ -1,0 +1,6 @@
+// recurso: colchete sem fechar
+// esperado: erro, sem executar
+func principal():
+    imprimir("MARCADOR")
+    var l := [1, 2
+    imprimir(l)

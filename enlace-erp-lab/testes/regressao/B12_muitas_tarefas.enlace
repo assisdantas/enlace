@@ -1,0 +1,12 @@
+// recurso: B12: memória ao agendar tarefas com vários argumentos
+// esperado: cada tarefa libera o que recebeu
+// memoria: 1
+func f(a: texto, l: Lista<inteiro>, g: Funcao, b: inteiro = 1):
+    g(tamanho(a) + l[0] + b)
+func principal():
+    var i := 0
+    enquanto i < 1000: // VOLTAS
+        tarefa f("texto {i}", [i, i], func(x: inteiro): x + i, b: i)
+        i = i + 1
+        ceder
+    imprimir("fim")

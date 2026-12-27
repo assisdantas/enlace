@@ -1,0 +1,6 @@
+// recurso: padrão de outro tipo
+// esperado: recusado
+func f(a: inteiro = "x") -> inteiro:
+    retornar a
+func principal():
+    imprimir("MARCADOR")

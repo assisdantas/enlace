@@ -1,0 +1,10 @@
+// recurso: memória: criar e descartar listas
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 40000: // VOLTAS
+        var l := [i, i + 1, i + 2]
+        adicionar(l, i)
+        i = i + 1
+    imprimir("fim")

@@ -1,0 +1,5 @@
+// recurso: comparar tipos diferentes
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1 == "1")

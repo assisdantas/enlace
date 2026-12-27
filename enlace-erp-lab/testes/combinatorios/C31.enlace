@@ -1,0 +1,10 @@
+// recurso: lista em tipo em lista, com atribuição em cadeia
+// esperado: só o alvo muda
+tipo Item(q: inteiro)
+tipo Pedido(itens: Lista<Item>)
+func principal():
+    var ps := [Pedido([Item(1)]), Pedido([Item(2), Item(3)])]
+    ps[1].itens[0].q = ps[0].itens[0].q + ps[1].itens[1].q * 10
+    adicionar(ps[0].itens, ps[1].itens[0])
+    ps[0].itens[1].q = 7
+    imprimir(ps)

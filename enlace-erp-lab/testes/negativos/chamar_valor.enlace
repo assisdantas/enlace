@@ -1,0 +1,6 @@
+// recurso: chamar um número
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    var x := 1
+    x(2)

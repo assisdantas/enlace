@@ -1,0 +1,3 @@
+// mede: programa mínimo
+func principal():
+    imprimir("ok")

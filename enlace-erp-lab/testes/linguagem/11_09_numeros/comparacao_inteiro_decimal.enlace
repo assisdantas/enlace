@@ -1,0 +1,6 @@
+// recurso: inteiro grande com decimal
+// esperado: hoje o inteiro vira ponto flutuante; o exato seria: verdadeiro falso verdadeiro / verdadeiro verdadeiro
+// limitacao: P10
+func principal():
+    imprimir(9007199254740992 == 9007199254740992.0, 9007199254740993 == 9007199254740992.0, 9007199254740993 > 9007199254740992.0)
+    imprimir(9223372036854775807 < 9223372036854775808.0, 1 < 1.0000001)

@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'ns' de 'soma' espera inteiro, recebeu texto
+--- codigo 1

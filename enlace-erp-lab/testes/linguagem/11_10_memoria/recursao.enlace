@@ -1,0 +1,13 @@
+// recurso: memória: recursão com listas
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func f(n: inteiro, l: Lista<inteiro>) -> Lista<inteiro>:
+    se n == 0:
+        retornar l
+    retornar f(n - 1, [n, l[0]])
+func principal():
+    var i := 0
+    enquanto i < 300: // VOLTAS
+        f(200, [i])
+        i = i + 1
+    imprimir("fim")

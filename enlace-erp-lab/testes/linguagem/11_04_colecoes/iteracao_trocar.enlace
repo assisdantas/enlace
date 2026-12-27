@@ -1,0 +1,9 @@
+// recurso: trocar a variável e o item durante o laço
+// esperado: o item adiante é visto; a variável não altera a lista
+func principal():
+    var l := [1, 2, 3]
+    para cada x em l:
+        x = x + 100
+        l[2] = 30
+        imprimir(x)
+    imprimir(l)

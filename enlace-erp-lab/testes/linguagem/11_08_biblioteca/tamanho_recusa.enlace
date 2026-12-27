@@ -1,0 +1,7 @@
+// recurso: tamanho: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    tamanho()
+    tamanho("a", 1)
+    tamanho(verdadeiro)

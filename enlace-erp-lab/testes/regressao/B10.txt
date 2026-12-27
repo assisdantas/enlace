@@ -1,0 +1,6 @@
+1: tamanho() espera uma lista ou um texto
+2: maiusculo() espera 1 argumento texto
+[5]
+--- erros
+
+--- codigo 0

@@ -1,0 +1,8 @@
+interna 5
+externa 6
+agendada 11
+agendada 22
+agendada 33
+--- erros
+
+--- codigo 0

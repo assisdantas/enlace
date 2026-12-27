@@ -1,0 +1,8 @@
+// recurso: erro sem tentar
+// esperado: mensagem na saída de erros, código 1
+func f():
+    imprimir(1 / 0)
+func principal():
+    imprimir("antes")
+    f()
+    imprimir("nunca")

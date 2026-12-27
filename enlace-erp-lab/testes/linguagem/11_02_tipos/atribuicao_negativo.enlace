@@ -1,0 +1,8 @@
+// recurso: atribuir a função, a chamada e a variável inexistente
+// esperado: recusado
+func f() -> inteiro:
+    retornar 1
+func principal():
+    imprimir("MARCADOR")
+    f = 2
+    nada_aqui = 1

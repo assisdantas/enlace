@@ -1,0 +1,4 @@
+feira: ABACATE, MAÇÃ, UVA (3)
+--- erros
+
+--- codigo 0

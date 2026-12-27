@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 5: '==' entre inteiro e texto: os tipos são diferentes
+--- codigo 1

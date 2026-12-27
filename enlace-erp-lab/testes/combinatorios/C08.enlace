@@ -1,0 +1,11 @@
+// recurso: retornar dentro de combinar, dentro de para cada
+// esperado: primeiro par, ou -1
+func primeiro_par(l: Lista<Opcional<inteiro>>) -> inteiro:
+    para cada o em l:
+        combinar o:
+            caso Algo(x) se x % 2 == 0: retornar x
+            caso _: imprimir("pula", o)
+    retornar -1
+func principal():
+    imprimir(primeiro_par([Algo(1), Nada, Algo(4), Algo(6)]))
+    imprimir(primeiro_par([Nada]))

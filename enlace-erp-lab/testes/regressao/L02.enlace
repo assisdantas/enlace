@@ -1,0 +1,5 @@
+// recurso: escapes em textos
+// esperado: tabela de escapes da referência
+func principal():
+    imprimir("a\nb\tc\"d\"\\e\{f\}")
+    imprimir(tamanho("\n\t\r\"\\\{\}"))

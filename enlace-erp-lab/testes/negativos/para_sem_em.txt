@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 5: esperado 'em'
+--- codigo 1

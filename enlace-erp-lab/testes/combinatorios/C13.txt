@@ -1,0 +1,4 @@
+a;b;daqui;a;
+--- erros
+
+--- codigo 0

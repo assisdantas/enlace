@@ -1,0 +1,17 @@
+// recurso: escrever_arquivo_texto: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    escrever_arquivo_texto("a.txt", "primeiro conteúdo, mais longo")
+    escrever_arquivo_texto("a.txt", "é o segundo")
+    imprimir(ler_arquivo_texto("a.txt"))
+    var grande := "0123456789"
+    para cada i em [1, 2, 3, 4, 5]:
+        grande = unir_texto([grande, grande, grande, grande, grande, grande, grande, grande, grande, grande], "")
+    escrever_arquivo_texto("b.txt", grande)
+    imprimir(tamanho(ler_arquivo_texto("b.txt")), ler_arquivo_texto("b.txt") == grande)
+    para cada nome em ["pasta que não existe/a.txt", ""]:
+        tentar:
+            escrever_arquivo_texto(nome, "x")
+            imprimir("gravou")
+        capturar falha:
+            imprimir(falha)

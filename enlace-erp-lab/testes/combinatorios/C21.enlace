@@ -1,0 +1,15 @@
+// recurso: tarefa criada em capturar, com a mensagem do erro
+// esperado: roda depois que o bloco terminou
+func avisa(m: texto):
+    ceder
+    imprimir("aviso:", m)
+func falha_aqui():
+    tentar:
+        imprimir([1][1])
+    capturar falha:
+        tarefa avisa(falha)
+func principal():
+    falha_aqui()
+    imprimir("segue")
+    ceder
+    ceder

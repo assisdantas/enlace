@@ -1,0 +1,29 @@
+Erro(CLI-008: já existe cliente com o código 1)
+Erro(CLI-010: o documento 12345678901 já é do cliente 1)
+Erro(CLI-002: nome obrigatório)
+Erro(PRO-004: o preço precisa ser positivo)
+Erro(EST-002: saldo insuficiente do produto 1: há 3)
+Erro(CLI-009: cliente 9 não encontrado)
+Erro(PED-003: a quantidade do produto 1 precisa ser positiva)
+Erro(PED-012: o pedido 1 está finalizado)
+Erro(EST-002: saldo insuficiente do produto 1: há 3)
+Erro(FIN-011: R$ 20,01 passa do saldo de R$ 20,00 da conta 1)
+Erro(FIN-007: o valor recebido precisa ser positivo)
+estado preservado: verdadeiro
+Ok(9)
+ARQ-008: './clientes.txt' está incompleto ou com registros a mais
+ARQ-010: './clientes.txt', linha 2: CLI-013: situação desconhecida: 'X'
+ARQ-009: './clientes.txt', linha 2: esperados 8 campos, há 9
+ARQ-006: './clientes.txt' está na versão 2, e só a 1 é conhecida
+ARQ-010: './produtos.txt', linha 2: PRO-009: preço não numérico: 'mil'
+ARQ-010: './movimentos.txt', linha 3: EST-006: o movimento do produto 1 deveria deixar saldo 3, mas registra 4
+ARQ-010: './pedidos.txt', linha 2: PED-016: o pedido 1 registra total 2001, mas os itens somam 2000
+ARQ-010: './pedidos.txt', linha 3: PED-015: o pedido 2 deveria ter 1 item(ns), mas há 0
+ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original 2000, recebido 1, saldo 1999, situação aberta; os pagamentos somam 0
+SIS-012: './pagamentos.txt' é da gravação 2, e './clientes.txt', da 1
+Erro(ARQ-001: não foi possível abrir 'pasta que não existe/clientes.txt' pra leitura)
+Erro(ARQ-002: não foi possível abrir 'pasta que não existe/clientes.txt' pra escrita)
+arquivos intactos: verdadeiro
+--- erros
+
+--- codigo 0

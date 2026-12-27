@@ -1,0 +1,6004 @@
+// recurso: 3.000 funções em cadeia curta
+// esperado: f2999 = 2999
+func f0() -> inteiro:
+    retornar 0
+func f1() -> inteiro:
+    retornar 1
+func f2() -> inteiro:
+    retornar 2
+func f3() -> inteiro:
+    retornar 3
+func f4() -> inteiro:
+    retornar 4
+func f5() -> inteiro:
+    retornar 5
+func f6() -> inteiro:
+    retornar 6
+func f7() -> inteiro:
+    retornar 7
+func f8() -> inteiro:
+    retornar 8
+func f9() -> inteiro:
+    retornar 9
+func f10() -> inteiro:
+    retornar 10
+func f11() -> inteiro:
+    retornar 11
+func f12() -> inteiro:
+    retornar 12
+func f13() -> inteiro:
+    retornar 13
+func f14() -> inteiro:
+    retornar 14
+func f15() -> inteiro:
+    retornar 15
+func f16() -> inteiro:
+    retornar 16
+func f17() -> inteiro:
+    retornar 17
+func f18() -> inteiro:
+    retornar 18
+func f19() -> inteiro:
+    retornar 19
+func f20() -> inteiro:
+    retornar 20
+func f21() -> inteiro:
+    retornar 21
+func f22() -> inteiro:
+    retornar 22
+func f23() -> inteiro:
+    retornar 23
+func f24() -> inteiro:
+    retornar 24
+func f25() -> inteiro:
+    retornar 25
+func f26() -> inteiro:
+    retornar 26
+func f27() -> inteiro:
+    retornar 27
+func f28() -> inteiro:
+    retornar 28
+func f29() -> inteiro:
+    retornar 29
+func f30() -> inteiro:
+    retornar 30
+func f31() -> inteiro:
+    retornar 31
+func f32() -> inteiro:
+    retornar 32
+func f33() -> inteiro:
+    retornar 33
+func f34() -> inteiro:
+    retornar 34
+func f35() -> inteiro:
+    retornar 35
+func f36() -> inteiro:
+    retornar 36
+func f37() -> inteiro:
+    retornar 37
+func f38() -> inteiro:
+    retornar 38
+func f39() -> inteiro:
+    retornar 39
+func f40() -> inteiro:
+    retornar 40
+func f41() -> inteiro:
+    retornar 41
+func f42() -> inteiro:
+    retornar 42
+func f43() -> inteiro:
+    retornar 43
+func f44() -> inteiro:
+    retornar 44
+func f45() -> inteiro:
+    retornar 45
+func f46() -> inteiro:
+    retornar 46
+func f47() -> inteiro:
+    retornar 47
+func f48() -> inteiro:
+    retornar 48
+func f49() -> inteiro:
+    retornar 49
+func f50() -> inteiro:
+    retornar 50
+func f51() -> inteiro:
+    retornar 51
+func f52() -> inteiro:
+    retornar 52
+func f53() -> inteiro:
+    retornar 53
+func f54() -> inteiro:
+    retornar 54
+func f55() -> inteiro:
+    retornar 55
+func f56() -> inteiro:
+    retornar 56
+func f57() -> inteiro:
+    retornar 57
+func f58() -> inteiro:
+    retornar 58
+func f59() -> inteiro:
+    retornar 59
+func f60() -> inteiro:
+    retornar 60
+func f61() -> inteiro:
+    retornar 61
+func f62() -> inteiro:
+    retornar 62
+func f63() -> inteiro:
+    retornar 63
+func f64() -> inteiro:
+    retornar 64
+func f65() -> inteiro:
+    retornar 65
+func f66() -> inteiro:
+    retornar 66
+func f67() -> inteiro:
+    retornar 67
+func f68() -> inteiro:
+    retornar 68
+func f69() -> inteiro:
+    retornar 69
+func f70() -> inteiro:
+    retornar 70
+func f71() -> inteiro:
+    retornar 71
+func f72() -> inteiro:
+    retornar 72
+func f73() -> inteiro:
+    retornar 73
+func f74() -> inteiro:
+    retornar 74
+func f75() -> inteiro:
+    retornar 75
+func f76() -> inteiro:
+    retornar 76
+func f77() -> inteiro:
+    retornar 77
+func f78() -> inteiro:
+    retornar 78
+func f79() -> inteiro:
+    retornar 79
+func f80() -> inteiro:
+    retornar 80
+func f81() -> inteiro:
+    retornar 81
+func f82() -> inteiro:
+    retornar 82
+func f83() -> inteiro:
+    retornar 83
+func f84() -> inteiro:
+    retornar 84
+func f85() -> inteiro:
+    retornar 85
+func f86() -> inteiro:
+    retornar 86
+func f87() -> inteiro:
+    retornar 87
+func f88() -> inteiro:
+    retornar 88
+func f89() -> inteiro:
+    retornar 89
+func f90() -> inteiro:
+    retornar 90
+func f91() -> inteiro:
+    retornar 91
+func f92() -> inteiro:
+    retornar 92
+func f93() -> inteiro:
+    retornar 93
+func f94() -> inteiro:
+    retornar 94
+func f95() -> inteiro:
+    retornar 95
+func f96() -> inteiro:
+    retornar 96
+func f97() -> inteiro:
+    retornar 97
+func f98() -> inteiro:
+    retornar 98
+func f99() -> inteiro:
+    retornar 99
+func f100() -> inteiro:
+    retornar 100
+func f101() -> inteiro:
+    retornar 101
+func f102() -> inteiro:
+    retornar 102
+func f103() -> inteiro:
+    retornar 103
+func f104() -> inteiro:
+    retornar 104
+func f105() -> inteiro:
+    retornar 105
+func f106() -> inteiro:
+    retornar 106
+func f107() -> inteiro:
+    retornar 107
+func f108() -> inteiro:
+    retornar 108
+func f109() -> inteiro:
+    retornar 109
+func f110() -> inteiro:
+    retornar 110
+func f111() -> inteiro:
+    retornar 111
+func f112() -> inteiro:
+    retornar 112
+func f113() -> inteiro:
+    retornar 113
+func f114() -> inteiro:
+    retornar 114
+func f115() -> inteiro:
+    retornar 115
+func f116() -> inteiro:
+    retornar 116
+func f117() -> inteiro:
+    retornar 117
+func f118() -> inteiro:
+    retornar 118
+func f119() -> inteiro:
+    retornar 119
+func f120() -> inteiro:
+    retornar 120
+func f121() -> inteiro:
+    retornar 121
+func f122() -> inteiro:
+    retornar 122
+func f123() -> inteiro:
+    retornar 123
+func f124() -> inteiro:
+    retornar 124
+func f125() -> inteiro:
+    retornar 125
+func f126() -> inteiro:
+    retornar 126
+func f127() -> inteiro:
+    retornar 127
+func f128() -> inteiro:
+    retornar 128
+func f129() -> inteiro:
+    retornar 129
+func f130() -> inteiro:
+    retornar 130
+func f131() -> inteiro:
+    retornar 131
+func f132() -> inteiro:
+    retornar 132
+func f133() -> inteiro:
+    retornar 133
+func f134() -> inteiro:
+    retornar 134
+func f135() -> inteiro:
+    retornar 135
+func f136() -> inteiro:
+    retornar 136
+func f137() -> inteiro:
+    retornar 137
+func f138() -> inteiro:
+    retornar 138
+func f139() -> inteiro:
+    retornar 139
+func f140() -> inteiro:
+    retornar 140
+func f141() -> inteiro:
+    retornar 141
+func f142() -> inteiro:
+    retornar 142
+func f143() -> inteiro:
+    retornar 143
+func f144() -> inteiro:
+    retornar 144
+func f145() -> inteiro:
+    retornar 145
+func f146() -> inteiro:
+    retornar 146
+func f147() -> inteiro:
+    retornar 147
+func f148() -> inteiro:
+    retornar 148
+func f149() -> inteiro:
+    retornar 149
+func f150() -> inteiro:
+    retornar 150
+func f151() -> inteiro:
+    retornar 151
+func f152() -> inteiro:
+    retornar 152
+func f153() -> inteiro:
+    retornar 153
+func f154() -> inteiro:
+    retornar 154
+func f155() -> inteiro:
+    retornar 155
+func f156() -> inteiro:
+    retornar 156
+func f157() -> inteiro:
+    retornar 157
+func f158() -> inteiro:
+    retornar 158
+func f159() -> inteiro:
+    retornar 159
+func f160() -> inteiro:
+    retornar 160
+func f161() -> inteiro:
+    retornar 161
+func f162() -> inteiro:
+    retornar 162
+func f163() -> inteiro:
+    retornar 163
+func f164() -> inteiro:
+    retornar 164
+func f165() -> inteiro:
+    retornar 165
+func f166() -> inteiro:
+    retornar 166
+func f167() -> inteiro:
+    retornar 167
+func f168() -> inteiro:
+    retornar 168
+func f169() -> inteiro:
+    retornar 169
+func f170() -> inteiro:
+    retornar 170
+func f171() -> inteiro:
+    retornar 171
+func f172() -> inteiro:
+    retornar 172
+func f173() -> inteiro:
+    retornar 173
+func f174() -> inteiro:
+    retornar 174
+func f175() -> inteiro:
+    retornar 175
+func f176() -> inteiro:
+    retornar 176
+func f177() -> inteiro:
+    retornar 177
+func f178() -> inteiro:
+    retornar 178
+func f179() -> inteiro:
+    retornar 179
+func f180() -> inteiro:
+    retornar 180
+func f181() -> inteiro:
+    retornar 181
+func f182() -> inteiro:
+    retornar 182
+func f183() -> inteiro:
+    retornar 183
+func f184() -> inteiro:
+    retornar 184
+func f185() -> inteiro:
+    retornar 185
+func f186() -> inteiro:
+    retornar 186
+func f187() -> inteiro:
+    retornar 187
+func f188() -> inteiro:
+    retornar 188
+func f189() -> inteiro:
+    retornar 189
+func f190() -> inteiro:
+    retornar 190
+func f191() -> inteiro:
+    retornar 191
+func f192() -> inteiro:
+    retornar 192
+func f193() -> inteiro:
+    retornar 193
+func f194() -> inteiro:
+    retornar 194
+func f195() -> inteiro:
+    retornar 195
+func f196() -> inteiro:
+    retornar 196
+func f197() -> inteiro:
+    retornar 197
+func f198() -> inteiro:
+    retornar 198
+func f199() -> inteiro:
+    retornar 199
+func f200() -> inteiro:
+    retornar 200
+func f201() -> inteiro:
+    retornar 201
+func f202() -> inteiro:
+    retornar 202
+func f203() -> inteiro:
+    retornar 203
+func f204() -> inteiro:
+    retornar 204
+func f205() -> inteiro:
+    retornar 205
+func f206() -> inteiro:
+    retornar 206
+func f207() -> inteiro:
+    retornar 207
+func f208() -> inteiro:
+    retornar 208
+func f209() -> inteiro:
+    retornar 209
+func f210() -> inteiro:
+    retornar 210
+func f211() -> inteiro:
+    retornar 211
+func f212() -> inteiro:
+    retornar 212
+func f213() -> inteiro:
+    retornar 213
+func f214() -> inteiro:
+    retornar 214
+func f215() -> inteiro:
+    retornar 215
+func f216() -> inteiro:
+    retornar 216
+func f217() -> inteiro:
+    retornar 217
+func f218() -> inteiro:
+    retornar 218
+func f219() -> inteiro:
+    retornar 219
+func f220() -> inteiro:
+    retornar 220
+func f221() -> inteiro:
+    retornar 221
+func f222() -> inteiro:
+    retornar 222
+func f223() -> inteiro:
+    retornar 223
+func f224() -> inteiro:
+    retornar 224
+func f225() -> inteiro:
+    retornar 225
+func f226() -> inteiro:
+    retornar 226
+func f227() -> inteiro:
+    retornar 227
+func f228() -> inteiro:
+    retornar 228
+func f229() -> inteiro:
+    retornar 229
+func f230() -> inteiro:
+    retornar 230
+func f231() -> inteiro:
+    retornar 231
+func f232() -> inteiro:
+    retornar 232
+func f233() -> inteiro:
+    retornar 233
+func f234() -> inteiro:
+    retornar 234
+func f235() -> inteiro:
+    retornar 235
+func f236() -> inteiro:
+    retornar 236
+func f237() -> inteiro:
+    retornar 237
+func f238() -> inteiro:
+    retornar 238
+func f239() -> inteiro:
+    retornar 239
+func f240() -> inteiro:
+    retornar 240
+func f241() -> inteiro:
+    retornar 241
+func f242() -> inteiro:
+    retornar 242
+func f243() -> inteiro:
+    retornar 243
+func f244() -> inteiro:
+    retornar 244
+func f245() -> inteiro:
+    retornar 245
+func f246() -> inteiro:
+    retornar 246
+func f247() -> inteiro:
+    retornar 247
+func f248() -> inteiro:
+    retornar 248
+func f249() -> inteiro:
+    retornar 249
+func f250() -> inteiro:
+    retornar 250
+func f251() -> inteiro:
+    retornar 251
+func f252() -> inteiro:
+    retornar 252
+func f253() -> inteiro:
+    retornar 253
+func f254() -> inteiro:
+    retornar 254
+func f255() -> inteiro:
+    retornar 255
+func f256() -> inteiro:
+    retornar 256
+func f257() -> inteiro:
+    retornar 257
+func f258() -> inteiro:
+    retornar 258
+func f259() -> inteiro:
+    retornar 259
+func f260() -> inteiro:
+    retornar 260
+func f261() -> inteiro:
+    retornar 261
+func f262() -> inteiro:
+    retornar 262
+func f263() -> inteiro:
+    retornar 263
+func f264() -> inteiro:
+    retornar 264
+func f265() -> inteiro:
+    retornar 265
+func f266() -> inteiro:
+    retornar 266
+func f267() -> inteiro:
+    retornar 267
+func f268() -> inteiro:
+    retornar 268
+func f269() -> inteiro:
+    retornar 269
+func f270() -> inteiro:
+    retornar 270
+func f271() -> inteiro:
+    retornar 271
+func f272() -> inteiro:
+    retornar 272
+func f273() -> inteiro:
+    retornar 273
+func f274() -> inteiro:
+    retornar 274
+func f275() -> inteiro:
+    retornar 275
+func f276() -> inteiro:
+    retornar 276
+func f277() -> inteiro:
+    retornar 277
+func f278() -> inteiro:
+    retornar 278
+func f279() -> inteiro:
+    retornar 279
+func f280() -> inteiro:
+    retornar 280
+func f281() -> inteiro:
+    retornar 281
+func f282() -> inteiro:
+    retornar 282
+func f283() -> inteiro:
+    retornar 283
+func f284() -> inteiro:
+    retornar 284
+func f285() -> inteiro:
+    retornar 285
+func f286() -> inteiro:
+    retornar 286
+func f287() -> inteiro:
+    retornar 287
+func f288() -> inteiro:
+    retornar 288
+func f289() -> inteiro:
+    retornar 289
+func f290() -> inteiro:
+    retornar 290
+func f291() -> inteiro:
+    retornar 291
+func f292() -> inteiro:
+    retornar 292
+func f293() -> inteiro:
+    retornar 293
+func f294() -> inteiro:
+    retornar 294
+func f295() -> inteiro:
+    retornar 295
+func f296() -> inteiro:
+    retornar 296
+func f297() -> inteiro:
+    retornar 297
+func f298() -> inteiro:
+    retornar 298
+func f299() -> inteiro:
+    retornar 299
+func f300() -> inteiro:
+    retornar 300
+func f301() -> inteiro:
+    retornar 301
+func f302() -> inteiro:
+    retornar 302
+func f303() -> inteiro:
+    retornar 303
+func f304() -> inteiro:
+    retornar 304
+func f305() -> inteiro:
+    retornar 305
+func f306() -> inteiro:
+    retornar 306
+func f307() -> inteiro:
+    retornar 307
+func f308() -> inteiro:
+    retornar 308
+func f309() -> inteiro:
+    retornar 309
+func f310() -> inteiro:
+    retornar 310
+func f311() -> inteiro:
+    retornar 311
+func f312() -> inteiro:
+    retornar 312
+func f313() -> inteiro:
+    retornar 313
+func f314() -> inteiro:
+    retornar 314
+func f315() -> inteiro:
+    retornar 315
+func f316() -> inteiro:
+    retornar 316
+func f317() -> inteiro:
+    retornar 317
+func f318() -> inteiro:
+    retornar 318
+func f319() -> inteiro:
+    retornar 319
+func f320() -> inteiro:
+    retornar 320
+func f321() -> inteiro:
+    retornar 321
+func f322() -> inteiro:
+    retornar 322
+func f323() -> inteiro:
+    retornar 323
+func f324() -> inteiro:
+    retornar 324
+func f325() -> inteiro:
+    retornar 325
+func f326() -> inteiro:
+    retornar 326
+func f327() -> inteiro:
+    retornar 327
+func f328() -> inteiro:
+    retornar 328
+func f329() -> inteiro:
+    retornar 329
+func f330() -> inteiro:
+    retornar 330
+func f331() -> inteiro:
+    retornar 331
+func f332() -> inteiro:
+    retornar 332
+func f333() -> inteiro:
+    retornar 333
+func f334() -> inteiro:
+    retornar 334
+func f335() -> inteiro:
+    retornar 335
+func f336() -> inteiro:
+    retornar 336
+func f337() -> inteiro:
+    retornar 337
+func f338() -> inteiro:
+    retornar 338
+func f339() -> inteiro:
+    retornar 339
+func f340() -> inteiro:
+    retornar 340
+func f341() -> inteiro:
+    retornar 341
+func f342() -> inteiro:
+    retornar 342
+func f343() -> inteiro:
+    retornar 343
+func f344() -> inteiro:
+    retornar 344
+func f345() -> inteiro:
+    retornar 345
+func f346() -> inteiro:
+    retornar 346
+func f347() -> inteiro:
+    retornar 347
+func f348() -> inteiro:
+    retornar 348
+func f349() -> inteiro:
+    retornar 349
+func f350() -> inteiro:
+    retornar 350
+func f351() -> inteiro:
+    retornar 351
+func f352() -> inteiro:
+    retornar 352
+func f353() -> inteiro:
+    retornar 353
+func f354() -> inteiro:
+    retornar 354
+func f355() -> inteiro:
+    retornar 355
+func f356() -> inteiro:
+    retornar 356
+func f357() -> inteiro:
+    retornar 357
+func f358() -> inteiro:
+    retornar 358
+func f359() -> inteiro:
+    retornar 359
+func f360() -> inteiro:
+    retornar 360
+func f361() -> inteiro:
+    retornar 361
+func f362() -> inteiro:
+    retornar 362
+func f363() -> inteiro:
+    retornar 363
+func f364() -> inteiro:
+    retornar 364
+func f365() -> inteiro:
+    retornar 365
+func f366() -> inteiro:
+    retornar 366
+func f367() -> inteiro:
+    retornar 367
+func f368() -> inteiro:
+    retornar 368
+func f369() -> inteiro:
+    retornar 369
+func f370() -> inteiro:
+    retornar 370
+func f371() -> inteiro:
+    retornar 371
+func f372() -> inteiro:
+    retornar 372
+func f373() -> inteiro:
+    retornar 373
+func f374() -> inteiro:
+    retornar 374
+func f375() -> inteiro:
+    retornar 375
+func f376() -> inteiro:
+    retornar 376
+func f377() -> inteiro:
+    retornar 377
+func f378() -> inteiro:
+    retornar 378
+func f379() -> inteiro:
+    retornar 379
+func f380() -> inteiro:
+    retornar 380
+func f381() -> inteiro:
+    retornar 381
+func f382() -> inteiro:
+    retornar 382
+func f383() -> inteiro:
+    retornar 383
+func f384() -> inteiro:
+    retornar 384
+func f385() -> inteiro:
+    retornar 385
+func f386() -> inteiro:
+    retornar 386
+func f387() -> inteiro:
+    retornar 387
+func f388() -> inteiro:
+    retornar 388
+func f389() -> inteiro:
+    retornar 389
+func f390() -> inteiro:
+    retornar 390
+func f391() -> inteiro:
+    retornar 391
+func f392() -> inteiro:
+    retornar 392
+func f393() -> inteiro:
+    retornar 393
+func f394() -> inteiro:
+    retornar 394
+func f395() -> inteiro:
+    retornar 395
+func f396() -> inteiro:
+    retornar 396
+func f397() -> inteiro:
+    retornar 397
+func f398() -> inteiro:
+    retornar 398
+func f399() -> inteiro:
+    retornar 399
+func f400() -> inteiro:
+    retornar 400
+func f401() -> inteiro:
+    retornar 401
+func f402() -> inteiro:
+    retornar 402
+func f403() -> inteiro:
+    retornar 403
+func f404() -> inteiro:
+    retornar 404
+func f405() -> inteiro:
+    retornar 405
+func f406() -> inteiro:
+    retornar 406
+func f407() -> inteiro:
+    retornar 407
+func f408() -> inteiro:
+    retornar 408
+func f409() -> inteiro:
+    retornar 409
+func f410() -> inteiro:
+    retornar 410
+func f411() -> inteiro:
+    retornar 411
+func f412() -> inteiro:
+    retornar 412
+func f413() -> inteiro:
+    retornar 413
+func f414() -> inteiro:
+    retornar 414
+func f415() -> inteiro:
+    retornar 415
+func f416() -> inteiro:
+    retornar 416
+func f417() -> inteiro:
+    retornar 417
+func f418() -> inteiro:
+    retornar 418
+func f419() -> inteiro:
+    retornar 419
+func f420() -> inteiro:
+    retornar 420
+func f421() -> inteiro:
+    retornar 421
+func f422() -> inteiro:
+    retornar 422
+func f423() -> inteiro:
+    retornar 423
+func f424() -> inteiro:
+    retornar 424
+func f425() -> inteiro:
+    retornar 425
+func f426() -> inteiro:
+    retornar 426
+func f427() -> inteiro:
+    retornar 427
+func f428() -> inteiro:
+    retornar 428
+func f429() -> inteiro:
+    retornar 429
+func f430() -> inteiro:
+    retornar 430
+func f431() -> inteiro:
+    retornar 431
+func f432() -> inteiro:
+    retornar 432
+func f433() -> inteiro:
+    retornar 433
+func f434() -> inteiro:
+    retornar 434
+func f435() -> inteiro:
+    retornar 435
+func f436() -> inteiro:
+    retornar 436
+func f437() -> inteiro:
+    retornar 437
+func f438() -> inteiro:
+    retornar 438
+func f439() -> inteiro:
+    retornar 439
+func f440() -> inteiro:
+    retornar 440
+func f441() -> inteiro:
+    retornar 441
+func f442() -> inteiro:
+    retornar 442
+func f443() -> inteiro:
+    retornar 443
+func f444() -> inteiro:
+    retornar 444
+func f445() -> inteiro:
+    retornar 445
+func f446() -> inteiro:
+    retornar 446
+func f447() -> inteiro:
+    retornar 447
+func f448() -> inteiro:
+    retornar 448
+func f449() -> inteiro:
+    retornar 449
+func f450() -> inteiro:
+    retornar 450
+func f451() -> inteiro:
+    retornar 451
+func f452() -> inteiro:
+    retornar 452
+func f453() -> inteiro:
+    retornar 453
+func f454() -> inteiro:
+    retornar 454
+func f455() -> inteiro:
+    retornar 455
+func f456() -> inteiro:
+    retornar 456
+func f457() -> inteiro:
+    retornar 457
+func f458() -> inteiro:
+    retornar 458
+func f459() -> inteiro:
+    retornar 459
+func f460() -> inteiro:
+    retornar 460
+func f461() -> inteiro:
+    retornar 461
+func f462() -> inteiro:
+    retornar 462
+func f463() -> inteiro:
+    retornar 463
+func f464() -> inteiro:
+    retornar 464
+func f465() -> inteiro:
+    retornar 465
+func f466() -> inteiro:
+    retornar 466
+func f467() -> inteiro:
+    retornar 467
+func f468() -> inteiro:
+    retornar 468
+func f469() -> inteiro:
+    retornar 469
+func f470() -> inteiro:
+    retornar 470
+func f471() -> inteiro:
+    retornar 471
+func f472() -> inteiro:
+    retornar 472
+func f473() -> inteiro:
+    retornar 473
+func f474() -> inteiro:
+    retornar 474
+func f475() -> inteiro:
+    retornar 475
+func f476() -> inteiro:
+    retornar 476
+func f477() -> inteiro:
+    retornar 477
+func f478() -> inteiro:
+    retornar 478
+func f479() -> inteiro:
+    retornar 479
+func f480() -> inteiro:
+    retornar 480
+func f481() -> inteiro:
+    retornar 481
+func f482() -> inteiro:
+    retornar 482
+func f483() -> inteiro:
+    retornar 483
+func f484() -> inteiro:
+    retornar 484
+func f485() -> inteiro:
+    retornar 485
+func f486() -> inteiro:
+    retornar 486
+func f487() -> inteiro:
+    retornar 487
+func f488() -> inteiro:
+    retornar 488
+func f489() -> inteiro:
+    retornar 489
+func f490() -> inteiro:
+    retornar 490
+func f491() -> inteiro:
+    retornar 491
+func f492() -> inteiro:
+    retornar 492
+func f493() -> inteiro:
+    retornar 493
+func f494() -> inteiro:
+    retornar 494
+func f495() -> inteiro:
+    retornar 495
+func f496() -> inteiro:
+    retornar 496
+func f497() -> inteiro:
+    retornar 497
+func f498() -> inteiro:
+    retornar 498
+func f499() -> inteiro:
+    retornar 499
+func f500() -> inteiro:
+    retornar 500
+func f501() -> inteiro:
+    retornar 501
+func f502() -> inteiro:
+    retornar 502
+func f503() -> inteiro:
+    retornar 503
+func f504() -> inteiro:
+    retornar 504
+func f505() -> inteiro:
+    retornar 505
+func f506() -> inteiro:
+    retornar 506
+func f507() -> inteiro:
+    retornar 507
+func f508() -> inteiro:
+    retornar 508
+func f509() -> inteiro:
+    retornar 509
+func f510() -> inteiro:
+    retornar 510
+func f511() -> inteiro:
+    retornar 511
+func f512() -> inteiro:
+    retornar 512
+func f513() -> inteiro:
+    retornar 513
+func f514() -> inteiro:
+    retornar 514
+func f515() -> inteiro:
+    retornar 515
+func f516() -> inteiro:
+    retornar 516
+func f517() -> inteiro:
+    retornar 517
+func f518() -> inteiro:
+    retornar 518
+func f519() -> inteiro:
+    retornar 519
+func f520() -> inteiro:
+    retornar 520
+func f521() -> inteiro:
+    retornar 521
+func f522() -> inteiro:
+    retornar 522
+func f523() -> inteiro:
+    retornar 523
+func f524() -> inteiro:
+    retornar 524
+func f525() -> inteiro:
+    retornar 525
+func f526() -> inteiro:
+    retornar 526
+func f527() -> inteiro:
+    retornar 527
+func f528() -> inteiro:
+    retornar 528
+func f529() -> inteiro:
+    retornar 529
+func f530() -> inteiro:
+    retornar 530
+func f531() -> inteiro:
+    retornar 531
+func f532() -> inteiro:
+    retornar 532
+func f533() -> inteiro:
+    retornar 533
+func f534() -> inteiro:
+    retornar 534
+func f535() -> inteiro:
+    retornar 535
+func f536() -> inteiro:
+    retornar 536
+func f537() -> inteiro:
+    retornar 537
+func f538() -> inteiro:
+    retornar 538
+func f539() -> inteiro:
+    retornar 539
+func f540() -> inteiro:
+    retornar 540
+func f541() -> inteiro:
+    retornar 541
+func f542() -> inteiro:
+    retornar 542
+func f543() -> inteiro:
+    retornar 543
+func f544() -> inteiro:
+    retornar 544
+func f545() -> inteiro:
+    retornar 545
+func f546() -> inteiro:
+    retornar 546
+func f547() -> inteiro:
+    retornar 547
+func f548() -> inteiro:
+    retornar 548
+func f549() -> inteiro:
+    retornar 549
+func f550() -> inteiro:
+    retornar 550
+func f551() -> inteiro:
+    retornar 551
+func f552() -> inteiro:
+    retornar 552
+func f553() -> inteiro:
+    retornar 553
+func f554() -> inteiro:
+    retornar 554
+func f555() -> inteiro:
+    retornar 555
+func f556() -> inteiro:
+    retornar 556
+func f557() -> inteiro:
+    retornar 557
+func f558() -> inteiro:
+    retornar 558
+func f559() -> inteiro:
+    retornar 559
+func f560() -> inteiro:
+    retornar 560
+func f561() -> inteiro:
+    retornar 561
+func f562() -> inteiro:
+    retornar 562
+func f563() -> inteiro:
+    retornar 563
+func f564() -> inteiro:
+    retornar 564
+func f565() -> inteiro:
+    retornar 565
+func f566() -> inteiro:
+    retornar 566
+func f567() -> inteiro:
+    retornar 567
+func f568() -> inteiro:
+    retornar 568
+func f569() -> inteiro:
+    retornar 569
+func f570() -> inteiro:
+    retornar 570
+func f571() -> inteiro:
+    retornar 571
+func f572() -> inteiro:
+    retornar 572
+func f573() -> inteiro:
+    retornar 573
+func f574() -> inteiro:
+    retornar 574
+func f575() -> inteiro:
+    retornar 575
+func f576() -> inteiro:
+    retornar 576
+func f577() -> inteiro:
+    retornar 577
+func f578() -> inteiro:
+    retornar 578
+func f579() -> inteiro:
+    retornar 579
+func f580() -> inteiro:
+    retornar 580
+func f581() -> inteiro:
+    retornar 581
+func f582() -> inteiro:
+    retornar 582
+func f583() -> inteiro:
+    retornar 583
+func f584() -> inteiro:
+    retornar 584
+func f585() -> inteiro:
+    retornar 585
+func f586() -> inteiro:
+    retornar 586
+func f587() -> inteiro:
+    retornar 587
+func f588() -> inteiro:
+    retornar 588
+func f589() -> inteiro:
+    retornar 589
+func f590() -> inteiro:
+    retornar 590
+func f591() -> inteiro:
+    retornar 591
+func f592() -> inteiro:
+    retornar 592
+func f593() -> inteiro:
+    retornar 593
+func f594() -> inteiro:
+    retornar 594
+func f595() -> inteiro:
+    retornar 595
+func f596() -> inteiro:
+    retornar 596
+func f597() -> inteiro:
+    retornar 597
+func f598() -> inteiro:
+    retornar 598
+func f599() -> inteiro:
+    retornar 599
+func f600() -> inteiro:
+    retornar 600
+func f601() -> inteiro:
+    retornar 601
+func f602() -> inteiro:
+    retornar 602
+func f603() -> inteiro:
+    retornar 603
+func f604() -> inteiro:
+    retornar 604
+func f605() -> inteiro:
+    retornar 605
+func f606() -> inteiro:
+    retornar 606
+func f607() -> inteiro:
+    retornar 607
+func f608() -> inteiro:
+    retornar 608
+func f609() -> inteiro:
+    retornar 609
+func f610() -> inteiro:
+    retornar 610
+func f611() -> inteiro:
+    retornar 611
+func f612() -> inteiro:
+    retornar 612
+func f613() -> inteiro:
+    retornar 613
+func f614() -> inteiro:
+    retornar 614
+func f615() -> inteiro:
+    retornar 615
+func f616() -> inteiro:
+    retornar 616
+func f617() -> inteiro:
+    retornar 617
+func f618() -> inteiro:
+    retornar 618
+func f619() -> inteiro:
+    retornar 619
+func f620() -> inteiro:
+    retornar 620
+func f621() -> inteiro:
+    retornar 621
+func f622() -> inteiro:
+    retornar 622
+func f623() -> inteiro:
+    retornar 623
+func f624() -> inteiro:
+    retornar 624
+func f625() -> inteiro:
+    retornar 625
+func f626() -> inteiro:
+    retornar 626
+func f627() -> inteiro:
+    retornar 627
+func f628() -> inteiro:
+    retornar 628
+func f629() -> inteiro:
+    retornar 629
+func f630() -> inteiro:
+    retornar 630
+func f631() -> inteiro:
+    retornar 631
+func f632() -> inteiro:
+    retornar 632
+func f633() -> inteiro:
+    retornar 633
+func f634() -> inteiro:
+    retornar 634
+func f635() -> inteiro:
+    retornar 635
+func f636() -> inteiro:
+    retornar 636
+func f637() -> inteiro:
+    retornar 637
+func f638() -> inteiro:
+    retornar 638
+func f639() -> inteiro:
+    retornar 639
+func f640() -> inteiro:
+    retornar 640
+func f641() -> inteiro:
+    retornar 641
+func f642() -> inteiro:
+    retornar 642
+func f643() -> inteiro:
+    retornar 643
+func f644() -> inteiro:
+    retornar 644
+func f645() -> inteiro:
+    retornar 645
+func f646() -> inteiro:
+    retornar 646
+func f647() -> inteiro:
+    retornar 647
+func f648() -> inteiro:
+    retornar 648
+func f649() -> inteiro:
+    retornar 649
+func f650() -> inteiro:
+    retornar 650
+func f651() -> inteiro:
+    retornar 651
+func f652() -> inteiro:
+    retornar 652
+func f653() -> inteiro:
+    retornar 653
+func f654() -> inteiro:
+    retornar 654
+func f655() -> inteiro:
+    retornar 655
+func f656() -> inteiro:
+    retornar 656
+func f657() -> inteiro:
+    retornar 657
+func f658() -> inteiro:
+    retornar 658
+func f659() -> inteiro:
+    retornar 659
+func f660() -> inteiro:
+    retornar 660
+func f661() -> inteiro:
+    retornar 661
+func f662() -> inteiro:
+    retornar 662
+func f663() -> inteiro:
+    retornar 663
+func f664() -> inteiro:
+    retornar 664
+func f665() -> inteiro:
+    retornar 665
+func f666() -> inteiro:
+    retornar 666
+func f667() -> inteiro:
+    retornar 667
+func f668() -> inteiro:
+    retornar 668
+func f669() -> inteiro:
+    retornar 669
+func f670() -> inteiro:
+    retornar 670
+func f671() -> inteiro:
+    retornar 671
+func f672() -> inteiro:
+    retornar 672
+func f673() -> inteiro:
+    retornar 673
+func f674() -> inteiro:
+    retornar 674
+func f675() -> inteiro:
+    retornar 675
+func f676() -> inteiro:
+    retornar 676
+func f677() -> inteiro:
+    retornar 677
+func f678() -> inteiro:
+    retornar 678
+func f679() -> inteiro:
+    retornar 679
+func f680() -> inteiro:
+    retornar 680
+func f681() -> inteiro:
+    retornar 681
+func f682() -> inteiro:
+    retornar 682
+func f683() -> inteiro:
+    retornar 683
+func f684() -> inteiro:
+    retornar 684
+func f685() -> inteiro:
+    retornar 685
+func f686() -> inteiro:
+    retornar 686
+func f687() -> inteiro:
+    retornar 687
+func f688() -> inteiro:
+    retornar 688
+func f689() -> inteiro:
+    retornar 689
+func f690() -> inteiro:
+    retornar 690
+func f691() -> inteiro:
+    retornar 691
+func f692() -> inteiro:
+    retornar 692
+func f693() -> inteiro:
+    retornar 693
+func f694() -> inteiro:
+    retornar 694
+func f695() -> inteiro:
+    retornar 695
+func f696() -> inteiro:
+    retornar 696
+func f697() -> inteiro:
+    retornar 697
+func f698() -> inteiro:
+    retornar 698
+func f699() -> inteiro:
+    retornar 699
+func f700() -> inteiro:
+    retornar 700
+func f701() -> inteiro:
+    retornar 701
+func f702() -> inteiro:
+    retornar 702
+func f703() -> inteiro:
+    retornar 703
+func f704() -> inteiro:
+    retornar 704
+func f705() -> inteiro:
+    retornar 705
+func f706() -> inteiro:
+    retornar 706
+func f707() -> inteiro:
+    retornar 707
+func f708() -> inteiro:
+    retornar 708
+func f709() -> inteiro:
+    retornar 709
+func f710() -> inteiro:
+    retornar 710
+func f711() -> inteiro:
+    retornar 711
+func f712() -> inteiro:
+    retornar 712
+func f713() -> inteiro:
+    retornar 713
+func f714() -> inteiro:
+    retornar 714
+func f715() -> inteiro:
+    retornar 715
+func f716() -> inteiro:
+    retornar 716
+func f717() -> inteiro:
+    retornar 717
+func f718() -> inteiro:
+    retornar 718
+func f719() -> inteiro:
+    retornar 719
+func f720() -> inteiro:
+    retornar 720
+func f721() -> inteiro:
+    retornar 721
+func f722() -> inteiro:
+    retornar 722
+func f723() -> inteiro:
+    retornar 723
+func f724() -> inteiro:
+    retornar 724
+func f725() -> inteiro:
+    retornar 725
+func f726() -> inteiro:
+    retornar 726
+func f727() -> inteiro:
+    retornar 727
+func f728() -> inteiro:
+    retornar 728
+func f729() -> inteiro:
+    retornar 729
+func f730() -> inteiro:
+    retornar 730
+func f731() -> inteiro:
+    retornar 731
+func f732() -> inteiro:
+    retornar 732
+func f733() -> inteiro:
+    retornar 733
+func f734() -> inteiro:
+    retornar 734
+func f735() -> inteiro:
+    retornar 735
+func f736() -> inteiro:
+    retornar 736
+func f737() -> inteiro:
+    retornar 737
+func f738() -> inteiro:
+    retornar 738
+func f739() -> inteiro:
+    retornar 739
+func f740() -> inteiro:
+    retornar 740
+func f741() -> inteiro:
+    retornar 741
+func f742() -> inteiro:
+    retornar 742
+func f743() -> inteiro:
+    retornar 743
+func f744() -> inteiro:
+    retornar 744
+func f745() -> inteiro:
+    retornar 745
+func f746() -> inteiro:
+    retornar 746
+func f747() -> inteiro:
+    retornar 747
+func f748() -> inteiro:
+    retornar 748
+func f749() -> inteiro:
+    retornar 749
+func f750() -> inteiro:
+    retornar 750
+func f751() -> inteiro:
+    retornar 751
+func f752() -> inteiro:
+    retornar 752
+func f753() -> inteiro:
+    retornar 753
+func f754() -> inteiro:
+    retornar 754
+func f755() -> inteiro:
+    retornar 755
+func f756() -> inteiro:
+    retornar 756
+func f757() -> inteiro:
+    retornar 757
+func f758() -> inteiro:
+    retornar 758
+func f759() -> inteiro:
+    retornar 759
+func f760() -> inteiro:
+    retornar 760
+func f761() -> inteiro:
+    retornar 761
+func f762() -> inteiro:
+    retornar 762
+func f763() -> inteiro:
+    retornar 763
+func f764() -> inteiro:
+    retornar 764
+func f765() -> inteiro:
+    retornar 765
+func f766() -> inteiro:
+    retornar 766
+func f767() -> inteiro:
+    retornar 767
+func f768() -> inteiro:
+    retornar 768
+func f769() -> inteiro:
+    retornar 769
+func f770() -> inteiro:
+    retornar 770
+func f771() -> inteiro:
+    retornar 771
+func f772() -> inteiro:
+    retornar 772
+func f773() -> inteiro:
+    retornar 773
+func f774() -> inteiro:
+    retornar 774
+func f775() -> inteiro:
+    retornar 775
+func f776() -> inteiro:
+    retornar 776
+func f777() -> inteiro:
+    retornar 777
+func f778() -> inteiro:
+    retornar 778
+func f779() -> inteiro:
+    retornar 779
+func f780() -> inteiro:
+    retornar 780
+func f781() -> inteiro:
+    retornar 781
+func f782() -> inteiro:
+    retornar 782
+func f783() -> inteiro:
+    retornar 783
+func f784() -> inteiro:
+    retornar 784
+func f785() -> inteiro:
+    retornar 785
+func f786() -> inteiro:
+    retornar 786
+func f787() -> inteiro:
+    retornar 787
+func f788() -> inteiro:
+    retornar 788
+func f789() -> inteiro:
+    retornar 789
+func f790() -> inteiro:
+    retornar 790
+func f791() -> inteiro:
+    retornar 791
+func f792() -> inteiro:
+    retornar 792
+func f793() -> inteiro:
+    retornar 793
+func f794() -> inteiro:
+    retornar 794
+func f795() -> inteiro:
+    retornar 795
+func f796() -> inteiro:
+    retornar 796
+func f797() -> inteiro:
+    retornar 797
+func f798() -> inteiro:
+    retornar 798
+func f799() -> inteiro:
+    retornar 799
+func f800() -> inteiro:
+    retornar 800
+func f801() -> inteiro:
+    retornar 801
+func f802() -> inteiro:
+    retornar 802
+func f803() -> inteiro:
+    retornar 803
+func f804() -> inteiro:
+    retornar 804
+func f805() -> inteiro:
+    retornar 805
+func f806() -> inteiro:
+    retornar 806
+func f807() -> inteiro:
+    retornar 807
+func f808() -> inteiro:
+    retornar 808
+func f809() -> inteiro:
+    retornar 809
+func f810() -> inteiro:
+    retornar 810
+func f811() -> inteiro:
+    retornar 811
+func f812() -> inteiro:
+    retornar 812
+func f813() -> inteiro:
+    retornar 813
+func f814() -> inteiro:
+    retornar 814
+func f815() -> inteiro:
+    retornar 815
+func f816() -> inteiro:
+    retornar 816
+func f817() -> inteiro:
+    retornar 817
+func f818() -> inteiro:
+    retornar 818
+func f819() -> inteiro:
+    retornar 819
+func f820() -> inteiro:
+    retornar 820
+func f821() -> inteiro:
+    retornar 821
+func f822() -> inteiro:
+    retornar 822
+func f823() -> inteiro:
+    retornar 823
+func f824() -> inteiro:
+    retornar 824
+func f825() -> inteiro:
+    retornar 825
+func f826() -> inteiro:
+    retornar 826
+func f827() -> inteiro:
+    retornar 827
+func f828() -> inteiro:
+    retornar 828
+func f829() -> inteiro:
+    retornar 829
+func f830() -> inteiro:
+    retornar 830
+func f831() -> inteiro:
+    retornar 831
+func f832() -> inteiro:
+    retornar 832
+func f833() -> inteiro:
+    retornar 833
+func f834() -> inteiro:
+    retornar 834
+func f835() -> inteiro:
+    retornar 835
+func f836() -> inteiro:
+    retornar 836
+func f837() -> inteiro:
+    retornar 837
+func f838() -> inteiro:
+    retornar 838
+func f839() -> inteiro:
+    retornar 839
+func f840() -> inteiro:
+    retornar 840
+func f841() -> inteiro:
+    retornar 841
+func f842() -> inteiro:
+    retornar 842
+func f843() -> inteiro:
+    retornar 843
+func f844() -> inteiro:
+    retornar 844
+func f845() -> inteiro:
+    retornar 845
+func f846() -> inteiro:
+    retornar 846
+func f847() -> inteiro:
+    retornar 847
+func f848() -> inteiro:
+    retornar 848
+func f849() -> inteiro:
+    retornar 849
+func f850() -> inteiro:
+    retornar 850
+func f851() -> inteiro:
+    retornar 851
+func f852() -> inteiro:
+    retornar 852
+func f853() -> inteiro:
+    retornar 853
+func f854() -> inteiro:
+    retornar 854
+func f855() -> inteiro:
+    retornar 855
+func f856() -> inteiro:
+    retornar 856
+func f857() -> inteiro:
+    retornar 857
+func f858() -> inteiro:
+    retornar 858
+func f859() -> inteiro:
+    retornar 859
+func f860() -> inteiro:
+    retornar 860
+func f861() -> inteiro:
+    retornar 861
+func f862() -> inteiro:
+    retornar 862
+func f863() -> inteiro:
+    retornar 863
+func f864() -> inteiro:
+    retornar 864
+func f865() -> inteiro:
+    retornar 865
+func f866() -> inteiro:
+    retornar 866
+func f867() -> inteiro:
+    retornar 867
+func f868() -> inteiro:
+    retornar 868
+func f869() -> inteiro:
+    retornar 869
+func f870() -> inteiro:
+    retornar 870
+func f871() -> inteiro:
+    retornar 871
+func f872() -> inteiro:
+    retornar 872
+func f873() -> inteiro:
+    retornar 873
+func f874() -> inteiro:
+    retornar 874
+func f875() -> inteiro:
+    retornar 875
+func f876() -> inteiro:
+    retornar 876
+func f877() -> inteiro:
+    retornar 877
+func f878() -> inteiro:
+    retornar 878
+func f879() -> inteiro:
+    retornar 879
+func f880() -> inteiro:
+    retornar 880
+func f881() -> inteiro:
+    retornar 881
+func f882() -> inteiro:
+    retornar 882
+func f883() -> inteiro:
+    retornar 883
+func f884() -> inteiro:
+    retornar 884
+func f885() -> inteiro:
+    retornar 885
+func f886() -> inteiro:
+    retornar 886
+func f887() -> inteiro:
+    retornar 887
+func f888() -> inteiro:
+    retornar 888
+func f889() -> inteiro:
+    retornar 889
+func f890() -> inteiro:
+    retornar 890
+func f891() -> inteiro:
+    retornar 891
+func f892() -> inteiro:
+    retornar 892
+func f893() -> inteiro:
+    retornar 893
+func f894() -> inteiro:
+    retornar 894
+func f895() -> inteiro:
+    retornar 895
+func f896() -> inteiro:
+    retornar 896
+func f897() -> inteiro:
+    retornar 897
+func f898() -> inteiro:
+    retornar 898
+func f899() -> inteiro:
+    retornar 899
+func f900() -> inteiro:
+    retornar 900
+func f901() -> inteiro:
+    retornar 901
+func f902() -> inteiro:
+    retornar 902
+func f903() -> inteiro:
+    retornar 903
+func f904() -> inteiro:
+    retornar 904
+func f905() -> inteiro:
+    retornar 905
+func f906() -> inteiro:
+    retornar 906
+func f907() -> inteiro:
+    retornar 907
+func f908() -> inteiro:
+    retornar 908
+func f909() -> inteiro:
+    retornar 909
+func f910() -> inteiro:
+    retornar 910
+func f911() -> inteiro:
+    retornar 911
+func f912() -> inteiro:
+    retornar 912
+func f913() -> inteiro:
+    retornar 913
+func f914() -> inteiro:
+    retornar 914
+func f915() -> inteiro:
+    retornar 915
+func f916() -> inteiro:
+    retornar 916
+func f917() -> inteiro:
+    retornar 917
+func f918() -> inteiro:
+    retornar 918
+func f919() -> inteiro:
+    retornar 919
+func f920() -> inteiro:
+    retornar 920
+func f921() -> inteiro:
+    retornar 921
+func f922() -> inteiro:
+    retornar 922
+func f923() -> inteiro:
+    retornar 923
+func f924() -> inteiro:
+    retornar 924
+func f925() -> inteiro:
+    retornar 925
+func f926() -> inteiro:
+    retornar 926
+func f927() -> inteiro:
+    retornar 927
+func f928() -> inteiro:
+    retornar 928
+func f929() -> inteiro:
+    retornar 929
+func f930() -> inteiro:
+    retornar 930
+func f931() -> inteiro:
+    retornar 931
+func f932() -> inteiro:
+    retornar 932
+func f933() -> inteiro:
+    retornar 933
+func f934() -> inteiro:
+    retornar 934
+func f935() -> inteiro:
+    retornar 935
+func f936() -> inteiro:
+    retornar 936
+func f937() -> inteiro:
+    retornar 937
+func f938() -> inteiro:
+    retornar 938
+func f939() -> inteiro:
+    retornar 939
+func f940() -> inteiro:
+    retornar 940
+func f941() -> inteiro:
+    retornar 941
+func f942() -> inteiro:
+    retornar 942
+func f943() -> inteiro:
+    retornar 943
+func f944() -> inteiro:
+    retornar 944
+func f945() -> inteiro:
+    retornar 945
+func f946() -> inteiro:
+    retornar 946
+func f947() -> inteiro:
+    retornar 947
+func f948() -> inteiro:
+    retornar 948
+func f949() -> inteiro:
+    retornar 949
+func f950() -> inteiro:
+    retornar 950
+func f951() -> inteiro:
+    retornar 951
+func f952() -> inteiro:
+    retornar 952
+func f953() -> inteiro:
+    retornar 953
+func f954() -> inteiro:
+    retornar 954
+func f955() -> inteiro:
+    retornar 955
+func f956() -> inteiro:
+    retornar 956
+func f957() -> inteiro:
+    retornar 957
+func f958() -> inteiro:
+    retornar 958
+func f959() -> inteiro:
+    retornar 959
+func f960() -> inteiro:
+    retornar 960
+func f961() -> inteiro:
+    retornar 961
+func f962() -> inteiro:
+    retornar 962
+func f963() -> inteiro:
+    retornar 963
+func f964() -> inteiro:
+    retornar 964
+func f965() -> inteiro:
+    retornar 965
+func f966() -> inteiro:
+    retornar 966
+func f967() -> inteiro:
+    retornar 967
+func f968() -> inteiro:
+    retornar 968
+func f969() -> inteiro:
+    retornar 969
+func f970() -> inteiro:
+    retornar 970
+func f971() -> inteiro:
+    retornar 971
+func f972() -> inteiro:
+    retornar 972
+func f973() -> inteiro:
+    retornar 973
+func f974() -> inteiro:
+    retornar 974
+func f975() -> inteiro:
+    retornar 975
+func f976() -> inteiro:
+    retornar 976
+func f977() -> inteiro:
+    retornar 977
+func f978() -> inteiro:
+    retornar 978
+func f979() -> inteiro:
+    retornar 979
+func f980() -> inteiro:
+    retornar 980
+func f981() -> inteiro:
+    retornar 981
+func f982() -> inteiro:
+    retornar 982
+func f983() -> inteiro:
+    retornar 983
+func f984() -> inteiro:
+    retornar 984
+func f985() -> inteiro:
+    retornar 985
+func f986() -> inteiro:
+    retornar 986
+func f987() -> inteiro:
+    retornar 987
+func f988() -> inteiro:
+    retornar 988
+func f989() -> inteiro:
+    retornar 989
+func f990() -> inteiro:
+    retornar 990
+func f991() -> inteiro:
+    retornar 991
+func f992() -> inteiro:
+    retornar 992
+func f993() -> inteiro:
+    retornar 993
+func f994() -> inteiro:
+    retornar 994
+func f995() -> inteiro:
+    retornar 995
+func f996() -> inteiro:
+    retornar 996
+func f997() -> inteiro:
+    retornar 997
+func f998() -> inteiro:
+    retornar 998
+func f999() -> inteiro:
+    retornar 999
+func f1000() -> inteiro:
+    retornar 1000
+func f1001() -> inteiro:
+    retornar 1001
+func f1002() -> inteiro:
+    retornar 1002
+func f1003() -> inteiro:
+    retornar 1003
+func f1004() -> inteiro:
+    retornar 1004
+func f1005() -> inteiro:
+    retornar 1005
+func f1006() -> inteiro:
+    retornar 1006
+func f1007() -> inteiro:
+    retornar 1007
+func f1008() -> inteiro:
+    retornar 1008
+func f1009() -> inteiro:
+    retornar 1009
+func f1010() -> inteiro:
+    retornar 1010
+func f1011() -> inteiro:
+    retornar 1011
+func f1012() -> inteiro:
+    retornar 1012
+func f1013() -> inteiro:
+    retornar 1013
+func f1014() -> inteiro:
+    retornar 1014
+func f1015() -> inteiro:
+    retornar 1015
+func f1016() -> inteiro:
+    retornar 1016
+func f1017() -> inteiro:
+    retornar 1017
+func f1018() -> inteiro:
+    retornar 1018
+func f1019() -> inteiro:
+    retornar 1019
+func f1020() -> inteiro:
+    retornar 1020
+func f1021() -> inteiro:
+    retornar 1021
+func f1022() -> inteiro:
+    retornar 1022
+func f1023() -> inteiro:
+    retornar 1023
+func f1024() -> inteiro:
+    retornar 1024
+func f1025() -> inteiro:
+    retornar 1025
+func f1026() -> inteiro:
+    retornar 1026
+func f1027() -> inteiro:
+    retornar 1027
+func f1028() -> inteiro:
+    retornar 1028
+func f1029() -> inteiro:
+    retornar 1029
+func f1030() -> inteiro:
+    retornar 1030
+func f1031() -> inteiro:
+    retornar 1031
+func f1032() -> inteiro:
+    retornar 1032
+func f1033() -> inteiro:
+    retornar 1033
+func f1034() -> inteiro:
+    retornar 1034
+func f1035() -> inteiro:
+    retornar 1035
+func f1036() -> inteiro:
+    retornar 1036
+func f1037() -> inteiro:
+    retornar 1037
+func f1038() -> inteiro:
+    retornar 1038
+func f1039() -> inteiro:
+    retornar 1039
+func f1040() -> inteiro:
+    retornar 1040
+func f1041() -> inteiro:
+    retornar 1041
+func f1042() -> inteiro:
+    retornar 1042
+func f1043() -> inteiro:
+    retornar 1043
+func f1044() -> inteiro:
+    retornar 1044
+func f1045() -> inteiro:
+    retornar 1045
+func f1046() -> inteiro:
+    retornar 1046
+func f1047() -> inteiro:
+    retornar 1047
+func f1048() -> inteiro:
+    retornar 1048
+func f1049() -> inteiro:
+    retornar 1049
+func f1050() -> inteiro:
+    retornar 1050
+func f1051() -> inteiro:
+    retornar 1051
+func f1052() -> inteiro:
+    retornar 1052
+func f1053() -> inteiro:
+    retornar 1053
+func f1054() -> inteiro:
+    retornar 1054
+func f1055() -> inteiro:
+    retornar 1055
+func f1056() -> inteiro:
+    retornar 1056
+func f1057() -> inteiro:
+    retornar 1057
+func f1058() -> inteiro:
+    retornar 1058
+func f1059() -> inteiro:
+    retornar 1059
+func f1060() -> inteiro:
+    retornar 1060
+func f1061() -> inteiro:
+    retornar 1061
+func f1062() -> inteiro:
+    retornar 1062
+func f1063() -> inteiro:
+    retornar 1063
+func f1064() -> inteiro:
+    retornar 1064
+func f1065() -> inteiro:
+    retornar 1065
+func f1066() -> inteiro:
+    retornar 1066
+func f1067() -> inteiro:
+    retornar 1067
+func f1068() -> inteiro:
+    retornar 1068
+func f1069() -> inteiro:
+    retornar 1069
+func f1070() -> inteiro:
+    retornar 1070
+func f1071() -> inteiro:
+    retornar 1071
+func f1072() -> inteiro:
+    retornar 1072
+func f1073() -> inteiro:
+    retornar 1073
+func f1074() -> inteiro:
+    retornar 1074
+func f1075() -> inteiro:
+    retornar 1075
+func f1076() -> inteiro:
+    retornar 1076
+func f1077() -> inteiro:
+    retornar 1077
+func f1078() -> inteiro:
+    retornar 1078
+func f1079() -> inteiro:
+    retornar 1079
+func f1080() -> inteiro:
+    retornar 1080
+func f1081() -> inteiro:
+    retornar 1081
+func f1082() -> inteiro:
+    retornar 1082
+func f1083() -> inteiro:
+    retornar 1083
+func f1084() -> inteiro:
+    retornar 1084
+func f1085() -> inteiro:
+    retornar 1085
+func f1086() -> inteiro:
+    retornar 1086
+func f1087() -> inteiro:
+    retornar 1087
+func f1088() -> inteiro:
+    retornar 1088
+func f1089() -> inteiro:
+    retornar 1089
+func f1090() -> inteiro:
+    retornar 1090
+func f1091() -> inteiro:
+    retornar 1091
+func f1092() -> inteiro:
+    retornar 1092
+func f1093() -> inteiro:
+    retornar 1093
+func f1094() -> inteiro:
+    retornar 1094
+func f1095() -> inteiro:
+    retornar 1095
+func f1096() -> inteiro:
+    retornar 1096
+func f1097() -> inteiro:
+    retornar 1097
+func f1098() -> inteiro:
+    retornar 1098
+func f1099() -> inteiro:
+    retornar 1099
+func f1100() -> inteiro:
+    retornar 1100
+func f1101() -> inteiro:
+    retornar 1101
+func f1102() -> inteiro:
+    retornar 1102
+func f1103() -> inteiro:
+    retornar 1103
+func f1104() -> inteiro:
+    retornar 1104
+func f1105() -> inteiro:
+    retornar 1105
+func f1106() -> inteiro:
+    retornar 1106
+func f1107() -> inteiro:
+    retornar 1107
+func f1108() -> inteiro:
+    retornar 1108
+func f1109() -> inteiro:
+    retornar 1109
+func f1110() -> inteiro:
+    retornar 1110
+func f1111() -> inteiro:
+    retornar 1111
+func f1112() -> inteiro:
+    retornar 1112
+func f1113() -> inteiro:
+    retornar 1113
+func f1114() -> inteiro:
+    retornar 1114
+func f1115() -> inteiro:
+    retornar 1115
+func f1116() -> inteiro:
+    retornar 1116
+func f1117() -> inteiro:
+    retornar 1117
+func f1118() -> inteiro:
+    retornar 1118
+func f1119() -> inteiro:
+    retornar 1119
+func f1120() -> inteiro:
+    retornar 1120
+func f1121() -> inteiro:
+    retornar 1121
+func f1122() -> inteiro:
+    retornar 1122
+func f1123() -> inteiro:
+    retornar 1123
+func f1124() -> inteiro:
+    retornar 1124
+func f1125() -> inteiro:
+    retornar 1125
+func f1126() -> inteiro:
+    retornar 1126
+func f1127() -> inteiro:
+    retornar 1127
+func f1128() -> inteiro:
+    retornar 1128
+func f1129() -> inteiro:
+    retornar 1129
+func f1130() -> inteiro:
+    retornar 1130
+func f1131() -> inteiro:
+    retornar 1131
+func f1132() -> inteiro:
+    retornar 1132
+func f1133() -> inteiro:
+    retornar 1133
+func f1134() -> inteiro:
+    retornar 1134
+func f1135() -> inteiro:
+    retornar 1135
+func f1136() -> inteiro:
+    retornar 1136
+func f1137() -> inteiro:
+    retornar 1137
+func f1138() -> inteiro:
+    retornar 1138
+func f1139() -> inteiro:
+    retornar 1139
+func f1140() -> inteiro:
+    retornar 1140
+func f1141() -> inteiro:
+    retornar 1141
+func f1142() -> inteiro:
+    retornar 1142
+func f1143() -> inteiro:
+    retornar 1143
+func f1144() -> inteiro:
+    retornar 1144
+func f1145() -> inteiro:
+    retornar 1145
+func f1146() -> inteiro:
+    retornar 1146
+func f1147() -> inteiro:
+    retornar 1147
+func f1148() -> inteiro:
+    retornar 1148
+func f1149() -> inteiro:
+    retornar 1149
+func f1150() -> inteiro:
+    retornar 1150
+func f1151() -> inteiro:
+    retornar 1151
+func f1152() -> inteiro:
+    retornar 1152
+func f1153() -> inteiro:
+    retornar 1153
+func f1154() -> inteiro:
+    retornar 1154
+func f1155() -> inteiro:
+    retornar 1155
+func f1156() -> inteiro:
+    retornar 1156
+func f1157() -> inteiro:
+    retornar 1157
+func f1158() -> inteiro:
+    retornar 1158
+func f1159() -> inteiro:
+    retornar 1159
+func f1160() -> inteiro:
+    retornar 1160
+func f1161() -> inteiro:
+    retornar 1161
+func f1162() -> inteiro:
+    retornar 1162
+func f1163() -> inteiro:
+    retornar 1163
+func f1164() -> inteiro:
+    retornar 1164
+func f1165() -> inteiro:
+    retornar 1165
+func f1166() -> inteiro:
+    retornar 1166
+func f1167() -> inteiro:
+    retornar 1167
+func f1168() -> inteiro:
+    retornar 1168
+func f1169() -> inteiro:
+    retornar 1169
+func f1170() -> inteiro:
+    retornar 1170
+func f1171() -> inteiro:
+    retornar 1171
+func f1172() -> inteiro:
+    retornar 1172
+func f1173() -> inteiro:
+    retornar 1173
+func f1174() -> inteiro:
+    retornar 1174
+func f1175() -> inteiro:
+    retornar 1175
+func f1176() -> inteiro:
+    retornar 1176
+func f1177() -> inteiro:
+    retornar 1177
+func f1178() -> inteiro:
+    retornar 1178
+func f1179() -> inteiro:
+    retornar 1179
+func f1180() -> inteiro:
+    retornar 1180
+func f1181() -> inteiro:
+    retornar 1181
+func f1182() -> inteiro:
+    retornar 1182
+func f1183() -> inteiro:
+    retornar 1183
+func f1184() -> inteiro:
+    retornar 1184
+func f1185() -> inteiro:
+    retornar 1185
+func f1186() -> inteiro:
+    retornar 1186
+func f1187() -> inteiro:
+    retornar 1187
+func f1188() -> inteiro:
+    retornar 1188
+func f1189() -> inteiro:
+    retornar 1189
+func f1190() -> inteiro:
+    retornar 1190
+func f1191() -> inteiro:
+    retornar 1191
+func f1192() -> inteiro:
+    retornar 1192
+func f1193() -> inteiro:
+    retornar 1193
+func f1194() -> inteiro:
+    retornar 1194
+func f1195() -> inteiro:
+    retornar 1195
+func f1196() -> inteiro:
+    retornar 1196
+func f1197() -> inteiro:
+    retornar 1197
+func f1198() -> inteiro:
+    retornar 1198
+func f1199() -> inteiro:
+    retornar 1199
+func f1200() -> inteiro:
+    retornar 1200
+func f1201() -> inteiro:
+    retornar 1201
+func f1202() -> inteiro:
+    retornar 1202
+func f1203() -> inteiro:
+    retornar 1203
+func f1204() -> inteiro:
+    retornar 1204
+func f1205() -> inteiro:
+    retornar 1205
+func f1206() -> inteiro:
+    retornar 1206
+func f1207() -> inteiro:
+    retornar 1207
+func f1208() -> inteiro:
+    retornar 1208
+func f1209() -> inteiro:
+    retornar 1209
+func f1210() -> inteiro:
+    retornar 1210
+func f1211() -> inteiro:
+    retornar 1211
+func f1212() -> inteiro:
+    retornar 1212
+func f1213() -> inteiro:
+    retornar 1213
+func f1214() -> inteiro:
+    retornar 1214
+func f1215() -> inteiro:
+    retornar 1215
+func f1216() -> inteiro:
+    retornar 1216
+func f1217() -> inteiro:
+    retornar 1217
+func f1218() -> inteiro:
+    retornar 1218
+func f1219() -> inteiro:
+    retornar 1219
+func f1220() -> inteiro:
+    retornar 1220
+func f1221() -> inteiro:
+    retornar 1221
+func f1222() -> inteiro:
+    retornar 1222
+func f1223() -> inteiro:
+    retornar 1223
+func f1224() -> inteiro:
+    retornar 1224
+func f1225() -> inteiro:
+    retornar 1225
+func f1226() -> inteiro:
+    retornar 1226
+func f1227() -> inteiro:
+    retornar 1227
+func f1228() -> inteiro:
+    retornar 1228
+func f1229() -> inteiro:
+    retornar 1229
+func f1230() -> inteiro:
+    retornar 1230
+func f1231() -> inteiro:
+    retornar 1231
+func f1232() -> inteiro:
+    retornar 1232
+func f1233() -> inteiro:
+    retornar 1233
+func f1234() -> inteiro:
+    retornar 1234
+func f1235() -> inteiro:
+    retornar 1235
+func f1236() -> inteiro:
+    retornar 1236
+func f1237() -> inteiro:
+    retornar 1237
+func f1238() -> inteiro:
+    retornar 1238
+func f1239() -> inteiro:
+    retornar 1239
+func f1240() -> inteiro:
+    retornar 1240
+func f1241() -> inteiro:
+    retornar 1241
+func f1242() -> inteiro:
+    retornar 1242
+func f1243() -> inteiro:
+    retornar 1243
+func f1244() -> inteiro:
+    retornar 1244
+func f1245() -> inteiro:
+    retornar 1245
+func f1246() -> inteiro:
+    retornar 1246
+func f1247() -> inteiro:
+    retornar 1247
+func f1248() -> inteiro:
+    retornar 1248
+func f1249() -> inteiro:
+    retornar 1249
+func f1250() -> inteiro:
+    retornar 1250
+func f1251() -> inteiro:
+    retornar 1251
+func f1252() -> inteiro:
+    retornar 1252
+func f1253() -> inteiro:
+    retornar 1253
+func f1254() -> inteiro:
+    retornar 1254
+func f1255() -> inteiro:
+    retornar 1255
+func f1256() -> inteiro:
+    retornar 1256
+func f1257() -> inteiro:
+    retornar 1257
+func f1258() -> inteiro:
+    retornar 1258
+func f1259() -> inteiro:
+    retornar 1259
+func f1260() -> inteiro:
+    retornar 1260
+func f1261() -> inteiro:
+    retornar 1261
+func f1262() -> inteiro:
+    retornar 1262
+func f1263() -> inteiro:
+    retornar 1263
+func f1264() -> inteiro:
+    retornar 1264
+func f1265() -> inteiro:
+    retornar 1265
+func f1266() -> inteiro:
+    retornar 1266
+func f1267() -> inteiro:
+    retornar 1267
+func f1268() -> inteiro:
+    retornar 1268
+func f1269() -> inteiro:
+    retornar 1269
+func f1270() -> inteiro:
+    retornar 1270
+func f1271() -> inteiro:
+    retornar 1271
+func f1272() -> inteiro:
+    retornar 1272
+func f1273() -> inteiro:
+    retornar 1273
+func f1274() -> inteiro:
+    retornar 1274
+func f1275() -> inteiro:
+    retornar 1275
+func f1276() -> inteiro:
+    retornar 1276
+func f1277() -> inteiro:
+    retornar 1277
+func f1278() -> inteiro:
+    retornar 1278
+func f1279() -> inteiro:
+    retornar 1279
+func f1280() -> inteiro:
+    retornar 1280
+func f1281() -> inteiro:
+    retornar 1281
+func f1282() -> inteiro:
+    retornar 1282
+func f1283() -> inteiro:
+    retornar 1283
+func f1284() -> inteiro:
+    retornar 1284
+func f1285() -> inteiro:
+    retornar 1285
+func f1286() -> inteiro:
+    retornar 1286
+func f1287() -> inteiro:
+    retornar 1287
+func f1288() -> inteiro:
+    retornar 1288
+func f1289() -> inteiro:
+    retornar 1289
+func f1290() -> inteiro:
+    retornar 1290
+func f1291() -> inteiro:
+    retornar 1291
+func f1292() -> inteiro:
+    retornar 1292
+func f1293() -> inteiro:
+    retornar 1293
+func f1294() -> inteiro:
+    retornar 1294
+func f1295() -> inteiro:
+    retornar 1295
+func f1296() -> inteiro:
+    retornar 1296
+func f1297() -> inteiro:
+    retornar 1297
+func f1298() -> inteiro:
+    retornar 1298
+func f1299() -> inteiro:
+    retornar 1299
+func f1300() -> inteiro:
+    retornar 1300
+func f1301() -> inteiro:
+    retornar 1301
+func f1302() -> inteiro:
+    retornar 1302
+func f1303() -> inteiro:
+    retornar 1303
+func f1304() -> inteiro:
+    retornar 1304
+func f1305() -> inteiro:
+    retornar 1305
+func f1306() -> inteiro:
+    retornar 1306
+func f1307() -> inteiro:
+    retornar 1307
+func f1308() -> inteiro:
+    retornar 1308
+func f1309() -> inteiro:
+    retornar 1309
+func f1310() -> inteiro:
+    retornar 1310
+func f1311() -> inteiro:
+    retornar 1311
+func f1312() -> inteiro:
+    retornar 1312
+func f1313() -> inteiro:
+    retornar 1313
+func f1314() -> inteiro:
+    retornar 1314
+func f1315() -> inteiro:
+    retornar 1315
+func f1316() -> inteiro:
+    retornar 1316
+func f1317() -> inteiro:
+    retornar 1317
+func f1318() -> inteiro:
+    retornar 1318
+func f1319() -> inteiro:
+    retornar 1319
+func f1320() -> inteiro:
+    retornar 1320
+func f1321() -> inteiro:
+    retornar 1321
+func f1322() -> inteiro:
+    retornar 1322
+func f1323() -> inteiro:
+    retornar 1323
+func f1324() -> inteiro:
+    retornar 1324
+func f1325() -> inteiro:
+    retornar 1325
+func f1326() -> inteiro:
+    retornar 1326
+func f1327() -> inteiro:
+    retornar 1327
+func f1328() -> inteiro:
+    retornar 1328
+func f1329() -> inteiro:
+    retornar 1329
+func f1330() -> inteiro:
+    retornar 1330
+func f1331() -> inteiro:
+    retornar 1331
+func f1332() -> inteiro:
+    retornar 1332
+func f1333() -> inteiro:
+    retornar 1333
+func f1334() -> inteiro:
+    retornar 1334
+func f1335() -> inteiro:
+    retornar 1335
+func f1336() -> inteiro:
+    retornar 1336
+func f1337() -> inteiro:
+    retornar 1337
+func f1338() -> inteiro:
+    retornar 1338
+func f1339() -> inteiro:
+    retornar 1339
+func f1340() -> inteiro:
+    retornar 1340
+func f1341() -> inteiro:
+    retornar 1341
+func f1342() -> inteiro:
+    retornar 1342
+func f1343() -> inteiro:
+    retornar 1343
+func f1344() -> inteiro:
+    retornar 1344
+func f1345() -> inteiro:
+    retornar 1345
+func f1346() -> inteiro:
+    retornar 1346
+func f1347() -> inteiro:
+    retornar 1347
+func f1348() -> inteiro:
+    retornar 1348
+func f1349() -> inteiro:
+    retornar 1349
+func f1350() -> inteiro:
+    retornar 1350
+func f1351() -> inteiro:
+    retornar 1351
+func f1352() -> inteiro:
+    retornar 1352
+func f1353() -> inteiro:
+    retornar 1353
+func f1354() -> inteiro:
+    retornar 1354
+func f1355() -> inteiro:
+    retornar 1355
+func f1356() -> inteiro:
+    retornar 1356
+func f1357() -> inteiro:
+    retornar 1357
+func f1358() -> inteiro:
+    retornar 1358
+func f1359() -> inteiro:
+    retornar 1359
+func f1360() -> inteiro:
+    retornar 1360
+func f1361() -> inteiro:
+    retornar 1361
+func f1362() -> inteiro:
+    retornar 1362
+func f1363() -> inteiro:
+    retornar 1363
+func f1364() -> inteiro:
+    retornar 1364
+func f1365() -> inteiro:
+    retornar 1365
+func f1366() -> inteiro:
+    retornar 1366
+func f1367() -> inteiro:
+    retornar 1367
+func f1368() -> inteiro:
+    retornar 1368
+func f1369() -> inteiro:
+    retornar 1369
+func f1370() -> inteiro:
+    retornar 1370
+func f1371() -> inteiro:
+    retornar 1371
+func f1372() -> inteiro:
+    retornar 1372
+func f1373() -> inteiro:
+    retornar 1373
+func f1374() -> inteiro:
+    retornar 1374
+func f1375() -> inteiro:
+    retornar 1375
+func f1376() -> inteiro:
+    retornar 1376
+func f1377() -> inteiro:
+    retornar 1377
+func f1378() -> inteiro:
+    retornar 1378
+func f1379() -> inteiro:
+    retornar 1379
+func f1380() -> inteiro:
+    retornar 1380
+func f1381() -> inteiro:
+    retornar 1381
+func f1382() -> inteiro:
+    retornar 1382
+func f1383() -> inteiro:
+    retornar 1383
+func f1384() -> inteiro:
+    retornar 1384
+func f1385() -> inteiro:
+    retornar 1385
+func f1386() -> inteiro:
+    retornar 1386
+func f1387() -> inteiro:
+    retornar 1387
+func f1388() -> inteiro:
+    retornar 1388
+func f1389() -> inteiro:
+    retornar 1389
+func f1390() -> inteiro:
+    retornar 1390
+func f1391() -> inteiro:
+    retornar 1391
+func f1392() -> inteiro:
+    retornar 1392
+func f1393() -> inteiro:
+    retornar 1393
+func f1394() -> inteiro:
+    retornar 1394
+func f1395() -> inteiro:
+    retornar 1395
+func f1396() -> inteiro:
+    retornar 1396
+func f1397() -> inteiro:
+    retornar 1397
+func f1398() -> inteiro:
+    retornar 1398
+func f1399() -> inteiro:
+    retornar 1399
+func f1400() -> inteiro:
+    retornar 1400
+func f1401() -> inteiro:
+    retornar 1401
+func f1402() -> inteiro:
+    retornar 1402
+func f1403() -> inteiro:
+    retornar 1403
+func f1404() -> inteiro:
+    retornar 1404
+func f1405() -> inteiro:
+    retornar 1405
+func f1406() -> inteiro:
+    retornar 1406
+func f1407() -> inteiro:
+    retornar 1407
+func f1408() -> inteiro:
+    retornar 1408
+func f1409() -> inteiro:
+    retornar 1409
+func f1410() -> inteiro:
+    retornar 1410
+func f1411() -> inteiro:
+    retornar 1411
+func f1412() -> inteiro:
+    retornar 1412
+func f1413() -> inteiro:
+    retornar 1413
+func f1414() -> inteiro:
+    retornar 1414
+func f1415() -> inteiro:
+    retornar 1415
+func f1416() -> inteiro:
+    retornar 1416
+func f1417() -> inteiro:
+    retornar 1417
+func f1418() -> inteiro:
+    retornar 1418
+func f1419() -> inteiro:
+    retornar 1419
+func f1420() -> inteiro:
+    retornar 1420
+func f1421() -> inteiro:
+    retornar 1421
+func f1422() -> inteiro:
+    retornar 1422
+func f1423() -> inteiro:
+    retornar 1423
+func f1424() -> inteiro:
+    retornar 1424
+func f1425() -> inteiro:
+    retornar 1425
+func f1426() -> inteiro:
+    retornar 1426
+func f1427() -> inteiro:
+    retornar 1427
+func f1428() -> inteiro:
+    retornar 1428
+func f1429() -> inteiro:
+    retornar 1429
+func f1430() -> inteiro:
+    retornar 1430
+func f1431() -> inteiro:
+    retornar 1431
+func f1432() -> inteiro:
+    retornar 1432
+func f1433() -> inteiro:
+    retornar 1433
+func f1434() -> inteiro:
+    retornar 1434
+func f1435() -> inteiro:
+    retornar 1435
+func f1436() -> inteiro:
+    retornar 1436
+func f1437() -> inteiro:
+    retornar 1437
+func f1438() -> inteiro:
+    retornar 1438
+func f1439() -> inteiro:
+    retornar 1439
+func f1440() -> inteiro:
+    retornar 1440
+func f1441() -> inteiro:
+    retornar 1441
+func f1442() -> inteiro:
+    retornar 1442
+func f1443() -> inteiro:
+    retornar 1443
+func f1444() -> inteiro:
+    retornar 1444
+func f1445() -> inteiro:
+    retornar 1445
+func f1446() -> inteiro:
+    retornar 1446
+func f1447() -> inteiro:
+    retornar 1447
+func f1448() -> inteiro:
+    retornar 1448
+func f1449() -> inteiro:
+    retornar 1449
+func f1450() -> inteiro:
+    retornar 1450
+func f1451() -> inteiro:
+    retornar 1451
+func f1452() -> inteiro:
+    retornar 1452
+func f1453() -> inteiro:
+    retornar 1453
+func f1454() -> inteiro:
+    retornar 1454
+func f1455() -> inteiro:
+    retornar 1455
+func f1456() -> inteiro:
+    retornar 1456
+func f1457() -> inteiro:
+    retornar 1457
+func f1458() -> inteiro:
+    retornar 1458
+func f1459() -> inteiro:
+    retornar 1459
+func f1460() -> inteiro:
+    retornar 1460
+func f1461() -> inteiro:
+    retornar 1461
+func f1462() -> inteiro:
+    retornar 1462
+func f1463() -> inteiro:
+    retornar 1463
+func f1464() -> inteiro:
+    retornar 1464
+func f1465() -> inteiro:
+    retornar 1465
+func f1466() -> inteiro:
+    retornar 1466
+func f1467() -> inteiro:
+    retornar 1467
+func f1468() -> inteiro:
+    retornar 1468
+func f1469() -> inteiro:
+    retornar 1469
+func f1470() -> inteiro:
+    retornar 1470
+func f1471() -> inteiro:
+    retornar 1471
+func f1472() -> inteiro:
+    retornar 1472
+func f1473() -> inteiro:
+    retornar 1473
+func f1474() -> inteiro:
+    retornar 1474
+func f1475() -> inteiro:
+    retornar 1475
+func f1476() -> inteiro:
+    retornar 1476
+func f1477() -> inteiro:
+    retornar 1477
+func f1478() -> inteiro:
+    retornar 1478
+func f1479() -> inteiro:
+    retornar 1479
+func f1480() -> inteiro:
+    retornar 1480
+func f1481() -> inteiro:
+    retornar 1481
+func f1482() -> inteiro:
+    retornar 1482
+func f1483() -> inteiro:
+    retornar 1483
+func f1484() -> inteiro:
+    retornar 1484
+func f1485() -> inteiro:
+    retornar 1485
+func f1486() -> inteiro:
+    retornar 1486
+func f1487() -> inteiro:
+    retornar 1487
+func f1488() -> inteiro:
+    retornar 1488
+func f1489() -> inteiro:
+    retornar 1489
+func f1490() -> inteiro:
+    retornar 1490
+func f1491() -> inteiro:
+    retornar 1491
+func f1492() -> inteiro:
+    retornar 1492
+func f1493() -> inteiro:
+    retornar 1493
+func f1494() -> inteiro:
+    retornar 1494
+func f1495() -> inteiro:
+    retornar 1495
+func f1496() -> inteiro:
+    retornar 1496
+func f1497() -> inteiro:
+    retornar 1497
+func f1498() -> inteiro:
+    retornar 1498
+func f1499() -> inteiro:
+    retornar 1499
+func f1500() -> inteiro:
+    retornar 1500
+func f1501() -> inteiro:
+    retornar 1501
+func f1502() -> inteiro:
+    retornar 1502
+func f1503() -> inteiro:
+    retornar 1503
+func f1504() -> inteiro:
+    retornar 1504
+func f1505() -> inteiro:
+    retornar 1505
+func f1506() -> inteiro:
+    retornar 1506
+func f1507() -> inteiro:
+    retornar 1507
+func f1508() -> inteiro:
+    retornar 1508
+func f1509() -> inteiro:
+    retornar 1509
+func f1510() -> inteiro:
+    retornar 1510
+func f1511() -> inteiro:
+    retornar 1511
+func f1512() -> inteiro:
+    retornar 1512
+func f1513() -> inteiro:
+    retornar 1513
+func f1514() -> inteiro:
+    retornar 1514
+func f1515() -> inteiro:
+    retornar 1515
+func f1516() -> inteiro:
+    retornar 1516
+func f1517() -> inteiro:
+    retornar 1517
+func f1518() -> inteiro:
+    retornar 1518
+func f1519() -> inteiro:
+    retornar 1519
+func f1520() -> inteiro:
+    retornar 1520
+func f1521() -> inteiro:
+    retornar 1521
+func f1522() -> inteiro:
+    retornar 1522
+func f1523() -> inteiro:
+    retornar 1523
+func f1524() -> inteiro:
+    retornar 1524
+func f1525() -> inteiro:
+    retornar 1525
+func f1526() -> inteiro:
+    retornar 1526
+func f1527() -> inteiro:
+    retornar 1527
+func f1528() -> inteiro:
+    retornar 1528
+func f1529() -> inteiro:
+    retornar 1529
+func f1530() -> inteiro:
+    retornar 1530
+func f1531() -> inteiro:
+    retornar 1531
+func f1532() -> inteiro:
+    retornar 1532
+func f1533() -> inteiro:
+    retornar 1533
+func f1534() -> inteiro:
+    retornar 1534
+func f1535() -> inteiro:
+    retornar 1535
+func f1536() -> inteiro:
+    retornar 1536
+func f1537() -> inteiro:
+    retornar 1537
+func f1538() -> inteiro:
+    retornar 1538
+func f1539() -> inteiro:
+    retornar 1539
+func f1540() -> inteiro:
+    retornar 1540
+func f1541() -> inteiro:
+    retornar 1541
+func f1542() -> inteiro:
+    retornar 1542
+func f1543() -> inteiro:
+    retornar 1543
+func f1544() -> inteiro:
+    retornar 1544
+func f1545() -> inteiro:
+    retornar 1545
+func f1546() -> inteiro:
+    retornar 1546
+func f1547() -> inteiro:
+    retornar 1547
+func f1548() -> inteiro:
+    retornar 1548
+func f1549() -> inteiro:
+    retornar 1549
+func f1550() -> inteiro:
+    retornar 1550
+func f1551() -> inteiro:
+    retornar 1551
+func f1552() -> inteiro:
+    retornar 1552
+func f1553() -> inteiro:
+    retornar 1553
+func f1554() -> inteiro:
+    retornar 1554
+func f1555() -> inteiro:
+    retornar 1555
+func f1556() -> inteiro:
+    retornar 1556
+func f1557() -> inteiro:
+    retornar 1557
+func f1558() -> inteiro:
+    retornar 1558
+func f1559() -> inteiro:
+    retornar 1559
+func f1560() -> inteiro:
+    retornar 1560
+func f1561() -> inteiro:
+    retornar 1561
+func f1562() -> inteiro:
+    retornar 1562
+func f1563() -> inteiro:
+    retornar 1563
+func f1564() -> inteiro:
+    retornar 1564
+func f1565() -> inteiro:
+    retornar 1565
+func f1566() -> inteiro:
+    retornar 1566
+func f1567() -> inteiro:
+    retornar 1567
+func f1568() -> inteiro:
+    retornar 1568
+func f1569() -> inteiro:
+    retornar 1569
+func f1570() -> inteiro:
+    retornar 1570
+func f1571() -> inteiro:
+    retornar 1571
+func f1572() -> inteiro:
+    retornar 1572
+func f1573() -> inteiro:
+    retornar 1573
+func f1574() -> inteiro:
+    retornar 1574
+func f1575() -> inteiro:
+    retornar 1575
+func f1576() -> inteiro:
+    retornar 1576
+func f1577() -> inteiro:
+    retornar 1577
+func f1578() -> inteiro:
+    retornar 1578
+func f1579() -> inteiro:
+    retornar 1579
+func f1580() -> inteiro:
+    retornar 1580
+func f1581() -> inteiro:
+    retornar 1581
+func f1582() -> inteiro:
+    retornar 1582
+func f1583() -> inteiro:
+    retornar 1583
+func f1584() -> inteiro:
+    retornar 1584
+func f1585() -> inteiro:
+    retornar 1585
+func f1586() -> inteiro:
+    retornar 1586
+func f1587() -> inteiro:
+    retornar 1587
+func f1588() -> inteiro:
+    retornar 1588
+func f1589() -> inteiro:
+    retornar 1589
+func f1590() -> inteiro:
+    retornar 1590
+func f1591() -> inteiro:
+    retornar 1591
+func f1592() -> inteiro:
+    retornar 1592
+func f1593() -> inteiro:
+    retornar 1593
+func f1594() -> inteiro:
+    retornar 1594
+func f1595() -> inteiro:
+    retornar 1595
+func f1596() -> inteiro:
+    retornar 1596
+func f1597() -> inteiro:
+    retornar 1597
+func f1598() -> inteiro:
+    retornar 1598
+func f1599() -> inteiro:
+    retornar 1599
+func f1600() -> inteiro:
+    retornar 1600
+func f1601() -> inteiro:
+    retornar 1601
+func f1602() -> inteiro:
+    retornar 1602
+func f1603() -> inteiro:
+    retornar 1603
+func f1604() -> inteiro:
+    retornar 1604
+func f1605() -> inteiro:
+    retornar 1605
+func f1606() -> inteiro:
+    retornar 1606
+func f1607() -> inteiro:
+    retornar 1607
+func f1608() -> inteiro:
+    retornar 1608
+func f1609() -> inteiro:
+    retornar 1609
+func f1610() -> inteiro:
+    retornar 1610
+func f1611() -> inteiro:
+    retornar 1611
+func f1612() -> inteiro:
+    retornar 1612
+func f1613() -> inteiro:
+    retornar 1613
+func f1614() -> inteiro:
+    retornar 1614
+func f1615() -> inteiro:
+    retornar 1615
+func f1616() -> inteiro:
+    retornar 1616
+func f1617() -> inteiro:
+    retornar 1617
+func f1618() -> inteiro:
+    retornar 1618
+func f1619() -> inteiro:
+    retornar 1619
+func f1620() -> inteiro:
+    retornar 1620
+func f1621() -> inteiro:
+    retornar 1621
+func f1622() -> inteiro:
+    retornar 1622
+func f1623() -> inteiro:
+    retornar 1623
+func f1624() -> inteiro:
+    retornar 1624
+func f1625() -> inteiro:
+    retornar 1625
+func f1626() -> inteiro:
+    retornar 1626
+func f1627() -> inteiro:
+    retornar 1627
+func f1628() -> inteiro:
+    retornar 1628
+func f1629() -> inteiro:
+    retornar 1629
+func f1630() -> inteiro:
+    retornar 1630
+func f1631() -> inteiro:
+    retornar 1631
+func f1632() -> inteiro:
+    retornar 1632
+func f1633() -> inteiro:
+    retornar 1633
+func f1634() -> inteiro:
+    retornar 1634
+func f1635() -> inteiro:
+    retornar 1635
+func f1636() -> inteiro:
+    retornar 1636
+func f1637() -> inteiro:
+    retornar 1637
+func f1638() -> inteiro:
+    retornar 1638
+func f1639() -> inteiro:
+    retornar 1639
+func f1640() -> inteiro:
+    retornar 1640
+func f1641() -> inteiro:
+    retornar 1641
+func f1642() -> inteiro:
+    retornar 1642
+func f1643() -> inteiro:
+    retornar 1643
+func f1644() -> inteiro:
+    retornar 1644
+func f1645() -> inteiro:
+    retornar 1645
+func f1646() -> inteiro:
+    retornar 1646
+func f1647() -> inteiro:
+    retornar 1647
+func f1648() -> inteiro:
+    retornar 1648
+func f1649() -> inteiro:
+    retornar 1649
+func f1650() -> inteiro:
+    retornar 1650
+func f1651() -> inteiro:
+    retornar 1651
+func f1652() -> inteiro:
+    retornar 1652
+func f1653() -> inteiro:
+    retornar 1653
+func f1654() -> inteiro:
+    retornar 1654
+func f1655() -> inteiro:
+    retornar 1655
+func f1656() -> inteiro:
+    retornar 1656
+func f1657() -> inteiro:
+    retornar 1657
+func f1658() -> inteiro:
+    retornar 1658
+func f1659() -> inteiro:
+    retornar 1659
+func f1660() -> inteiro:
+    retornar 1660
+func f1661() -> inteiro:
+    retornar 1661
+func f1662() -> inteiro:
+    retornar 1662
+func f1663() -> inteiro:
+    retornar 1663
+func f1664() -> inteiro:
+    retornar 1664
+func f1665() -> inteiro:
+    retornar 1665
+func f1666() -> inteiro:
+    retornar 1666
+func f1667() -> inteiro:
+    retornar 1667
+func f1668() -> inteiro:
+    retornar 1668
+func f1669() -> inteiro:
+    retornar 1669
+func f1670() -> inteiro:
+    retornar 1670
+func f1671() -> inteiro:
+    retornar 1671
+func f1672() -> inteiro:
+    retornar 1672
+func f1673() -> inteiro:
+    retornar 1673
+func f1674() -> inteiro:
+    retornar 1674
+func f1675() -> inteiro:
+    retornar 1675
+func f1676() -> inteiro:
+    retornar 1676
+func f1677() -> inteiro:
+    retornar 1677
+func f1678() -> inteiro:
+    retornar 1678
+func f1679() -> inteiro:
+    retornar 1679
+func f1680() -> inteiro:
+    retornar 1680
+func f1681() -> inteiro:
+    retornar 1681
+func f1682() -> inteiro:
+    retornar 1682
+func f1683() -> inteiro:
+    retornar 1683
+func f1684() -> inteiro:
+    retornar 1684
+func f1685() -> inteiro:
+    retornar 1685
+func f1686() -> inteiro:
+    retornar 1686
+func f1687() -> inteiro:
+    retornar 1687
+func f1688() -> inteiro:
+    retornar 1688
+func f1689() -> inteiro:
+    retornar 1689
+func f1690() -> inteiro:
+    retornar 1690
+func f1691() -> inteiro:
+    retornar 1691
+func f1692() -> inteiro:
+    retornar 1692
+func f1693() -> inteiro:
+    retornar 1693
+func f1694() -> inteiro:
+    retornar 1694
+func f1695() -> inteiro:
+    retornar 1695
+func f1696() -> inteiro:
+    retornar 1696
+func f1697() -> inteiro:
+    retornar 1697
+func f1698() -> inteiro:
+    retornar 1698
+func f1699() -> inteiro:
+    retornar 1699
+func f1700() -> inteiro:
+    retornar 1700
+func f1701() -> inteiro:
+    retornar 1701
+func f1702() -> inteiro:
+    retornar 1702
+func f1703() -> inteiro:
+    retornar 1703
+func f1704() -> inteiro:
+    retornar 1704
+func f1705() -> inteiro:
+    retornar 1705
+func f1706() -> inteiro:
+    retornar 1706
+func f1707() -> inteiro:
+    retornar 1707
+func f1708() -> inteiro:
+    retornar 1708
+func f1709() -> inteiro:
+    retornar 1709
+func f1710() -> inteiro:
+    retornar 1710
+func f1711() -> inteiro:
+    retornar 1711
+func f1712() -> inteiro:
+    retornar 1712
+func f1713() -> inteiro:
+    retornar 1713
+func f1714() -> inteiro:
+    retornar 1714
+func f1715() -> inteiro:
+    retornar 1715
+func f1716() -> inteiro:
+    retornar 1716
+func f1717() -> inteiro:
+    retornar 1717
+func f1718() -> inteiro:
+    retornar 1718
+func f1719() -> inteiro:
+    retornar 1719
+func f1720() -> inteiro:
+    retornar 1720
+func f1721() -> inteiro:
+    retornar 1721
+func f1722() -> inteiro:
+    retornar 1722
+func f1723() -> inteiro:
+    retornar 1723
+func f1724() -> inteiro:
+    retornar 1724
+func f1725() -> inteiro:
+    retornar 1725
+func f1726() -> inteiro:
+    retornar 1726
+func f1727() -> inteiro:
+    retornar 1727
+func f1728() -> inteiro:
+    retornar 1728
+func f1729() -> inteiro:
+    retornar 1729
+func f1730() -> inteiro:
+    retornar 1730
+func f1731() -> inteiro:
+    retornar 1731
+func f1732() -> inteiro:
+    retornar 1732
+func f1733() -> inteiro:
+    retornar 1733
+func f1734() -> inteiro:
+    retornar 1734
+func f1735() -> inteiro:
+    retornar 1735
+func f1736() -> inteiro:
+    retornar 1736
+func f1737() -> inteiro:
+    retornar 1737
+func f1738() -> inteiro:
+    retornar 1738
+func f1739() -> inteiro:
+    retornar 1739
+func f1740() -> inteiro:
+    retornar 1740
+func f1741() -> inteiro:
+    retornar 1741
+func f1742() -> inteiro:
+    retornar 1742
+func f1743() -> inteiro:
+    retornar 1743
+func f1744() -> inteiro:
+    retornar 1744
+func f1745() -> inteiro:
+    retornar 1745
+func f1746() -> inteiro:
+    retornar 1746
+func f1747() -> inteiro:
+    retornar 1747
+func f1748() -> inteiro:
+    retornar 1748
+func f1749() -> inteiro:
+    retornar 1749
+func f1750() -> inteiro:
+    retornar 1750
+func f1751() -> inteiro:
+    retornar 1751
+func f1752() -> inteiro:
+    retornar 1752
+func f1753() -> inteiro:
+    retornar 1753
+func f1754() -> inteiro:
+    retornar 1754
+func f1755() -> inteiro:
+    retornar 1755
+func f1756() -> inteiro:
+    retornar 1756
+func f1757() -> inteiro:
+    retornar 1757
+func f1758() -> inteiro:
+    retornar 1758
+func f1759() -> inteiro:
+    retornar 1759
+func f1760() -> inteiro:
+    retornar 1760
+func f1761() -> inteiro:
+    retornar 1761
+func f1762() -> inteiro:
+    retornar 1762
+func f1763() -> inteiro:
+    retornar 1763
+func f1764() -> inteiro:
+    retornar 1764
+func f1765() -> inteiro:
+    retornar 1765
+func f1766() -> inteiro:
+    retornar 1766
+func f1767() -> inteiro:
+    retornar 1767
+func f1768() -> inteiro:
+    retornar 1768
+func f1769() -> inteiro:
+    retornar 1769
+func f1770() -> inteiro:
+    retornar 1770
+func f1771() -> inteiro:
+    retornar 1771
+func f1772() -> inteiro:
+    retornar 1772
+func f1773() -> inteiro:
+    retornar 1773
+func f1774() -> inteiro:
+    retornar 1774
+func f1775() -> inteiro:
+    retornar 1775
+func f1776() -> inteiro:
+    retornar 1776
+func f1777() -> inteiro:
+    retornar 1777
+func f1778() -> inteiro:
+    retornar 1778
+func f1779() -> inteiro:
+    retornar 1779
+func f1780() -> inteiro:
+    retornar 1780
+func f1781() -> inteiro:
+    retornar 1781
+func f1782() -> inteiro:
+    retornar 1782
+func f1783() -> inteiro:
+    retornar 1783
+func f1784() -> inteiro:
+    retornar 1784
+func f1785() -> inteiro:
+    retornar 1785
+func f1786() -> inteiro:
+    retornar 1786
+func f1787() -> inteiro:
+    retornar 1787
+func f1788() -> inteiro:
+    retornar 1788
+func f1789() -> inteiro:
+    retornar 1789
+func f1790() -> inteiro:
+    retornar 1790
+func f1791() -> inteiro:
+    retornar 1791
+func f1792() -> inteiro:
+    retornar 1792
+func f1793() -> inteiro:
+    retornar 1793
+func f1794() -> inteiro:
+    retornar 1794
+func f1795() -> inteiro:
+    retornar 1795
+func f1796() -> inteiro:
+    retornar 1796
+func f1797() -> inteiro:
+    retornar 1797
+func f1798() -> inteiro:
+    retornar 1798
+func f1799() -> inteiro:
+    retornar 1799
+func f1800() -> inteiro:
+    retornar 1800
+func f1801() -> inteiro:
+    retornar 1801
+func f1802() -> inteiro:
+    retornar 1802
+func f1803() -> inteiro:
+    retornar 1803
+func f1804() -> inteiro:
+    retornar 1804
+func f1805() -> inteiro:
+    retornar 1805
+func f1806() -> inteiro:
+    retornar 1806
+func f1807() -> inteiro:
+    retornar 1807
+func f1808() -> inteiro:
+    retornar 1808
+func f1809() -> inteiro:
+    retornar 1809
+func f1810() -> inteiro:
+    retornar 1810
+func f1811() -> inteiro:
+    retornar 1811
+func f1812() -> inteiro:
+    retornar 1812
+func f1813() -> inteiro:
+    retornar 1813
+func f1814() -> inteiro:
+    retornar 1814
+func f1815() -> inteiro:
+    retornar 1815
+func f1816() -> inteiro:
+    retornar 1816
+func f1817() -> inteiro:
+    retornar 1817
+func f1818() -> inteiro:
+    retornar 1818
+func f1819() -> inteiro:
+    retornar 1819
+func f1820() -> inteiro:
+    retornar 1820
+func f1821() -> inteiro:
+    retornar 1821
+func f1822() -> inteiro:
+    retornar 1822
+func f1823() -> inteiro:
+    retornar 1823
+func f1824() -> inteiro:
+    retornar 1824
+func f1825() -> inteiro:
+    retornar 1825
+func f1826() -> inteiro:
+    retornar 1826
+func f1827() -> inteiro:
+    retornar 1827
+func f1828() -> inteiro:
+    retornar 1828
+func f1829() -> inteiro:
+    retornar 1829
+func f1830() -> inteiro:
+    retornar 1830
+func f1831() -> inteiro:
+    retornar 1831
+func f1832() -> inteiro:
+    retornar 1832
+func f1833() -> inteiro:
+    retornar 1833
+func f1834() -> inteiro:
+    retornar 1834
+func f1835() -> inteiro:
+    retornar 1835
+func f1836() -> inteiro:
+    retornar 1836
+func f1837() -> inteiro:
+    retornar 1837
+func f1838() -> inteiro:
+    retornar 1838
+func f1839() -> inteiro:
+    retornar 1839
+func f1840() -> inteiro:
+    retornar 1840
+func f1841() -> inteiro:
+    retornar 1841
+func f1842() -> inteiro:
+    retornar 1842
+func f1843() -> inteiro:
+    retornar 1843
+func f1844() -> inteiro:
+    retornar 1844
+func f1845() -> inteiro:
+    retornar 1845
+func f1846() -> inteiro:
+    retornar 1846
+func f1847() -> inteiro:
+    retornar 1847
+func f1848() -> inteiro:
+    retornar 1848
+func f1849() -> inteiro:
+    retornar 1849
+func f1850() -> inteiro:
+    retornar 1850
+func f1851() -> inteiro:
+    retornar 1851
+func f1852() -> inteiro:
+    retornar 1852
+func f1853() -> inteiro:
+    retornar 1853
+func f1854() -> inteiro:
+    retornar 1854
+func f1855() -> inteiro:
+    retornar 1855
+func f1856() -> inteiro:
+    retornar 1856
+func f1857() -> inteiro:
+    retornar 1857
+func f1858() -> inteiro:
+    retornar 1858
+func f1859() -> inteiro:
+    retornar 1859
+func f1860() -> inteiro:
+    retornar 1860
+func f1861() -> inteiro:
+    retornar 1861
+func f1862() -> inteiro:
+    retornar 1862
+func f1863() -> inteiro:
+    retornar 1863
+func f1864() -> inteiro:
+    retornar 1864
+func f1865() -> inteiro:
+    retornar 1865
+func f1866() -> inteiro:
+    retornar 1866
+func f1867() -> inteiro:
+    retornar 1867
+func f1868() -> inteiro:
+    retornar 1868
+func f1869() -> inteiro:
+    retornar 1869
+func f1870() -> inteiro:
+    retornar 1870
+func f1871() -> inteiro:
+    retornar 1871
+func f1872() -> inteiro:
+    retornar 1872
+func f1873() -> inteiro:
+    retornar 1873
+func f1874() -> inteiro:
+    retornar 1874
+func f1875() -> inteiro:
+    retornar 1875
+func f1876() -> inteiro:
+    retornar 1876
+func f1877() -> inteiro:
+    retornar 1877
+func f1878() -> inteiro:
+    retornar 1878
+func f1879() -> inteiro:
+    retornar 1879
+func f1880() -> inteiro:
+    retornar 1880
+func f1881() -> inteiro:
+    retornar 1881
+func f1882() -> inteiro:
+    retornar 1882
+func f1883() -> inteiro:
+    retornar 1883
+func f1884() -> inteiro:
+    retornar 1884
+func f1885() -> inteiro:
+    retornar 1885
+func f1886() -> inteiro:
+    retornar 1886
+func f1887() -> inteiro:
+    retornar 1887
+func f1888() -> inteiro:
+    retornar 1888
+func f1889() -> inteiro:
+    retornar 1889
+func f1890() -> inteiro:
+    retornar 1890
+func f1891() -> inteiro:
+    retornar 1891
+func f1892() -> inteiro:
+    retornar 1892
+func f1893() -> inteiro:
+    retornar 1893
+func f1894() -> inteiro:
+    retornar 1894
+func f1895() -> inteiro:
+    retornar 1895
+func f1896() -> inteiro:
+    retornar 1896
+func f1897() -> inteiro:
+    retornar 1897
+func f1898() -> inteiro:
+    retornar 1898
+func f1899() -> inteiro:
+    retornar 1899
+func f1900() -> inteiro:
+    retornar 1900
+func f1901() -> inteiro:
+    retornar 1901
+func f1902() -> inteiro:
+    retornar 1902
+func f1903() -> inteiro:
+    retornar 1903
+func f1904() -> inteiro:
+    retornar 1904
+func f1905() -> inteiro:
+    retornar 1905
+func f1906() -> inteiro:
+    retornar 1906
+func f1907() -> inteiro:
+    retornar 1907
+func f1908() -> inteiro:
+    retornar 1908
+func f1909() -> inteiro:
+    retornar 1909
+func f1910() -> inteiro:
+    retornar 1910
+func f1911() -> inteiro:
+    retornar 1911
+func f1912() -> inteiro:
+    retornar 1912
+func f1913() -> inteiro:
+    retornar 1913
+func f1914() -> inteiro:
+    retornar 1914
+func f1915() -> inteiro:
+    retornar 1915
+func f1916() -> inteiro:
+    retornar 1916
+func f1917() -> inteiro:
+    retornar 1917
+func f1918() -> inteiro:
+    retornar 1918
+func f1919() -> inteiro:
+    retornar 1919
+func f1920() -> inteiro:
+    retornar 1920
+func f1921() -> inteiro:
+    retornar 1921
+func f1922() -> inteiro:
+    retornar 1922
+func f1923() -> inteiro:
+    retornar 1923
+func f1924() -> inteiro:
+    retornar 1924
+func f1925() -> inteiro:
+    retornar 1925
+func f1926() -> inteiro:
+    retornar 1926
+func f1927() -> inteiro:
+    retornar 1927
+func f1928() -> inteiro:
+    retornar 1928
+func f1929() -> inteiro:
+    retornar 1929
+func f1930() -> inteiro:
+    retornar 1930
+func f1931() -> inteiro:
+    retornar 1931
+func f1932() -> inteiro:
+    retornar 1932
+func f1933() -> inteiro:
+    retornar 1933
+func f1934() -> inteiro:
+    retornar 1934
+func f1935() -> inteiro:
+    retornar 1935
+func f1936() -> inteiro:
+    retornar 1936
+func f1937() -> inteiro:
+    retornar 1937
+func f1938() -> inteiro:
+    retornar 1938
+func f1939() -> inteiro:
+    retornar 1939
+func f1940() -> inteiro:
+    retornar 1940
+func f1941() -> inteiro:
+    retornar 1941
+func f1942() -> inteiro:
+    retornar 1942
+func f1943() -> inteiro:
+    retornar 1943
+func f1944() -> inteiro:
+    retornar 1944
+func f1945() -> inteiro:
+    retornar 1945
+func f1946() -> inteiro:
+    retornar 1946
+func f1947() -> inteiro:
+    retornar 1947
+func f1948() -> inteiro:
+    retornar 1948
+func f1949() -> inteiro:
+    retornar 1949
+func f1950() -> inteiro:
+    retornar 1950
+func f1951() -> inteiro:
+    retornar 1951
+func f1952() -> inteiro:
+    retornar 1952
+func f1953() -> inteiro:
+    retornar 1953
+func f1954() -> inteiro:
+    retornar 1954
+func f1955() -> inteiro:
+    retornar 1955
+func f1956() -> inteiro:
+    retornar 1956
+func f1957() -> inteiro:
+    retornar 1957
+func f1958() -> inteiro:
+    retornar 1958
+func f1959() -> inteiro:
+    retornar 1959
+func f1960() -> inteiro:
+    retornar 1960
+func f1961() -> inteiro:
+    retornar 1961
+func f1962() -> inteiro:
+    retornar 1962
+func f1963() -> inteiro:
+    retornar 1963
+func f1964() -> inteiro:
+    retornar 1964
+func f1965() -> inteiro:
+    retornar 1965
+func f1966() -> inteiro:
+    retornar 1966
+func f1967() -> inteiro:
+    retornar 1967
+func f1968() -> inteiro:
+    retornar 1968
+func f1969() -> inteiro:
+    retornar 1969
+func f1970() -> inteiro:
+    retornar 1970
+func f1971() -> inteiro:
+    retornar 1971
+func f1972() -> inteiro:
+    retornar 1972
+func f1973() -> inteiro:
+    retornar 1973
+func f1974() -> inteiro:
+    retornar 1974
+func f1975() -> inteiro:
+    retornar 1975
+func f1976() -> inteiro:
+    retornar 1976
+func f1977() -> inteiro:
+    retornar 1977
+func f1978() -> inteiro:
+    retornar 1978
+func f1979() -> inteiro:
+    retornar 1979
+func f1980() -> inteiro:
+    retornar 1980
+func f1981() -> inteiro:
+    retornar 1981
+func f1982() -> inteiro:
+    retornar 1982
+func f1983() -> inteiro:
+    retornar 1983
+func f1984() -> inteiro:
+    retornar 1984
+func f1985() -> inteiro:
+    retornar 1985
+func f1986() -> inteiro:
+    retornar 1986
+func f1987() -> inteiro:
+    retornar 1987
+func f1988() -> inteiro:
+    retornar 1988
+func f1989() -> inteiro:
+    retornar 1989
+func f1990() -> inteiro:
+    retornar 1990
+func f1991() -> inteiro:
+    retornar 1991
+func f1992() -> inteiro:
+    retornar 1992
+func f1993() -> inteiro:
+    retornar 1993
+func f1994() -> inteiro:
+    retornar 1994
+func f1995() -> inteiro:
+    retornar 1995
+func f1996() -> inteiro:
+    retornar 1996
+func f1997() -> inteiro:
+    retornar 1997
+func f1998() -> inteiro:
+    retornar 1998
+func f1999() -> inteiro:
+    retornar 1999
+func f2000() -> inteiro:
+    retornar 2000
+func f2001() -> inteiro:
+    retornar 2001
+func f2002() -> inteiro:
+    retornar 2002
+func f2003() -> inteiro:
+    retornar 2003
+func f2004() -> inteiro:
+    retornar 2004
+func f2005() -> inteiro:
+    retornar 2005
+func f2006() -> inteiro:
+    retornar 2006
+func f2007() -> inteiro:
+    retornar 2007
+func f2008() -> inteiro:
+    retornar 2008
+func f2009() -> inteiro:
+    retornar 2009
+func f2010() -> inteiro:
+    retornar 2010
+func f2011() -> inteiro:
+    retornar 2011
+func f2012() -> inteiro:
+    retornar 2012
+func f2013() -> inteiro:
+    retornar 2013
+func f2014() -> inteiro:
+    retornar 2014
+func f2015() -> inteiro:
+    retornar 2015
+func f2016() -> inteiro:
+    retornar 2016
+func f2017() -> inteiro:
+    retornar 2017
+func f2018() -> inteiro:
+    retornar 2018
+func f2019() -> inteiro:
+    retornar 2019
+func f2020() -> inteiro:
+    retornar 2020
+func f2021() -> inteiro:
+    retornar 2021
+func f2022() -> inteiro:
+    retornar 2022
+func f2023() -> inteiro:
+    retornar 2023
+func f2024() -> inteiro:
+    retornar 2024
+func f2025() -> inteiro:
+    retornar 2025
+func f2026() -> inteiro:
+    retornar 2026
+func f2027() -> inteiro:
+    retornar 2027
+func f2028() -> inteiro:
+    retornar 2028
+func f2029() -> inteiro:
+    retornar 2029
+func f2030() -> inteiro:
+    retornar 2030
+func f2031() -> inteiro:
+    retornar 2031
+func f2032() -> inteiro:
+    retornar 2032
+func f2033() -> inteiro:
+    retornar 2033
+func f2034() -> inteiro:
+    retornar 2034
+func f2035() -> inteiro:
+    retornar 2035
+func f2036() -> inteiro:
+    retornar 2036
+func f2037() -> inteiro:
+    retornar 2037
+func f2038() -> inteiro:
+    retornar 2038
+func f2039() -> inteiro:
+    retornar 2039
+func f2040() -> inteiro:
+    retornar 2040
+func f2041() -> inteiro:
+    retornar 2041
+func f2042() -> inteiro:
+    retornar 2042
+func f2043() -> inteiro:
+    retornar 2043
+func f2044() -> inteiro:
+    retornar 2044
+func f2045() -> inteiro:
+    retornar 2045
+func f2046() -> inteiro:
+    retornar 2046
+func f2047() -> inteiro:
+    retornar 2047
+func f2048() -> inteiro:
+    retornar 2048
+func f2049() -> inteiro:
+    retornar 2049
+func f2050() -> inteiro:
+    retornar 2050
+func f2051() -> inteiro:
+    retornar 2051
+func f2052() -> inteiro:
+    retornar 2052
+func f2053() -> inteiro:
+    retornar 2053
+func f2054() -> inteiro:
+    retornar 2054
+func f2055() -> inteiro:
+    retornar 2055
+func f2056() -> inteiro:
+    retornar 2056
+func f2057() -> inteiro:
+    retornar 2057
+func f2058() -> inteiro:
+    retornar 2058
+func f2059() -> inteiro:
+    retornar 2059
+func f2060() -> inteiro:
+    retornar 2060
+func f2061() -> inteiro:
+    retornar 2061
+func f2062() -> inteiro:
+    retornar 2062
+func f2063() -> inteiro:
+    retornar 2063
+func f2064() -> inteiro:
+    retornar 2064
+func f2065() -> inteiro:
+    retornar 2065
+func f2066() -> inteiro:
+    retornar 2066
+func f2067() -> inteiro:
+    retornar 2067
+func f2068() -> inteiro:
+    retornar 2068
+func f2069() -> inteiro:
+    retornar 2069
+func f2070() -> inteiro:
+    retornar 2070
+func f2071() -> inteiro:
+    retornar 2071
+func f2072() -> inteiro:
+    retornar 2072
+func f2073() -> inteiro:
+    retornar 2073
+func f2074() -> inteiro:
+    retornar 2074
+func f2075() -> inteiro:
+    retornar 2075
+func f2076() -> inteiro:
+    retornar 2076
+func f2077() -> inteiro:
+    retornar 2077
+func f2078() -> inteiro:
+    retornar 2078
+func f2079() -> inteiro:
+    retornar 2079
+func f2080() -> inteiro:
+    retornar 2080
+func f2081() -> inteiro:
+    retornar 2081
+func f2082() -> inteiro:
+    retornar 2082
+func f2083() -> inteiro:
+    retornar 2083
+func f2084() -> inteiro:
+    retornar 2084
+func f2085() -> inteiro:
+    retornar 2085
+func f2086() -> inteiro:
+    retornar 2086
+func f2087() -> inteiro:
+    retornar 2087
+func f2088() -> inteiro:
+    retornar 2088
+func f2089() -> inteiro:
+    retornar 2089
+func f2090() -> inteiro:
+    retornar 2090
+func f2091() -> inteiro:
+    retornar 2091
+func f2092() -> inteiro:
+    retornar 2092
+func f2093() -> inteiro:
+    retornar 2093
+func f2094() -> inteiro:
+    retornar 2094
+func f2095() -> inteiro:
+    retornar 2095
+func f2096() -> inteiro:
+    retornar 2096
+func f2097() -> inteiro:
+    retornar 2097
+func f2098() -> inteiro:
+    retornar 2098
+func f2099() -> inteiro:
+    retornar 2099
+func f2100() -> inteiro:
+    retornar 2100
+func f2101() -> inteiro:
+    retornar 2101
+func f2102() -> inteiro:
+    retornar 2102
+func f2103() -> inteiro:
+    retornar 2103
+func f2104() -> inteiro:
+    retornar 2104
+func f2105() -> inteiro:
+    retornar 2105
+func f2106() -> inteiro:
+    retornar 2106
+func f2107() -> inteiro:
+    retornar 2107
+func f2108() -> inteiro:
+    retornar 2108
+func f2109() -> inteiro:
+    retornar 2109
+func f2110() -> inteiro:
+    retornar 2110
+func f2111() -> inteiro:
+    retornar 2111
+func f2112() -> inteiro:
+    retornar 2112
+func f2113() -> inteiro:
+    retornar 2113
+func f2114() -> inteiro:
+    retornar 2114
+func f2115() -> inteiro:
+    retornar 2115
+func f2116() -> inteiro:
+    retornar 2116
+func f2117() -> inteiro:
+    retornar 2117
+func f2118() -> inteiro:
+    retornar 2118
+func f2119() -> inteiro:
+    retornar 2119
+func f2120() -> inteiro:
+    retornar 2120
+func f2121() -> inteiro:
+    retornar 2121
+func f2122() -> inteiro:
+    retornar 2122
+func f2123() -> inteiro:
+    retornar 2123
+func f2124() -> inteiro:
+    retornar 2124
+func f2125() -> inteiro:
+    retornar 2125
+func f2126() -> inteiro:
+    retornar 2126
+func f2127() -> inteiro:
+    retornar 2127
+func f2128() -> inteiro:
+    retornar 2128
+func f2129() -> inteiro:
+    retornar 2129
+func f2130() -> inteiro:
+    retornar 2130
+func f2131() -> inteiro:
+    retornar 2131
+func f2132() -> inteiro:
+    retornar 2132
+func f2133() -> inteiro:
+    retornar 2133
+func f2134() -> inteiro:
+    retornar 2134
+func f2135() -> inteiro:
+    retornar 2135
+func f2136() -> inteiro:
+    retornar 2136
+func f2137() -> inteiro:
+    retornar 2137
+func f2138() -> inteiro:
+    retornar 2138
+func f2139() -> inteiro:
+    retornar 2139
+func f2140() -> inteiro:
+    retornar 2140
+func f2141() -> inteiro:
+    retornar 2141
+func f2142() -> inteiro:
+    retornar 2142
+func f2143() -> inteiro:
+    retornar 2143
+func f2144() -> inteiro:
+    retornar 2144
+func f2145() -> inteiro:
+    retornar 2145
+func f2146() -> inteiro:
+    retornar 2146
+func f2147() -> inteiro:
+    retornar 2147
+func f2148() -> inteiro:
+    retornar 2148
+func f2149() -> inteiro:
+    retornar 2149
+func f2150() -> inteiro:
+    retornar 2150
+func f2151() -> inteiro:
+    retornar 2151
+func f2152() -> inteiro:
+    retornar 2152
+func f2153() -> inteiro:
+    retornar 2153
+func f2154() -> inteiro:
+    retornar 2154
+func f2155() -> inteiro:
+    retornar 2155
+func f2156() -> inteiro:
+    retornar 2156
+func f2157() -> inteiro:
+    retornar 2157
+func f2158() -> inteiro:
+    retornar 2158
+func f2159() -> inteiro:
+    retornar 2159
+func f2160() -> inteiro:
+    retornar 2160
+func f2161() -> inteiro:
+    retornar 2161
+func f2162() -> inteiro:
+    retornar 2162
+func f2163() -> inteiro:
+    retornar 2163
+func f2164() -> inteiro:
+    retornar 2164
+func f2165() -> inteiro:
+    retornar 2165
+func f2166() -> inteiro:
+    retornar 2166
+func f2167() -> inteiro:
+    retornar 2167
+func f2168() -> inteiro:
+    retornar 2168
+func f2169() -> inteiro:
+    retornar 2169
+func f2170() -> inteiro:
+    retornar 2170
+func f2171() -> inteiro:
+    retornar 2171
+func f2172() -> inteiro:
+    retornar 2172
+func f2173() -> inteiro:
+    retornar 2173
+func f2174() -> inteiro:
+    retornar 2174
+func f2175() -> inteiro:
+    retornar 2175
+func f2176() -> inteiro:
+    retornar 2176
+func f2177() -> inteiro:
+    retornar 2177
+func f2178() -> inteiro:
+    retornar 2178
+func f2179() -> inteiro:
+    retornar 2179
+func f2180() -> inteiro:
+    retornar 2180
+func f2181() -> inteiro:
+    retornar 2181
+func f2182() -> inteiro:
+    retornar 2182
+func f2183() -> inteiro:
+    retornar 2183
+func f2184() -> inteiro:
+    retornar 2184
+func f2185() -> inteiro:
+    retornar 2185
+func f2186() -> inteiro:
+    retornar 2186
+func f2187() -> inteiro:
+    retornar 2187
+func f2188() -> inteiro:
+    retornar 2188
+func f2189() -> inteiro:
+    retornar 2189
+func f2190() -> inteiro:
+    retornar 2190
+func f2191() -> inteiro:
+    retornar 2191
+func f2192() -> inteiro:
+    retornar 2192
+func f2193() -> inteiro:
+    retornar 2193
+func f2194() -> inteiro:
+    retornar 2194
+func f2195() -> inteiro:
+    retornar 2195
+func f2196() -> inteiro:
+    retornar 2196
+func f2197() -> inteiro:
+    retornar 2197
+func f2198() -> inteiro:
+    retornar 2198
+func f2199() -> inteiro:
+    retornar 2199
+func f2200() -> inteiro:
+    retornar 2200
+func f2201() -> inteiro:
+    retornar 2201
+func f2202() -> inteiro:
+    retornar 2202
+func f2203() -> inteiro:
+    retornar 2203
+func f2204() -> inteiro:
+    retornar 2204
+func f2205() -> inteiro:
+    retornar 2205
+func f2206() -> inteiro:
+    retornar 2206
+func f2207() -> inteiro:
+    retornar 2207
+func f2208() -> inteiro:
+    retornar 2208
+func f2209() -> inteiro:
+    retornar 2209
+func f2210() -> inteiro:
+    retornar 2210
+func f2211() -> inteiro:
+    retornar 2211
+func f2212() -> inteiro:
+    retornar 2212
+func f2213() -> inteiro:
+    retornar 2213
+func f2214() -> inteiro:
+    retornar 2214
+func f2215() -> inteiro:
+    retornar 2215
+func f2216() -> inteiro:
+    retornar 2216
+func f2217() -> inteiro:
+    retornar 2217
+func f2218() -> inteiro:
+    retornar 2218
+func f2219() -> inteiro:
+    retornar 2219
+func f2220() -> inteiro:
+    retornar 2220
+func f2221() -> inteiro:
+    retornar 2221
+func f2222() -> inteiro:
+    retornar 2222
+func f2223() -> inteiro:
+    retornar 2223
+func f2224() -> inteiro:
+    retornar 2224
+func f2225() -> inteiro:
+    retornar 2225
+func f2226() -> inteiro:
+    retornar 2226
+func f2227() -> inteiro:
+    retornar 2227
+func f2228() -> inteiro:
+    retornar 2228
+func f2229() -> inteiro:
+    retornar 2229
+func f2230() -> inteiro:
+    retornar 2230
+func f2231() -> inteiro:
+    retornar 2231
+func f2232() -> inteiro:
+    retornar 2232
+func f2233() -> inteiro:
+    retornar 2233
+func f2234() -> inteiro:
+    retornar 2234
+func f2235() -> inteiro:
+    retornar 2235
+func f2236() -> inteiro:
+    retornar 2236
+func f2237() -> inteiro:
+    retornar 2237
+func f2238() -> inteiro:
+    retornar 2238
+func f2239() -> inteiro:
+    retornar 2239
+func f2240() -> inteiro:
+    retornar 2240
+func f2241() -> inteiro:
+    retornar 2241
+func f2242() -> inteiro:
+    retornar 2242
+func f2243() -> inteiro:
+    retornar 2243
+func f2244() -> inteiro:
+    retornar 2244
+func f2245() -> inteiro:
+    retornar 2245
+func f2246() -> inteiro:
+    retornar 2246
+func f2247() -> inteiro:
+    retornar 2247
+func f2248() -> inteiro:
+    retornar 2248
+func f2249() -> inteiro:
+    retornar 2249
+func f2250() -> inteiro:
+    retornar 2250
+func f2251() -> inteiro:
+    retornar 2251
+func f2252() -> inteiro:
+    retornar 2252
+func f2253() -> inteiro:
+    retornar 2253
+func f2254() -> inteiro:
+    retornar 2254
+func f2255() -> inteiro:
+    retornar 2255
+func f2256() -> inteiro:
+    retornar 2256
+func f2257() -> inteiro:
+    retornar 2257
+func f2258() -> inteiro:
+    retornar 2258
+func f2259() -> inteiro:
+    retornar 2259
+func f2260() -> inteiro:
+    retornar 2260
+func f2261() -> inteiro:
+    retornar 2261
+func f2262() -> inteiro:
+    retornar 2262
+func f2263() -> inteiro:
+    retornar 2263
+func f2264() -> inteiro:
+    retornar 2264
+func f2265() -> inteiro:
+    retornar 2265
+func f2266() -> inteiro:
+    retornar 2266
+func f2267() -> inteiro:
+    retornar 2267
+func f2268() -> inteiro:
+    retornar 2268
+func f2269() -> inteiro:
+    retornar 2269
+func f2270() -> inteiro:
+    retornar 2270
+func f2271() -> inteiro:
+    retornar 2271
+func f2272() -> inteiro:
+    retornar 2272
+func f2273() -> inteiro:
+    retornar 2273
+func f2274() -> inteiro:
+    retornar 2274
+func f2275() -> inteiro:
+    retornar 2275
+func f2276() -> inteiro:
+    retornar 2276
+func f2277() -> inteiro:
+    retornar 2277
+func f2278() -> inteiro:
+    retornar 2278
+func f2279() -> inteiro:
+    retornar 2279
+func f2280() -> inteiro:
+    retornar 2280
+func f2281() -> inteiro:
+    retornar 2281
+func f2282() -> inteiro:
+    retornar 2282
+func f2283() -> inteiro:
+    retornar 2283
+func f2284() -> inteiro:
+    retornar 2284
+func f2285() -> inteiro:
+    retornar 2285
+func f2286() -> inteiro:
+    retornar 2286
+func f2287() -> inteiro:
+    retornar 2287
+func f2288() -> inteiro:
+    retornar 2288
+func f2289() -> inteiro:
+    retornar 2289
+func f2290() -> inteiro:
+    retornar 2290
+func f2291() -> inteiro:
+    retornar 2291
+func f2292() -> inteiro:
+    retornar 2292
+func f2293() -> inteiro:
+    retornar 2293
+func f2294() -> inteiro:
+    retornar 2294
+func f2295() -> inteiro:
+    retornar 2295
+func f2296() -> inteiro:
+    retornar 2296
+func f2297() -> inteiro:
+    retornar 2297
+func f2298() -> inteiro:
+    retornar 2298
+func f2299() -> inteiro:
+    retornar 2299
+func f2300() -> inteiro:
+    retornar 2300
+func f2301() -> inteiro:
+    retornar 2301
+func f2302() -> inteiro:
+    retornar 2302
+func f2303() -> inteiro:
+    retornar 2303
+func f2304() -> inteiro:
+    retornar 2304
+func f2305() -> inteiro:
+    retornar 2305
+func f2306() -> inteiro:
+    retornar 2306
+func f2307() -> inteiro:
+    retornar 2307
+func f2308() -> inteiro:
+    retornar 2308
+func f2309() -> inteiro:
+    retornar 2309
+func f2310() -> inteiro:
+    retornar 2310
+func f2311() -> inteiro:
+    retornar 2311
+func f2312() -> inteiro:
+    retornar 2312
+func f2313() -> inteiro:
+    retornar 2313
+func f2314() -> inteiro:
+    retornar 2314
+func f2315() -> inteiro:
+    retornar 2315
+func f2316() -> inteiro:
+    retornar 2316
+func f2317() -> inteiro:
+    retornar 2317
+func f2318() -> inteiro:
+    retornar 2318
+func f2319() -> inteiro:
+    retornar 2319
+func f2320() -> inteiro:
+    retornar 2320
+func f2321() -> inteiro:
+    retornar 2321
+func f2322() -> inteiro:
+    retornar 2322
+func f2323() -> inteiro:
+    retornar 2323
+func f2324() -> inteiro:
+    retornar 2324
+func f2325() -> inteiro:
+    retornar 2325
+func f2326() -> inteiro:
+    retornar 2326
+func f2327() -> inteiro:
+    retornar 2327
+func f2328() -> inteiro:
+    retornar 2328
+func f2329() -> inteiro:
+    retornar 2329
+func f2330() -> inteiro:
+    retornar 2330
+func f2331() -> inteiro:
+    retornar 2331
+func f2332() -> inteiro:
+    retornar 2332
+func f2333() -> inteiro:
+    retornar 2333
+func f2334() -> inteiro:
+    retornar 2334
+func f2335() -> inteiro:
+    retornar 2335
+func f2336() -> inteiro:
+    retornar 2336
+func f2337() -> inteiro:
+    retornar 2337
+func f2338() -> inteiro:
+    retornar 2338
+func f2339() -> inteiro:
+    retornar 2339
+func f2340() -> inteiro:
+    retornar 2340
+func f2341() -> inteiro:
+    retornar 2341
+func f2342() -> inteiro:
+    retornar 2342
+func f2343() -> inteiro:
+    retornar 2343
+func f2344() -> inteiro:
+    retornar 2344
+func f2345() -> inteiro:
+    retornar 2345
+func f2346() -> inteiro:
+    retornar 2346
+func f2347() -> inteiro:
+    retornar 2347
+func f2348() -> inteiro:
+    retornar 2348
+func f2349() -> inteiro:
+    retornar 2349
+func f2350() -> inteiro:
+    retornar 2350
+func f2351() -> inteiro:
+    retornar 2351
+func f2352() -> inteiro:
+    retornar 2352
+func f2353() -> inteiro:
+    retornar 2353
+func f2354() -> inteiro:
+    retornar 2354
+func f2355() -> inteiro:
+    retornar 2355
+func f2356() -> inteiro:
+    retornar 2356
+func f2357() -> inteiro:
+    retornar 2357
+func f2358() -> inteiro:
+    retornar 2358
+func f2359() -> inteiro:
+    retornar 2359
+func f2360() -> inteiro:
+    retornar 2360
+func f2361() -> inteiro:
+    retornar 2361
+func f2362() -> inteiro:
+    retornar 2362
+func f2363() -> inteiro:
+    retornar 2363
+func f2364() -> inteiro:
+    retornar 2364
+func f2365() -> inteiro:
+    retornar 2365
+func f2366() -> inteiro:
+    retornar 2366
+func f2367() -> inteiro:
+    retornar 2367
+func f2368() -> inteiro:
+    retornar 2368
+func f2369() -> inteiro:
+    retornar 2369
+func f2370() -> inteiro:
+    retornar 2370
+func f2371() -> inteiro:
+    retornar 2371
+func f2372() -> inteiro:
+    retornar 2372
+func f2373() -> inteiro:
+    retornar 2373
+func f2374() -> inteiro:
+    retornar 2374
+func f2375() -> inteiro:
+    retornar 2375
+func f2376() -> inteiro:
+    retornar 2376
+func f2377() -> inteiro:
+    retornar 2377
+func f2378() -> inteiro:
+    retornar 2378
+func f2379() -> inteiro:
+    retornar 2379
+func f2380() -> inteiro:
+    retornar 2380
+func f2381() -> inteiro:
+    retornar 2381
+func f2382() -> inteiro:
+    retornar 2382
+func f2383() -> inteiro:
+    retornar 2383
+func f2384() -> inteiro:
+    retornar 2384
+func f2385() -> inteiro:
+    retornar 2385
+func f2386() -> inteiro:
+    retornar 2386
+func f2387() -> inteiro:
+    retornar 2387
+func f2388() -> inteiro:
+    retornar 2388
+func f2389() -> inteiro:
+    retornar 2389
+func f2390() -> inteiro:
+    retornar 2390
+func f2391() -> inteiro:
+    retornar 2391
+func f2392() -> inteiro:
+    retornar 2392
+func f2393() -> inteiro:
+    retornar 2393
+func f2394() -> inteiro:
+    retornar 2394
+func f2395() -> inteiro:
+    retornar 2395
+func f2396() -> inteiro:
+    retornar 2396
+func f2397() -> inteiro:
+    retornar 2397
+func f2398() -> inteiro:
+    retornar 2398
+func f2399() -> inteiro:
+    retornar 2399
+func f2400() -> inteiro:
+    retornar 2400
+func f2401() -> inteiro:
+    retornar 2401
+func f2402() -> inteiro:
+    retornar 2402
+func f2403() -> inteiro:
+    retornar 2403
+func f2404() -> inteiro:
+    retornar 2404
+func f2405() -> inteiro:
+    retornar 2405
+func f2406() -> inteiro:
+    retornar 2406
+func f2407() -> inteiro:
+    retornar 2407
+func f2408() -> inteiro:
+    retornar 2408
+func f2409() -> inteiro:
+    retornar 2409
+func f2410() -> inteiro:
+    retornar 2410
+func f2411() -> inteiro:
+    retornar 2411
+func f2412() -> inteiro:
+    retornar 2412
+func f2413() -> inteiro:
+    retornar 2413
+func f2414() -> inteiro:
+    retornar 2414
+func f2415() -> inteiro:
+    retornar 2415
+func f2416() -> inteiro:
+    retornar 2416
+func f2417() -> inteiro:
+    retornar 2417
+func f2418() -> inteiro:
+    retornar 2418
+func f2419() -> inteiro:
+    retornar 2419
+func f2420() -> inteiro:
+    retornar 2420
+func f2421() -> inteiro:
+    retornar 2421
+func f2422() -> inteiro:
+    retornar 2422
+func f2423() -> inteiro:
+    retornar 2423
+func f2424() -> inteiro:
+    retornar 2424
+func f2425() -> inteiro:
+    retornar 2425
+func f2426() -> inteiro:
+    retornar 2426
+func f2427() -> inteiro:
+    retornar 2427
+func f2428() -> inteiro:
+    retornar 2428
+func f2429() -> inteiro:
+    retornar 2429
+func f2430() -> inteiro:
+    retornar 2430
+func f2431() -> inteiro:
+    retornar 2431
+func f2432() -> inteiro:
+    retornar 2432
+func f2433() -> inteiro:
+    retornar 2433
+func f2434() -> inteiro:
+    retornar 2434
+func f2435() -> inteiro:
+    retornar 2435
+func f2436() -> inteiro:
+    retornar 2436
+func f2437() -> inteiro:
+    retornar 2437
+func f2438() -> inteiro:
+    retornar 2438
+func f2439() -> inteiro:
+    retornar 2439
+func f2440() -> inteiro:
+    retornar 2440
+func f2441() -> inteiro:
+    retornar 2441
+func f2442() -> inteiro:
+    retornar 2442
+func f2443() -> inteiro:
+    retornar 2443
+func f2444() -> inteiro:
+    retornar 2444
+func f2445() -> inteiro:
+    retornar 2445
+func f2446() -> inteiro:
+    retornar 2446
+func f2447() -> inteiro:
+    retornar 2447
+func f2448() -> inteiro:
+    retornar 2448
+func f2449() -> inteiro:
+    retornar 2449
+func f2450() -> inteiro:
+    retornar 2450
+func f2451() -> inteiro:
+    retornar 2451
+func f2452() -> inteiro:
+    retornar 2452
+func f2453() -> inteiro:
+    retornar 2453
+func f2454() -> inteiro:
+    retornar 2454
+func f2455() -> inteiro:
+    retornar 2455
+func f2456() -> inteiro:
+    retornar 2456
+func f2457() -> inteiro:
+    retornar 2457
+func f2458() -> inteiro:
+    retornar 2458
+func f2459() -> inteiro:
+    retornar 2459
+func f2460() -> inteiro:
+    retornar 2460
+func f2461() -> inteiro:
+    retornar 2461
+func f2462() -> inteiro:
+    retornar 2462
+func f2463() -> inteiro:
+    retornar 2463
+func f2464() -> inteiro:
+    retornar 2464
+func f2465() -> inteiro:
+    retornar 2465
+func f2466() -> inteiro:
+    retornar 2466
+func f2467() -> inteiro:
+    retornar 2467
+func f2468() -> inteiro:
+    retornar 2468
+func f2469() -> inteiro:
+    retornar 2469
+func f2470() -> inteiro:
+    retornar 2470
+func f2471() -> inteiro:
+    retornar 2471
+func f2472() -> inteiro:
+    retornar 2472
+func f2473() -> inteiro:
+    retornar 2473
+func f2474() -> inteiro:
+    retornar 2474
+func f2475() -> inteiro:
+    retornar 2475
+func f2476() -> inteiro:
+    retornar 2476
+func f2477() -> inteiro:
+    retornar 2477
+func f2478() -> inteiro:
+    retornar 2478
+func f2479() -> inteiro:
+    retornar 2479
+func f2480() -> inteiro:
+    retornar 2480
+func f2481() -> inteiro:
+    retornar 2481
+func f2482() -> inteiro:
+    retornar 2482
+func f2483() -> inteiro:
+    retornar 2483
+func f2484() -> inteiro:
+    retornar 2484
+func f2485() -> inteiro:
+    retornar 2485
+func f2486() -> inteiro:
+    retornar 2486
+func f2487() -> inteiro:
+    retornar 2487
+func f2488() -> inteiro:
+    retornar 2488
+func f2489() -> inteiro:
+    retornar 2489
+func f2490() -> inteiro:
+    retornar 2490
+func f2491() -> inteiro:
+    retornar 2491
+func f2492() -> inteiro:
+    retornar 2492
+func f2493() -> inteiro:
+    retornar 2493
+func f2494() -> inteiro:
+    retornar 2494
+func f2495() -> inteiro:
+    retornar 2495
+func f2496() -> inteiro:
+    retornar 2496
+func f2497() -> inteiro:
+    retornar 2497
+func f2498() -> inteiro:
+    retornar 2498
+func f2499() -> inteiro:
+    retornar 2499
+func f2500() -> inteiro:
+    retornar 2500
+func f2501() -> inteiro:
+    retornar 2501
+func f2502() -> inteiro:
+    retornar 2502
+func f2503() -> inteiro:
+    retornar 2503
+func f2504() -> inteiro:
+    retornar 2504
+func f2505() -> inteiro:
+    retornar 2505
+func f2506() -> inteiro:
+    retornar 2506
+func f2507() -> inteiro:
+    retornar 2507
+func f2508() -> inteiro:
+    retornar 2508
+func f2509() -> inteiro:
+    retornar 2509
+func f2510() -> inteiro:
+    retornar 2510
+func f2511() -> inteiro:
+    retornar 2511
+func f2512() -> inteiro:
+    retornar 2512
+func f2513() -> inteiro:
+    retornar 2513
+func f2514() -> inteiro:
+    retornar 2514
+func f2515() -> inteiro:
+    retornar 2515
+func f2516() -> inteiro:
+    retornar 2516
+func f2517() -> inteiro:
+    retornar 2517
+func f2518() -> inteiro:
+    retornar 2518
+func f2519() -> inteiro:
+    retornar 2519
+func f2520() -> inteiro:
+    retornar 2520
+func f2521() -> inteiro:
+    retornar 2521
+func f2522() -> inteiro:
+    retornar 2522
+func f2523() -> inteiro:
+    retornar 2523
+func f2524() -> inteiro:
+    retornar 2524
+func f2525() -> inteiro:
+    retornar 2525
+func f2526() -> inteiro:
+    retornar 2526
+func f2527() -> inteiro:
+    retornar 2527
+func f2528() -> inteiro:
+    retornar 2528
+func f2529() -> inteiro:
+    retornar 2529
+func f2530() -> inteiro:
+    retornar 2530
+func f2531() -> inteiro:
+    retornar 2531
+func f2532() -> inteiro:
+    retornar 2532
+func f2533() -> inteiro:
+    retornar 2533
+func f2534() -> inteiro:
+    retornar 2534
+func f2535() -> inteiro:
+    retornar 2535
+func f2536() -> inteiro:
+    retornar 2536
+func f2537() -> inteiro:
+    retornar 2537
+func f2538() -> inteiro:
+    retornar 2538
+func f2539() -> inteiro:
+    retornar 2539
+func f2540() -> inteiro:
+    retornar 2540
+func f2541() -> inteiro:
+    retornar 2541
+func f2542() -> inteiro:
+    retornar 2542
+func f2543() -> inteiro:
+    retornar 2543
+func f2544() -> inteiro:
+    retornar 2544
+func f2545() -> inteiro:
+    retornar 2545
+func f2546() -> inteiro:
+    retornar 2546
+func f2547() -> inteiro:
+    retornar 2547
+func f2548() -> inteiro:
+    retornar 2548
+func f2549() -> inteiro:
+    retornar 2549
+func f2550() -> inteiro:
+    retornar 2550
+func f2551() -> inteiro:
+    retornar 2551
+func f2552() -> inteiro:
+    retornar 2552
+func f2553() -> inteiro:
+    retornar 2553
+func f2554() -> inteiro:
+    retornar 2554
+func f2555() -> inteiro:
+    retornar 2555
+func f2556() -> inteiro:
+    retornar 2556
+func f2557() -> inteiro:
+    retornar 2557
+func f2558() -> inteiro:
+    retornar 2558
+func f2559() -> inteiro:
+    retornar 2559
+func f2560() -> inteiro:
+    retornar 2560
+func f2561() -> inteiro:
+    retornar 2561
+func f2562() -> inteiro:
+    retornar 2562
+func f2563() -> inteiro:
+    retornar 2563
+func f2564() -> inteiro:
+    retornar 2564
+func f2565() -> inteiro:
+    retornar 2565
+func f2566() -> inteiro:
+    retornar 2566
+func f2567() -> inteiro:
+    retornar 2567
+func f2568() -> inteiro:
+    retornar 2568
+func f2569() -> inteiro:
+    retornar 2569
+func f2570() -> inteiro:
+    retornar 2570
+func f2571() -> inteiro:
+    retornar 2571
+func f2572() -> inteiro:
+    retornar 2572
+func f2573() -> inteiro:
+    retornar 2573
+func f2574() -> inteiro:
+    retornar 2574
+func f2575() -> inteiro:
+    retornar 2575
+func f2576() -> inteiro:
+    retornar 2576
+func f2577() -> inteiro:
+    retornar 2577
+func f2578() -> inteiro:
+    retornar 2578
+func f2579() -> inteiro:
+    retornar 2579
+func f2580() -> inteiro:
+    retornar 2580
+func f2581() -> inteiro:
+    retornar 2581
+func f2582() -> inteiro:
+    retornar 2582
+func f2583() -> inteiro:
+    retornar 2583
+func f2584() -> inteiro:
+    retornar 2584
+func f2585() -> inteiro:
+    retornar 2585
+func f2586() -> inteiro:
+    retornar 2586
+func f2587() -> inteiro:
+    retornar 2587
+func f2588() -> inteiro:
+    retornar 2588
+func f2589() -> inteiro:
+    retornar 2589
+func f2590() -> inteiro:
+    retornar 2590
+func f2591() -> inteiro:
+    retornar 2591
+func f2592() -> inteiro:
+    retornar 2592
+func f2593() -> inteiro:
+    retornar 2593
+func f2594() -> inteiro:
+    retornar 2594
+func f2595() -> inteiro:
+    retornar 2595
+func f2596() -> inteiro:
+    retornar 2596
+func f2597() -> inteiro:
+    retornar 2597
+func f2598() -> inteiro:
+    retornar 2598
+func f2599() -> inteiro:
+    retornar 2599
+func f2600() -> inteiro:
+    retornar 2600
+func f2601() -> inteiro:
+    retornar 2601
+func f2602() -> inteiro:
+    retornar 2602
+func f2603() -> inteiro:
+    retornar 2603
+func f2604() -> inteiro:
+    retornar 2604
+func f2605() -> inteiro:
+    retornar 2605
+func f2606() -> inteiro:
+    retornar 2606
+func f2607() -> inteiro:
+    retornar 2607
+func f2608() -> inteiro:
+    retornar 2608
+func f2609() -> inteiro:
+    retornar 2609
+func f2610() -> inteiro:
+    retornar 2610
+func f2611() -> inteiro:
+    retornar 2611
+func f2612() -> inteiro:
+    retornar 2612
+func f2613() -> inteiro:
+    retornar 2613
+func f2614() -> inteiro:
+    retornar 2614
+func f2615() -> inteiro:
+    retornar 2615
+func f2616() -> inteiro:
+    retornar 2616
+func f2617() -> inteiro:
+    retornar 2617
+func f2618() -> inteiro:
+    retornar 2618
+func f2619() -> inteiro:
+    retornar 2619
+func f2620() -> inteiro:
+    retornar 2620
+func f2621() -> inteiro:
+    retornar 2621
+func f2622() -> inteiro:
+    retornar 2622
+func f2623() -> inteiro:
+    retornar 2623
+func f2624() -> inteiro:
+    retornar 2624
+func f2625() -> inteiro:
+    retornar 2625
+func f2626() -> inteiro:
+    retornar 2626
+func f2627() -> inteiro:
+    retornar 2627
+func f2628() -> inteiro:
+    retornar 2628
+func f2629() -> inteiro:
+    retornar 2629
+func f2630() -> inteiro:
+    retornar 2630
+func f2631() -> inteiro:
+    retornar 2631
+func f2632() -> inteiro:
+    retornar 2632
+func f2633() -> inteiro:
+    retornar 2633
+func f2634() -> inteiro:
+    retornar 2634
+func f2635() -> inteiro:
+    retornar 2635
+func f2636() -> inteiro:
+    retornar 2636
+func f2637() -> inteiro:
+    retornar 2637
+func f2638() -> inteiro:
+    retornar 2638
+func f2639() -> inteiro:
+    retornar 2639
+func f2640() -> inteiro:
+    retornar 2640
+func f2641() -> inteiro:
+    retornar 2641
+func f2642() -> inteiro:
+    retornar 2642
+func f2643() -> inteiro:
+    retornar 2643
+func f2644() -> inteiro:
+    retornar 2644
+func f2645() -> inteiro:
+    retornar 2645
+func f2646() -> inteiro:
+    retornar 2646
+func f2647() -> inteiro:
+    retornar 2647
+func f2648() -> inteiro:
+    retornar 2648
+func f2649() -> inteiro:
+    retornar 2649
+func f2650() -> inteiro:
+    retornar 2650
+func f2651() -> inteiro:
+    retornar 2651
+func f2652() -> inteiro:
+    retornar 2652
+func f2653() -> inteiro:
+    retornar 2653
+func f2654() -> inteiro:
+    retornar 2654
+func f2655() -> inteiro:
+    retornar 2655
+func f2656() -> inteiro:
+    retornar 2656
+func f2657() -> inteiro:
+    retornar 2657
+func f2658() -> inteiro:
+    retornar 2658
+func f2659() -> inteiro:
+    retornar 2659
+func f2660() -> inteiro:
+    retornar 2660
+func f2661() -> inteiro:
+    retornar 2661
+func f2662() -> inteiro:
+    retornar 2662
+func f2663() -> inteiro:
+    retornar 2663
+func f2664() -> inteiro:
+    retornar 2664
+func f2665() -> inteiro:
+    retornar 2665
+func f2666() -> inteiro:
+    retornar 2666
+func f2667() -> inteiro:
+    retornar 2667
+func f2668() -> inteiro:
+    retornar 2668
+func f2669() -> inteiro:
+    retornar 2669
+func f2670() -> inteiro:
+    retornar 2670
+func f2671() -> inteiro:
+    retornar 2671
+func f2672() -> inteiro:
+    retornar 2672
+func f2673() -> inteiro:
+    retornar 2673
+func f2674() -> inteiro:
+    retornar 2674
+func f2675() -> inteiro:
+    retornar 2675
+func f2676() -> inteiro:
+    retornar 2676
+func f2677() -> inteiro:
+    retornar 2677
+func f2678() -> inteiro:
+    retornar 2678
+func f2679() -> inteiro:
+    retornar 2679
+func f2680() -> inteiro:
+    retornar 2680
+func f2681() -> inteiro:
+    retornar 2681
+func f2682() -> inteiro:
+    retornar 2682
+func f2683() -> inteiro:
+    retornar 2683
+func f2684() -> inteiro:
+    retornar 2684
+func f2685() -> inteiro:
+    retornar 2685
+func f2686() -> inteiro:
+    retornar 2686
+func f2687() -> inteiro:
+    retornar 2687
+func f2688() -> inteiro:
+    retornar 2688
+func f2689() -> inteiro:
+    retornar 2689
+func f2690() -> inteiro:
+    retornar 2690
+func f2691() -> inteiro:
+    retornar 2691
+func f2692() -> inteiro:
+    retornar 2692
+func f2693() -> inteiro:
+    retornar 2693
+func f2694() -> inteiro:
+    retornar 2694
+func f2695() -> inteiro:
+    retornar 2695
+func f2696() -> inteiro:
+    retornar 2696
+func f2697() -> inteiro:
+    retornar 2697
+func f2698() -> inteiro:
+    retornar 2698
+func f2699() -> inteiro:
+    retornar 2699
+func f2700() -> inteiro:
+    retornar 2700
+func f2701() -> inteiro:
+    retornar 2701
+func f2702() -> inteiro:
+    retornar 2702
+func f2703() -> inteiro:
+    retornar 2703
+func f2704() -> inteiro:
+    retornar 2704
+func f2705() -> inteiro:
+    retornar 2705
+func f2706() -> inteiro:
+    retornar 2706
+func f2707() -> inteiro:
+    retornar 2707
+func f2708() -> inteiro:
+    retornar 2708
+func f2709() -> inteiro:
+    retornar 2709
+func f2710() -> inteiro:
+    retornar 2710
+func f2711() -> inteiro:
+    retornar 2711
+func f2712() -> inteiro:
+    retornar 2712
+func f2713() -> inteiro:
+    retornar 2713
+func f2714() -> inteiro:
+    retornar 2714
+func f2715() -> inteiro:
+    retornar 2715
+func f2716() -> inteiro:
+    retornar 2716
+func f2717() -> inteiro:
+    retornar 2717
+func f2718() -> inteiro:
+    retornar 2718
+func f2719() -> inteiro:
+    retornar 2719
+func f2720() -> inteiro:
+    retornar 2720
+func f2721() -> inteiro:
+    retornar 2721
+func f2722() -> inteiro:
+    retornar 2722
+func f2723() -> inteiro:
+    retornar 2723
+func f2724() -> inteiro:
+    retornar 2724
+func f2725() -> inteiro:
+    retornar 2725
+func f2726() -> inteiro:
+    retornar 2726
+func f2727() -> inteiro:
+    retornar 2727
+func f2728() -> inteiro:
+    retornar 2728
+func f2729() -> inteiro:
+    retornar 2729
+func f2730() -> inteiro:
+    retornar 2730
+func f2731() -> inteiro:
+    retornar 2731
+func f2732() -> inteiro:
+    retornar 2732
+func f2733() -> inteiro:
+    retornar 2733
+func f2734() -> inteiro:
+    retornar 2734
+func f2735() -> inteiro:
+    retornar 2735
+func f2736() -> inteiro:
+    retornar 2736
+func f2737() -> inteiro:
+    retornar 2737
+func f2738() -> inteiro:
+    retornar 2738
+func f2739() -> inteiro:
+    retornar 2739
+func f2740() -> inteiro:
+    retornar 2740
+func f2741() -> inteiro:
+    retornar 2741
+func f2742() -> inteiro:
+    retornar 2742
+func f2743() -> inteiro:
+    retornar 2743
+func f2744() -> inteiro:
+    retornar 2744
+func f2745() -> inteiro:
+    retornar 2745
+func f2746() -> inteiro:
+    retornar 2746
+func f2747() -> inteiro:
+    retornar 2747
+func f2748() -> inteiro:
+    retornar 2748
+func f2749() -> inteiro:
+    retornar 2749
+func f2750() -> inteiro:
+    retornar 2750
+func f2751() -> inteiro:
+    retornar 2751
+func f2752() -> inteiro:
+    retornar 2752
+func f2753() -> inteiro:
+    retornar 2753
+func f2754() -> inteiro:
+    retornar 2754
+func f2755() -> inteiro:
+    retornar 2755
+func f2756() -> inteiro:
+    retornar 2756
+func f2757() -> inteiro:
+    retornar 2757
+func f2758() -> inteiro:
+    retornar 2758
+func f2759() -> inteiro:
+    retornar 2759
+func f2760() -> inteiro:
+    retornar 2760
+func f2761() -> inteiro:
+    retornar 2761
+func f2762() -> inteiro:
+    retornar 2762
+func f2763() -> inteiro:
+    retornar 2763
+func f2764() -> inteiro:
+    retornar 2764
+func f2765() -> inteiro:
+    retornar 2765
+func f2766() -> inteiro:
+    retornar 2766
+func f2767() -> inteiro:
+    retornar 2767
+func f2768() -> inteiro:
+    retornar 2768
+func f2769() -> inteiro:
+    retornar 2769
+func f2770() -> inteiro:
+    retornar 2770
+func f2771() -> inteiro:
+    retornar 2771
+func f2772() -> inteiro:
+    retornar 2772
+func f2773() -> inteiro:
+    retornar 2773
+func f2774() -> inteiro:
+    retornar 2774
+func f2775() -> inteiro:
+    retornar 2775
+func f2776() -> inteiro:
+    retornar 2776
+func f2777() -> inteiro:
+    retornar 2777
+func f2778() -> inteiro:
+    retornar 2778
+func f2779() -> inteiro:
+    retornar 2779
+func f2780() -> inteiro:
+    retornar 2780
+func f2781() -> inteiro:
+    retornar 2781
+func f2782() -> inteiro:
+    retornar 2782
+func f2783() -> inteiro:
+    retornar 2783
+func f2784() -> inteiro:
+    retornar 2784
+func f2785() -> inteiro:
+    retornar 2785
+func f2786() -> inteiro:
+    retornar 2786
+func f2787() -> inteiro:
+    retornar 2787
+func f2788() -> inteiro:
+    retornar 2788
+func f2789() -> inteiro:
+    retornar 2789
+func f2790() -> inteiro:
+    retornar 2790
+func f2791() -> inteiro:
+    retornar 2791
+func f2792() -> inteiro:
+    retornar 2792
+func f2793() -> inteiro:
+    retornar 2793
+func f2794() -> inteiro:
+    retornar 2794
+func f2795() -> inteiro:
+    retornar 2795
+func f2796() -> inteiro:
+    retornar 2796
+func f2797() -> inteiro:
+    retornar 2797
+func f2798() -> inteiro:
+    retornar 2798
+func f2799() -> inteiro:
+    retornar 2799
+func f2800() -> inteiro:
+    retornar 2800
+func f2801() -> inteiro:
+    retornar 2801
+func f2802() -> inteiro:
+    retornar 2802
+func f2803() -> inteiro:
+    retornar 2803
+func f2804() -> inteiro:
+    retornar 2804
+func f2805() -> inteiro:
+    retornar 2805
+func f2806() -> inteiro:
+    retornar 2806
+func f2807() -> inteiro:
+    retornar 2807
+func f2808() -> inteiro:
+    retornar 2808
+func f2809() -> inteiro:
+    retornar 2809
+func f2810() -> inteiro:
+    retornar 2810
+func f2811() -> inteiro:
+    retornar 2811
+func f2812() -> inteiro:
+    retornar 2812
+func f2813() -> inteiro:
+    retornar 2813
+func f2814() -> inteiro:
+    retornar 2814
+func f2815() -> inteiro:
+    retornar 2815
+func f2816() -> inteiro:
+    retornar 2816
+func f2817() -> inteiro:
+    retornar 2817
+func f2818() -> inteiro:
+    retornar 2818
+func f2819() -> inteiro:
+    retornar 2819
+func f2820() -> inteiro:
+    retornar 2820
+func f2821() -> inteiro:
+    retornar 2821
+func f2822() -> inteiro:
+    retornar 2822
+func f2823() -> inteiro:
+    retornar 2823
+func f2824() -> inteiro:
+    retornar 2824
+func f2825() -> inteiro:
+    retornar 2825
+func f2826() -> inteiro:
+    retornar 2826
+func f2827() -> inteiro:
+    retornar 2827
+func f2828() -> inteiro:
+    retornar 2828
+func f2829() -> inteiro:
+    retornar 2829
+func f2830() -> inteiro:
+    retornar 2830
+func f2831() -> inteiro:
+    retornar 2831
+func f2832() -> inteiro:
+    retornar 2832
+func f2833() -> inteiro:
+    retornar 2833
+func f2834() -> inteiro:
+    retornar 2834
+func f2835() -> inteiro:
+    retornar 2835
+func f2836() -> inteiro:
+    retornar 2836
+func f2837() -> inteiro:
+    retornar 2837
+func f2838() -> inteiro:
+    retornar 2838
+func f2839() -> inteiro:
+    retornar 2839
+func f2840() -> inteiro:
+    retornar 2840
+func f2841() -> inteiro:
+    retornar 2841
+func f2842() -> inteiro:
+    retornar 2842
+func f2843() -> inteiro:
+    retornar 2843
+func f2844() -> inteiro:
+    retornar 2844
+func f2845() -> inteiro:
+    retornar 2845
+func f2846() -> inteiro:
+    retornar 2846
+func f2847() -> inteiro:
+    retornar 2847
+func f2848() -> inteiro:
+    retornar 2848
+func f2849() -> inteiro:
+    retornar 2849
+func f2850() -> inteiro:
+    retornar 2850
+func f2851() -> inteiro:
+    retornar 2851
+func f2852() -> inteiro:
+    retornar 2852
+func f2853() -> inteiro:
+    retornar 2853
+func f2854() -> inteiro:
+    retornar 2854
+func f2855() -> inteiro:
+    retornar 2855
+func f2856() -> inteiro:
+    retornar 2856
+func f2857() -> inteiro:
+    retornar 2857
+func f2858() -> inteiro:
+    retornar 2858
+func f2859() -> inteiro:
+    retornar 2859
+func f2860() -> inteiro:
+    retornar 2860
+func f2861() -> inteiro:
+    retornar 2861
+func f2862() -> inteiro:
+    retornar 2862
+func f2863() -> inteiro:
+    retornar 2863
+func f2864() -> inteiro:
+    retornar 2864
+func f2865() -> inteiro:
+    retornar 2865
+func f2866() -> inteiro:
+    retornar 2866
+func f2867() -> inteiro:
+    retornar 2867
+func f2868() -> inteiro:
+    retornar 2868
+func f2869() -> inteiro:
+    retornar 2869
+func f2870() -> inteiro:
+    retornar 2870
+func f2871() -> inteiro:
+    retornar 2871
+func f2872() -> inteiro:
+    retornar 2872
+func f2873() -> inteiro:
+    retornar 2873
+func f2874() -> inteiro:
+    retornar 2874
+func f2875() -> inteiro:
+    retornar 2875
+func f2876() -> inteiro:
+    retornar 2876
+func f2877() -> inteiro:
+    retornar 2877
+func f2878() -> inteiro:
+    retornar 2878
+func f2879() -> inteiro:
+    retornar 2879
+func f2880() -> inteiro:
+    retornar 2880
+func f2881() -> inteiro:
+    retornar 2881
+func f2882() -> inteiro:
+    retornar 2882
+func f2883() -> inteiro:
+    retornar 2883
+func f2884() -> inteiro:
+    retornar 2884
+func f2885() -> inteiro:
+    retornar 2885
+func f2886() -> inteiro:
+    retornar 2886
+func f2887() -> inteiro:
+    retornar 2887
+func f2888() -> inteiro:
+    retornar 2888
+func f2889() -> inteiro:
+    retornar 2889
+func f2890() -> inteiro:
+    retornar 2890
+func f2891() -> inteiro:
+    retornar 2891
+func f2892() -> inteiro:
+    retornar 2892
+func f2893() -> inteiro:
+    retornar 2893
+func f2894() -> inteiro:
+    retornar 2894
+func f2895() -> inteiro:
+    retornar 2895
+func f2896() -> inteiro:
+    retornar 2896
+func f2897() -> inteiro:
+    retornar 2897
+func f2898() -> inteiro:
+    retornar 2898
+func f2899() -> inteiro:
+    retornar 2899
+func f2900() -> inteiro:
+    retornar 2900
+func f2901() -> inteiro:
+    retornar 2901
+func f2902() -> inteiro:
+    retornar 2902
+func f2903() -> inteiro:
+    retornar 2903
+func f2904() -> inteiro:
+    retornar 2904
+func f2905() -> inteiro:
+    retornar 2905
+func f2906() -> inteiro:
+    retornar 2906
+func f2907() -> inteiro:
+    retornar 2907
+func f2908() -> inteiro:
+    retornar 2908
+func f2909() -> inteiro:
+    retornar 2909
+func f2910() -> inteiro:
+    retornar 2910
+func f2911() -> inteiro:
+    retornar 2911
+func f2912() -> inteiro:
+    retornar 2912
+func f2913() -> inteiro:
+    retornar 2913
+func f2914() -> inteiro:
+    retornar 2914
+func f2915() -> inteiro:
+    retornar 2915
+func f2916() -> inteiro:
+    retornar 2916
+func f2917() -> inteiro:
+    retornar 2917
+func f2918() -> inteiro:
+    retornar 2918
+func f2919() -> inteiro:
+    retornar 2919
+func f2920() -> inteiro:
+    retornar 2920
+func f2921() -> inteiro:
+    retornar 2921
+func f2922() -> inteiro:
+    retornar 2922
+func f2923() -> inteiro:
+    retornar 2923
+func f2924() -> inteiro:
+    retornar 2924
+func f2925() -> inteiro:
+    retornar 2925
+func f2926() -> inteiro:
+    retornar 2926
+func f2927() -> inteiro:
+    retornar 2927
+func f2928() -> inteiro:
+    retornar 2928
+func f2929() -> inteiro:
+    retornar 2929
+func f2930() -> inteiro:
+    retornar 2930
+func f2931() -> inteiro:
+    retornar 2931
+func f2932() -> inteiro:
+    retornar 2932
+func f2933() -> inteiro:
+    retornar 2933
+func f2934() -> inteiro:
+    retornar 2934
+func f2935() -> inteiro:
+    retornar 2935
+func f2936() -> inteiro:
+    retornar 2936
+func f2937() -> inteiro:
+    retornar 2937
+func f2938() -> inteiro:
+    retornar 2938
+func f2939() -> inteiro:
+    retornar 2939
+func f2940() -> inteiro:
+    retornar 2940
+func f2941() -> inteiro:
+    retornar 2941
+func f2942() -> inteiro:
+    retornar 2942
+func f2943() -> inteiro:
+    retornar 2943
+func f2944() -> inteiro:
+    retornar 2944
+func f2945() -> inteiro:
+    retornar 2945
+func f2946() -> inteiro:
+    retornar 2946
+func f2947() -> inteiro:
+    retornar 2947
+func f2948() -> inteiro:
+    retornar 2948
+func f2949() -> inteiro:
+    retornar 2949
+func f2950() -> inteiro:
+    retornar 2950
+func f2951() -> inteiro:
+    retornar 2951
+func f2952() -> inteiro:
+    retornar 2952
+func f2953() -> inteiro:
+    retornar 2953
+func f2954() -> inteiro:
+    retornar 2954
+func f2955() -> inteiro:
+    retornar 2955
+func f2956() -> inteiro:
+    retornar 2956
+func f2957() -> inteiro:
+    retornar 2957
+func f2958() -> inteiro:
+    retornar 2958
+func f2959() -> inteiro:
+    retornar 2959
+func f2960() -> inteiro:
+    retornar 2960
+func f2961() -> inteiro:
+    retornar 2961
+func f2962() -> inteiro:
+    retornar 2962
+func f2963() -> inteiro:
+    retornar 2963
+func f2964() -> inteiro:
+    retornar 2964
+func f2965() -> inteiro:
+    retornar 2965
+func f2966() -> inteiro:
+    retornar 2966
+func f2967() -> inteiro:
+    retornar 2967
+func f2968() -> inteiro:
+    retornar 2968
+func f2969() -> inteiro:
+    retornar 2969
+func f2970() -> inteiro:
+    retornar 2970
+func f2971() -> inteiro:
+    retornar 2971
+func f2972() -> inteiro:
+    retornar 2972
+func f2973() -> inteiro:
+    retornar 2973
+func f2974() -> inteiro:
+    retornar 2974
+func f2975() -> inteiro:
+    retornar 2975
+func f2976() -> inteiro:
+    retornar 2976
+func f2977() -> inteiro:
+    retornar 2977
+func f2978() -> inteiro:
+    retornar 2978
+func f2979() -> inteiro:
+    retornar 2979
+func f2980() -> inteiro:
+    retornar 2980
+func f2981() -> inteiro:
+    retornar 2981
+func f2982() -> inteiro:
+    retornar 2982
+func f2983() -> inteiro:
+    retornar 2983
+func f2984() -> inteiro:
+    retornar 2984
+func f2985() -> inteiro:
+    retornar 2985
+func f2986() -> inteiro:
+    retornar 2986
+func f2987() -> inteiro:
+    retornar 2987
+func f2988() -> inteiro:
+    retornar 2988
+func f2989() -> inteiro:
+    retornar 2989
+func f2990() -> inteiro:
+    retornar 2990
+func f2991() -> inteiro:
+    retornar 2991
+func f2992() -> inteiro:
+    retornar 2992
+func f2993() -> inteiro:
+    retornar 2993
+func f2994() -> inteiro:
+    retornar 2994
+func f2995() -> inteiro:
+    retornar 2995
+func f2996() -> inteiro:
+    retornar 2996
+func f2997() -> inteiro:
+    retornar 2997
+func f2998() -> inteiro:
+    retornar 2998
+func f2999() -> inteiro:
+    retornar 2999
+func principal():
+    imprimir(f2999())

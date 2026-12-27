@@ -1,0 +1,8 @@
+// recurso: capturar não executa sem erro
+// esperado: só o tentar
+func principal():
+    tentar:
+        imprimir("a")
+    capturar falha:
+        imprimir("nunca")
+    imprimir("b")

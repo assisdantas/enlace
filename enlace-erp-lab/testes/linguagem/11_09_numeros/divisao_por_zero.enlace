@@ -1,0 +1,9 @@
+// recurso: divisão e resto, inteiros e decimais
+// esperado: erro nos quatro
+func v(f: Funcao) -> texto:
+    tentar:
+        retornar "{f()}"
+    capturar falha:
+        retornar "erro"
+func principal():
+    imprimir(v(func(): 1 / 0), v(func(): 0 / 0), v(func(): 1 % 0), v(func(): 1.0 / 0.0), v(func(): 1.0 % 0.0), v(func(): -9223372036854775808 / 0))

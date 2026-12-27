@@ -1,0 +1,14 @@
+// recurso: texto de várias linhas com chamada recursiva
+// esperado: 5! e o conteúdo da própria chamada
+func fat(n: inteiro) -> inteiro:
+    se n < 2:
+        retornar 1
+    retornar n * fat(n - 1)
+func caixa(n: inteiro) -> texto:
+    se n == 0:
+        retornar "."
+    retornar "<{caixa(n - 1)}>"
+func principal():
+    imprimir("fat: {fat(5)}
+caixa: {caixa(3)}
+fim")

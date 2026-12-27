@@ -1,0 +1,4 @@
+func tamanho(x: inteiro) -> inteiro:
+    retornar x * 1000
+func usa() -> inteiro:
+    retornar tamanho(3)

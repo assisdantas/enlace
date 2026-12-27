@@ -1,0 +1,9 @@
+// recurso: linha certa depois de texto com várias linhas
+// esperado: contagem à mão
+func principal():
+    imprimir("MARCADOR")
+    var t := "um
+dois
+três"
+    imprimir(sumiu)
+    imprimir("x {outro}")

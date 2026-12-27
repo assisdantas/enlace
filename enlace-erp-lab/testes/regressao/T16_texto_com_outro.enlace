@@ -1,0 +1,12 @@
+// recurso: T16: + entre texto e outro valor de tipo não conhecido
+// esperado: erro capturável nos dois lados, com qualquer valor
+tipo P(a: inteiro)
+func junta(a: Funcao, b: Funcao):
+    tentar:
+        imprimir(a() + b())
+    capturar falha:
+        imprimir(falha)
+func principal():
+    para cada f em [func(): 1, func(): 1.5, func(): verdadeiro, func(): Nada, func(): [1], func(): P(1), func(): "b"]:
+        junta(func(): "a", f)
+        junta(f, func(): "a")

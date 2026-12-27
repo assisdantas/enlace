@@ -1,0 +1,5 @@
+ordenar(): a lista precisa ter só números ou só textos
+3
+--- erros
+
+--- codigo 0

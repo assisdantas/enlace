@@ -1,0 +1,8 @@
+// recurso: tipo inexistente em anotação
+// esperado: recusado em campo, parâmetro e variável
+tipo P(a: Sumiu)
+func f(x: Outro):
+    imprimir(1)
+func principal():
+    imprimir("MARCADOR")
+    var v: Lista<Nenhum> = []

@@ -1,0 +1,6 @@
+// recurso: dois módulos com o mesmo apelido e nomes iguais
+// esperado: recusado
+importar "_mod/base2.enlace" como a
+importar "_mod/bases.enlace" como a
+func principal():
+    imprimir("MARCADOR")

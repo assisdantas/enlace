@@ -1,0 +1,15 @@
+// recurso: memória: muitas chamadas com padrão, nomeado e variáveis
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func f(a: inteiro, b: texto = "x", ...r: inteiro) -> inteiro:
+    retornar a + tamanho(r) + tamanho(b)
+func g(a: inteiro, b: texto = "yy") -> inteiro:
+    retornar a + tamanho(b)
+func principal():
+    var i := 0
+    enquanto i < 15000: // VOLTAS
+        f(1)
+        f(1, "a{i}", 2, 3)
+        g(b: "z{i}", a: i)
+        i = i + 1
+    imprimir("fim")

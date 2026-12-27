@@ -1,0 +1,8 @@
+// recurso: relancar sem tentar de fora
+// esperado: encerra com o erro original
+func principal():
+    tentar:
+        imprimir(1 / 0)
+    capturar falha:
+        imprimir("dentro")
+        relancar

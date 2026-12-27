@@ -1,0 +1,4 @@
+Ok(6) Erro(3 é ímpar) Ok(-1) Ok(0)
+--- erros
+
+--- codigo 0

@@ -1,0 +1,5 @@
+// recurso: raiz de negativo, logaritmo de zero e potência enorme
+// esperado: hoje devolvem nan, -inf e inf
+// limitacao: P3
+func principal():
+    imprimir(raiz(-1) == raiz(-1), log(0) < -1000000.0, potencia(10, 400) > 1000000.0)

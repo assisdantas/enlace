@@ -1,0 +1,9 @@
+// recurso: primeiro parâmetro com outro nome e método sem a instância
+// esperado: o nome é livre, a instância não
+tipo A(x: inteiro)
+func bom(isto: A) -> inteiro em A:
+    retornar isto.x
+func ruim() em A:
+    imprimir(1)
+func principal():
+    imprimir("MARCADOR")

@@ -1,0 +1,8 @@
+// recurso: potencia: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    potencia()
+    potencia(1, 1, 1)
+    potencia("1", 1)
+    potencia(1, "1")

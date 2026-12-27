@@ -1,0 +1,5 @@
+// recurso: cenário completo: dados invalidos
+// esperado: cada operação e cada arquivo recusado com o próprio motivo
+importar "../../cenarios/dados_invalidos.enlace" como cenario
+func principal():
+    cenario.principal()

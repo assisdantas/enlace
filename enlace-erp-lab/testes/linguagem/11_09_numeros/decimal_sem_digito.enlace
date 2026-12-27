@@ -1,0 +1,5 @@
+// recurso: decimal com ponto no começo
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    imprimir(.5)

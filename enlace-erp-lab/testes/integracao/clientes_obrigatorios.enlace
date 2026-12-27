@@ -1,0 +1,13 @@
+// recurso: campos obrigatórios vazios ou só com espaços
+// esperado: cada um recusado; nenhum cadastrado
+importar "_mod/base.enlace" como b
+func principal():
+    var c := b.vazio().clientes
+    imprimir(c.cadastrar(0, "A", "12345678901", "Natal", "RN"))
+    imprimir(c.cadastrar(-1, "A", "12345678901", "Natal", "RN"))
+    imprimir(c.cadastrar(1, " \n ", "12345678901", "Natal", "RN"))
+    imprimir(c.cadastrar(1, "A", "", "Natal", "RN"))
+    imprimir(c.cadastrar(1, "A", "12345678901", " ", "RN"))
+    imprimir(c.cadastrar(1, "A", "12345678901", "Natal", "XX"))
+    imprimir(c.cadastrar(1, "A", "12345678901", "Natal", ""))
+    imprimir(tamanho(c.lista))

@@ -1,0 +1,5 @@
+Erro(ARQ-002: não foi possível abrir 'não existe/clientes.txt' pra escrita)
+verdadeiro Ok(17) verdadeiro
+--- erros
+
+--- codigo 0

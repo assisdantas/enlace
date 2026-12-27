@@ -1,0 +1,6 @@
+// recurso: argumento com nome antes do posicional
+// esperado: o posicional ocupa o primeiro lugar livre ou é recusado
+func f(a: inteiro, b: inteiro) -> inteiro:
+    retornar a - b
+func principal():
+    imprimir(f(a: 10, b: 3))

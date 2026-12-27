@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 4: '?' exige que a função devolva Opcional ou Resultado, mas ela declara -> inteiro
+--- codigo 1

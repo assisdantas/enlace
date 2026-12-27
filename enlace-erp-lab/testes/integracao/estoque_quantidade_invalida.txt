@@ -1,0 +1,9 @@
+Erro(EST-005: a quantidade precisa ser positiva)
+Erro(EST-005: a quantidade precisa ser positiva)
+Erro(EST-001: data inválida: 20270230)
+Erro(PRO-007: produto 9 não encontrado)
+Erro(PRO-008: o produto 1 está inativo)
+Ok(10) 3
+--- erros
+
+--- codigo 0

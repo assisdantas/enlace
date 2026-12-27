@@ -1,0 +1,10 @@
+// recurso: método com valor padrão, argumento nomeado e variáveis
+// esperado: contas à mão
+tipo C(n: inteiro)
+func mais(self: C, a: inteiro = 1, b: inteiro = 10) -> inteiro em C:
+    retornar self.n + a * b
+func todos(self: C, ...ns: inteiro) -> inteiro em C:
+    retornar self.n + tamanho(ns)
+func principal():
+    var c := C(100)
+    imprimir(c.mais(), c.mais(2), c.mais(b: 3), c.mais(b: 4, a: 5), c.todos(), c.todos(7, 8))

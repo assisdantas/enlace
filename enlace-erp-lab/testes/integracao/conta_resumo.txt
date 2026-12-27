@@ -1,0 +1,4 @@
+Ok(b.sis.fin.Resumo(2, 40005, 9000, 31005, 30000))
+--- erros
+
+--- codigo 0

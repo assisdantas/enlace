@@ -1,0 +1,10 @@
+// recurso: tipo que se refere a si mesmo por Opcional e Lista
+// esperado: soma da árvore: 1+2+3+4
+tipo No(v: inteiro, filhos: Lista<No>, pai: Opcional<texto>)
+func soma(n: No) -> inteiro:
+    var t := n.v
+    para cada f em n.filhos:
+        t = t + soma(f)
+    retornar t
+func principal():
+    imprimir(soma(No(1, [No(2, [No(3, [], Nada)], Algo("b")), No(4, [], Nada)], Nada)))

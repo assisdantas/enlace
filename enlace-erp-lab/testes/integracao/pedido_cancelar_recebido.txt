@@ -1,0 +1,5 @@
+Erro(FIN-013: a conta 1 já recebeu R$ 0,01)
+verdadeiro finalizado
+--- erros
+
+--- codigo 0

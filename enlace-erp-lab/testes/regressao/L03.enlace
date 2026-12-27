@@ -1,0 +1,5 @@
+// recurso: variável local com nome de função do módulo
+// esperado: a variável local vale
+importar "_mod/sombra.enlace" como m
+func principal():
+    imprimir(m.usa(), m.parametro(4), m.chama(), m.total())

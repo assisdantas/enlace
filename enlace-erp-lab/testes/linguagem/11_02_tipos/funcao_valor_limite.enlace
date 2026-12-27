@@ -1,0 +1,11 @@
+// recurso: argumentos de Funcao só são conferidos ao executar
+// esperado: referência; erro capturável
+func chama(f: Funcao) -> texto:
+    tentar:
+        retornar f(1)
+    capturar falha:
+        retornar falha
+func principal():
+    imprimir(chama(func(): "a"))
+    imprimir(chama(func(a: inteiro, b: inteiro): "a"))
+    imprimir(chama(func(a: inteiro): "certo"))

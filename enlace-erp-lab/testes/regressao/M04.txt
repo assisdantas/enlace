@@ -1,0 +1,4 @@
+a b principal a
+--- erros
+
+--- codigo 0

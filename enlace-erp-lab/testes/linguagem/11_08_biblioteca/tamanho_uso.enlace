@@ -1,0 +1,9 @@
+// recurso: tamanho: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(tamanho(""))
+    imprimir(tamanho([]))
+    imprimir(tamanho("ação"))
+    imprimir(tamanho("😀中"))
+    imprimir(tamanho([[1, 2], []]))
+    imprimir(tamanho("a\n"))

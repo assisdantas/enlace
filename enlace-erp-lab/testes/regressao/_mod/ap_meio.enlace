@@ -1,0 +1,6 @@
+importar "ap_c.enlace" como x
+tipo P(nome: texto)
+func via() -> texto:
+    var c := P("campo c")
+    var y := P("campo y")
+    retornar c.nome + ", " + y.nome + ", " + x.nome()

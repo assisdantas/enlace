@@ -1,0 +1,8 @@
+// recurso: tipo devolvido por função embutida
+// esperado: referência
+func principal():
+    var a: inteiro = tamanho("ab") + piso(2.7) + abs(-1)
+    var b: decimal = raiz(4.0) + potencia(2, 3) + abs(-0.5)
+    var c: Lista<texto> = dividir_texto("a b", " ")
+    var d: texto = remover(c, 0)
+    imprimir(a, b, c, d)

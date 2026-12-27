@@ -1,0 +1,5 @@
+// recurso: var a, b: tipo = valor
+// esperado: não existe na v0.7
+func principal():
+    imprimir("MARCADOR")
+    var a, b: Lista<inteiro> = []

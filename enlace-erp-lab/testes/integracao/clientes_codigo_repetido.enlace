@@ -1,0 +1,9 @@
+// recurso: código repetido, também com códigos do mesmo grupo de busca
+// esperado: 1 e 1010 caem no mesmo grupo (1010 = 1 + 1009)
+importar "_mod/base.enlace" como b
+func principal():
+    var c := b.vazio().clientes
+    c.cadastrar(1, "A", "00000000001", "Natal", "RN")
+    imprimir(c.cadastrar(1, "B", "00000000002", "Natal", "RN"))
+    c.cadastrar(1010, "C", "00000000003", "Natal", "RN")
+    imprimir(tamanho(c.lista), c.exigir(1010) == c.exigir(1), c.lista[1].nome, c.lista[0].nome)

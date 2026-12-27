@@ -1,0 +1,6 @@
+linha 6: índice fora dos limites
+linha 10: índice fora dos limites
+[1, 2]
+--- erros
+
+--- codigo 0

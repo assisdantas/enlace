@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'a' declarada como inteiro, mas recebeu decimal
+  linha 6: 'b' declarada como decimal, mas recebeu inteiro
+  linha 7: 'c' declarada como texto, mas recebeu booleano
+  linha 8: 'd' declarada como booleano, mas recebeu texto
+--- codigo 1

@@ -1,0 +1,56 @@
+// Montagem de relatórios. Trabalha só com textos e números: quem conhece os cadastros é sistema.enlace.
+
+importar "comum/textos.enlace" como textos
+
+// Colunas cujo título começa por '>' ficam alinhadas à direita.
+func tabela(titulo: texto, titulos: Lista<texto>, linhas: Lista<Lista<texto>>, rodape: texto) -> Lista<texto>:
+    var larguras: Lista<inteiro> = []
+    var nomes: Lista<texto> = []
+    para cada t em titulos:
+        var nome := substituir(t, ">", "")
+        adicionar(nomes, nome)
+        adicionar(larguras, tamanho(nome))
+    para cada l em linhas:
+        var k := 0
+        para cada c em l:
+            larguras[k] = maximo(larguras[k], tamanho(c))
+            k = k + 1
+    var saida := [maiusculo(titulo), linha(titulos, larguras, nomes)]
+    para cada l em linhas:
+        adicionar(saida, linha(titulos, larguras, l))
+    se tamanho(linhas) == 0:
+        adicionar(saida, "(nenhum registro)")
+    adicionar(saida, rodape)
+    retornar saida
+
+privado func linha(titulos: Lista<texto>, larguras: Lista<inteiro>, valores: Lista<texto>) -> texto:
+    var partes: Lista<texto> = []
+    var k := 0
+    para cada v em valores:
+        var direita := contem(titulos[k], ">")
+        // A última coluna à esquerda dispensa os espaços do fim.
+        se k == tamanho(valores) - 1 e nao direita:
+            adicionar(partes, v)
+        senao:
+            adicionar(partes, textos.alinhar(v, larguras[k], direita))
+        k = k + 1
+    retornar unir_texto(partes, "  ")
+
+func soma(valores: Lista<inteiro>) -> Resultado<inteiro, texto>:
+    var total := 0
+    tentar:
+        para cada v em valores:
+            total = total + v
+    capturar falha:
+        retornar Erro("REL-001: a soma passa do limite")
+    retornar Ok(total)
+
+// "Rótulo: R$ 1,00", ou o motivo de não haver soma.
+func total(rotulo: texto, valores: Lista<inteiro>) -> texto:
+    combinar soma(valores):
+        caso Ok(v): retornar "{rotulo}: {textos.moeda(v)}"
+        caso Erro(m): retornar "{rotulo}: {m}"
+
+func imprimir_linhas(linhas: Lista<texto>):
+    para cada l em linhas:
+        imprimir(l)

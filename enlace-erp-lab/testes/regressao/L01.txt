@@ -1,0 +1,5 @@
+sim não
+linha 14: divisão por zero
+--- erros
+
+--- codigo 0

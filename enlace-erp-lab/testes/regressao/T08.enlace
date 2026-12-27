@@ -1,0 +1,7 @@
+// recurso: argumentos de função embutida conferidos antes
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    maiusculo(1)
+    adicionar("x", 1)
+    aparar("a", "b")

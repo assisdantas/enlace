@@ -1,0 +1,25 @@
+// recurso: ler, dividir, converter, somar e gravar, com ? em cada passo
+// esperado: 10+20+5; erro na linha com letra
+func digito(c: texto) -> Resultado<inteiro, texto>:
+    var i := 0
+    para cada d em ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]:
+        se c == d:
+            retornar Ok(i)
+        i = i + 1
+    retornar Erro("'{c}' não é dígito")
+func numero(t: texto) -> Resultado<inteiro, texto>:
+    var n := 0
+    para cada c em dividir_texto(t, "."):
+        n = n * 10 + digito(c)?
+    retornar Ok(n)
+func soma(arq: texto) -> Resultado<inteiro, texto>:
+    var t := 0
+    para cada l em dividir_texto(ler_arquivo_texto(arq), "\n"):
+        t = t + numero(l)?
+    escrever_arquivo_texto("saida.txt", "{t}")
+    retornar Ok(t)
+func principal():
+    escrever_arquivo_texto("e.txt", "1.0\n2.0\n5")
+    imprimir(soma("e.txt"), ler_arquivo_texto("saida.txt"))
+    escrever_arquivo_texto("e.txt", "1.0\n2.x\n5")
+    imprimir(soma("e.txt"), ler_arquivo_texto("saida.txt"))

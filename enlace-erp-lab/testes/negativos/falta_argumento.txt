@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 6: tipo 'P' espera 2 argumento(s), recebeu 1
+  linha 7: tipo 'P' espera 2 argumento(s), recebeu 3
+--- codigo 1

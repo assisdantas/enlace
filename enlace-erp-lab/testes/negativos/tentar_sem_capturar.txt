@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 7: esperado 'capturar'
+--- codigo 1

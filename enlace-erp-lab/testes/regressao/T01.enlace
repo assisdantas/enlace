@@ -1,0 +1,8 @@
+// recurso: caso Nada em primeiro lugar
+// esperado: Nada só casa com Nada
+func ver(o: Opcional<texto>) -> texto:
+    combinar o:
+        caso Nada: retornar "vazio"
+        caso Algo(x): retornar x
+func principal():
+    imprimir(ver(Algo("tem")), ver(Nada))

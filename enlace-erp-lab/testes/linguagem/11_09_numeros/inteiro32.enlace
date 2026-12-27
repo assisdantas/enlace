@@ -1,0 +1,6 @@
+// recurso: inteiro32 guarda 64 bits
+// esperado: referência: hoje é o mesmo que inteiro
+// limitacao: N12
+func principal():
+    var x: inteiro32 = 3000000000
+    imprimir(x)

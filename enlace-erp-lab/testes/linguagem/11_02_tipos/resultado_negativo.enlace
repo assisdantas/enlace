@@ -1,0 +1,9 @@
+// recurso: ? que muda o tipo do erro
+// esperado: o valor não pode contrariar o tipo declarado, como em retornar
+func a() -> Resultado<inteiro, inteiro>:
+    retornar Erro(1)
+func b() -> Resultado<inteiro, texto>:
+    retornar Ok(a()?)
+func principal():
+    imprimir("MARCADOR")
+    imprimir(b())

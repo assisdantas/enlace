@@ -1,0 +1,19 @@
+// recurso: memória: retornar de blocos aninhados
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func f(l: Lista<texto>) -> texto:
+    para cada x em l:
+        var y := x + "z"
+        enquanto verdadeiro:
+            se y != "az":
+                combinar Algo(y):
+                    caso Algo(v): retornar v
+                    caso Nada: retornar "n"
+            retornar "a"
+    retornar ""
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        f(["a{i}", "b"])
+        i = i + 1
+    imprimir("fim")

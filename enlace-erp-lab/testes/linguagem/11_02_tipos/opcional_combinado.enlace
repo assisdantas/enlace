@@ -1,0 +1,11 @@
+// recurso: caso esquecido em Opcional de tipo próprio
+// esperado: recusado
+tipo P(a: inteiro)
+func f(l: Lista<P>) -> Opcional<P>:
+    para cada p em l:
+        retornar Algo(p)
+    retornar Nada
+func principal():
+    imprimir("MARCADOR")
+    combinar f([P(1)]):
+        caso Algo(p): imprimir(p.a)

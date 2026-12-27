@@ -1,0 +1,19 @@
+// recurso: soma, subtração e multiplicação que passam do limite
+// esperado: erro em todas; os valores vizinhos cabem
+func tenta(f: Funcao):
+    tentar:
+        imprimir(f())
+    capturar falha:
+        imprimir("erro")
+func principal():
+    var maior := 9223372036854775807
+    var menor := -9223372036854775808
+    tenta(func(): maior + 1)
+    tenta(func(): maior + 0)
+    tenta(func(): menor - 1)
+    tenta(func(): menor + 1)
+    tenta(func(): 3037000500 * 3037000500)
+    tenta(func(): 3037000499 * 3037000499)
+    tenta(func(): menor * -1)
+    tenta(func(): -menor)
+    tenta(func(): 4611686018427387904 * -2)

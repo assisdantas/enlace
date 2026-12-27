@@ -1,0 +1,6 @@
+// recurso: parêntese sem fechar em chamada
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1, 2
+    imprimir(3)

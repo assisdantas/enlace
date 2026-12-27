@@ -1,0 +1,8 @@
+// recurso: falha ao gravar em pasta inexistente
+// esperado: erro capturável
+func principal():
+    tentar:
+        escrever_arquivo_texto("sem_pasta/x.txt", "a")
+        imprimir("gravou")
+    capturar falha:
+        imprimir(falha)

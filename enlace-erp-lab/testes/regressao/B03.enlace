@@ -1,0 +1,5 @@
+// recurso: agora_ms conta desde 1970
+// esperado: depois de 1º/12/2026 e antes de 2100
+func principal():
+    var t := agora_ms()
+    imprimir(t > 1796083200000, t < 4102444800000, agora_ms() >= t)

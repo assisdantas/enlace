@@ -1,0 +1,18 @@
+// recurso: erro na condição de se, enquanto e na lista de para cada
+// esperado: capturado
+func principal():
+    tentar:
+        se 1 / 0 > 1:
+            imprimir("nunca")
+    capturar f:
+        imprimir("se")
+    tentar:
+        enquanto [1][1] > 0:
+            imprimir("nunca")
+    capturar f:
+        imprimir("enquanto")
+    tentar:
+        para cada x em [[1]][1]:
+            imprimir("nunca")
+    capturar f:
+        imprimir("para")

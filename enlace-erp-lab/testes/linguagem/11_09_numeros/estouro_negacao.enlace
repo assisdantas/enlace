@@ -1,0 +1,9 @@
+// recurso: negar o menor inteiro
+// esperado: não cabe
+func principal():
+    var n := -9223372036854775808
+    tentar:
+        imprimir(-n)
+    capturar falha:
+        imprimir(falha)
+    imprimir(-(n + 1))

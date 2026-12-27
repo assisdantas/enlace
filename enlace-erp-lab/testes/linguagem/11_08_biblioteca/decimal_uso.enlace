@@ -1,0 +1,8 @@
+// recurso: decimal: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(decimal(7) / 2.0)
+    imprimir(decimal(2.5))
+    imprimir(decimal(-1) + 0.5)
+    imprimir(decimal(0))
+    imprimir(decimal(1) / decimal(4))

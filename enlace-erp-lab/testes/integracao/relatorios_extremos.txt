@@ -1,0 +1,23 @@
+ESTOQUE ATUAL
+Código  Descrição  Saldo  Unidade            Valor
+     1  Ouro           2  UN       acima do limite
+Valor em estoque: R$ 0,00 (sem 1 produto(s) acima do limite)
+ESTOQUE ATUAL
+Código  Descrição  Saldo  Unidade                         Valor
+     1  Ouro           1  UN       R$ 92.233.720.368.547.758,07
+Valor em estoque: R$ 92.233.720.368.547.758,07
+PEDIDOS POR SITUAÇÃO
+Situação    Pedidos            Total
+aberto            0          R$ 0,00
+finalizado        2  acima do limite
+cancelado         0          R$ 0,00
+Pedidos: 2
+Faturamento: REL-001: a soma passa do limite
+Saldo: REL-001: a soma passa do limite
+SALDO FINANCEIRO PENDENTE
+Item  Valor
+(nenhum registro)
+FIN-014: a soma das contas passa do limite
+--- erros
+
+--- codigo 0
