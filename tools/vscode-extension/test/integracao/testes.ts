@@ -96,9 +96,10 @@ const testes: [string, () => Promise<void>][] = [
   ['interrompe um laço sem fim, recusa uma segunda execução e libera a próxima', async () => {
     await abrir('sem_fim.enlace', 'func principal():\n    escrever_arquivo_texto("comecou.txt", "x")\n    enquanto verdadeiro:\n        ceder\n');
     const antes = fins.length;
+    const numero = iniciadas + 1;
     await vscode.commands.executeCommand('enlace.executarArquivo');
-    await ate(() => existsSync(caminho('comecou.txt')), 'início do programa');
-    const numero = iniciadas;
+    // o arquivo pode aparecer antes do aviso do VS Code de que o programa começou
+    await ate(() => existsSync(caminho('comecou.txt')) && iniciadas === numero, 'início do programa');
     // o comando fica desabilitado; chamado direto, avisa
     await vscode.commands.executeCommand('enlace.executarArquivo');
     await espera(500);
