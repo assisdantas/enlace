@@ -305,6 +305,13 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Consequência:** Até a publicação, só entra correção de defeito crítico ou alto, e as duas suítes são repetidas em todos
   os ambientes. O resto espera a v0.8. As ressalvas do parecer vão para as notas da versão.
 
+## D31 — Todo defeito planejado tem versão
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** M15, M17, N13 e B4 estavam como "Planejado" sem aparecer em nenhuma versão do [planejamento](../ROADMAP.md).
+- **Consequência:** A auditoria mostra a versão ao lado de cada defeito aberto, e `testes/paginas.py` recusa defeito sem
+  versão. A ordem das versões não muda.
+
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.

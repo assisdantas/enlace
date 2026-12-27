@@ -118,7 +118,10 @@ def conferir_versoes():
 def conferir_auditoria():
     """A contagem de defeitos escrita na auditoria precisa ser a das tabelas."""
     texto = ler('projeto/AUDITORIA.md')
-    situacoes = [(n, s) for n, s in re.findall(r'^\| [A-Z]\d+ \| (\S+) \|.*\| (\w+) \|$', texto, re.M)]
+    situacoes = [(n, s) for n, s in re.findall(r'^\| [A-Z]\d+ \| (\S+) \|.*\| ([^|]+) \|$', texto, re.M)]
+    versoes = re.findall(r'^## (v[\d.]+): ', ler('ROADMAP.md'), re.M)
+    if any(s != 'Corrigido' and s not in [f'Planejado: {v}' for v in versoes] for _, s in situacoes):
+        falhas.append('projeto/AUDITORIA.md: defeito sem "Corrigido" nem "Planejado: vX", com uma versão de ROADMAP.md')
     feitos = sum(s == 'Corrigido' for _, s in situacoes)
     frase = f'dos {len(situacoes)} defeitos encontrados, {feitos} estão corrigidos, inclusive todos os críticos, e {len(situacoes) - feitos} estão'
     if frase not in ' '.join(texto.split()) or any(n == 'CRÍTICO' and s != 'Corrigido' for n, s in situacoes):

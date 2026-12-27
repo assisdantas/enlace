@@ -32,8 +32,8 @@ qualidade; **MÉDIO** precisa ser resolvido antes da 1.0; **BAIXO** é melhoria 
 
 ## Defeitos encontrados
 
-A descrição registra o que foi encontrado; a coluna "Situação", o estado atual. "Planejado" remete
-às etapas do plano, no fim do documento.
+A descrição registra o que foi encontrado; a coluna "Situação", o estado atual. Cada defeito
+planejado traz a versão em que será corrigido; as etapas estão no fim do documento.
 
 ### Memória e execução
 
@@ -52,10 +52,10 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | M11 | CRÍTICO | Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código) | Corrigido |
 | M12 | ALTO | `retornar` de dentro de `se`, `para cada` ou `combinar` vaza escopo e valores: cerca de 500 MB em 300 mil chamadas | Corrigido |
 | M13 | ALTO | Cada `tipo`, `Algo`, `Ok` ou `Erro` criado vaza o próprio nome | Corrigido |
-| M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Planejado |
-| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Planejado |
-| M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado |
-| M17 | BAIXO | Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de `tentar` | Planejado |
+| M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Planejado: v0.11 |
+| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Planejado: v0.11 |
+| M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado: v0.11 |
+| M17 | BAIXO | Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de `tentar` | Planejado: v0.11 |
 
 ### Números
 
@@ -66,15 +66,15 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | N3 | CRÍTICO | Soma, subtração e multiplicação que passam do limite dão a volta sem aviso | Corrigido |
 | N4 | ALTO | Literal inteiro grande demais é trocado pelo valor máximo | Corrigido |
 | N5 | ALTO | Inteiros grandes são comparados como ponto flutuante: 9007199254740993 é "igual" a 9007199254740992 | Corrigido |
-| N6 | ALTO | `decimal` é ponto flutuante binário; precisão e escala são ignoradas | Planejado |
+| N6 | ALTO | `decimal` é ponto flutuante binário; precisão e escala são ignoradas | Planejado: v0.9 |
 | N7 | ALTO | `decimal` sem precisão não é reconhecido como tipo | Corrigido |
 | N8 | ALTO | `1234567890.45` é impresso como `1.23457e+09` | Corrigido |
 | N9 | MÉDIO | `%` entre decimais sempre acusa divisão por zero | Corrigido |
 | N10 | MÉDIO | Divisão decimal por zero devolve `inf` | Corrigido |
 | N11 | MÉDIO | No Windows, `aleatorio_inteiro` nunca passa de 32.768 valores | Corrigido |
-| N12 | MÉDIO | `inteiro32` tem 64 bits | Planejado |
-| N13 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53 | Planejado |
-| N14 | MÉDIO | `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, em vez de erro | Planejado |
+| N12 | MÉDIO | `inteiro32` tem 64 bits | Planejado: v0.9 |
+| N13 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53 | Planejado: v0.9 |
+| N14 | MÉDIO | `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, em vez de erro | Planejado: v0.9 |
 
 ### Sistema de tipos
 
@@ -88,16 +88,16 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | T6 | ALTO | `<` e `>` entre textos dão sempre falso; comparar tipos diferentes é aceito | Corrigido |
 | T7 | ALTO | Listas, `tipo`s e `Algo(1) == Algo(1)` nunca são iguais, nem a si mesmos | Corrigido |
 | T8 | ALTO | Funções embutidas não têm argumentos conferidos antes da execução | Corrigido |
-| T9 | ALTO | Genéricos definidos pelo usuário não são checados | Planejado |
+| T9 | ALTO | Genéricos definidos pelo usuário não são checados | Planejado: v0.10 |
 | T10 | ALTO | Função com mais de 64 variáveis no mesmo bloco acusa variável não definida | Corrigido |
 | T11 | MÉDIO | Lista com elementos de tipos diferentes é aceita; índice de texto vale 0 | Corrigido |
 | T12 | MÉDIO | Nome de tipo inexistente é aceito em anotações | Corrigido |
 | T13 | MÉDIO | Métodos recusam valores padrão, argumentos nomeados e variáveis | Corrigido |
-| T14 | MÉDIO | Função passada como valor não tem tipo | Planejado |
+| T14 | MÉDIO | Função passada como valor não tem tipo | Planejado: v0.10 |
 | T15 | MÉDIO | A mensagem de tipos diferentes não mostra a diferença: `Lista<...>` contra `Lista<...>` | Corrigido |
 | T16 | MÉDIO | `+` junta texto com número quando o tipo só é conhecido ao executar | Corrigido |
 | T17 | MÉDIO | `?` não confere o tipo do erro que pode devolver | Corrigido |
-| T18 | BAIXO | `para cada` sobre um texto só é recusado ao executar | Planejado |
+| T18 | BAIXO | `para cada` sobre um texto só é recusado ao executar | Planejado: v0.8 |
 
 ### Léxico, sintaxe e módulos
 
@@ -113,9 +113,9 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | L8 | MÉDIO | Declaração `privado` é visível para quem importa, e método de `tipo` privado não funciona | Corrigido |
 | L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Corrigido |
 | L10 | ALTO | O apelido de um módulo vale dentro de outros arquivos e passa na frente de variáveis: pode chamar a função errada, sem aviso | Corrigido |
-| L11 | BAIXO | Número negativo não é aceito como padrão em `caso` | Planejado |
-| L12 | BAIXO | Arquivo que não está em UTF-8 é aceito, e os textos saem estragados | Planejado |
-| L13 | BAIXO | Variável com o nome de um `tipo` não o esconde ao ser chamada: `Q(1)` cria o tipo | Planejado |
+| L11 | BAIXO | Número negativo não é aceito como padrão em `caso` | Planejado: v0.8 |
+| L12 | BAIXO | Arquivo que não está em UTF-8 é aceito, e os textos saem estragados | Planejado: v0.8 |
+| L13 | BAIXO | Variável com o nome de um `tipo` não o esconde ao ser chamada: `Q(1)` cria o tipo | Planejado: v0.8 |
 
 ### Biblioteca, tarefas e segurança
 
@@ -124,14 +124,14 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | B1 | MÉDIO | `tamanho("ação")` dá 6 e `maiusculo("ação")` dá `AçãO` | Corrigido |
 | B2 | MÉDIO | Falha ao gravar (disco cheio) passa em silêncio | Corrigido |
 | B3 | MÉDIO | `agora_ms` tem origens diferentes no Windows e nos demais sistemas | Corrigido |
-| B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Planejado |
-| B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Planejado |
-| B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução | Planejado |
-| B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Planejado |
+| B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Planejado: v0.11 |
+| B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Planejado: v0.11 |
+| B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução | Planejado: v0.12 |
+| B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Planejado: v0.8 |
 | B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
-| B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado |
+| B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado: v0.8 |
 | B10 | MÉDIO | Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de `tentar` | Corrigido |
-| B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Planejado |
+| B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Planejado: v0.8 |
 | B12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa: em um laço, todas recebem o último valor | Corrigido |
 
 ## Avaliação por área

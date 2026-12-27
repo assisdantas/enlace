@@ -148,7 +148,7 @@ footer a { color: #fff; }
 <p>A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e nenhuma dependência. Mas <strong>não estava pronta para a v0.7</strong>. Programas curtos e válidos derrubavam o interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e não as combinações entre recursos.</p>
 <p>Classificação: <strong>CRÍTICO</strong> impede confiabilidade ou segurança; <strong>ALTO</strong> compromete a evolução ou a qualidade; <strong>MÉDIO</strong> precisa ser resolvido antes da 1.0; <strong>BAIXO</strong> é melhoria desejável.</p>
 <h2 id="defeitos-encontrados">Defeitos encontrados<a class="elo" href="#defeitos-encontrados" aria-label="Link para esta seção">#</a></h2>
-<p>A descrição registra o que foi encontrado; a coluna "Situação", o estado atual. "Planejado" remete às etapas do plano, no fim do documento.</p>
+<p>A descrição registra o que foi encontrado; a coluna "Situação", o estado atual. Cada defeito planejado traz a versão em que será corrigido; as etapas estão no fim do documento.</p>
 <h3 id="memória-e-execução">Memória e execução<a class="elo" href="#memória-e-execução" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">ID</th><th scope="col">Nível</th><th scope="col">Defeito</th><th scope="col">Situação</th></tr></thead>
@@ -166,10 +166,10 @@ footer a { color: #fff; }
 <tr><td>M11</td><td>CRÍTICO</td><td>Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código)</td><td>Corrigido</td></tr>
 <tr><td>M12</td><td>ALTO</td><td><code>retornar</code> de dentro de <code>se</code>, <code>para cada</code> ou <code>combinar</code> vaza escopo e valores: cerca de 500 MB em 300 mil chamadas</td><td>Corrigido</td></tr>
 <tr><td>M13</td><td>ALTO</td><td>Cada <code>tipo</code>, <code>Algo</code>, <code>Ok</code> ou <code>Erro</code> criado vaza o próprio nome</td><td>Corrigido</td></tr>
-<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados</td><td>Planejado</td></tr>
-<tr><td>M15</td><td>MÉDIO</td><td>Valores temporários de uma expressão interrompida por erro ou <code>?</code> vazam, inclusive argumentos de funções</td><td>Planejado</td></tr>
-<tr><td>M16</td><td>MÉDIO</td><td>Falta de memória encerra o processo; não há limite configurável</td><td>Planejado</td></tr>
-<tr><td>M17</td><td>BAIXO</td><td>Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de <code>tentar</code></td><td>Planejado</td></tr>
+<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados</td><td>Planejado: v0.11</td></tr>
+<tr><td>M15</td><td>MÉDIO</td><td>Valores temporários de uma expressão interrompida por erro ou <code>?</code> vazam, inclusive argumentos de funções</td><td>Planejado: v0.11</td></tr>
+<tr><td>M16</td><td>MÉDIO</td><td>Falta de memória encerra o processo; não há limite configurável</td><td>Planejado: v0.11</td></tr>
+<tr><td>M17</td><td>BAIXO</td><td>Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de <code>tentar</code></td><td>Planejado: v0.11</td></tr>
 </tbody></table></div>
 <h3 id="números">Números<a class="elo" href="#números" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -180,15 +180,15 @@ footer a { color: #fff; }
 <tr><td>N3</td><td>CRÍTICO</td><td>Soma, subtração e multiplicação que passam do limite dão a volta sem aviso</td><td>Corrigido</td></tr>
 <tr><td>N4</td><td>ALTO</td><td>Literal inteiro grande demais é trocado pelo valor máximo</td><td>Corrigido</td></tr>
 <tr><td>N5</td><td>ALTO</td><td>Inteiros grandes são comparados como ponto flutuante: 9007199254740993 é "igual" a 9007199254740992</td><td>Corrigido</td></tr>
-<tr><td>N6</td><td>ALTO</td><td><code>decimal</code> é ponto flutuante binário; precisão e escala são ignoradas</td><td>Planejado</td></tr>
+<tr><td>N6</td><td>ALTO</td><td><code>decimal</code> é ponto flutuante binário; precisão e escala são ignoradas</td><td>Planejado: v0.9</td></tr>
 <tr><td>N7</td><td>ALTO</td><td><code>decimal</code> sem precisão não é reconhecido como tipo</td><td>Corrigido</td></tr>
 <tr><td>N8</td><td>ALTO</td><td><code>1234567890.45</code> é impresso como <code>1.23457e+09</code></td><td>Corrigido</td></tr>
 <tr><td>N9</td><td>MÉDIO</td><td><code>%</code> entre decimais sempre acusa divisão por zero</td><td>Corrigido</td></tr>
 <tr><td>N10</td><td>MÉDIO</td><td>Divisão decimal por zero devolve <code>inf</code></td><td>Corrigido</td></tr>
 <tr><td>N11</td><td>MÉDIO</td><td>No Windows, <code>aleatorio_inteiro</code> nunca passa de 32.768 valores</td><td>Corrigido</td></tr>
-<tr><td>N12</td><td>MÉDIO</td><td><code>inteiro32</code> tem 64 bits</td><td>Planejado</td></tr>
-<tr><td>N13</td><td>BAIXO</td><td>Comparar <code>inteiro</code> com <code>decimal</code> perde exatidão acima de 2^53</td><td>Planejado</td></tr>
-<tr><td>N14</td><td>MÉDIO</td><td><code>raiz(-1)</code>, <code>log(0)</code> e potências enormes devolvem <code>nan</code> ou <code>inf</code>, em vez de erro</td><td>Planejado</td></tr>
+<tr><td>N12</td><td>MÉDIO</td><td><code>inteiro32</code> tem 64 bits</td><td>Planejado: v0.9</td></tr>
+<tr><td>N13</td><td>BAIXO</td><td>Comparar <code>inteiro</code> com <code>decimal</code> perde exatidão acima de 2^53</td><td>Planejado: v0.9</td></tr>
+<tr><td>N14</td><td>MÉDIO</td><td><code>raiz(-1)</code>, <code>log(0)</code> e potências enormes devolvem <code>nan</code> ou <code>inf</code>, em vez de erro</td><td>Planejado: v0.9</td></tr>
 </tbody></table></div>
 <h3 id="sistema-de-tipos">Sistema de tipos<a class="elo" href="#sistema-de-tipos" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -202,16 +202,16 @@ footer a { color: #fff; }
 <tr><td>T6</td><td>ALTO</td><td><code>&lt;</code> e <code>&gt;</code> entre textos dão sempre falso; comparar tipos diferentes é aceito</td><td>Corrigido</td></tr>
 <tr><td>T7</td><td>ALTO</td><td>Listas, <code>tipo</code>s e <code>Algo(1) == Algo(1)</code> nunca são iguais, nem a si mesmos</td><td>Corrigido</td></tr>
 <tr><td>T8</td><td>ALTO</td><td>Funções embutidas não têm argumentos conferidos antes da execução</td><td>Corrigido</td></tr>
-<tr><td>T9</td><td>ALTO</td><td>Genéricos definidos pelo usuário não são checados</td><td>Planejado</td></tr>
+<tr><td>T9</td><td>ALTO</td><td>Genéricos definidos pelo usuário não são checados</td><td>Planejado: v0.10</td></tr>
 <tr><td>T10</td><td>ALTO</td><td>Função com mais de 64 variáveis no mesmo bloco acusa variável não definida</td><td>Corrigido</td></tr>
 <tr><td>T11</td><td>MÉDIO</td><td>Lista com elementos de tipos diferentes é aceita; índice de texto vale 0</td><td>Corrigido</td></tr>
 <tr><td>T12</td><td>MÉDIO</td><td>Nome de tipo inexistente é aceito em anotações</td><td>Corrigido</td></tr>
 <tr><td>T13</td><td>MÉDIO</td><td>Métodos recusam valores padrão, argumentos nomeados e variáveis</td><td>Corrigido</td></tr>
-<tr><td>T14</td><td>MÉDIO</td><td>Função passada como valor não tem tipo</td><td>Planejado</td></tr>
+<tr><td>T14</td><td>MÉDIO</td><td>Função passada como valor não tem tipo</td><td>Planejado: v0.10</td></tr>
 <tr><td>T15</td><td>MÉDIO</td><td>A mensagem de tipos diferentes não mostra a diferença: <code>Lista&lt;...&gt;</code> contra <code>Lista&lt;...&gt;</code></td><td>Corrigido</td></tr>
 <tr><td>T16</td><td>MÉDIO</td><td><code>+</code> junta texto com número quando o tipo só é conhecido ao executar</td><td>Corrigido</td></tr>
 <tr><td>T17</td><td>MÉDIO</td><td><code>?</code> não confere o tipo do erro que pode devolver</td><td>Corrigido</td></tr>
-<tr><td>T18</td><td>BAIXO</td><td><code>para cada</code> sobre um texto só é recusado ao executar</td><td>Planejado</td></tr>
+<tr><td>T18</td><td>BAIXO</td><td><code>para cada</code> sobre um texto só é recusado ao executar</td><td>Planejado: v0.8</td></tr>
 </tbody></table></div>
 <h3 id="léxico-sintaxe-e-módulos">Léxico, sintaxe e módulos<a class="elo" href="#léxico-sintaxe-e-módulos" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -227,9 +227,9 @@ footer a { color: #fff; }
 <tr><td>L8</td><td>MÉDIO</td><td>Declaração <code>privado</code> é visível para quem importa, e método de <code>tipo</code> privado não funciona</td><td>Corrigido</td></tr>
 <tr><td>L9</td><td>MÉDIO</td><td>Caminho de <code>importar</code> depende da pasta de onde o programa é executado</td><td>Corrigido</td></tr>
 <tr><td>L10</td><td>ALTO</td><td>O apelido de um módulo vale dentro de outros arquivos e passa na frente de variáveis: pode chamar a função errada, sem aviso</td><td>Corrigido</td></tr>
-<tr><td>L11</td><td>BAIXO</td><td>Número negativo não é aceito como padrão em <code>caso</code></td><td>Planejado</td></tr>
-<tr><td>L12</td><td>BAIXO</td><td>Arquivo que não está em UTF-8 é aceito, e os textos saem estragados</td><td>Planejado</td></tr>
-<tr><td>L13</td><td>BAIXO</td><td>Variável com o nome de um <code>tipo</code> não o esconde ao ser chamada: <code>Q(1)</code> cria o tipo</td><td>Planejado</td></tr>
+<tr><td>L11</td><td>BAIXO</td><td>Número negativo não é aceito como padrão em <code>caso</code></td><td>Planejado: v0.8</td></tr>
+<tr><td>L12</td><td>BAIXO</td><td>Arquivo que não está em UTF-8 é aceito, e os textos saem estragados</td><td>Planejado: v0.8</td></tr>
+<tr><td>L13</td><td>BAIXO</td><td>Variável com o nome de um <code>tipo</code> não o esconde ao ser chamada: <code>Q(1)</code> cria o tipo</td><td>Planejado: v0.8</td></tr>
 </tbody></table></div>
 <h3 id="biblioteca-tarefas-e-segurança">Biblioteca, tarefas e segurança<a class="elo" href="#biblioteca-tarefas-e-segurança" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -238,14 +238,14 @@ footer a { color: #fff; }
 <tr><td>B1</td><td>MÉDIO</td><td><code>tamanho("ação")</code> dá 6 e <code>maiusculo("ação")</code> dá <code>AçãO</code></td><td>Corrigido</td></tr>
 <tr><td>B2</td><td>MÉDIO</td><td>Falha ao gravar (disco cheio) passa em silêncio</td><td>Corrigido</td></tr>
 <tr><td>B3</td><td>MÉDIO</td><td><code>agora_ms</code> tem origens diferentes no Windows e nos demais sistemas</td><td>Corrigido</td></tr>
-<tr><td>B4</td><td>ALTO</td><td>Erro não capturado em uma tarefa encerra o programa inteiro</td><td>Planejado</td></tr>
-<tr><td>B5</td><td>ALTO</td><td>Não há como esperar, cancelar ou receber o resultado de uma tarefa</td><td>Planejado</td></tr>
-<tr><td>B6</td><td>ALTO</td><td>Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução</td><td>Planejado</td></tr>
-<tr><td>B7</td><td>ALTO</td><td>Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema</td><td>Planejado</td></tr>
+<tr><td>B4</td><td>ALTO</td><td>Erro não capturado em uma tarefa encerra o programa inteiro</td><td>Planejado: v0.11</td></tr>
+<tr><td>B5</td><td>ALTO</td><td>Não há como esperar, cancelar ou receber o resultado de uma tarefa</td><td>Planejado: v0.11</td></tr>
+<tr><td>B6</td><td>ALTO</td><td>Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução</td><td>Planejado: v0.12</td></tr>
+<tr><td>B7</td><td>ALTO</td><td>Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema</td><td>Planejado: v0.8</td></tr>
 <tr><td>B8</td><td>ALTO</td><td>No Windows, <code>importar</code> não acha arquivos com acento no nome, e <code>relatório.txt</code> é gravado como <code>relatÃ³rio.txt</code></td><td>Corrigido</td></tr>
-<tr><td>B9</td><td>MÉDIO</td><td>A saída que não vai para um terminal fica retida e se perde se o programa for interrompido</td><td>Planejado</td></tr>
+<tr><td>B9</td><td>MÉDIO</td><td>A saída que não vai para um terminal fica retida e se perde se o programa for interrompido</td><td>Planejado: v0.8</td></tr>
 <tr><td>B10</td><td>MÉDIO</td><td>Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de <code>tentar</code></td><td>Corrigido</td></tr>
-<tr><td>B11</td><td>BAIXO</td><td>Erro vindo de função embutida ou dos argumentos de uma <code>Funcao</code> não informa a linha</td><td>Planejado</td></tr>
+<tr><td>B11</td><td>BAIXO</td><td>Erro vindo de função embutida ou dos argumentos de uma <code>Funcao</code> não informa a linha</td><td>Planejado: v0.8</td></tr>
 <tr><td>B12</td><td>MÉDIO</td><td>Os argumentos de <code>tarefa f(i)</code> só são calculados quando a tarefa começa: em um laço, todas recebem o último valor</td><td>Corrigido</td></tr>
 </tbody></table></div>
 <h2 id="avaliação-por-área">Avaliação por área<a class="elo" href="#avaliação-por-área" aria-label="Link para esta seção">#</a></h2>

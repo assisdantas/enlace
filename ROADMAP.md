@@ -62,6 +62,7 @@ malformados não produzir nenhuma queda.
 - [ ] Datas e formatação de valores
 - [ ] Converter texto em número
 - [ ] Erro, em vez de `nan` ou `inf`, em `raiz`, `log` e `potencia`
+- [ ] Comparação exata entre `inteiro` e `decimal`, também com números muito grandes
 
 **Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e testada.
 
@@ -83,9 +84,12 @@ programas corretos.
 ## v0.11: Memória
 
 - [ ] Liberar da memória valores que se referem uns aos outros em círculo
+- [ ] Liberar também o que sobra de uma expressão interrompida por um erro
 - [ ] Limites de memória e de tempo configuráveis
+- [ ] Comparar e imprimir estruturas com qualquer número de níveis, sem encerrar o programa
 - [ ] Módulos isolados entre si
 - [ ] Esperar uma tarefa, receber seu resultado e cancelá-la
+- [ ] Tratar o erro de uma tarefa sem encerrar o programa inteiro
 
 **Pronta quando:** um programa que cria círculos sem parar mantiver a memória estável.
 
