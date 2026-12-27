@@ -1,2 +1,4 @@
 /enlace
 *.exe
+# gravado por examples/14_fase7.enlace
+saida_fase7.txt

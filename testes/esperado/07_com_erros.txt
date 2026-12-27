@@ -5,6 +5,6 @@
   linha 14: tipo 'Cliente' não tem campo 'endereco'
   linha 16: 'combinar' não exaustivo: faltam os casos 'Ok' e/ou 'Erro' (ou um curinga '_')
   linha 19: variável não definida: 'saldo_inexistente'
-  linha 22: operador '?' requer Opcional/Resultado, mas expressão é do tipo Lista<...>
+  linha 22: operador '?' requer Opcional/Resultado, mas expressão é do tipo Lista<inteiro>
   linha 24: função ou variável não definida: 'processa_pedido'
 --- codigo 1

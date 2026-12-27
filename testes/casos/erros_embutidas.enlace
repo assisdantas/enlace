@@ -1,0 +1,73 @@
+// valor de tipo errado, que só aparece ao executar, em cada função embutida: 'tentar' captura
+func tenta(nome: texto, f: Funcao):
+    tentar:
+        f()
+        imprimir("{nome}: NÃO FALHOU")
+    capturar erro:
+        imprimir("{nome}: {erro}")
+
+func soma(a: inteiro, b: inteiro) -> inteiro:
+    retornar a + b
+
+func propaga() -> Resultado<inteiro, texto>:
+    var l := []
+    adicionar(l, 5)
+    retornar Ok(l[0]?)
+
+func principal():
+    var valores := []
+    adicionar(valores, 5)
+    adicionar(valores, "x")
+    var n := valores[0]
+    var t := valores[1]
+    tenta("tamanho", func(): tamanho(n))
+    tenta("adicionar", func(): adicionar(n, 1))
+    tenta("remover", func(): remover(valores, t))
+    tenta("maiusculo", func(): maiusculo(n))
+    tenta("minusculo", func(): minusculo(n))
+    tenta("aparar", func(): aparar(n))
+    tenta("contem", func(): contem("x", n))
+    tenta("substituir", func(): substituir("x", "y", n))
+    tenta("dividir_texto", func(): dividir_texto(n, ","))
+    tenta("unir_texto", func(): unir_texto(n, ","))
+    tenta("abs", func(): abs(t))
+    tenta("piso", func(): piso(t))
+    tenta("teto", func(): teto(t))
+    tenta("arredondar", func(): arredondar(t))
+    tenta("decimal", func(): decimal(t))
+    tenta("raiz", func(): raiz(t))
+    tenta("potencia", func(): potencia(2, t))
+    tenta("minimo", func(): minimo(1, t))
+    tenta("maximo", func(): maximo(t, 1))
+    tenta("ordenar", func(): ordenar(t))
+    tenta("inverter", func(): inverter(t))
+    tenta("ler_arquivo_texto", func(): ler_arquivo_texto(n))
+    tenta("escrever_arquivo_texto", func(): escrever_arquivo_texto(n, "x"))
+    tenta("aleatorio_inteiro", func(): aleatorio_inteiro(1, t))
+    tenta("seno", func(): seno(t))
+    tenta("cosseno", func(): cosseno(t))
+    tenta("log", func(): log(t))
+    tenta("log10", func(): log10(t))
+    // quantidade errada, por meio de uma Funcao
+    var agora: Funcao = agora_ms
+    var sorteio: Funcao = aleatorio
+    var f: Funcao = soma
+    tenta("agora_ms", func(): agora(1))
+    tenta("aleatorio", func(): sorteio(1))
+    tenta("de menos", func(): f(1))
+    tenta("demais", func(): f(1, 2, 3))
+    tenta("nome inexistente", func(): f(1, c: 2))
+    tenta("repetido", func(): f(1, a: 2))
+    tenta("operador ?", func(): propaga())
+    imprimir(f(1, 2), valores)
+    // o erro sai de chamadas aninhadas e o programa segue íntegro
+    var falhas := 0
+    para cada i em dividir_texto("a,b,c,d,e,f,g,h", ","):
+        tentar:
+            tentar:
+                imprimir(f(tamanho(i), tamanho(n)))
+            capturar erro:
+                relancar
+        capturar erro:
+            falhas = falhas + f(1, 0)
+    imprimir(falhas)

@@ -40,6 +40,7 @@ Tudo pronto. Falta só publicar, em janeiro.
 Nesta ordem:
 
 - [ ] Conferir um programa sem executá-lo (`enlace --verificar`), com o código, o arquivo e a linha de cada erro
+- [ ] Linha também nos erros de execução que vêm de funções embutidas
 - [ ] Mais de um programa Enlace rodando no mesmo processo, sem um interferir no outro
 - [ ] Interpretador dividido em partes, sem mudar o comportamento
 - [ ] Teste contínuo com programas malformados, gerados aos milhares, e com falta de memória
