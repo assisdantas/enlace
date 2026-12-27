@@ -40,6 +40,9 @@ encontrada` antes mesmo de rodar o checador de tipos.
 - Comentários: `// até o fim da linha`. Não há comentários de bloco.
 - Identificadores aceitam acentuação (qualquer byte ≥ 0x80 é tratado como parte de
   identificador — não há validação de UTF-8 real, é um teste de byte alto).
+- O acento faz parte do nome: `preço` e `preco` são diferentes. Para evitar confusão, declarar um
+  nome que só difere no acento de outro visível no mesmo lugar é erro, e o uso do nome trocado
+  sugere o certo. Vale para variáveis, parâmetros, campos, funções, métodos e tipos.
 - Literais numéricos aceitam `_` como separador (`1_000`). `123.45` é decimal; sem ponto
   é inteiro. Um inteiro que não cabe em 64 bits é erro.
 - Strings usam `"..."` e podem ocupar várias linhas. Os escapes são `\n`, `\t`, `\r`, `\"`,
@@ -379,6 +382,7 @@ processo sai com código 1.
 
 O que é pego hoje:
 - variável ou função usada sem estar definida (typo em nome);
+- dois nomes que só diferem no acento, no mesmo lugar;
 - argumentos errados em chamada de função, método, construtor de `tipo` ou função embutida:
   quantidade, tipo, nome inexistente ou repetido;
 - atribuição de um tipo a uma variável, campo ou lista de outro;

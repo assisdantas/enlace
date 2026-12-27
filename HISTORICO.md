@@ -156,6 +156,8 @@ mudanças para quem escreve programas:
 - **Inteiros não dão mais a volta**: passar do limite é erro capturável. `1_000` vale mil.
 - **`==` compara o conteúdo** de listas e `tipo`s; `<` e `>` também ordenam textos.
 - **Acentos nas palavras-chave** (`não`, `senão`, `função`), em `maiusculo` e em `tamanho`.
+- **Nomes que só diferem no acento** (`preço` e `preco`) no mesmo lugar são recusados, e o erro
+  sugere o nome certo.
 - **Nomes de arquivo com acento no Windows**, em `importar` e ao ler ou gravar arquivos.
 - **Escapes em textos**: `\n`, `\t`, `\"`, `\\`, `\{` e `\}`.
 - **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).

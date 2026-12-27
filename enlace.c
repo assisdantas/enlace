@@ -2638,6 +2638,64 @@ static void erro_tipo(int linha, const char *fmt, ...) {
     erros_tipo[n_erros_tipo++] = msg;
 }
 
+/* Próxima letra de um nome sem o acento: 'ç' vale 'c'. Cobre as letras latinas de U+00C0 a
+   U+00FF e o acento escrito como caractere à parte (U+0300 a U+036F). */
+static int proxima_sem_acento(const unsigned char **p) {
+    static const char BASES[] = "AAAAAA?CEEEEIIII?NOOOOO??UUUUY??aaaaaa?ceeeeiiii?nooooo??uuuuy?y";
+    while ((**p == 0xCC && (*p)[1]) || (**p == 0xCD && (*p)[1] && (*p)[1] <= 0xAF)) *p += 2;
+    if (**p == 0xC3 && (*p)[1] >= 0x80 && (*p)[1] <= 0xBF && BASES[(*p)[1] - 0x80] != '?') {
+        *p += 2;
+        return BASES[(*p)[-1] - 0x80];
+    }
+    return **p ? *(*p)++ : 0;
+}
+/* 1 se os nomes são diferentes, mas só no acento ('preço' e 'preco') */
+static int so_muda_acento(const char *a, const char *b) {
+    if (strcmp(a, b) == 0) return 0;
+    const unsigned char *x = (const unsigned char *)a, *y = (const unsigned char *)b;
+    int c;
+    do {
+        c = proxima_sem_acento(&x);
+        if (c != proxima_sem_acento(&y)) return 0;
+    } while (c);
+    return 1;
+}
+/* final da mensagem de nome não encontrado; vale até a próxima chamada */
+static const char *voce_quis_dizer(const char *certo) {
+    static char texto[300];
+    if (!certo) return "";
+    snprintf(texto, sizeof texto, ". Você quis dizer '%s'?", certo);
+    return texto;
+}
+static const char *parecido_em(char **nomes, int n, const char *nome) {
+    for (int i = 0; i < n; i++) if (so_muda_acento(nomes[i], nome)) return nomes[i];
+    return NULL;
+}
+static const char *parecido_decl(Node **decls, int n, const char *nome) {
+    for (int i = 0; i < n; i++) if (so_muda_acento(decls[i]->str, nome)) return decls[i]->str;
+    return NULL;
+}
+static const char *parecido_no_escopo(EscopoTipo *e, const char *nome) {
+    for (; e; e = e->pai) {
+        const char *achado = parecido_em(e->nomes, e->len, nome);
+        if (achado) return achado;
+    }
+    return NULL;
+}
+/* variável, função ou função embutida visível em 'esc' */
+static const char *parecido_visivel(EscopoTipo *esc, const char *nome) {
+    const char *achado = parecido_no_escopo(esc, nome);
+    if (!achado) achado = parecido_decl(funcoes_decls, n_funcoes_decls, nome);
+    for (BuiltinDef *b = BUILTINS; !achado && b->nome; b++) if (so_muda_acento(b->nome, nome)) achado = b->nome;
+    return achado;
+}
+/* define uma variável escrita pelo usuário; recusa a que só difere no acento de outra visível */
+static void declarar_variavel(EscopoTipo *esc, const char *nome, Tipo *t, int linha) {
+    const char *outro = esc_buscar(esc, nome) ? NULL : parecido_no_escopo(esc, nome);
+    if (outro) erro_tipo(linha, "já existe '%s'; '%s' só muda o acento", outro, nome);
+    esc_definir(esc, nome, t);
+}
+
 static int tipo_eh_numerico(Tipo *t) { return t && (t->base == TB_INT || t->base == TB_DECIMAL); }
 
 /* compatibilidade "frouxa": DESCONHECIDO casa com qualquer coisa (não bloqueia
@@ -2698,7 +2756,8 @@ static void checar_tipo_existe(Tipo *t, int linha) {
     if (t->base == TB_NOMEADO && !eh_funcao(t) && !achar_tipo_decl(t->nome)) {
         int generico = 0;
         for (int i = 0; i < n_nomes_genericos; i++) if (strcmp(nomes_genericos[i], t->nome) == 0) generico = 1;
-        if (!generico) erro_tipo(linha, "tipo não existe: '%s'", t->nome);
+        if (!generico) erro_tipo(linha, "tipo não existe: '%s'%s", t->nome,
+                                  voce_quis_dizer(parecido_decl(decls_tipos, n_decls_tipos, t->nome)));
     }
     checar_tipo_existe(t->p1, linha);
     checar_tipo_existe(t->p2, linha);
@@ -2717,7 +2776,12 @@ static void checar_argumentos(Node *n, Tipo **args, Node *decl, int pula, const 
         int idx = -1;
         if (argnome) {
             for (int k = pula; k < n_fixos; k++) if (strcmp(decl->names[k], argnome) == 0) { idx = k; break; }
-            if (idx < 0) { erro_tipo(n->list[i]->linha, "%s '%s' não tem '%s'", oque, nome, argnome); nomeado_errado = 1; continue; }
+            if (idx < 0) {
+                erro_tipo(n->list[i]->linha, "%s '%s' não tem '%s'%s", oque, nome, argnome,
+                          voce_quis_dizer(parecido_em(decl->names + pula, n_fixos - pula, argnome)));
+                nomeado_errado = 1;
+                continue;
+            }
         } else if (pos < n_fixos) idx = pos++;
         else if (decl->variadico) idx = n_fixos;
         else { sobras++; continue; }
@@ -2793,7 +2857,10 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
                 checar_argumentos(n, args, m, 1, "método", n->a->str);
                 return m->tipo1 ? m->tipo1 : tipo_new(TB_DESCONHECIDO);
             }
-            erro_tipo(n->linha, "tipo '%s' não tem campo nem método '%s'", tipo_nome_legivel(alvo), n->a->str);
+            const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
+            for (int i = 0; tdecl && !certo && i < n_metodos_decls; i++)
+                if (strcmp(metodos_decls[i]->dono, alvo->nome) == 0) certo = parecido_decl(&metodos_decls[i], 1, n->a->str);
+            erro_tipo(n->linha, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(alvo), n->a->str, voce_quis_dizer(certo));
         }
         return tipo_new(TB_DESCONHECIDO);   /* campo que guarda função, ou tipo desconhecido */
     }
@@ -2824,7 +2891,9 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
             }
             BuiltinDef *b = achar_builtin(nome);
             if (b) return checar_builtin(n, args, b);
-            erro_tipo(n->linha, "função ou variável não definida: '%s'", nome);
+            const char *certo = parecido_visivel(esc, nome);
+            if (!certo) certo = parecido_decl(decls_tipos, n_decls_tipos, nome);
+            erro_tipo(n->linha, "função ou variável não definida: '%s'%s", nome, voce_quis_dizer(certo));
         }
     }
     if (tipo_conhecido(alvo) && !eh_funcao(alvo)) erro_tipo(n->linha, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(alvo));
@@ -2846,7 +2915,7 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
             if (eh_tag_construtora(n->str)) return tipo_new(TB_DESCONHECIDO);
             Tipo *t = esc_buscar(esc, n->str);
             if (!t && !achar_funcao_decl(n->str) && !achar_builtin(n->str))
-                erro_tipo(n->linha, "variável não definida: '%s'", n->str);
+                erro_tipo(n->linha, "variável não definida: '%s'%s", n->str, voce_quis_dizer(parecido_visivel(esc, n->str)));
             return t ? t : tipo_new(TB_DESCONHECIDO);
         }
         case ND_BINARY: {
@@ -2916,7 +2985,8 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                 if (tdecl) {
                     for (int i = 0; i < tdecl->names_len; i++)
                         if (strcmp(tdecl->names[i], n->str) == 0) return tdecl->tipos_lista[i];
-                    erro_tipo(n->linha, "tipo '%s' não tem campo '%s'", alvo->nome, n->str);
+                    erro_tipo(n->linha, "tipo '%s' não tem campo '%s'%s", alvo->nome, n->str,
+                              voce_quis_dizer(parecido_em(tdecl->names, tdecl->names_len, n->str)));
                 }
             } else if (tipo_conhecido(alvo)) erro_tipo(n->linha, "%s não tem campo '%s'", tipo_nome_legivel(alvo), n->str);
             return tipo_new(TB_DESCONHECIDO);
@@ -2957,7 +3027,7 @@ static int padrao_aceita_tudo(Node *pat) { return pat->tipo == ND_PAT_WILDCARD |
 
 /* confere os construtores de um padrão e define as variáveis que ele cria */
 static void checar_padrao(Node *pat, Tipo *alvo, EscopoTipo *esc) {
-    if (pat->tipo == ND_PAT_BIND) { esc_definir(esc, pat->str, alvo); return; }
+    if (pat->tipo == ND_PAT_BIND) { declarar_variavel(esc, pat->str, alvo, pat->linha); return; }
     if (pat->tipo == ND_PAT_LITERAL) {
         Tipo *t = checar_expr(pat->a, esc);
         if (!tipos_compativeis(alvo, t)) erro_tipo(pat->linha, "caso %s nunca casa com %s", tipo_nome_legivel(t), tipo_nome_legivel(alvo));
@@ -3029,7 +3099,7 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
             checar_tipo_existe(n->tipo1, n->linha);
             if (n->tipo1 && !tipos_compativeis(n->tipo1, vt))
                 erro_tipo(n->linha, "'%s' declarada como %s, mas recebeu %s", n->str, tipo_nome_legivel(n->tipo1), tipo_nome_legivel(vt));
-            esc_definir(esc, n->str, n->tipo1 ? n->tipo1 : vt);
+            declarar_variavel(esc, n->str, n->tipo1 ? n->tipo1 : vt, n->linha);
             return;
         }
         case ND_ASSIGN: {
@@ -3079,14 +3149,14 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
         case ND_FOREACH: {
             Tipo *it = checar_expr(n->a, esc);
             EscopoTipo *local = esc_new(esc);
-            esc_definir(local, n->str, it && it->base == TB_LISTA ? it->p1 : tipo_new(TB_DESCONHECIDO));
+            declarar_variavel(local, n->str, it && it->base == TB_LISTA ? it->p1 : tipo_new(TB_DESCONHECIDO), n->linha);
             checar_stmt_lista(n->list, n->list_len, local, retorno_esperado);
             return;
         }
         case ND_TRY: {
             checar_stmt_lista(n->list, n->list_len, esc_new(esc), retorno_esperado);
             EscopoTipo *esc_captura = esc_new(esc);
-            esc_definir(esc_captura, n->str, tipo_new(TB_TEXTO)); /* valor lançado é sempre texto (mensagem) */
+            declarar_variavel(esc_captura, n->str, tipo_new(TB_TEXTO), n->linha); /* valor lançado é sempre texto (mensagem) */
             em_capturar++;
             checar_stmt_lista(n->b->list, n->b->list_len, esc_captura, retorno_esperado);
             em_capturar--;
@@ -3120,7 +3190,7 @@ static void esc_definir_parametros(EscopoTipo *esc, Node *decl) {
         }
         Tipo *t = decl->tipos_lista[j];
         if (decl->variadico && j == decl->names_len - 1) { t = tipo_new(TB_LISTA); t->p1 = decl->tipos_lista[j]; }
-        esc_definir(esc, decl->names[j], t);
+        declarar_variavel(esc, decl->names[j], t, decl->linha);
     }
 }
 
@@ -3140,14 +3210,19 @@ static void checar_corpo(Node *f, EscopoTipo *esc) {
     em_capturar = capturar_salvo;
 }
 
-/* o mesmo nome declarado duas vezes: no programa inteiro a segunda venceria em silêncio */
+/* o mesmo nome declarado duas vezes (no programa inteiro a segunda venceria em silêncio) ou
+   dois nomes que só diferem no acento */
 static void checar_repetidos(Node **decls, int n, const char *oque) {
     for (int i = 0; i < n; i++)
-        for (int k = 0; k < i; k++)
-            if (strcmp(decls[i]->str, decls[k]->str) == 0 && (!decls[i]->dono || strcmp(decls[i]->dono, decls[k]->dono) == 0)) {
+        for (int k = 0; k < i; k++) {
+            if (decls[i]->dono && strcmp(decls[i]->dono, decls[k]->dono) != 0) continue;
+            if (strcmp(decls[i]->str, decls[k]->str) == 0)
                 erro_tipo(decls[i]->linha, "%s '%s' repete o nome usado na linha %d", oque, decls[i]->str, decls[k]->linha);
-                break;
-            }
+            else if (so_muda_acento(decls[i]->str, decls[k]->str))
+                erro_tipo(decls[i]->linha, "%s '%s' só muda o acento de '%s', da linha %d", oque, decls[i]->str, decls[k]->str, decls[k]->linha);
+            else continue;
+            break;
+        }
 }
 
 static void checar_programa(Node *programa) {
@@ -3166,6 +3241,7 @@ static void checar_programa(Node *programa) {
             checar_tipo_existe(t->tipos_lista[j], t->linha);
             for (int k = 0; k < j; k++)
                 if (strcmp(t->names[k], t->names[j]) == 0) erro_tipo(t->linha, "campo repetido em '%s': '%s'", t->str, t->names[j]);
+                else if (so_muda_acento(t->names[k], t->names[j])) erro_tipo(t->linha, "campos de '%s' só diferem no acento: '%s' e '%s'", t->str, t->names[k], t->names[j]);
         }
     }
     for (int i = 0; i < n_funcoes_decls; i++) {

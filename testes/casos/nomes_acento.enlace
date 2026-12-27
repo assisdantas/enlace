@@ -1,0 +1,43 @@
+// nomes que só diferem no acento são recusados, e o erro sugere o nome certo
+tipo Peça(preço: decimal, preco: decimal)
+tipo Ação(código: inteiro)
+
+func média(a: inteiro) -> inteiro:
+    retornar a
+
+func media(a: inteiro) -> inteiro:
+    retornar a
+
+func vezes(x: Ação, n: inteiro) -> inteiro em Ação:
+    retornar x.código * n
+
+func válido(x: Ação) -> booleano em Ação:
+    retornar verdadeiro
+
+func somar(número: inteiro, numero: inteiro) -> inteiro:
+    retornar número + numero
+
+func calcular(mês: inteiro) -> inteiro:
+    retornar mês
+
+func principal():
+    var preço = 10
+    var preco = 20
+    var ÿ = 1
+    se preço > 5:
+        var prêço = 3
+    para cada preçó em [1, 2]:
+        imprimir(preçó)
+    var f = func(preçô: inteiro): preçô
+    var saldo = 1
+    imprimir("{sáldo}")
+    sáldo = 2
+    var a = Ação(1)
+    imprimir(a.codigo)
+    imprimir(a.valido())
+    imprimir(calcular(mes: 1))
+    imprimir(máximo(1, 2))
+    var b: Acao = a
+    imprimir(Acao(1))
+    var preço = 1
+    imprimir(outra)
