@@ -1,0 +1,6 @@
+1 linha 5: divisão por zero
+2 linha 5: divisão por zero
+3 linha 5: divisão por zero
+--- erros
+
+--- codigo 0

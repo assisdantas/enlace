@@ -1,0 +1,8 @@
+Erro(PRO-007: produto 9 não encontrado)
+Erro(PRO-008: o produto 2 está inativo)
+Erro(PRO-008: o produto 2 está inativo)
+Erro(PRO-008: o produto 2 está inativo)
+2 Ok(10)
+--- erros
+
+--- codigo 0

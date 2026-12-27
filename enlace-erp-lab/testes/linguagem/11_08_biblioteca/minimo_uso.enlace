@@ -1,0 +1,8 @@
+// recurso: minimo: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(minimo(4, 9))
+    imprimir(minimo(-1, -2))
+    imprimir(minimo(1.5, 1.25))
+    imprimir(minimo(3, 3))
+    imprimir(minimo(9007199254740993, 9007199254740992))

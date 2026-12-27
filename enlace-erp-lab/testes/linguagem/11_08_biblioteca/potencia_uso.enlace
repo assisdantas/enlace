@@ -1,0 +1,10 @@
+// recurso: potencia: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(potencia(2, 10))
+    imprimir(potencia(2.5, 2))
+    imprimir(potencia(5, 0))
+    imprimir(potencia(2, -2))
+    imprimir(potencia(-3, 3))
+    imprimir(potencia(4, 0.5))
+    imprimir(potencia(0, 0))

@@ -1,0 +1,4 @@
+// recurso: parêntese fechado a mais
+// esperado: erro com a linha
+func principal():
+    imprimir("MARCADOR"))

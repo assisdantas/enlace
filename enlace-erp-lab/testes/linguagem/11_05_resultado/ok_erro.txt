@@ -1,0 +1,4 @@
+Ok([2, 4]) Erro(negativo: -1) verdadeiro falso
+--- erros
+
+--- codigo 0

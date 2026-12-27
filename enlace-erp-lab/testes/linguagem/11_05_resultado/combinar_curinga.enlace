@@ -1,0 +1,10 @@
+// recurso: _ cobre o que falta
+// esperado: aceito
+func principal():
+    combinar Algo(1):
+        caso Nada: imprimir("nada")
+        caso _: imprimir("resto")
+    var r: Resultado<inteiro, texto> = Erro("a")
+    combinar r:
+        caso Ok(_): imprimir("ok")
+        caso outro: imprimir(outro)

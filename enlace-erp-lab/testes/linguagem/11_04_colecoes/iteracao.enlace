@@ -1,0 +1,14 @@
+// recurso: percorrer literal, fatia, chamada e campo
+// esperado: itens na ordem
+tipo P(l: Lista<inteiro>)
+func f() -> Lista<inteiro>:
+    retornar [5]
+func principal():
+    para cada x em [1, 2]:
+        imprimir(x)
+    para cada x em [1, 2, 3][2:]:
+        imprimir(x)
+    para cada x em f():
+        imprimir(x)
+    para cada x em P([7]).l:
+        imprimir(x)

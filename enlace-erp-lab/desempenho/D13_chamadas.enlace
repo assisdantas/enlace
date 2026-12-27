@@ -1,0 +1,10 @@
+// mede: 1 milhão de chamadas de função
+func soma(a: inteiro, b: inteiro) -> inteiro:
+    retornar a + b
+func principal():
+    var i := 0
+    var s := 0
+    enquanto i < 1000000:
+        s = soma(s, i)
+        i = i + 1
+    imprimir(s)

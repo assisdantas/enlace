@@ -1,0 +1,7 @@
+// recurso: mesmo arquivo importado por dois módulos
+// esperado: referência: os tipos são diferentes entre si
+importar "_mod/camada1.enlace" como a
+importar "_mod/outro_usa_base.enlace" como o
+func principal():
+    imprimir("MARCADOR")
+    imprimir(o.saldo(a.conta()))

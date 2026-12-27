@@ -1,0 +1,11 @@
+// recurso: contem: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(contem("banana", "nan"))
+    imprimir(contem("banana", "nam"))
+    imprimir(contem("abc", ""))
+    imprimir(contem("", "a"))
+    imprimir(contem("", ""))
+    imprimir(contem("ação", "çã"))
+    imprimir(contem("Ação", "ação"))
+    imprimir(contem("aab", "ab"))

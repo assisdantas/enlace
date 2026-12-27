@@ -1,0 +1,10 @@
+// recurso: parâmetros e funções com o mesmo nome
+// esperado: recusado
+func f(a: inteiro, a: texto):
+    imprimir(a)
+func g():
+    imprimir(1)
+func g():
+    imprimir(2)
+func principal():
+    imprimir("MARCADOR")

@@ -1,0 +1,65 @@
+# Suíte do Enlace ERP Lab. Mesmas regras de custo zero de testes.yml: só executores padrão, nada roda em
+# repositório privado, e nenhum artefato é guardado. A cada envio, poucas repetições; à mão, 80.
+name: ERP Lab
+
+on:
+  push:
+    branches: [main]
+    paths: &caminhos
+      - "enlace.c"
+      - "enlace-erp-lab/**"
+      - "!enlace-erp-lab/**.md"
+      - ".github/workflows/erp-lab.yml"
+  pull_request:
+    paths: *caminhos
+  workflow_dispatch:
+    inputs:
+      repeticoes:
+        description: "Repetições de cada programa"
+        default: "80"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erp-lab-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    if: ${{ !github.event.repository.private }}
+    name: erp ${{ matrix.nome }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: linux-x64, sistema: ubuntu-latest }
+          - { nome: linux-arm64, sistema: ubuntu-24.04-arm }
+          - { nome: macos-arm64, sistema: macos-latest }
+          - { nome: macos-x64, sistema: macos-15-intel }
+          - { nome: windows-x64, sistema: windows-latest }
+          - { nome: linux-pthread, sistema: ubuntu-latest, opcoes: "-O2 -DENLACE_TAREFAS_PTHREAD -pthread" }
+          - { nome: linux-clang, sistema: ubuntu-latest, cc: clang }
+          # a troca de pilha própria das tarefas, que o AddressSanitizer não acompanha
+          - { nome: linux-ubsan, sistema: ubuntu-latest, repeticoes: 3,
+              opcoes: "-O2 -g -fsanitize=undefined -fno-sanitize-recover=all" }
+          # os detectores acusam na primeira vez: poucas repetições bastam (ver testes.yml)
+          - { nome: linux-sanitizadores, sistema: ubuntu-latest, repeticoes: 3,
+              opcoes: "-O2 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread" }
+    env:
+      CC: ${{ matrix.cc || 'gcc' }}
+      OPCOES: ${{ matrix.opcoes || '-O2' }}
+      ASAN_OPTIONS: detect_leaks=0
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validar
+        run: bash enlace-erp-lab/ferramentas/validar.sh -n ${{ github.event_name == 'workflow_dispatch' && (matrix.repeticoes || inputs.repeticoes) || 3 }}
+      - name: Mostrar o relatório
+        if: ${{ !cancelled() }}
+        run: cat enlace-erp-lab/relatorio/*.md

@@ -1,0 +1,12 @@
+// recurso: Opcional de Resultado de lista em um só combinar
+// esperado: cada forma, um caso
+func ver(o: Opcional<Resultado<Lista<inteiro>, texto>>) -> texto:
+    combinar o:
+        caso Algo(Ok(l)) se tamanho(l) == 0: retornar "vazia"
+        caso Algo(Ok(l)): retornar "lista {l[0]}"
+        caso Algo(Erro("x")): retornar "xis"
+        caso Algo(Erro(m)): retornar "erro {m}"
+        caso Nada: retornar "nada"
+        caso _: retornar "?"
+func principal():
+    imprimir(ver(Algo(Ok([]))), ver(Algo(Ok([5]))), ver(Algo(Erro("x"))), ver(Algo(Erro("y"))), ver(Nada))

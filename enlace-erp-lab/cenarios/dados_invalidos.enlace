@@ -1,0 +1,54 @@
+// Operações recusadas e arquivos estragados. Nada pode alterar o estado nem encerrar o programa.
+
+importar "../app/sistema.enlace" como sis
+
+func montar() -> sis.Sistema:
+    var s := sis.novo()
+    s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
+    s.produtos.cadastrar(1, "Café", "kg", 1000)
+    s.produtos.entrada(20270101, 1, 5)
+    s.criar_pedido(1, 20270102, [[1, 2]])
+    s.finalizar(1, 20270102)
+    s.criar_pedido(1, 20270102, [[1, 9]])
+    retornar s
+
+// Troca um trecho de um arquivo, tenta ler e devolve o arquivo ao que era.
+func estragar(nome: texto, de: texto, para_: texto):
+    var original := ler_arquivo_texto(nome)
+    escrever_arquivo_texto(nome, substituir(original, de, para_))
+    combinar sis.carregar("."):
+        caso Ok: imprimir("ACEITOU", nome, de, para_)
+        caso Erro(m): imprimir(m)
+    escrever_arquivo_texto(nome, original)
+
+func principal():
+    var s := montar()
+    var antes := s.relatorio_estoque() == montar().relatorio_estoque()
+    imprimir(s.clientes.cadastrar(1, "Outra", "11111111111", "Natal", "RN"))
+    imprimir(s.clientes.cadastrar(2, "Outra", "12345678901", "Natal", "RN"))
+    imprimir(s.clientes.cadastrar(2, "", "11111111111", "Natal", "RN"))
+    imprimir(s.produtos.cadastrar(2, "Chá", "kg", 0))
+    imprimir(s.produtos.saida(20270102, 1, 4))
+    imprimir(s.criar_pedido(9, 20270102, [[1, 1]]))
+    imprimir(s.criar_pedido(1, 20270102, [[1, 0]]))
+    imprimir(s.finalizar(1, 20270102))
+    imprimir(s.finalizar(2, 20270102))
+    imprimir(s.receber(1, 20270102, 2001, "a"))
+    imprimir(s.receber(1, 20270102, -1, "a"))
+    imprimir("estado preservado:", antes e s == montar())
+    imprimir(s.gravar("."))
+    estragar("clientes.txt", "FIM|1\n", "")
+    estragar("clientes.txt", "|S", "|X")
+    estragar("clientes.txt", "1|Ana|", "1|A|na|")
+    estragar("clientes.txt", "|1|clientes", "|2|clientes")
+    estragar("produtos.txt", "|1000|", "|mil|")
+    estragar("movimentos.txt", "|-2|3|", "|-2|4|")
+    estragar("pedidos.txt", "|2000", "|2001")
+    estragar("itens.txt", "2|1|9", "7|1|9")
+    estragar("contas.txt", "|0|2000|", "|1|1999|")
+    estragar("pagamentos.txt", "|1\n", "|2\n")
+    imprimir(sis.carregar("pasta que não existe"))
+    imprimir(s.gravar("pasta que não existe"))
+    combinar sis.carregar("."):
+        caso Ok(lido): imprimir("arquivos intactos:", lido.clientes == s.clientes e lido.financeiro == s.financeiro)
+        caso Erro(m): imprimir(m)

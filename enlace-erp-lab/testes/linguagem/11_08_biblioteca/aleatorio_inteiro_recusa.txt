@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'aleatorio_inteiro' espera 2 argumento(s), recebeu 0
+  linha 6: função 'aleatorio_inteiro' espera 2 argumento(s), recebeu 3
+  linha 7: argumento 1 de 'aleatorio_inteiro' espera inteiro, recebeu decimal
+  linha 8: argumento 2 de 'aleatorio_inteiro' espera inteiro, recebeu decimal
+--- codigo 1

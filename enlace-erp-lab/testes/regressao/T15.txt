@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 4: 'retornar' devolve Lista<inteiro>, mas a função declara -> Lista<texto>
+  linha 7: 'o' declarada como Opcional<inteiro>, mas recebeu Opcional<texto>
+--- codigo 1

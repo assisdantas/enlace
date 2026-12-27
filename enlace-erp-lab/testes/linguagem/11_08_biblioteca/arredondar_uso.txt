@@ -1,0 +1,9 @@
+3
+-3
+2
+1
+7
+arredondar(): o resultado passa do limite de inteiro64
+--- erros
+
+--- codigo 0

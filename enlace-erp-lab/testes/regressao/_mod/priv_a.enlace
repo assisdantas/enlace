@@ -1,0 +1,4 @@
+privado func nome() -> texto:
+    retornar "a"
+func ver() -> texto:
+    retornar nome()

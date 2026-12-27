@@ -1,0 +1,12 @@
+// recurso: retorno de cada tipo
+// esperado: os próprios valores
+tipo P(a: inteiro)
+func a() -> Lista<P>:
+    retornar [P(1)]
+func b() -> Opcional<P>:
+    retornar Algo(P(2))
+func c():
+    retornar
+func principal():
+    c()
+    imprimir(a(), b())

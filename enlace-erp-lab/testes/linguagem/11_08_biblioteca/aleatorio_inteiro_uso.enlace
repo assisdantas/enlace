@@ -1,0 +1,18 @@
+// recurso: aleatorio_inteiro: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    var vezes := [0, 0, 0, 0, 0, 0]
+    var i := 0
+    enquanto i < 12000:
+        var n := aleatorio_inteiro(-2, 3)
+        vezes[n + 2] = vezes[n + 2] + 1
+        i = i + 1
+    var ruins := 0
+    para cada v em vezes:
+        se v < 1700 ou v > 2300:
+            ruins = ruins + 1
+    imprimir(ruins, aleatorio_inteiro(7, 7))
+    tentar:
+        aleatorio_inteiro(2, 1)
+    capturar falha:
+        imprimir(falha)

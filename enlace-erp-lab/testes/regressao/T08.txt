@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: argumento 1 de 'maiusculo' espera texto, recebeu inteiro
+  linha 6: argumento 1 de 'adicionar' espera lista, recebeu texto
+  linha 7: função 'aparar' espera 1 argumento(s), recebeu 2
+--- codigo 1

@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 5: só é possível atribuir a uma variável, um campo ou um item de lista
+--- codigo 1

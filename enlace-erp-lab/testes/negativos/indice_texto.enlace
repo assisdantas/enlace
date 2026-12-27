@@ -1,0 +1,5 @@
+// recurso: texto como índice
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimir([1]["0"])

@@ -1,0 +1,11 @@
+// recurso: duas closures sobre o mesmo valor
+// esperado: contador compartilhado
+tipo C(n: inteiro)
+func sobe(self: C) -> inteiro em C:
+    self.n = self.n + 1
+    retornar self.n
+func principal():
+    var c := C(0)
+    var a := func(): c.sobe()
+    var b := func(): c.sobe() * 100
+    imprimir(a(), b(), a())

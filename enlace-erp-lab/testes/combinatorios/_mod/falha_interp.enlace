@@ -1,0 +1,3 @@
+tipo T(l: Lista<inteiro>)
+func ver(self: T, i: inteiro) -> texto em T:
+    retornar "item {self.l[i]}"

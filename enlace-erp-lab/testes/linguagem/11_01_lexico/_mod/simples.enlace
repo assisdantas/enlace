@@ -1,0 +1,2 @@
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2

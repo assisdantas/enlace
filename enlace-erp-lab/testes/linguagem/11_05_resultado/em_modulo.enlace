@@ -1,0 +1,7 @@
+// recurso: Resultado e ? entre módulos
+// esperado: 12/3/2 = 2
+importar "_mod/calc.enlace" como c
+func f(a: inteiro, b: inteiro) -> Resultado<inteiro, texto>:
+    retornar Ok(c.dividir(c.dividir(a, b)?, 2)?)
+func principal():
+    imprimir(f(12, 3), f(12, 0))

@@ -1,0 +1,5 @@
+// recurso: um além do maior inteiro
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    imprimir(9223372036854775808)

@@ -1,0 +1,4 @@
+[1 verdadeiro, 2 falso]
+--- erros
+
+--- codigo 0

@@ -1,0 +1,17 @@
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+linha 6: '+' só junta texto com texto; para juntar outro valor, use "{valor}"
+ab
+ba
+--- erros
+
+--- codigo 0

@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'retornar' devolve texto, mas a função declara -> inteiro
+  linha 9: variável não definida: 'a'
+  linha 10: variável não definida: 'b'
+  linha 11: função 'f' espera 0 argumento(s), recebeu 1
+--- codigo 1

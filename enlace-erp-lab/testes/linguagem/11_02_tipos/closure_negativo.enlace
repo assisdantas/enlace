@@ -1,0 +1,6 @@
+// recurso: closure com nome inexistente e tipo de retorno errado
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    var f := func(x: inteiro) -> inteiro: x * sumiu
+    var g := func(x: inteiro) -> texto: x

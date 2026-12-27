@@ -1,0 +1,9 @@
+// recurso: ordem de avaliação dos argumentos
+// esperado: da esquerda para a direita
+func v(x: inteiro) -> inteiro:
+    imprimir("avalia", x)
+    retornar x
+func soma(a: inteiro, b: inteiro, c: inteiro) -> inteiro:
+    retornar a * 100 + b * 10 + c
+func principal():
+    imprimir(soma(v(1), v(2), v(3)))

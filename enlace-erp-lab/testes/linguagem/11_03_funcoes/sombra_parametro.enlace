@@ -1,0 +1,10 @@
+// recurso: variável com o nome de parâmetro e de função
+// esperado: vale a mais próxima
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+func f(x: inteiro) -> inteiro:
+    var x := x + 1
+    var dobro := 100
+    retornar x + dobro
+func principal():
+    imprimir(f(1), dobro(4))

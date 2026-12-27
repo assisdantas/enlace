@@ -1,0 +1,2 @@
+func nome() -> texto:
+    retornar "a"

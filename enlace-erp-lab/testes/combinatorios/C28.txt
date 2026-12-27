@@ -1,0 +1,5 @@
+item 5
+linha 3: índice fora dos limites
+--- erros
+
+--- codigo 0

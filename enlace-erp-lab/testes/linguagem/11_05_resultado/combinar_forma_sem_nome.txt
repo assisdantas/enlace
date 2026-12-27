@@ -1,0 +1,5 @@
+deu
+falhou
+--- erros
+
+--- codigo 0

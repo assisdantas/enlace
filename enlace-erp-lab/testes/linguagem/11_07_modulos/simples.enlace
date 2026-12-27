@@ -1,0 +1,5 @@
+// recurso: importar com apelido
+// esperado: valores do módulo
+importar "_mod/base.enlace" como b
+func principal():
+    imprimir(b.nome(), b.revela())

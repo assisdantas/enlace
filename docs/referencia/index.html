@@ -649,7 +649,13 @@ Esse arquivo não existe.</pre>
 <li>permissões: um programa acessa tudo o que você acessa;</li>
 <li>uso do Enlace dentro de outros programas.</li>
 </ul>
-<p>Valores que se referem uns aos outros em círculo, como uma lista que contém a si mesma, só são liberados da memória quando o programa termina.</p>
+<p>O que pode surpreender:</p>
+<ul>
+<li><strong>Erro em tarefa:</strong> um erro que uma tarefa não captura encerra o programa inteiro.</li>
+<li><strong>Memória:</strong> valores que se referem em círculo, como uma lista que contém a si mesma, só são liberados quando o programa termina. O mesmo vale para os valores já calculados de uma expressão que um erro interrompe: até algumas centenas de bytes por erro nos casos simples.</li>
+<li><strong>Contas sem resultado:</strong> <code>raiz(-1)</code>, <code>log(0)</code> e potências enormes devolvem <code>nan</code> ou <code>inf</code>, sem erro.</li>
+<li><strong>Saída para arquivo ou outro programa:</strong> o que ainda não foi entregue se perde se o programa for interrompido à força.</li>
+</ul>
 <p>O que está previsto, e em que ordem, está em <a href="../versoes/">Versões</a>.</p>
 </main>
 </div>

@@ -1,0 +1,5 @@
+// recurso: chaves vazias
+// esperado: erro com sugestão
+func principal():
+    imprimir("MARCADOR")
+    imprimir("a{}b")

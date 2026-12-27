@@ -1,0 +1,6 @@
+linha 11: divisão por zero [1]
+segundo [1]
+rodou 1 2
+--- erros
+erro: linha 21: divisão por zero
+--- codigo 1

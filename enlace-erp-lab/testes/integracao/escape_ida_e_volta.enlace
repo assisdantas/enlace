@@ -1,0 +1,17 @@
+// recurso: textos difíceis em arquivo
+// esperado: proteger e desproteger se desfazem; nenhum separador sobra
+importar "../../app/persistencia.enlace" como formato
+func principal():
+    var pecas := ["\\", "|", "\n", "\r", "p", "n", "r", "", "é😀"]
+    var erros := 0
+    var vistos := 0
+    para cada x em pecas:
+        para cada y em pecas:
+            para cada z em pecas:
+                para cada w em pecas:
+                    var t := x + y + z + w
+                    var g := formato.proteger(t)
+                    vistos = vistos + 1
+                    se formato.desproteger(g) != t ou contem(g, "|") ou contem(g, "\n") ou contem(g, "\r"):
+                        erros = erros + 1
+    imprimir(vistos, erros)

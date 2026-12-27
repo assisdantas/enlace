@@ -1,0 +1,10 @@
+// recurso: memória: listas de listas
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        var l := [[i], [i, [i][0]], []]
+        adicionar(l[2], i)
+        i = i + 1
+    imprimir("fim")

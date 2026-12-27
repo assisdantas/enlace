@@ -1,0 +1,7 @@
+// recurso: aparar: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    aparar()
+    aparar("a", 1)
+    aparar(1)

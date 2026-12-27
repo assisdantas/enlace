@@ -1,0 +1,7 @@
+// recurso: ordenar: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    ordenar()
+    ordenar([1], 1)
+    ordenar("a")

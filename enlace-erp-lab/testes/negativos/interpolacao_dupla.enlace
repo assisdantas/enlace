@@ -1,0 +1,5 @@
+// recurso: duas expressões entre chaves
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimir("a {1 2}")

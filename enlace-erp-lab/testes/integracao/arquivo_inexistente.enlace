@@ -1,0 +1,12 @@
+// recurso: ler sem nenhum arquivo e com um faltando
+// esperado: erro com o nome do arquivo
+importar "_mod/base.enlace" como b
+func principal():
+    combinar b.ler():
+        caso Ok: imprimir("leu")
+        caso Erro(m): imprimir(m)
+    b.montar().gravar(".")
+    escrever_arquivo_texto("contas.txt", "")
+    combinar b.ler():
+        caso Ok: imprimir("leu")
+        caso Erro(m): imprimir(m)

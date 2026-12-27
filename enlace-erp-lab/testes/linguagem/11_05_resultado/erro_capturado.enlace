@@ -1,0 +1,9 @@
+// recurso: erro de execução convertido em Resultado
+// esperado: a mensagem vira o motivo
+func dividir(a: inteiro, b: inteiro) -> Resultado<inteiro, texto>:
+    tentar:
+        retornar Ok(a / b)
+    capturar falha:
+        retornar Erro(falha)
+func principal():
+    imprimir(dividir(6, 3), dividir(6, 0))

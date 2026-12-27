@@ -1,0 +1,4 @@
+tipo P(nome: texto)
+func nome() -> texto:
+    var c := P("certo")
+    retornar c.nome

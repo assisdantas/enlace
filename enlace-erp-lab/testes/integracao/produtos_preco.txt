@@ -1,0 +1,6 @@
+12590 13000
+Erro(PRO-004: o preço precisa ser positivo)
+Erro(PRO-007: produto 9 não encontrado)
+--- erros
+
+--- codigo 0

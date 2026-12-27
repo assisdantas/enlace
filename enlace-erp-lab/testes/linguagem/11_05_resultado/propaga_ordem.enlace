@@ -1,0 +1,11 @@
+// recurso: ? interrompe antes do resto da expressão
+// esperado: o segundo não é chamado
+func f(x: inteiro) -> Resultado<inteiro, texto>:
+    imprimir("f", x)
+    se x == 1:
+        retornar Erro("um")
+    retornar Ok(x)
+func g() -> Resultado<inteiro, texto>:
+    retornar Ok(f(0)? + f(1)? + f(2)?)
+func principal():
+    imprimir(g())

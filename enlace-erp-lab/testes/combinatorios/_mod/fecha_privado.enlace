@@ -1,0 +1,4 @@
+privado func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+func fabrica(y: inteiro) -> Funcao:
+    retornar func(x: inteiro): dobro(x) + y

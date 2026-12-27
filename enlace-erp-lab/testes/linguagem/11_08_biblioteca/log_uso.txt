@@ -1,0 +1,7 @@
+0
+1000
+2303
+verdadeiro
+--- erros
+
+--- codigo 0

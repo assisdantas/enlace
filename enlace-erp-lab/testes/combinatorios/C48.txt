@@ -1,0 +1,4 @@
+uma 2 muitas uma
+--- erros
+
+--- codigo 0

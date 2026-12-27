@@ -1,0 +1,5 @@
+// recurso: não há posição negativa
+// esperado: referência; erro com a linha
+func principal():
+    var l := [1, 2]
+    imprimir(l[-1])

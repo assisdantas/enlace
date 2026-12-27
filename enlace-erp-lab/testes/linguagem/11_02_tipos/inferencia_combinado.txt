@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 9: operador '+' não se aplica entre texto e inteiro
+--- codigo 1

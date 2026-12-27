@@ -1,0 +1,13 @@
+// recurso: reatribuir e redeclarar variável que guarda closure
+// esperado: contas à mão: 5+100, 5*100, 100-5, 7
+func principal():
+    var base := 100
+    var f := func(x: inteiro): x + base
+    imprimir(f(5))
+    f = func(x: inteiro): x * base
+    imprimir(f(5))
+    var f := func(x: inteiro): base - x
+    imprimir(f(5))
+    var g := f
+    f = func(x: inteiro): 7
+    imprimir(f(5), g(5))

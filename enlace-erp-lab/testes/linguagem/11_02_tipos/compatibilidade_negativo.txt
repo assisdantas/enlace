@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: '+' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
+  linha 6: '*' entre decimal e inteiro sem conversão explícita — use decimal(x) ou trate um dos dois
+  linha 7: lista de inteiro com um item decimal
+--- codigo 1

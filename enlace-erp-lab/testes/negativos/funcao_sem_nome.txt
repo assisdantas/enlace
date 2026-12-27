@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 3: esperado nome da função
+--- codigo 1

@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: caso 'Algo' recebeu 2 nome(s) entre parênteses
+--- codigo 1

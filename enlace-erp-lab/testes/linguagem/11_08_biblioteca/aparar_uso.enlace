@@ -1,0 +1,7 @@
+// recurso: aparar: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir("[{aparar(\"\")}]")
+    imprimir("[{aparar(\"  a b  \")}]")
+    imprimir("[{aparar(\"\t\r\n é \n\")}]")
+    imprimir("[{aparar(\"   \")}]")

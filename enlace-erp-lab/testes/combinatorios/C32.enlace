@@ -1,0 +1,8 @@
+// recurso: igualdade entre estruturas com Opcional, lista e tipo
+// esperado: conteúdo em profundidade
+tipo F(v: Opcional<Lista<inteiro>>)
+tipo P(n: texto, f: Lista<F>)
+func faz(x: inteiro) -> P:
+    retornar P("a", [F(Nada), F(Algo([1, x]))])
+func principal():
+    imprimir(faz(2) == faz(2), faz(2) == faz(3), [faz(1)] == [faz(1)], Algo(faz(1)) != Algo(faz(2)))

@@ -1,0 +1,20 @@
+// recurso: relancar depois de ceder
+// esperado: a mensagem original de cada tarefa
+func t(i: inteiro, s: Lista<texto>):
+    tentar:
+        tentar:
+            se i == 1:
+                imprimir(1 / 0)
+            imprimir([1][9])
+        capturar dentro:
+            ceder
+            relancar
+    capturar fora:
+        adicionar(s, "{i} {contem(fora, \"divisão\")}")
+func principal():
+    var s: Lista<texto> = []
+    tarefa t(1, s)
+    tarefa t(2, s)
+    enquanto tamanho(s) < 2:
+        ceder
+    imprimir(s)

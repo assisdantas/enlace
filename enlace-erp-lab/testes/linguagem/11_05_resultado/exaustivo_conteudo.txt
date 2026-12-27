@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: 'combinar' não exaustivo: faltam os casos 'Ok' e/ou 'Erro' (ou um curinga '_')
+--- codigo 1

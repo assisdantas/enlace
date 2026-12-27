@@ -1,0 +1,9 @@
+// recurso: função em campo de tipo, chamada por closure e trocada
+// esperado: a closure usa a do momento
+tipo B(rotulo: texto, acao: Funcao)
+func principal():
+    var b := B("ok", func(x: inteiro): x + 1)
+    var f := func(x: inteiro): b.acao(b.acao(x))
+    imprimir(f(1))
+    b.acao = func(x: inteiro): x * 5
+    imprimir(f(1), b.rotulo)

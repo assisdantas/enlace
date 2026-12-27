@@ -1,0 +1,5 @@
+// recurso: palavra reservada não serve de nome
+// esperado: erro de escrita na linha certa
+func principal():
+    imprimir("MARCADOR")
+    var caso := 1

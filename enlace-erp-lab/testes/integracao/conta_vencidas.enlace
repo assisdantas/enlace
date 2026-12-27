@@ -1,0 +1,16 @@
+// recurso: vencidas e inadimplentes
+// esperado: vence em 01/02: no dia ainda não está vencida; cada cliente aparece uma vez
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    s.criar_pedido(1, 20270102, [[1, 3], [2, 2]], 780)
+    s.finalizar(1, 20270102)
+    s.criar_pedido(1, 20270102, [[2, 1]])
+    s.criar_pedido(2, 20270103, [[2, 1]])
+    s.finalizar(2, 20270102)
+    s.finalizar(3, 20270103)
+    para cada d em [20270201, 20270202, 20270203]:
+        imprimir(tamanho(s.financeiro.vencidas(d)), s.financeiro.inadimplentes(d))
+    s.receber(1, 20270203, 39000, "a")
+    s.receber(2, 20270203, 1005, "a")
+    imprimir(s.financeiro.inadimplentes(20270203))

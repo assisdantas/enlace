@@ -1,0 +1,11 @@
+// recurso: caso Ok e caso Erro sem parênteses
+// esperado: referência: qualquer conteúdo
+func f(b: booleano) -> Resultado<inteiro, texto>:
+    se b:
+        retornar Ok(1)
+    retornar Erro("x")
+func principal():
+    para cada b em [verdadeiro, falso]:
+        combinar f(b):
+            caso Ok: imprimir("deu")
+            caso Erro: imprimir("falhou")

@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 7: chamada com mais de 1000 argumentos
+--- codigo 1

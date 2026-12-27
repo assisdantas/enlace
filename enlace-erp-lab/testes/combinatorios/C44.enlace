@@ -1,0 +1,6 @@
+// recurso: tipo privado devolvido por função pública
+// esperado: o método funciona sem nomear o tipo
+importar "_mod/tipo_oculto.enlace" como m
+func principal():
+    var x := m.cria(4)
+    imprimir(x.dobra(), x.dobra(), x.v)

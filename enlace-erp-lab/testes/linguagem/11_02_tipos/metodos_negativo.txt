@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 9: tipo 'B' não tem campo nem método 'm'
+  linha 10: 'v' de 'm' espera inteiro, recebeu texto
+  linha 11: função ou variável não definida: 'm'
+--- codigo 1

@@ -1,0 +1,6 @@
+fat: 120
+caixa: <<<.>>>
+fim
+--- erros
+
+--- codigo 0

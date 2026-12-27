@@ -1,0 +1,22 @@
+// recurso: B12: erro ao calcular um argumento
+// esperado: acontece em quem agenda; a tarefa não é criada
+func f(a: inteiro, b: inteiro):
+    imprimir("rodou", a, b)
+func efeito(l: Lista<inteiro>) -> inteiro:
+    adicionar(l, 1)
+    retornar 1
+func principal():
+    var l: Lista<inteiro> = []
+    tentar:
+        tarefa f(efeito(l), 1 / 0)
+        imprimir("nunca")
+    capturar falha:
+        imprimir(falha, l)
+    tentar:
+        tarefa f([1][3], efeito(l))
+    capturar falha:
+        imprimir("segundo", l)
+    tarefa f(1, 2)
+    ceder
+    tarefa f(3, 1 / 0)
+    imprimir("nunca")

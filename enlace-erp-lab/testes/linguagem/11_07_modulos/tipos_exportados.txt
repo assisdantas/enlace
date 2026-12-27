@@ -1,0 +1,5 @@
+12 12 b.Conta(12)
+1
+--- erros
+
+--- codigo 0

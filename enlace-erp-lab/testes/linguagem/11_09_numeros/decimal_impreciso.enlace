@@ -1,0 +1,6 @@
+// recurso: 0.1 + 0.2
+// esperado: referência: ponto flutuante, por enquanto
+// limitacao: N6
+func principal():
+    imprimir(0.1 + 0.2 == 0.3)
+    imprimir(0.1 + 0.2)

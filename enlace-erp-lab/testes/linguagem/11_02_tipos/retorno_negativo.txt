@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'retornar' devolve inteiro, mas a função declara -> texto
+  linha 8: 'retornar' devolve inteiro, mas a função declara -> Opcional<inteiro>
+--- codigo 1

@@ -1,0 +1,14 @@
+// mede: 20 pedidos de 500 itens diferentes
+importar "../cenarios/grande_volume.enlace" como volume
+
+func fase(nome: texto, inicio: inteiro) -> inteiro:
+    var agora := agora_ms()
+    imprimir("ms {nome}: {agora - inicio}")
+    retornar agora
+
+func principal():
+    var t := agora_ms()
+    combinar volume.montar(10, 500, 20, 500):
+        caso Erro(m): imprimir(m)
+        caso Ok(s): imprimir(s.produtos.saldo(500), tamanho(s.produtos.movimentos))
+    fase("montar e finalizar", t)

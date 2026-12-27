@@ -1,0 +1,16 @@
+// recurso: retornar atravessa dois tentar
+// esperado: o tentar de quem chamou continua valendo
+func f() -> inteiro:
+    tentar:
+        tentar:
+            retornar 5
+        capturar a:
+            retornar 6
+    capturar b:
+        retornar 7
+func principal():
+    tentar:
+        imprimir(f())
+        imprimir(1 / 0)
+    capturar falha:
+        imprimir(falha)

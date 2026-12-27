@@ -1,0 +1,10 @@
+// recurso: soma das contas além do limite
+// esperado: erro de negócio, sem número errado nem fim do programa
+importar "_mod/base.enlace" como b
+func principal():
+    var f := b.vazio().financeiro
+    f.gerar(1, 1, 9223372036854775807, 20270102)
+    imprimir(f.resumo(20270201) == f.resumo(20270201))
+    f.gerar(2, 1, 1, 20270102)
+    imprimir(f.resumo(20270201))
+    imprimir(f.receber(1, 20270102, 9223372036854775807, "a") == f.exigir(1), f.lista[0].situacao())

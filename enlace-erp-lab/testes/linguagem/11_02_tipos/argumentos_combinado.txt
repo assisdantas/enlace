@@ -1,0 +1,7 @@
+avalia 1
+avalia 2
+avalia 3
+123
+--- erros
+
+--- codigo 0

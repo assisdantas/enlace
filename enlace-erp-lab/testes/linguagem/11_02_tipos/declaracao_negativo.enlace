@@ -1,0 +1,5 @@
+// recurso: declaração sem valor
+// esperado: referência: toda variável recebe valor
+func principal():
+    imprimir("MARCADOR")
+    var a: inteiro

@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: função ou variável não definida: 'b.nada'
+--- codigo 1

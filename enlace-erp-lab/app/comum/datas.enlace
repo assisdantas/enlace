@@ -1,0 +1,39 @@
+// Datas como inteiros AAAAMMDD: a ordem dos números é a ordem dos dias.
+
+func dias_no_mes(ano: inteiro, mes: inteiro) -> inteiro:
+    se mes == 2:
+        se ano % 4 == 0 e (ano % 100 != 0 ou ano % 400 == 0):
+            retornar 29
+        retornar 28
+    se mes == 4 ou mes == 6 ou mes == 9 ou mes == 11:
+        retornar 30
+    retornar 31
+
+func valida(data: inteiro) -> booleano:
+    se data < 19000101 ou data > 99991231:
+        retornar falso
+    var mes := data / 100 % 100
+    var dia := data % 100
+    retornar mes >= 1 e mes <= 12 e dia >= 1 e dia <= dias_no_mes(data / 10000, mes)
+
+// Recebe uma data válida e uma quantidade de dias a partir de zero.
+func somar_dias(data: inteiro, dias: inteiro) -> inteiro:
+    var ano := data / 10000
+    var mes := data / 100 % 100
+    var dia := data % 100 + dias
+    enquanto dia > dias_no_mes(ano, mes):
+        dia = dia - dias_no_mes(ano, mes)
+        mes = mes + 1
+        se mes > 12:
+            mes = 1
+            ano = ano + 1
+    retornar ano * 10000 + mes * 100 + dia
+
+func formatar(data: inteiro) -> texto:
+    var dia := "{data % 100}"
+    var mes := "{data / 100 % 100}"
+    se tamanho(dia) < 2:
+        dia = "0" + dia
+    se tamanho(mes) < 2:
+        mes = "0" + mes
+    retornar "{dia}/{mes}/{data / 10000}"

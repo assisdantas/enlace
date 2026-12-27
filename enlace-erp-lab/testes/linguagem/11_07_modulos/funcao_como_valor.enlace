@@ -1,0 +1,8 @@
+// recurso: função de módulo passada como valor
+// esperado: mesma função
+importar "_mod/base.enlace" como b
+func chama(f: Funcao) -> texto:
+    retornar f()
+func principal():
+    var fs := [b.nome]
+    imprimir(chama(b.nome), fs[0]())

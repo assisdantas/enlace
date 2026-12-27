@@ -1,0 +1,8 @@
+// recurso: acrescentar ao fim, item a item
+// esperado: ordem de chegada
+func principal():
+    var l: Lista<texto> = []
+    para cada p em ["b", "a", "c"]:
+        adicionar(l, p)
+        adicionar(l, p + p)
+    imprimir(l)

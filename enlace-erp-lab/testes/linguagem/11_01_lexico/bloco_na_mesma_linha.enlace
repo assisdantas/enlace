@@ -1,0 +1,9 @@
+// recurso: bloco de uma instrução na mesma linha
+// esperado: referência: vale em blocos, não no corpo de função
+func principal():
+    se verdadeiro: imprimir(1)
+    senao: imprimir(2)
+    para cada x em [3, 4]: imprimir(x)
+    var i := 0
+    enquanto i < 2: i = i + 1
+    imprimir(i)

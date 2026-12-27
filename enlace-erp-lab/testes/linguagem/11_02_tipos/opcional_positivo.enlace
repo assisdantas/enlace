@@ -1,0 +1,8 @@
+// recurso: Opcional desmontado com o tipo certo
+// esperado: 5 + 1
+func f() -> Opcional<inteiro>:
+    retornar Algo(5)
+func principal():
+    combinar f():
+        caso Algo(x): imprimir(x + 1)
+        caso Nada: imprimir(0)

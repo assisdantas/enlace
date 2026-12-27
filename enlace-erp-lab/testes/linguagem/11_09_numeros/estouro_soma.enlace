@@ -1,0 +1,11 @@
+// recurso: soma além dos limites
+// esperado: erro nos dois lados
+func s(a: inteiro, b: inteiro) -> texto:
+    tentar:
+        retornar "{a + b}"
+    capturar falha:
+        retornar "erro"
+func principal():
+    var x := 9223372036854775807
+    var n := -9223372036854775808
+    imprimir(s(x, 1), s(x, x), s(n, -1), s(n, n), s(x, n), s(x - 5, 5), s(n + 5, -5))

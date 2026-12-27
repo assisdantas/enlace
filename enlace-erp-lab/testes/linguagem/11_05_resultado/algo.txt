@@ -1,0 +1,4 @@
+Algo(1) Algo(a) Algo([1, 2]) Algo(P(1)) Algo(Algo(verdadeiro))
+--- erros
+
+--- codigo 0

@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: valor do tipo inteiro não pode ser chamado como função
+--- codigo 1

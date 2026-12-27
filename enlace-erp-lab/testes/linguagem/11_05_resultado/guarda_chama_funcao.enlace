@@ -1,0 +1,12 @@
+// recurso: guarda com chamada e com variável de fora
+// esperado: avaliada só quando a forma serve
+func maior(x: inteiro, y: inteiro) -> booleano:
+    imprimir("compara", x)
+    retornar x > y
+func principal():
+    var limite := 10
+    para cada o em [Nada, Algo(5), Algo(50)]:
+        combinar o:
+            caso Algo(x) se maior(x, limite): imprimir("grande")
+            caso Algo(_): imprimir("pequeno")
+            caso Nada: imprimir("nada")

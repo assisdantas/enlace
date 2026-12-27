@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 10: '?' sobre Resultado<inteiro, A> numa função que devolve Resultado<inteiro, B>
+  linha 12: '?' sobre Resultado<inteiro, Lista<texto>> numa função que devolve Resultado<inteiro, Lista<inteiro>>
+--- codigo 1

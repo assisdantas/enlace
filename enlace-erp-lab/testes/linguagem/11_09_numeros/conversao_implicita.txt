@@ -1,0 +1,9 @@
+
+--- erros
+5 erro(s) de tipo -- o programa não foi executado:
+  linha 7: '+' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
+  linha 8: '-' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
+  linha 9: '*' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
+  linha 10: '/' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
+  linha 11: '%' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
+--- codigo 1

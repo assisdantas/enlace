@@ -1,0 +1,6 @@
+// recurso: função embutida como valor, em lista
+// esperado: contas à mão
+func principal():
+    var fs := [abs, func(x: inteiro): x * x]
+    para cada f em fs:
+        imprimir(f(-4))

@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: 'relancar' só pode ser usado dentro de um bloco 'capturar'
+--- codigo 1

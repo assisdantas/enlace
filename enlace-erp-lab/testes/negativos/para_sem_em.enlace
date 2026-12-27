@@ -1,0 +1,6 @@
+// recurso: laço sem a palavra em
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    para cada x [1]:
+        imprimir(x)

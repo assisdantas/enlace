@@ -1,0 +1,5 @@
+[] 0 [] verdadeiro
+[]
+--- erros
+
+--- codigo 0

@@ -1,0 +1,7 @@
+// recurso: estouro sem tentar
+// esperado: encerra com erro, sem valor errado
+func principal():
+    var x := 9223372036854775807
+    imprimir("antes")
+    x = x + 1
+    imprimir(x)

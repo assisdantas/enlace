@@ -1,0 +1,5 @@
+// recurso: importação em círculo, disfarçada por ../
+// esperado: recusada
+importar "_mod/ciclo_a.enlace" como a
+func principal():
+    imprimir("MARCADOR")

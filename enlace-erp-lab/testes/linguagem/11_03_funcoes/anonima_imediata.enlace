@@ -1,0 +1,6 @@
+// recurso: função criada e chamada em seguida
+// esperado: contas à mão
+func principal():
+    imprimir((func(x: inteiro): x * 3)(4))
+    var f := func(): "sem parâmetros"
+    imprimir(f())

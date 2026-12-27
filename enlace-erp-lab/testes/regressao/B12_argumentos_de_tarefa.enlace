@@ -1,0 +1,29 @@
+// recurso: B12: variáveis que mudam depois de agendar
+// esperado: a tarefa recebe o valor de quando foi agendada
+tipo P(n: inteiro)
+func mostra(self: P, r: texto) em P:
+    imprimir(r, self.n)
+func f(a: inteiro, b: texto = "padrão"):
+    imprimir(a, b)
+func varios(...ns: inteiro):
+    imprimir(ns)
+func principal():
+    var i := 0
+    enquanto i < 3:
+        tarefa f(i)
+        i = i + 1
+    var g := func(x: inteiro): imprimir("g", x)
+    tarefa g(i)
+    g = func(x: inteiro): imprimir("trocada", x)
+    var p := P(1)
+    tarefa p.mostra("método {p.n}")
+    p = P(2)
+    var t := "a"
+    tarefa f(b: t, a: i * 10)
+    t = "b"
+    tarefa varios(i, i + 1)
+    tarefa imprimir("embutida", i)
+    tarefa (func(x: inteiro): imprimir("no lugar", x + i))(i)
+    i = 100
+    ceder
+    imprimir("fim")

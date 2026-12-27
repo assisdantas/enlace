@@ -1,0 +1,10 @@
+// recurso: argumentos variáveis chegam como lista nova
+// esperado: alterar não afeta quem chamou
+func f(...ns: inteiro) -> Lista<inteiro>:
+    adicionar(ns, 99)
+    ordenar(ns)
+    inverter(ns)
+    retornar ns
+func principal():
+    var a := 5
+    imprimir(f(a, 3, 8), a, f())

@@ -1,0 +1,6 @@
+verdadeiro
+verdadeiro
+módulo c 5 1
+--- erros
+
+--- codigo 0

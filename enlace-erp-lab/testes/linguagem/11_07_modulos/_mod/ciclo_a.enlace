@@ -1,0 +1,3 @@
+importar "ciclo_b.enlace" como b
+func f() -> inteiro:
+    retornar 1

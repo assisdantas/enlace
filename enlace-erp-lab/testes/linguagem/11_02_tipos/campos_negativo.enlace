@@ -1,0 +1,9 @@
+// recurso: campo inexistente, de outro tipo e em quem não tem campos
+// esperado: recusado
+tipo P(x: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    var p := P(1)
+    imprimir(p.y)
+    p.x = "a"
+    imprimir("a".x, [1].x)

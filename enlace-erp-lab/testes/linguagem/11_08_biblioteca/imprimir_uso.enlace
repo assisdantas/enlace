@@ -1,0 +1,8 @@
+// recurso: imprimir: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir()
+    imprimir("")
+    imprimir(1, "a", 2.5, verdadeiro, Nada, [1], func(): 1)
+    imprimir("a", "", "b")
+    imprimir("sem", "separador", "a mais")

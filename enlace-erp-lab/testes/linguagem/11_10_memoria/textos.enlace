@@ -1,0 +1,10 @@
+// recurso: memória: textos temporários
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 40000: // VOLTAS
+        var t := "a{i}" + "b{i}"
+        t = maiusculo(t) + aparar(" x ")
+        i = i + 1
+    imprimir("fim")

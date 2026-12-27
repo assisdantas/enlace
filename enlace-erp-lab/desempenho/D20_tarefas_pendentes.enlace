@@ -1,0 +1,11 @@
+// mede: 5.000 tarefas agendadas ao mesmo tempo
+func f(n: inteiro, c: Lista<inteiro>):
+    c[0] = c[0] + n
+func principal():
+    var c := [0]
+    var i := 0
+    enquanto i < 5000:
+        tarefa f(i, c)
+        i = i + 1
+    ceder
+    imprimir(c[0])

@@ -1,0 +1,5 @@
+ARQ-001: não foi possível abrir './clientes.txt' pra leitura
+ARQ-004: './contas.txt' está vazio
+--- erros
+
+--- codigo 0

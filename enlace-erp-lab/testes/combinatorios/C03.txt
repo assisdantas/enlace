@@ -1,0 +1,4 @@
+Ok(15) Erro(parou em 3) Ok(45150) Erro(parou em 0)
+--- erros
+
+--- codigo 0

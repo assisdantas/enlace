@@ -1,0 +1,6 @@
+// recurso: variável com letra trocada
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    var saldo := 1
+    imprimir(sald)

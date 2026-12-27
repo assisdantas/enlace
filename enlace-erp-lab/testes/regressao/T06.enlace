@@ -1,0 +1,4 @@
+// recurso: < e > entre textos
+// esperado: ordem dos bytes em UTF-8
+func principal():
+    imprimir("a" < "b", "b" > "a", "Z" < "a", "z" < "é", "ab" > "a", "a" <= "a", "" < "a")

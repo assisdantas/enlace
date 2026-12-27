@@ -1,0 +1,5 @@
+// recurso: Algo guarda qualquer tipo de valor
+// esperado: o próprio valor
+tipo P(a: inteiro)
+func principal():
+    imprimir(Algo(1), Algo("a"), Algo([1, 2]), Algo(P(1)), Algo(Algo(verdadeiro)))

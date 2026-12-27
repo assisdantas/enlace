@@ -1,0 +1,6 @@
+// recurso: cenário completo: grande volume
+// esperado: totais por fórmula: n(n+1)/2
+// tempo: 240
+importar "../../cenarios/grande_volume.enlace" como cenario
+func principal():
+    cenario.principal()

@@ -1,0 +1,9 @@
+// recurso: argumento a mais, a menos e de outro tipo
+// esperado: um erro por linha
+func f(a: inteiro, b: inteiro) -> inteiro:
+    retornar a - b
+func principal():
+    imprimir("MARCADOR")
+    f(1)
+    f(1, 2, 3)
+    f(1, "2")

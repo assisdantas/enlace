@@ -1,0 +1,5 @@
+// recurso: atribuir a uma chamada
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    tamanho("a") = 1

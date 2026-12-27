@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 6: texto não aceita índice, só lista
+  linha 7: texto não aceita fatia, só lista
+--- codigo 1

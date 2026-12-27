@@ -1,0 +1,11 @@
+// recurso: divisão decimal por zero
+// esperado: erro, como entre inteiros
+func principal():
+    tentar:
+        imprimir(1.0 / 0.0)
+    capturar falha:
+        imprimir(falha)
+    tentar:
+        imprimir(0.0 / 0.0)
+    capturar falha:
+        imprimir(falha)

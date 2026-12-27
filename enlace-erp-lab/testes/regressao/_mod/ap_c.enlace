@@ -1,0 +1,10 @@
+tipo T(valor: inteiro)
+func nome() -> texto:
+    retornar "módulo c"
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+func cria(v: inteiro) -> T:
+    retornar T(v)
+func soma(self: T, x: inteiro) -> inteiro em T:
+    self.valor = self.valor + x
+    retornar self.valor

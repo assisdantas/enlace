@@ -1,0 +1,6 @@
+// recurso: os 10 relatórios sem nenhum registro
+// esperado: cabeçalho, aviso e totais zerados
+importar "_mod/base.enlace" como b
+func principal():
+    para cada r em b.todos(b.vazio()):
+        b.mostrar(r)

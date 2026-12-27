@@ -1,0 +1,9 @@
+// recurso: L10: apelido de quem importa e apelidos de dois níveis
+// esperado: cada arquivo tem os seus
+importar "_mod/ap_meio.enlace" como y
+importar "_mod/ap_c.enlace" como c
+importar "_mod/ap_meio.enlace" como x
+func principal():
+    imprimir(y.via())
+    imprimir(x.via())
+    imprimir(c.nome())

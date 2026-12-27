@@ -1,0 +1,8 @@
+// recurso: erro de execução em função de módulo
+// esperado: capturável, com a linha do módulo
+importar "_mod/falha.enlace" como m
+func principal():
+    tentar:
+        m.quebra([1])
+    capturar falha:
+        imprimir(falha)

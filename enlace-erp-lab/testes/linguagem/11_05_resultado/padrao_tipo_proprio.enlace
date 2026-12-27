@@ -1,0 +1,8 @@
+// recurso: tipo próprio como padrão
+// esperado: não existe
+tipo P(a: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    combinar P(1):
+        caso P(x): imprimir(x)
+        caso _: imprimir(0)

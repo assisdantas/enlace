@@ -1,0 +1,3 @@
+importar "../base.enlace" como b
+func nome() -> texto:
+    retornar "é " + b.nome()

@@ -1,0 +1,11 @@
+// recurso: ? em cinco níveis
+// esperado: o erro chega igual ao topo
+func a(n: inteiro) -> Resultado<inteiro, texto>:
+    se n == 0:
+        retornar Erro("fundo")
+    imprimir("desce", n)
+    var v := a(n - 1)?
+    imprimir("não volta")
+    retornar Ok(v)
+func principal():
+    imprimir(a(3))

@@ -1,0 +1,13 @@
+// recurso: e / ou com lado direito que falha
+// esperado: só avalia quando precisa
+func quebra() -> booleano:
+    retornar 1 / 0 > 0
+func principal():
+    imprimir(falso e quebra(), verdadeiro ou quebra())
+    var l: Lista<inteiro> = []
+    se tamanho(l) > 0 e l[0] == 1:
+        imprimir("nunca")
+    tentar:
+        imprimir(verdadeiro e quebra())
+    capturar falha:
+        imprimir("erro")

@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'x' é inteiro, mas recebeu texto
+  linha 9: 'a' é inteiro, mas recebeu booleano
+  linha 11: o item é inteiro, mas recebeu decimal
+--- codigo 1

@@ -1,0 +1,8 @@
+// recurso: escrever_arquivo_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    escrever_arquivo_texto()
+    escrever_arquivo_texto("a", "a", 1)
+    escrever_arquivo_texto(1, "a")
+    escrever_arquivo_texto("a", 1)

@@ -1,0 +1,5 @@
+// recurso: campos repetidos e tipo sem campos
+// esperado: recusados
+tipo P(x: inteiro, x: texto)
+func principal():
+    imprimir("MARCADOR")

@@ -1,0 +1,4 @@
+10 30 erro erro erro
+--- erros
+
+--- codigo 0

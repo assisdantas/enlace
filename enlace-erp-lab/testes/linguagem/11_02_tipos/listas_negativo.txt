@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 6: a lista guarda texto, mas recebeu inteiro
+  linha 7: o item é texto, mas recebeu inteiro
+  linha 8: 'm' declarada como Lista<texto>, mas recebeu Lista<inteiro>
+  linha 10: operador '*' não se aplica entre texto e inteiro
+--- codigo 1

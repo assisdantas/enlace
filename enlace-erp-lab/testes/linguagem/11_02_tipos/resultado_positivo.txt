@@ -1,0 +1,4 @@
+Ok(5) Erro(20 por zero)
+--- erros
+
+--- codigo 0

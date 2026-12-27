@@ -1,0 +1,4 @@
+antes
+--- erros
+erro: linha 6: o resultado passa do limite de inteiro64
+--- codigo 1

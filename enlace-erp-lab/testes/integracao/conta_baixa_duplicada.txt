@@ -1,0 +1,5 @@
+Erro(FIN-009: o comprovante 'PIX 9' já foi baixado na conta 1)
+100 100
+--- erros
+
+--- codigo 0

@@ -1,0 +1,6 @@
+// recurso: mínimo e máximo com tipos diferentes
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    minimo(1, 2.5)
+    maximo("a", "b")

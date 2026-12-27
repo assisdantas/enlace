@@ -1,0 +1,8 @@
+// recurso: Ok e Erro com conteúdos diferentes
+// esperado: o próprio valor
+func f(x: inteiro) -> Resultado<Lista<inteiro>, texto>:
+    se x < 0:
+        retornar Erro("negativo: {x}")
+    retornar Ok([x, x * 2])
+func principal():
+    imprimir(f(2), f(-1), f(2) == f(2), f(2) == f(-1))

@@ -1,0 +1,8 @@
+// recurso: contem: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    contem()
+    contem("a", "a", 1)
+    contem(1, "a")
+    contem("a", 1)

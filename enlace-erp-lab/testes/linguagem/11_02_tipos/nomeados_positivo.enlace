@@ -1,0 +1,7 @@
+// recurso: argumentos com nome fora de ordem
+// esperado: 10 - 3
+func f(a: inteiro, b: inteiro) -> inteiro:
+    retornar a - b
+tipo P(x: inteiro, y: inteiro)
+func principal():
+    imprimir(f(b: 3, a: 10), f(10, b: 3), P(y: 2, x: 1))

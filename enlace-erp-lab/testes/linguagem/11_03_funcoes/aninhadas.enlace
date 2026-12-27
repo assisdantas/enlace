@@ -1,0 +1,8 @@
+// recurso: chamadas aninhadas
+// esperado: ((2+1)*2+1)*2 = 14
+func mais(x: inteiro) -> inteiro:
+    retornar x + 1
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+func principal():
+    imprimir(dobro(mais(dobro(mais(2)))))

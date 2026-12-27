@@ -41,6 +41,8 @@ Nesta ordem:
 
 - [ ] Conferir um programa sem executá-lo (`enlace --verificar`), com o código, o arquivo e a linha de cada erro
 - [ ] Linha também nos erros de execução que vêm de funções embutidas
+- [ ] Recusar arquivos que não estão em UTF-8, `para cada` sobre texto e variável com nome de `tipo`; aceitar número
+  negativo em `caso`
 - [ ] Mais de um programa Enlace rodando no mesmo processo, sem um interferir no outro
 - [ ] Interpretador dividido em partes, sem mudar o comportamento
 - [ ] Teste contínuo com programas malformados, gerados aos milhares, e com falta de memória
@@ -58,6 +60,8 @@ malformados não produzir nenhuma queda.
 - [ ] `decimal(P, E)` exato, com precisão, escala, arredondamento e limite definidos
 - [ ] `inteiro32` e `inteiro64` com tamanhos de verdade
 - [ ] Datas e formatação de valores
+- [ ] Converter texto em número
+- [ ] Erro, em vez de `nan` ou `inf`, em `raiz`, `log` e `potencia`
 
 **Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e testada.
 

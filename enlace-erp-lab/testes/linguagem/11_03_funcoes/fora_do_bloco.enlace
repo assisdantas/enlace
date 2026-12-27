@@ -1,0 +1,10 @@
+// recurso: variável não existe depois do bloco
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    se verdadeiro:
+        var x := 1
+    imprimir(x)
+    para cada i em [1]:
+        imprimir(i)
+    imprimir(i)

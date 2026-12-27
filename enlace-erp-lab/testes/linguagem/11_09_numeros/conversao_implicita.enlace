@@ -1,0 +1,11 @@
+// recurso: conta entre inteiro e decimal
+// esperado: recusada nas cinco operações
+func principal():
+    imprimir("MARCADOR")
+    var i := 1
+    var d := 2.0
+    imprimir(i + d)
+    imprimir(i - d)
+    imprimir(i * d)
+    imprimir(i / d)
+    imprimir(i % d)

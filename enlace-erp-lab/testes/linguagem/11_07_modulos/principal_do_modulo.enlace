@@ -1,0 +1,6 @@
+// recurso: módulo com função principal
+// esperado: não executa sozinha
+importar "_mod/com_principal.enlace" como m
+func principal():
+    imprimir(m.ola())
+    m.principal()

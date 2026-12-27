@@ -1,0 +1,7 @@
+// recurso: log10: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(log10(1))
+    imprimir(log10(1000))
+    imprimir(log10(1000.0))
+    imprimir(log10(0.01))

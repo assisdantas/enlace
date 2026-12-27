@@ -1,0 +1,7 @@
+// recurso: Nada em variável, lista e retorno
+// esperado: sempre igual a Nada
+func f() -> Opcional<inteiro>:
+    retornar Nada
+func principal():
+    var l: Lista<Opcional<inteiro>> = [Nada, Algo(1), Nada]
+    imprimir(f(), l, f() == Nada, l[1] == Nada)

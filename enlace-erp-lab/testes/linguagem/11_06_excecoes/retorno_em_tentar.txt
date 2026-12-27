@@ -1,0 +1,4 @@
+1999000
+--- erros
+erro: linha 15: divisão por zero
+--- codigo 1

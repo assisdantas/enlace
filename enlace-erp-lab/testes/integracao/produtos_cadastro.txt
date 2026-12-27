@@ -1,0 +1,11 @@
+Ok(b.sis.pro.Produto(1, Café, KG, 12590, 0, 5, verdadeiro))
+Erro(PRO-006: já existe produto com o código 1)
+Erro(PRO-001: o código do produto precisa ser positivo)
+Erro(PRO-002: descrição obrigatória)
+Erro(PRO-003: unidade obrigatória)
+Erro(PRO-004: o preço precisa ser positivo)
+Erro(PRO-005: o estoque mínimo não pode ser negativo)
+1 Nada
+--- erros
+
+--- codigo 0

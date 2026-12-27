@@ -1,0 +1,8 @@
+// recurso: resto entre decimais
+// esperado: 7.5 = 3*2 + 1.5; 10 = 4*2.5
+func principal():
+    imprimir(7.5 % 2.0, 10.0 % 2.5, 5.25 % 5.0)
+    tentar:
+        imprimir(1.0 % 0.0)
+    capturar falha:
+        imprimir(falha)

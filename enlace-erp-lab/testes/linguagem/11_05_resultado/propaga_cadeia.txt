@@ -1,0 +1,7 @@
+desce 3
+desce 2
+desce 1
+Erro(fundo)
+--- erros
+
+--- codigo 0

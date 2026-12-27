@@ -1,0 +1,4 @@
+// recurso: função sem dois-pontos
+// esperado: erro com a linha
+func principal()
+    imprimir("MARCADOR")

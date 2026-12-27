@@ -1,0 +1,7 @@
+// recurso: argumento variável de outro tipo
+// esperado: recusado
+func soma(...ns: inteiro) -> inteiro:
+    retornar tamanho(ns)
+func principal():
+    imprimir("MARCADOR")
+    soma(1, "2", 3)

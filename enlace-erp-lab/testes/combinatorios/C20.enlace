@@ -1,0 +1,17 @@
+// recurso: ceder em capturar com erro de outra tarefa no intervalo
+// esperado: cada uma vê a própria mensagem
+func t(nome: texto, i: inteiro):
+    tentar:
+        se i == 0:
+            imprimir(1 / 0)
+        imprimir([1][i])
+    capturar falha:
+        ceder
+        imprimir(nome, contem(falha, "divisão"))
+        ceder
+        imprimir(nome, contem(falha, "índice"))
+func principal():
+    tarefa t("a", 0)
+    tarefa t("b", 5)
+    para cada x em [1, 2, 3, 4]:
+        ceder

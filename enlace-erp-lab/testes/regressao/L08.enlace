@@ -1,0 +1,5 @@
+// recurso: privado: método de tipo privado funciona dentro do módulo
+// esperado: (21 * 2) + 1
+importar "_mod/geo.enlace" como g
+func principal():
+    imprimir(g.usa(21))

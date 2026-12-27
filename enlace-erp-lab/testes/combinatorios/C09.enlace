@@ -1,0 +1,16 @@
+// recurso: ? em função chamada por closure
+// esperado: o erro para na função, e a closure devolve o Resultado
+func a(x: inteiro) -> Resultado<inteiro, texto>:
+    se x > 2:
+        retornar Erro("{x} é demais")
+    retornar Ok(x)
+func b(x: inteiro) -> Resultado<inteiro, texto>:
+    var v := a(x)?
+    imprimir("passou", v)
+    retornar Ok(v * 10)
+func principal():
+    var soma := 1
+    var f := func(x: inteiro): b(x + soma)
+    imprimir(f(1))
+    soma = 5
+    imprimir(f(1))

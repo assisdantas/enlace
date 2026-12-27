@@ -1,0 +1,5 @@
+erro
+passou 10
+--- erros
+
+--- codigo 0

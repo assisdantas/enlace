@@ -1,0 +1,5 @@
+Ok(35) 35
+Erro('x' não é dígito) 35
+--- erros
+
+--- codigo 0

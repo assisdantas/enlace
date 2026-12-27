@@ -1,0 +1,7 @@
+// recurso: caminho sem retornar
+// esperado: mensagem e linha da referência; nada executa
+func f(x: inteiro) -> inteiro:
+    se x > 0:
+        retornar 1
+func principal():
+    imprimir("MARCADOR")

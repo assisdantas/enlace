@@ -1,0 +1,6 @@
+// recurso: comparação de Resultado, tipo e lista juntos
+// esperado: conteúdo
+tipo P(a: Opcional<inteiro>, l: Lista<Resultado<inteiro, texto>>)
+func principal():
+    var x := P(Algo(1), [Ok(1), Erro("a")])
+    imprimir(x == P(Algo(1), [Ok(1), Erro("a")]), x == P(Algo(1), [Ok(1), Erro("b")]), x == P(Nada, [Ok(1), Erro("a")]))

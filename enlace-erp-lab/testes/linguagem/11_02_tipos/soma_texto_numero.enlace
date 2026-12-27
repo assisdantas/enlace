@@ -1,0 +1,10 @@
+// recurso: '+' entre número e texto que só se descobre ao executar
+// esperado: referência: + só junta texto com texto
+func principal():
+    var l := []
+    adicionar(l, 1)
+    adicionar(l, "a")
+    tentar:
+        imprimir(l[0] + l[1])
+    capturar falha:
+        imprimir("falhou")

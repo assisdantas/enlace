@@ -1,0 +1,13 @@
+// recurso: T17: valor de outro tipo com o mesmo erro, e erro de tipo desconhecido
+// esperado: aceito
+tipo A(x: inteiro)
+func a(b: booleano) -> Resultado<texto, A>:
+    se b:
+        retornar Ok("abc")
+    retornar Erro(A(9))
+func f(b: booleano) -> Resultado<inteiro, A>:
+    var t := a(b)?
+    var n := Ok(1)?
+    retornar Ok(tamanho(t) + n)
+func principal():
+    imprimir(f(verdadeiro), f(falso))

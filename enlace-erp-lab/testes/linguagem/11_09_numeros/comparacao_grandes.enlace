@@ -1,0 +1,7 @@
+// recurso: inteiros vizinhos acima de 2^53
+// esperado: exata
+func principal():
+    var a := 9223372036854775806
+    var b := 9223372036854775807
+    imprimir(a < b, a == b, a <= b, b > a, a != b, b >= b)
+    imprimir(-9223372036854775808 < -9223372036854775807)

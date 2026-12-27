@@ -1,0 +1,13 @@
+// recurso: erro em método: alterações anteriores ficam
+// esperado: não há desfazer
+tipo C(n: inteiro)
+func faz(self: C) em C:
+    self.n = self.n + 1
+    self.n = self.n / 0
+func principal():
+    var c := C(1)
+    tentar:
+        c.faz()
+    capturar falha:
+        imprimir(falha)
+    imprimir(c)

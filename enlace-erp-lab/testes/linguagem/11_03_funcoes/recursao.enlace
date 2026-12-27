@@ -1,0 +1,12 @@
+// recurso: fatorial e Fibonacci
+// esperado: 20! e fib(20) de tabela
+func fat(n: inteiro) -> inteiro:
+    se n < 2:
+        retornar 1
+    retornar n * fat(n - 1)
+func fib(n: inteiro) -> inteiro:
+    se n < 2:
+        retornar n
+    retornar fib(n - 1) + fib(n - 2)
+func principal():
+    imprimir(fat(20), fib(20))

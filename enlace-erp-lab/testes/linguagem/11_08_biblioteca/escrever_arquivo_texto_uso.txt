@@ -1,0 +1,7 @@
+é o segundo
+1000000 verdadeiro
+não foi possível abrir 'pasta que não existe/a.txt' pra escrita
+não foi possível abrir '' pra escrita
+--- erros
+
+--- codigo 0

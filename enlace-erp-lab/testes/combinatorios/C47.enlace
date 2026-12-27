@@ -1,0 +1,8 @@
+// recurso: redeclarar com outro tipo no meio do laço
+// esperado: a cada volta recomeça
+func principal():
+    para cada x em [1, 2]:
+        var y := x * 2
+        var y := "n{y}"
+        var y := [y, y]
+        imprimir(y, tamanho(y[0]))

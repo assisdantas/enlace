@@ -1,0 +1,10 @@
+[a, b, c]
+1
+4
+[abc]
+[a, b, -c]
+[maçã, pera]
+[abc]
+--- erros
+
+--- codigo 0

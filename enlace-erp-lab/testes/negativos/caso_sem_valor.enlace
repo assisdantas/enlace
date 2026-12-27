@@ -1,0 +1,6 @@
+// recurso: caso sem padrão
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    combinar 1:
+        caso: imprimir(1)

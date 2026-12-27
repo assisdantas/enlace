@@ -1,0 +1,9 @@
+// recurso: unir_texto: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(unir_texto(["a", "b"], ", "))
+    imprimir("[{unir_texto([], \",\")}]")
+    imprimir(unir_texto(["só"], ","))
+    imprimir(unir_texto([1, 2, 3], "+"))
+    imprimir(unir_texto(["a", "", "c"], ""))
+    imprimir(unir_texto(dividir_texto("x;y;", ";"), ";"))

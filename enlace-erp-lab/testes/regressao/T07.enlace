@@ -1,0 +1,7 @@
+// recurso: igualdade de listas, tipos e Algo
+// esperado: compara o conteúdo
+tipo P(a: inteiro, l: Lista<texto>)
+func principal():
+    var p := P(1, ["x"])
+    imprimir(p == p, p == P(1, ["x"]), p == P(1, ["y"]), p != P(2, ["x"]))
+    imprimir([1, 2] == [1, 2], [1, 2] == [2, 1], Algo(1) == Algo(1), Algo(1) == Algo(2))

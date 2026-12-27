@@ -1,0 +1,15 @@
+// recurso: moeda, alinhamento e conversão de texto
+// esperado: formato brasileiro; limites de inteiro; 270 aceitos, contados fora do Enlace
+importar "../../app/comum/textos.enlace" como t
+func principal():
+    para cada v em [0, 5, 99, 100, 12590, 99999, 100000, 123456789, -1, -12590, -9223372036854775808]:
+        imprimir("[{t.alinhar(t.moeda(v), 14, verdadeiro)}]")
+    imprimir(t.inteiro_de("9223372036854775807"), t.inteiro_de("-9223372036854775808"), t.inteiro_de("9223372036854775808"), t.inteiro_de("-0"), t.inteiro_de("007"))
+    var pecas := ["0", "7", "9", "12", "-", "x", "é", " ", "\n", "", "9223372036854775807", "9223372036854775808", "01"]
+    var aceitos := 0
+    para cada x em pecas:
+        para cada y em pecas:
+            para cada z em pecas:
+                se t.inteiro_de(x + y + z) != Nada:
+                    aceitos = aceitos + 1
+    imprimir(aceitos)

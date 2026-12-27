@@ -1,0 +1,8 @@
+// recurso: aleatorio_inteiro: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    aleatorio_inteiro()
+    aleatorio_inteiro(1, 1, 1)
+    aleatorio_inteiro(1.5, 1)
+    aleatorio_inteiro(1, 1.5)

@@ -1,0 +1,7 @@
+// recurso: padrão que é lista: criado a cada chamada
+// esperado: duas chamadas não dividem a lista
+func f(l: Lista<inteiro> = []) -> inteiro:
+    adicionar(l, 1)
+    retornar tamanho(l)
+func principal():
+    imprimir(f(), f(), f([5]))

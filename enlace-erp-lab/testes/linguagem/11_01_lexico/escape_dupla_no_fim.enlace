@@ -1,0 +1,5 @@
+// recurso: duas barras antes da aspa final
+// esperado: uma barra no texto
+func principal():
+    imprimir("a\\")
+    imprimir("\\n", "\\\\")

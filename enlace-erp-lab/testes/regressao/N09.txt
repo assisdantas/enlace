@@ -1,0 +1,5 @@
+1.5 0 0.25
+linha 6: divisão por zero
+--- erros
+
+--- codigo 0

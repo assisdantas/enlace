@@ -1,0 +1,8 @@
+// recurso: unir_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    unir_texto()
+    unir_texto([1], "a", 1)
+    unir_texto("a", "a")
+    unir_texto([1], 1)

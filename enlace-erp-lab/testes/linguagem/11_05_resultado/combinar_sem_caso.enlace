@@ -1,0 +1,9 @@
+// recurso: nenhum caso serve
+// esperado: erro capturável com a linha
+func principal():
+    tentar:
+        combinar 7:
+            caso 1: imprimir(1)
+            caso 2: imprimir(2)
+    capturar falha:
+        imprimir(falha)

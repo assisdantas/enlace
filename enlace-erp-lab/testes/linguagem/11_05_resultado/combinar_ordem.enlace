@@ -1,0 +1,8 @@
+// recurso: de cima para baixo
+// esperado: só o primeiro executa
+func principal():
+    combinar Algo(5):
+        caso Algo(x) se x > 3: imprimir("maior que 3")
+        caso Algo(5): imprimir("cinco")
+        caso Algo(x): imprimir("algo")
+        caso Nada: imprimir("nada")

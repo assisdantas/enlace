@@ -1,0 +1,11 @@
+// recurso: um tentar em cada um dos 400 níveis
+// esperado: cada nível captura e soma 1
+func f(n: inteiro) -> inteiro:
+    tentar:
+        se n == 0:
+            retornar 1 / 0
+        retornar f(n - 1) + 1
+    capturar falha:
+        retornar 0
+func principal():
+    imprimir(f(400), f(10))

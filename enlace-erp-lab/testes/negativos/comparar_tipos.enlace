@@ -1,0 +1,6 @@
+// recurso: comparar ordem de tipos diferentes
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimir(1 < "a")
+    imprimir([1] > [2])

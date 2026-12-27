@@ -1,0 +1,4 @@
+Cliente(1, Ana Maria) verdadeiro
+--- erros
+
+--- codigo 0

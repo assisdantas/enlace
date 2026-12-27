@@ -1,0 +1,13 @@
+// recurso: memória: trocar closure guardada
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func principal():
+    var i := 0
+    enquanto i < 30000: // VOLTAS
+        var f := func(): i
+        f = func(): i + 1
+        var g := f
+        f = func(): 0
+        g()
+        i = i + 1
+    imprimir("fim")

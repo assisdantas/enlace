@@ -1,0 +1,4 @@
+func a() -> inteiro:
+    retornar (1
+func b() -> inteiro:
+    retornar 2

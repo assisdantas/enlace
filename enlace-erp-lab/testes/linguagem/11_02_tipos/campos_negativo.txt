@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 7: tipo 'P' não tem campo 'y'
+  linha 8: 'x' é inteiro, mas recebeu texto
+  linha 9: texto não tem campo 'x'
+  linha 9: Lista<inteiro> não tem campo 'x'
+--- codigo 1

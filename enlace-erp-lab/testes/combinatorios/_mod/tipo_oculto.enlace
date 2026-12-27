@@ -1,0 +1,6 @@
+privado tipo Oculto(v: inteiro)
+func cria(v: inteiro) -> Oculto:
+    retornar Oculto(v)
+func dobra(self: Oculto) -> inteiro em Oculto:
+    self.v = self.v * 2
+    retornar self.v

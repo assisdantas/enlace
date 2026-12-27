@@ -1,0 +1,10 @@
+// recurso: fatia de lista de tipos
+// esperado: lista nova, itens divididos
+tipo P(n: inteiro)
+func principal():
+    var a := [P(1), P(2), P(3)]
+    var b := a[1:]
+    b[0].n = 20
+    b[1] = P(30)
+    adicionar(b, P(4))
+    imprimir(a, b)

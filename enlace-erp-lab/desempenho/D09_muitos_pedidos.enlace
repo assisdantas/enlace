@@ -1,0 +1,22 @@
+// mede: 5.000 pedidos de 4 itens: criar, finalizar, receber, relatórios, gravar e ler
+importar "../cenarios/grande_volume.enlace" como volume
+
+func fase(nome: texto, inicio: inteiro) -> inteiro:
+    var agora := agora_ms()
+    imprimir("ms {nome}: {agora - inicio}")
+    retornar agora
+
+func principal():
+    var t := agora_ms()
+    combinar volume.montar(500, 100, 5000, 4):
+        caso Erro(m): imprimir(m)
+        caso Ok(s):
+            t = fase("criar, finalizar e receber", t)
+            var linhas := s.relatorio_contas()
+            t = fase("relatório de contas", t)
+            s.gravar(".")
+            t = fase("gravar", t)
+            combinar volume.ler_de_volta("."):
+                caso Erro(m): imprimir(m)
+                caso Ok(x): imprimir(linhas[tamanho(linhas) - 1], x == s)
+            fase("ler, conferir e comparar", t)

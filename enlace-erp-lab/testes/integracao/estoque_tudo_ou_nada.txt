@@ -1,0 +1,8 @@
+Erro(EST-002: saldo insuficiente do produto 1: há 10)
+Erro(PRO-007: produto 9 não encontrado)
+Erro(EST-003: a quantidade não pode ser zero)
+Ok(10) Ok(20) 3
+Ok(3) Ok(0) Ok(15)
+--- erros
+
+--- codigo 0

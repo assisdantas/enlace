@@ -1,0 +1,10 @@
+// recurso: argumentos com nome fora de ordem, com efeitos
+// esperado: avaliados na ordem em que foram escritos
+func v(n: texto, l: Lista<texto>) -> texto:
+    adicionar(l, n)
+    retornar n
+func f(a: texto, b: texto, c: texto) -> texto:
+    retornar a + b + c
+func principal():
+    var l: Lista<texto> = []
+    imprimir(f(c: v("c", l), a: v("a", l), b: v("b", l)), l)

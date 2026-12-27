@@ -1,0 +1,134 @@
+// Pedidos com vários itens. Situações: aberto -> finalizado -> cancelado, ou aberto -> cancelado.
+// Cliente, produto, estoque e conta a receber são conferidos em sistema.enlace.
+
+importar "comum/textos.enlace" como textos
+importar "comum/datas.enlace" como datas
+importar "comum/indice.enlace" como indice
+
+tipo Item(produto: inteiro, quantidade: inteiro, preco: inteiro)
+tipo Pedido(numero: inteiro, cliente: inteiro, data: inteiro, situacao: texto, itens: Lista<Item>, desconto: inteiro, total: inteiro)
+tipo Pedidos(lista: Lista<Pedido>, por_numero: indice.Indice, ultimo: inteiro)
+
+func novo() -> Pedidos:
+    retornar Pedidos([], indice.novo(), 0)
+
+func buscar(self: Pedidos, numero: inteiro) -> Opcional<Pedido> em Pedidos:
+    para cada i em self.por_numero.candidatos(numero):
+        se self.lista[i].numero == numero:
+            retornar Algo(self.lista[i])
+    retornar Nada
+
+func exigir(self: Pedidos, numero: inteiro) -> Resultado<Pedido, texto> em Pedidos:
+    combinar self.buscar(numero):
+        caso Algo(p): retornar Ok(p)
+        caso Nada: retornar Erro("PED-001: pedido {numero} não encontrado")
+
+// Soma dos itens, antes do desconto.
+privado func somar_itens(itens: Lista<Item>) -> Resultado<inteiro, texto>:
+    se tamanho(itens) == 0:
+        retornar Erro("PED-002: o pedido precisa de pelo menos um item")
+    var total := 0
+    para cada i em itens:
+        se i.quantidade <= 0:
+            retornar Erro("PED-003: a quantidade do produto {i.produto} precisa ser positiva")
+        se i.preco <= 0:
+            retornar Erro("PED-004: o preço do produto {i.produto} precisa ser positivo")
+        tentar:
+            total = total + i.quantidade * i.preco
+        capturar falha:
+            retornar Erro("PED-005: o total do pedido passa do limite")
+    retornar Ok(total)
+
+// Porcentagem de um valor, sem os centavos quebrados e sem estourar em valores grandes.
+privado func porcentagem(valor: inteiro, taxa: inteiro) -> inteiro:
+    retornar valor / 100 * taxa + valor % 100 * taxa / 100
+
+privado func incluir(self: Pedidos, p: Pedido, desconto_maximo: inteiro) -> Resultado<Pedido, texto> em Pedidos:
+    se p.numero <= 0:
+        retornar Erro("PED-006: o número do pedido precisa ser positivo")
+    se nao datas.valida(p.data):
+        retornar Erro("PED-007: data inválida: {p.data}")
+    var bruto := somar_itens(p.itens)?
+    se p.desconto < 0:
+        retornar Erro("PED-008: o desconto não pode ser negativo")
+    var limite := porcentagem(bruto, desconto_maximo)
+    se p.desconto > limite:
+        retornar Erro("PED-009: o desconto de {textos.moeda(p.desconto)} passa do limite de {textos.moeda(limite)}")
+    se p.desconto == bruto:
+        retornar Erro("PED-010: o total do pedido precisa ser positivo")
+    combinar self.buscar(p.numero):
+        caso Algo(_): retornar Erro("PED-011: já existe o pedido {p.numero}")
+        caso Nada:
+            p.total = bruto - p.desconto
+            self.por_numero.incluir(p.numero, tamanho(self.lista))
+            adicionar(self.lista, p)
+            self.ultimo = maximo(self.ultimo, p.numero)
+            retornar Ok(p)
+
+// Cada item é [produto, quantidade, preço unitário]. O número é o seguinte ao maior já usado.
+func criar(self: Pedidos, cliente: inteiro, data: inteiro, itens: Lista<Lista<inteiro>>, desconto: inteiro, desconto_maximo: inteiro) -> Resultado<Pedido, texto> em Pedidos:
+    var lista: Lista<Item> = []
+    para cada i em itens:
+        adicionar(lista, Item(i[0], i[1], i[2]))
+    retornar self.incluir(Pedido(self.ultimo + 1, cliente, data, "aberto", lista, desconto, 0), desconto_maximo)
+
+func exigir_aberto(self: Pedidos, numero: inteiro) -> Resultado<Pedido, texto> em Pedidos:
+    var p := self.exigir(numero)?
+    se p.situacao != "aberto":
+        retornar Erro("PED-012: o pedido {numero} está {p.situacao}")
+    retornar Ok(p)
+
+// Itens como pares [produto, quantidade], com sinal 1 na devolução ao estoque e -1 na baixa.
+func movimentos(self: Pedido, sinal: inteiro) -> Lista<Lista<inteiro>> em Pedido:
+    var pares: Lista<Lista<inteiro>> = []
+    para cada i em self.itens:
+        adicionar(pares, [i.produto, i.quantidade * sinal])
+    retornar pares
+
+func na_situacao(self: Pedidos, situacao: texto) -> Lista<Pedido> em Pedidos:
+    var achados: Lista<Pedido> = []
+    para cada p em self.lista:
+        se p.situacao == situacao:
+            adicionar(achados, p)
+    retornar achados
+
+func campos(self: Pedido) -> Lista<texto> em Pedido:
+    retornar ["{self.numero}", "{self.cliente}", "{self.data}", self.situacao, "{tamanho(self.itens)}", "{self.desconto}", "{self.total}"]
+
+// Um registro por item: pedido, produto, quantidade e preço.
+func campos_itens(self: Pedido) -> Lista<Lista<texto>> em Pedido:
+    var linhas: Lista<Lista<texto>> = []
+    para cada i em self.itens:
+        adicionar(linhas, ["{self.numero}", "{i.produto}", "{i.quantidade}", "{i.preco}"])
+    retornar linhas
+
+privado func numero_de(t: texto, nome: texto) -> Resultado<inteiro, texto>:
+    combinar textos.inteiro_de(t):
+        caso Algo(n): retornar Ok(n)
+        caso Nada: retornar Erro("PED-013: {nome} não numérico: '{t}'")
+
+// Refaz o pedido a partir do registro e dos registros dos seus itens, e confere o total.
+func restaurar(self: Pedidos, campos: Lista<texto>, linhas: Lista<Lista<texto>>) -> Resultado<Pedido, texto> em Pedidos:
+    var numero := numero_de(campos[0], "número")?
+    var cliente := numero_de(campos[1], "cliente")?
+    var data := numero_de(campos[2], "data")?
+    var quantos := numero_de(campos[4], "quantidade de itens")?
+    var desconto := numero_de(campos[5], "desconto")?
+    var total := numero_de(campos[6], "total")?
+    var situacao := campos[3]
+    se situacao != "aberto" e situacao != "finalizado" e situacao != "cancelado":
+        retornar Erro("PED-014: situação desconhecida: '{situacao}'")
+    se quantos != tamanho(linhas):
+        retornar Erro("PED-015: o pedido {numero} deveria ter {quantos} item(ns), mas há {tamanho(linhas)}")
+    var itens: Lista<Item> = []
+    para cada l em linhas:
+        var produto := numero_de(l[1], "produto")?
+        var quantidade := numero_de(l[2], "quantidade")?
+        var preco := numero_de(l[3], "preço")?
+        adicionar(itens, Item(produto, quantidade, preco))
+    // O limite de desconto pode ter mudado depois do pedido: aqui vale só o do próprio total.
+    var p := Pedido(numero, cliente, data, situacao, itens, desconto, 0)
+    self.incluir(p, 100)?
+    se p.total != total:
+        retornar Erro("PED-016: o pedido {numero} registra total {total}, mas os itens somam {p.total}")
+    retornar Ok(p)

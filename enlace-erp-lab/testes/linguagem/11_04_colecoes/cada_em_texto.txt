@@ -1,0 +1,4 @@
+executou
+--- erros
+erro: linha 6: 'para cada' requer uma lista
+--- codigo 1

@@ -1,0 +1,10 @@
+// recurso: erro na condição de um caso
+// esperado: capturável, e nenhum caso executa
+func principal():
+    para cada d em [0, 2]:
+        tentar:
+            combinar Algo(10):
+                caso Algo(x) se x / d > 3: imprimir("passou", x)
+                caso _: imprimir("resto")
+        capturar falha:
+            imprimir("erro")

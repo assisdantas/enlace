@@ -1,0 +1,6 @@
+// recurso: '=' sem tipo e ':=' com tipo
+// esperado: referência: os dois são aceitos
+func principal():
+    var a = 1
+    var b: texto := "b"
+    imprimir(a, b)

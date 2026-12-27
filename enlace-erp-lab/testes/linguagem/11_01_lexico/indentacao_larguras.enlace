@@ -1,0 +1,8 @@
+// recurso: cada bloco pode ter a própria largura
+// esperado: executa os três níveis
+func principal():
+  se verdadeiro:
+        se verdadeiro:
+         imprimir(1)
+        imprimir(2)
+  imprimir(3)

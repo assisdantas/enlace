@@ -1,0 +1,6 @@
+campo c, campo y, módulo c
+campo c, campo y, módulo c
+módulo c
+--- erros
+
+--- codigo 0

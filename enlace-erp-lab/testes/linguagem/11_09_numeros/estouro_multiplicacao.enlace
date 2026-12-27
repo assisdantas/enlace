@@ -1,0 +1,9 @@
+// recurso: multiplicação além dos limites
+// esperado: 2^31 * 2^31 = 2^62 cabe; 2^32 * 2^31 = 2^63 não; -2^63 cabe
+func s(a: inteiro, b: inteiro) -> texto:
+    tentar:
+        retornar "{a * b}"
+    capturar falha:
+        retornar "erro"
+func principal():
+    imprimir(s(2147483648, 2147483648), s(4294967296, 2147483648), s(4294967296, -2147483648), s(-9223372036854775808, -1), s(9223372036854775807, 0))

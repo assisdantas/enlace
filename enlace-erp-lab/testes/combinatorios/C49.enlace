@@ -1,0 +1,14 @@
+// recurso: ordenar que falha dentro de tentar
+// esperado: a lista fica como estava
+func principal():
+    var l := []
+    para cada x em [3, 1]:
+        adicionar(l, x)
+    adicionar(l, "a")
+    tentar:
+        ordenar(l)
+    capturar falha:
+        remover(l, 2)
+    imprimir(l)
+    ordenar(l)
+    imprimir(l)

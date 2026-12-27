@@ -1,0 +1,5 @@
+// recurso: closure que devolve closure
+// esperado: 1 + 20 + 300
+func principal():
+    var f := func(a: inteiro): func(b: inteiro): func(c: inteiro): a + b + c
+    imprimir(f(1)(20)(300))

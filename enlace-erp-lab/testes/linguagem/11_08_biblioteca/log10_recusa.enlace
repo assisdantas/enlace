@@ -1,0 +1,7 @@
+// recurso: log10: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    log10()
+    log10(1, 1)
+    log10("1")

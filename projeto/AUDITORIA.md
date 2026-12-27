@@ -16,9 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 68 defeitos encontrados, 54 estão corrigidos, inclusive todos os críticos, e 14 estão
-planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros oito (N13, T15 a T17,
-L10 e B10 a B12) vieram depois, da validação da v0.7.
+**Situação atual:** dos 74 defeitos encontrados, 54 estão corrigidos, inclusive todos os críticos, e 20 estão
+planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 14 (M17, N13, N14,
+T15 a T18, L10 a L13 e B10 a B12) vieram depois, da validação da v0.7.
 
 ## Conclusão
 
@@ -55,6 +55,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Planejado |
 | M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Planejado |
 | M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado |
+| M17 | BAIXO | Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de `tentar` | Planejado |
 
 ### Números
 
@@ -73,6 +74,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | N11 | MÉDIO | No Windows, `aleatorio_inteiro` nunca passa de 32.768 valores | Corrigido |
 | N12 | MÉDIO | `inteiro32` tem 64 bits | Planejado |
 | N13 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53 | Planejado |
+| N14 | MÉDIO | `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, em vez de erro | Planejado |
 
 ### Sistema de tipos
 
@@ -95,6 +97,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | T15 | MÉDIO | A mensagem de tipos diferentes não mostra a diferença: `Lista<...>` contra `Lista<...>` | Corrigido |
 | T16 | MÉDIO | `+` junta texto com número quando o tipo só é conhecido ao executar | Corrigido |
 | T17 | MÉDIO | `?` não confere o tipo do erro que pode devolver | Corrigido |
+| T18 | BAIXO | `para cada` sobre um texto só é recusado ao executar | Planejado |
 
 ### Léxico, sintaxe e módulos
 
@@ -110,6 +113,9 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | L8 | MÉDIO | Declaração `privado` é visível para quem importa, e método de `tipo` privado não funciona | Corrigido |
 | L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Corrigido |
 | L10 | ALTO | O apelido de um módulo vale dentro de outros arquivos e passa na frente de variáveis: pode chamar a função errada, sem aviso | Corrigido |
+| L11 | BAIXO | Número negativo não é aceito como padrão em `caso` | Planejado |
+| L12 | BAIXO | Arquivo que não está em UTF-8 é aceito, e os textos saem estragados | Planejado |
+| L13 | BAIXO | Variável com o nome de um `tipo` não o esconde ao ser chamada: `Q(1)` cria o tipo | Planejado |
 
 ### Biblioteca, tarefas e segurança
 

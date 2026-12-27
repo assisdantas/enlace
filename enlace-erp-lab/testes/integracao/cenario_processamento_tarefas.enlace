@@ -1,0 +1,5 @@
+// recurso: cenário completo: processamento tarefas
+// esperado: ordem fixa das tarefas; 30 + 50 + 15 + 10 = 105,00
+importar "../../cenarios/processamento_tarefas.enlace" como cenario
+func principal():
+    cenario.principal()

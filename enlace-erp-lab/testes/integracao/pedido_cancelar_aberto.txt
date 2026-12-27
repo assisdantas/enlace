@@ -1,0 +1,8 @@
+cancelado
+Ok(10) 3
+Erro(SIS-004: o pedido 1 já está cancelado)
+Erro(PED-012: o pedido 1 está cancelado)
+Erro(PED-001: pedido 2 não encontrado)
+--- erros
+
+--- codigo 0

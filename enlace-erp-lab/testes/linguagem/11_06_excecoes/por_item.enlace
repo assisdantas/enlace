@@ -1,0 +1,10 @@
+// recurso: tentar dentro do laço
+// esperado: só o item com erro é pulado
+func principal():
+    var feitos := []
+    para cada x em [4, 0, 2, 0, 1]:
+        tentar:
+            adicionar(feitos, 8 / x)
+        capturar falha:
+            adicionar(feitos, -1)
+    imprimir(feitos)

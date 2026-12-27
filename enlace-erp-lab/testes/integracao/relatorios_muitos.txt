@@ -1,0 +1,7 @@
+34 Faturamento: R$ 4,96
+1003 Faturamento: R$ 5.005,00
+1003 Saldo: R$ 5.005,00
+Pendente  R$ 5.005,00 Clientes inadimplentes: 2
+--- erros
+
+--- codigo 0

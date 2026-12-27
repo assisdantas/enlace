@@ -1,0 +1,10 @@
+// recurso: parâmetro com o nome do apelido
+// esperado: dentro da função vale o parâmetro, como em qualquer outro bloco
+importar "_mod/rotulo_funcao.enlace" como c
+tipo P(nome: texto)
+func rotulo(self: P) -> texto em P:
+    retornar "método de P"
+func ver(c: P) -> texto:
+    retornar c.rotulo()
+func principal():
+    imprimir(ver(P("x")), c.rotulo())

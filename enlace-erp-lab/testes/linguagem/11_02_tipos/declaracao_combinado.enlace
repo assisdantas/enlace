@@ -1,0 +1,8 @@
+// recurso: declaração de tipo próprio em lista de Opcional
+// esperado: recusa só o item errado
+tipo P(a: inteiro)
+tipo Q(a: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    var certa: Lista<Opcional<P>> = [Algo(P(1)), Nada]
+    var errada: Lista<Opcional<P>> = [Algo(Q(1))]

@@ -1,0 +1,3 @@
+// recurso: corpo de função na mesma linha
+// esperado: recusado
+func principal(): imprimir("MARCADOR")

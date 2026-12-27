@@ -1,0 +1,19 @@
+// recurso: inteiro, texto e booleano
+// esperado: primeiro caso que serve
+func n(x: inteiro) -> texto:
+    combinar x:
+        caso 0: retornar "zero"
+        caso 1: retornar "um"
+        caso _: retornar "outro"
+func t(x: texto) -> texto:
+    combinar x:
+        caso "": retornar "vazio"
+        caso "ação": retornar "acento"
+        caso _: retornar x
+func b(x: booleano) -> texto:
+    combinar x:
+        caso verdadeiro: retornar "sim"
+        caso falso: retornar "não"
+        caso _: retornar "?"
+func principal():
+    imprimir(n(0), n(1), n(-1), t(""), t("ação"), t("z"), b(1 < 2), b(1 > 2))

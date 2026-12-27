@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: '?' sobre Opcional<inteiro> numa função que devolve Resultado<inteiro, texto>
+--- codigo 1

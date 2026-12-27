@@ -1,0 +1,14 @@
+// mede: 200 mil erros capturados
+func f(l: Lista<inteiro>, i: inteiro) -> inteiro:
+    retornar l[i]
+func principal():
+    var l := [1]
+    var n := 0
+    var i := 0
+    enquanto i < 200000:
+        tentar:
+            f(l, 5)
+        capturar falha:
+            n = n + 1
+        i = i + 1
+    imprimir(n)

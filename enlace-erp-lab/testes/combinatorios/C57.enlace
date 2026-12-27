@@ -1,0 +1,7 @@
+// recurso: Nada e Algo como valores padrão e em listas
+// esperado: o padrão não é dividido entre chamadas
+func f(o: Opcional<inteiro> = Nada, l: Lista<Opcional<inteiro>> = [Algo(1)]) -> texto:
+    adicionar(l, o)
+    retornar "{l}"
+func principal():
+    imprimir(f(), f(Algo(2)), f(l: [], o: Algo(3)), f())

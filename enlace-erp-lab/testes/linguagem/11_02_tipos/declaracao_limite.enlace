@@ -1,0 +1,5 @@
+// recurso: Lista com cinco níveis
+// esperado: o próprio valor
+func principal():
+    var l: Lista<Lista<Lista<Lista<Lista<inteiro>>>>> = [[[[[7]]]]]
+    imprimir(l, l[0][0][0][0][0])

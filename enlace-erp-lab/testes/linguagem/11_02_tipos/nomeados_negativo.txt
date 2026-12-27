@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 7: função 'f' não tem 'c'
+  linha 8: 'a' de 'f' informado duas vezes
+  linha 8: falta 'b' na chamada de 'f'
+  linha 9: 'maiusculo' não aceita argumento nomeado
+--- codigo 1

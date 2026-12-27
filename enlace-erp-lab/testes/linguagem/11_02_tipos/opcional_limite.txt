@@ -1,0 +1,4 @@
+valor 1 nada dentro nada fora
+--- erros
+
+--- codigo 0

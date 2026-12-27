@@ -1,0 +1,14 @@
+// recurso: closures em lista, executadas depois do escopo original
+// esperado: 1+10, 2+10, 3+10
+func cria() -> Lista<Funcao>:
+    var base := 10
+    var fs: Lista<Funcao> = []
+    para cada x em [1, 2, 3]:
+        adicionar(fs, func(): x + base)
+    base = 10
+    retornar fs
+func principal():
+    var fs := cria()
+    var outra := fs[2]
+    fs[2] = fs[0]
+    imprimir(fs[0](), fs[1](), fs[2](), outra())

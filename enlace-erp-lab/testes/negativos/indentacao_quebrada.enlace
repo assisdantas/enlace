@@ -1,0 +1,7 @@
+// recurso: recuo que não volta a nenhum nível
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    se verdadeiro:
+            imprimir(1)
+        imprimir(2)

@@ -1,0 +1,7 @@
+nada
+zero
+20
+principal
+--- erros
+
+--- codigo 0

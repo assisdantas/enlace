@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 5: falta '}' no texto (use \{ para uma chave literal)
+--- codigo 1

@@ -1,0 +1,9 @@
+// recurso: Opcional de Opcional
+// esperado: três formas diferentes
+func ver(o: Opcional<Opcional<inteiro>>) -> texto:
+    combinar o:
+        caso Algo(Algo(x)): retornar "valor {x}"
+        caso Algo(Nada): retornar "nada dentro"
+        caso _: retornar "nada fora"
+func principal():
+    imprimir(ver(Algo(Algo(1))), ver(Algo(Nada)), ver(Nada))

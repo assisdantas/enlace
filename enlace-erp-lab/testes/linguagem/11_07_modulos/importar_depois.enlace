@@ -1,0 +1,7 @@
+// recurso: importar depois de usar
+// esperado: referência: precisa vir antes
+func f() -> texto:
+    retornar b.nome()
+importar "_mod/base.enlace" como b
+func principal():
+    imprimir("MARCADOR")

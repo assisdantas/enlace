@@ -1,0 +1,6 @@
+Erro(CLI-010: o documento 12345678901 já é do cliente 1)
+Erro(CLI-010: o documento 12ABC34501DE35 já é do cliente 2)
+2
+--- erros
+
+--- codigo 0

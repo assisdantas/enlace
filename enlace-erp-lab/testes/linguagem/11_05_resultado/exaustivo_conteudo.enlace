@@ -1,0 +1,8 @@
+// recurso: caso que só aceita certo conteúdo não cobre
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    var r: Resultado<inteiro, texto> = Ok(1)
+    combinar r:
+        caso Ok(1): imprimir(1)
+        caso Erro(m): imprimir(m)

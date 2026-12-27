@@ -1,0 +1,15 @@
+// recurso: memória: retornar de tentar e de capturar
+// esperado: o pico não pode acompanhar as voltas
+// memoria: 1
+func f(l: Lista<inteiro>, i: inteiro) -> inteiro:
+    tentar:
+        var x := l[i % 2]
+        retornar x
+    capturar falha:
+        retornar tamanho(falha)
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        f([1], i)
+        i = i + 1
+    imprimir("fim")

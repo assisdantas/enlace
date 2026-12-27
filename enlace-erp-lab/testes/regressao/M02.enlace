@@ -1,0 +1,19 @@
+// recurso: tentar dentro de capturar, seguido de relancar
+// esperado: relancar repete o erro externo, não o interno
+func f():
+    var l := [1]
+    tentar:
+        imprimir(1 / 0)
+    capturar fora:
+        tentar:
+            imprimir(l[3])
+        capturar dentro:
+            imprimir("dentro", dentro)
+        relancar
+
+func principal():
+    para cada volta em [1, 2, 3]:
+        tentar:
+            f()
+        capturar falha:
+            imprimir("recebi", falha)

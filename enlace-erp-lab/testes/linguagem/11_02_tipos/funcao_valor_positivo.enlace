@@ -1,0 +1,9 @@
+// recurso: função guardada e passada
+// esperado: referência
+func triplo(n: inteiro) -> inteiro:
+    retornar n * 3
+func duas(f: Funcao, x: inteiro) -> inteiro:
+    retornar f(f(x))
+func principal():
+    var g := triplo
+    imprimir(duas(triplo, 2), duas(g, 1), duas(func(n: inteiro): n - 1, 5))

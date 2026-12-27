@@ -1,0 +1,9 @@
+11331
+Erro(PED-009: o desconto de R$ 12,60 passa do limite de R$ 12,59)
+Erro(PED-008: o desconto não pode ser negativo)
+Erro(PED-009: o desconto de R$ 0,01 passa do limite de R$ 0,00)
+Erro(PED-010: o total do pedido precisa ser positivo)
+1
+--- erros
+
+--- codigo 0

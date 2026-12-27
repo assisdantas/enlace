@@ -1,0 +1,7 @@
+// recurso: adicionar: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    adicionar()
+    adicionar([1], 1, 1)
+    adicionar("a", 1)

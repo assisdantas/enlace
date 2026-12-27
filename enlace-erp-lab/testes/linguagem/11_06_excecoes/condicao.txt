@@ -1,0 +1,6 @@
+se
+enquanto
+para
+--- erros
+
+--- codigo 0

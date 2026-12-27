@@ -1,0 +1,5 @@
+linha 6: divisão por zero
+C(2)
+--- erros
+
+--- codigo 0

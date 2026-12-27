@@ -1,0 +1,7 @@
+// mede: texto de 16 milhões de letras, com busca e troca
+func principal():
+    var t := "abcdefgh"
+    enquanto tamanho(t) < 16000000:
+        t = t + t
+    var u := substituir(maiusculo(t), "H", "çã")
+    imprimir(tamanho(t), tamanho(u), contem(u, "x"))

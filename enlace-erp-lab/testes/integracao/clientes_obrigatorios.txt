@@ -1,0 +1,11 @@
+Erro(CLI-001: o código do cliente precisa ser positivo)
+Erro(CLI-001: o código do cliente precisa ser positivo)
+Erro(CLI-002: nome obrigatório)
+Erro(CLI-003: documento inválido: '')
+Erro(CLI-006: cidade obrigatória)
+Erro(CLI-007: estado inválido: 'XX')
+Erro(CLI-007: estado inválido: '')
+0
+--- erros
+
+--- codigo 0

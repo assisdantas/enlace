@@ -1,0 +1,6 @@
+// recurso: se sem dois-pontos
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    se verdadeiro
+        imprimir(1)

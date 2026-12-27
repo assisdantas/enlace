@@ -1,0 +1,10 @@
+
+--- erros
+6 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'maximo' espera 2 argumento(s), recebeu 0
+  linha 6: função 'maximo' espera 2 argumento(s), recebeu 3
+  linha 7: argumento 1 de 'maximo' espera número, recebeu texto
+  linha 7: 'maximo' precisa de dois números do mesmo tipo — use decimal(x)
+  linha 8: argumento 2 de 'maximo' espera número, recebeu texto
+  linha 8: 'maximo' precisa de dois números do mesmo tipo — use decimal(x)
+--- codigo 1

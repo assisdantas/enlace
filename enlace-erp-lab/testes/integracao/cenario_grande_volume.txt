@@ -1,0 +1,8 @@
+clientes: verdadeiro produtos: verdadeiro
+faturado: verdadeiro recebido: verdadeiro pendente: verdadeiro
+estoque zerado: verdadeiro movimentos: verdadeiro
+registros: verdadeiro
+lido igual: verdadeiro
+--- erros
+
+--- codigo 0

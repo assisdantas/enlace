@@ -1,0 +1,2 @@
+func ler(nome: texto) -> texto:
+    retornar ler_arquivo_texto(nome)

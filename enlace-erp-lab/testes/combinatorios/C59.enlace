@@ -1,0 +1,10 @@
+// recurso: função recursiva que devolve closure sobre a closure anterior
+// esperado: x + 1 + 2 + ... + 50 = x + 1275
+func compoe(n: inteiro) -> Funcao:
+    se n == 0:
+        retornar func(x: inteiro): x
+    var antes := compoe(n - 1)
+    retornar func(x: inteiro): antes(x) + n
+func principal():
+    var f := compoe(50)
+    imprimir(f(0), f(1000), compoe(3)(10))

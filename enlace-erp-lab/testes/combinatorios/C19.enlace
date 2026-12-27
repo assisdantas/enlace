@@ -1,0 +1,15 @@
+// recurso: ceder dentro de função chamada por closure
+// esperado: cada tarefa mantém as próprias contas
+func espera(x: inteiro) -> inteiro:
+    ceder
+    retornar x
+func t(k: inteiro, s: Lista<inteiro>):
+    var f := func(x: inteiro): espera(x) + espera(k) * 10
+    adicionar(s, f(1) + f(2))
+func principal():
+    var s: Lista<inteiro> = []
+    para cada k em [1, 2, 3]:
+        tarefa t(k, s)
+    enquanto tamanho(s) < 3:
+        ceder
+    imprimir(s)

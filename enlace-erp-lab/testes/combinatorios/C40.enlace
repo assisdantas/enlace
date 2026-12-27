@@ -1,0 +1,16 @@
+// recurso: ordenar a lista enquanto outra tarefa a percorre
+// esperado: lê 3; depois da ordenação [1, 2, 3], as posições 1 e 2
+func anda(l: Lista<inteiro>, v: Lista<inteiro>):
+    para cada x em l:
+        adicionar(v, x)
+        ceder
+func ordena(l: Lista<inteiro>):
+    ordenar(l)
+func principal():
+    var l := [3, 1, 2]
+    var v: Lista<inteiro> = []
+    tarefa anda(l, v)
+    tarefa ordena(l)
+    enquanto tamanho(v) < 3:
+        ceder
+    imprimir(v, l)

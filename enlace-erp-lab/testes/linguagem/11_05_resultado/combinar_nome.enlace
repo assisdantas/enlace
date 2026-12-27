@@ -1,0 +1,6 @@
+// recurso: caso x guarda o valor
+// esperado: referência
+func principal():
+    combinar 2 + 3:
+        caso 4: imprimir("quatro")
+        caso x: imprimir("veio", x)

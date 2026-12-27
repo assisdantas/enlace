@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'potencia' espera 2 argumento(s), recebeu 0
+  linha 6: função 'potencia' espera 2 argumento(s), recebeu 3
+  linha 7: argumento 1 de 'potencia' espera número, recebeu texto
+  linha 8: argumento 2 de 'potencia' espera número, recebeu texto
+--- codigo 1

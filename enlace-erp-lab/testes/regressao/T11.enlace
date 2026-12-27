@@ -1,0 +1,6 @@
+// recurso: lista com tipos misturados e índice de texto
+// esperado: recusados
+func principal():
+    imprimir("MARCADOR")
+    var l := [1, "dois"]
+    imprimir([1]["a"])

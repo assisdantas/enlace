@@ -1,0 +1,6 @@
+// recurso: variável usada antes de criada
+// esperado: recusado
+func principal():
+    imprimir("MARCADOR")
+    imprimir(x)
+    var x := 1

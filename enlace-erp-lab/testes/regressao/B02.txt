@@ -1,0 +1,4 @@
+não foi possível abrir 'sem_pasta/x.txt' pra escrita
+--- erros
+
+--- codigo 0

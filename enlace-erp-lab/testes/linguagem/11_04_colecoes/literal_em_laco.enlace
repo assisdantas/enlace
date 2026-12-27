@@ -1,0 +1,9 @@
+// recurso: literal dentro de laço
+// esperado: uma lista nova por volta
+func principal():
+    var todas: Lista<Lista<inteiro>> = []
+    para cada i em [1, 2]:
+        var l := [0]
+        adicionar(l, i)
+        adicionar(todas, l)
+    imprimir(todas)

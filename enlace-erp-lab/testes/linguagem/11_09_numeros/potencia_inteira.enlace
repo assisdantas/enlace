@@ -1,0 +1,15 @@
+// recurso: potência por multiplicação, até o limite
+// esperado: 3^39 = 4052555153018976267 cabe; 3^40 não
+func pot(b: inteiro, n: inteiro) -> inteiro:
+    var r := 1
+    var i := 0
+    enquanto i < n:
+        r = r * b
+        i = i + 1
+    retornar r
+func principal():
+    imprimir(pot(3, 39), pot(2, 62), pot(-2, 63))
+    tentar:
+        imprimir(pot(3, 40))
+    capturar falha:
+        imprimir("erro")

@@ -1,0 +1,357 @@
+// Reúne os módulos e aplica as regras que cruzam cadastros. É o único que conhece todos.
+//
+// Cada operação confere tudo antes de alterar: se devolve Erro, nada mudou. Nenhuma contém 'ceder', então uma tarefa
+// nunca vê a operação de outra pela metade.
+
+importar "clientes.enlace" como cli
+importar "produtos.enlace" como pro
+importar "pedidos.enlace" como ped
+importar "financeiro.enlace" como fin
+importar "relatorios.enlace" como rel
+importar "persistencia.enlace" como arq
+importar "comum/datas.enlace" como datas
+importar "comum/textos.enlace" como textos
+
+tipo Sistema(clientes: cli.Clientes, produtos: pro.Produtos, pedidos: ped.Pedidos, financeiro: fin.Financeiro, desconto_maximo: inteiro, prazo: inteiro, gravacao: inteiro)
+
+// Desconto máximo em porcentagem do pedido; prazo em dias, da finalização ao vencimento.
+func novo(desconto_maximo: inteiro = 10, prazo: inteiro = 30) -> Sistema:
+    retornar Sistema(cli.novo(), pro.novo(), ped.novo(), fin.novo(), desconto_maximo, prazo, 0)
+
+privado func cliente_ativo(self: Sistema, codigo: inteiro) -> Resultado<cli.Cliente, texto> em Sistema:
+    var c := self.clientes.exigir(codigo)?
+    se nao c.ativo:
+        retornar Erro("SIS-001: o cliente {codigo} está inativo")
+    retornar Ok(c)
+
+// Itens como [produto, quantidade]. O preço é o do produto no momento do pedido.
+func criar_pedido(self: Sistema, cliente: inteiro, data: inteiro, itens: Lista<Lista<inteiro>>, desconto: inteiro = 0) -> Resultado<ped.Pedido, texto> em Sistema:
+    self.cliente_ativo(cliente)?
+    var completos: Lista<Lista<inteiro>> = []
+    para cada i em itens:
+        se tamanho(i) != 2:
+            retornar Erro("SIS-002: cada item precisa de produto e quantidade")
+        var p := self.produtos.exigir_ativo(i[0])?
+        adicionar(completos, [i[0], i[1], p.preco])
+    retornar self.pedidos.criar(cliente, data, completos, desconto, self.desconto_maximo)
+
+privado func conferir_data(p: ped.Pedido, hoje: inteiro) -> Resultado<inteiro, texto>:
+    se nao datas.valida(hoje) ou hoje < p.data:
+        retornar Erro("SIS-003: data inválida para o pedido {p.numero}: {hoje}")
+    retornar Ok(hoje)
+
+// Baixa o estoque e gera a conta a receber. Devolve o número da conta.
+func finalizar(self: Sistema, numero: inteiro, hoje: inteiro) -> Resultado<inteiro, texto> em Sistema:
+    var p := self.pedidos.exigir_aberto(numero)?
+    conferir_data(p, hoje)?
+    self.cliente_ativo(p.cliente)?
+    para cada i em p.itens:
+        self.produtos.exigir_ativo(i.produto)?
+    var vencimento := datas.somar_dias(hoje, self.prazo)
+    self.financeiro.conferir_nova(numero, p.total, vencimento)?
+    // A baixa é o último passo que pode falhar, e ela é feita inteira ou não é feita.
+    self.produtos.movimentar(hoje, p.movimentos(-1), "pedido {numero}")?
+    p.situacao = "finalizado"
+    var c := self.financeiro.gerar(numero, p.cliente, p.total, vencimento)?
+    retornar Ok(c.id)
+
+// Um pedido finalizado devolve o estoque e cancela a conta, desde que nada tenha sido recebido.
+func cancelar(self: Sistema, numero: inteiro, hoje: inteiro) -> Resultado<ped.Pedido, texto> em Sistema:
+    var p := self.pedidos.exigir(numero)?
+    conferir_data(p, hoje)?
+    se p.situacao == "cancelado":
+        retornar Erro("SIS-004: o pedido {numero} já está cancelado")
+    se p.situacao == "finalizado":
+        var c := self.financeiro.conferir_cancelamento(numero)?
+        self.produtos.movimentar(hoje, p.movimentos(1), "cancelamento do pedido {numero}")?
+        c.cancelada = verdadeiro
+    p.situacao = "cancelado"
+    retornar Ok(p)
+
+func receber(self: Sistema, conta: inteiro, data: inteiro, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
+    retornar self.financeiro.receber(conta, data, valor, comprovante)
+
+func receber_pedido(self: Sistema, numero: inteiro, data: inteiro, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
+    var p := self.pedidos.exigir(numero)?
+    se p.situacao != "finalizado":
+        retornar Erro("SIS-005: o pedido {numero} está {p.situacao}; só um pedido finalizado recebe pagamento")
+    combinar self.financeiro.do_pedido(numero):
+        caso Algo(c): retornar self.financeiro.receber(c.id, data, valor, comprovante)
+        caso Nada: retornar Erro("SIS-006: o pedido {numero} não tem conta")
+
+// ---- Relatórios ----
+
+privado func nome_cliente(self: Sistema, codigo: inteiro) -> texto em Sistema:
+    combinar self.clientes.buscar(codigo):
+        caso Algo(c): retornar c.nome
+        caso Nada: retornar "?"
+
+func relatorio_clientes(self: Sistema) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    para cada c em self.clientes.lista:
+        adicionar(linhas, ["{c.codigo}", c.nome, c.documento, "{c.cidade}/{c.estado}", textos.sim_nao(c.ativo)])
+    retornar rel.tabela("Clientes cadastrados", [">Código", "Nome", "Documento", "Cidade", "Ativo"], linhas, "Clientes: {tamanho(linhas)}, ativos: {tamanho(self.clientes.ativos())}")
+
+func relatorio_produtos(self: Sistema) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    para cada p em self.produtos.lista:
+        adicionar(linhas, ["{p.codigo}", p.descricao, p.unidade, textos.moeda(p.preco), textos.sim_nao(p.ativo)])
+    retornar rel.tabela("Produtos cadastrados", [">Código", "Descrição", "Unidade", ">Preço", "Ativo"], linhas, "Produtos: {tamanho(linhas)}")
+
+// O valor é saldo x preço; quando passa do limite de inteiro, aparece o aviso no lugar do número.
+func relatorio_estoque(self: Sistema) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    var valores: Lista<inteiro> = []
+    var excessos := 0
+    para cada p em self.produtos.lista:
+        var valor := "acima do limite"
+        tentar:
+            var v := p.saldo * p.preco
+            adicionar(valores, v)
+            valor = textos.moeda(v)
+        capturar falha:
+            excessos = excessos + 1
+        adicionar(linhas, ["{p.codigo}", p.descricao, "{p.saldo}", p.unidade, valor])
+    var rodape := rel.total("Valor em estoque", valores)
+    se excessos > 0:
+        rodape = "{rodape} (sem {excessos} produto(s) acima do limite)"
+    retornar rel.tabela("Estoque atual", [">Código", "Descrição", ">Saldo", "Unidade", ">Valor"], linhas, rodape)
+
+func relatorio_abaixo_do_minimo(self: Sistema) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    para cada p em self.produtos.abaixo_do_minimo():
+        adicionar(linhas, ["{p.codigo}", p.descricao, "{p.saldo}", "{p.minimo}", "{p.minimo - p.saldo}"])
+    retornar rel.tabela("Produtos abaixo do estoque mínimo", [">Código", "Descrição", ">Saldo", ">Mínimo", ">Falta"], linhas, "Produtos: {tamanho(linhas)}")
+
+func relatorio_pedidos(self: Sistema) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    para cada s em ["aberto", "finalizado", "cancelado"]:
+        var valores: Lista<inteiro> = []
+        para cada p em self.pedidos.na_situacao(s):
+            adicionar(valores, p.total)
+        var soma := "acima do limite"
+        combinar rel.soma(valores):
+            caso Ok(v): soma = textos.moeda(v)
+            caso Erro(_): soma = "acima do limite"
+        adicionar(linhas, [s, "{tamanho(valores)}", soma])
+    retornar rel.tabela("Pedidos por situação", ["Situação", ">Pedidos", ">Total"], linhas, "Pedidos: {tamanho(self.pedidos.lista)}")
+
+// Pedidos finalizados com data entre as duas informadas, inclusive.
+func relatorio_faturamento(self: Sistema, inicio: inteiro, fim: inteiro) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    var valores: Lista<inteiro> = []
+    para cada p em self.pedidos.na_situacao("finalizado"):
+        se p.data >= inicio e p.data <= fim:
+            adicionar(linhas, ["{p.numero}", datas.formatar(p.data), self.nome_cliente(p.cliente), textos.moeda(p.desconto), textos.moeda(p.total)])
+            adicionar(valores, p.total)
+    retornar rel.tabela("Faturamento de {datas.formatar(inicio)} a {datas.formatar(fim)}", [">Pedido", "Data", "Cliente", ">Desconto", ">Total"], linhas, rel.total("Faturamento", valores))
+
+privado func tabela_contas(self: Sistema, titulo: texto, contas: Lista<fin.Conta>, rotulo: texto) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    var valores: Lista<inteiro> = []
+    para cada c em contas:
+        adicionar(linhas, ["{c.id}", "{c.pedido}", self.nome_cliente(c.cliente), datas.formatar(c.vencimento), textos.moeda(c.original), textos.moeda(c.recebido), textos.moeda(c.saldo()), c.situacao()])
+        adicionar(valores, c.saldo())
+    retornar rel.tabela(titulo, [">Conta", ">Pedido", "Cliente", "Vencimento", ">Original", ">Recebido", ">Saldo", "Situação"], linhas, rel.total(rotulo, valores))
+
+func relatorio_contas(self: Sistema) -> Lista<texto> em Sistema:
+    retornar self.tabela_contas("Contas a receber", self.financeiro.lista, "Saldo")
+
+func relatorio_vencidas(self: Sistema, hoje: inteiro) -> Lista<texto> em Sistema:
+    retornar self.tabela_contas("Contas vencidas em {datas.formatar(hoje)}", self.financeiro.vencidas(hoje), "Vencido")
+
+func relatorio_recebido(self: Sistema) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    var valores: Lista<inteiro> = []
+    para cada c em self.financeiro.lista:
+        para cada p em c.pagamentos:
+            adicionar(linhas, [datas.formatar(p.data), "{c.id}", self.nome_cliente(c.cliente), p.comprovante, textos.moeda(p.valor)])
+            adicionar(valores, p.valor)
+    retornar rel.tabela("Total recebido", ["Data", ">Conta", "Cliente", "Comprovante", ">Valor"], linhas, rel.total("Recebido", valores))
+
+func relatorio_pendente(self: Sistema, hoje: inteiro) -> Lista<texto> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    var rodape := "Clientes inadimplentes: {tamanho(self.financeiro.inadimplentes(hoje))}"
+    combinar self.financeiro.resumo(hoje):
+        caso Ok(r):
+            adicionar(linhas, ["Original", textos.moeda(r.original)])
+            adicionar(linhas, ["Recebido", textos.moeda(r.recebido)])
+            adicionar(linhas, ["Pendente", textos.moeda(r.pendente)])
+            adicionar(linhas, ["Vencido", textos.moeda(r.vencido)])
+        caso Erro(m): rodape = m
+    retornar rel.tabela("Saldo financeiro pendente", ["Item", ">Valor"], linhas, rodape)
+
+func imprimir_relatorio(linhas: Lista<texto>):
+    rel.imprimir_linhas(linhas)
+
+// ---- Gravação e leitura ----
+
+privado func conteudos() -> Lista<texto>:
+    retornar ["clientes", "produtos", "movimentos", "pedidos", "itens", "contas", "pagamentos"]
+
+privado func registros(self: Sistema, conteudo: texto) -> Lista<Lista<texto>> em Sistema:
+    var linhas: Lista<Lista<texto>> = []
+    combinar conteudo:
+        caso "clientes":
+            para cada c em self.clientes.lista:
+                adicionar(linhas, c.campos())
+        caso "produtos":
+            para cada p em self.produtos.lista:
+                adicionar(linhas, p.campos())
+        caso "movimentos":
+            para cada m em self.produtos.movimentos:
+                adicionar(linhas, m.campos())
+        caso "pedidos":
+            para cada p em self.pedidos.lista:
+                adicionar(linhas, p.campos())
+        caso "itens":
+            para cada p em self.pedidos.lista:
+                para cada l em p.campos_itens():
+                    adicionar(linhas, l)
+        caso "contas":
+            para cada c em self.financeiro.lista:
+                adicionar(linhas, c.campos())
+        caso _:
+            para cada c em self.financeiro.lista:
+                para cada l em c.campos_pagamentos():
+                    adicionar(linhas, l)
+    retornar linhas
+
+// Copia a gravação atual para '.anterior', se os arquivos forem todos da mesma. Uma gravação interrompida no meio
+// não substitui a última cópia boa. Devolve quantos arquivos foram copiados.
+privado func guardar_anterior(pasta: texto) -> Resultado<inteiro, texto>:
+    var lidos: Lista<texto> = []
+    var numeros: Lista<inteiro> = []
+    para cada n em conteudos():
+        combinar arq.ler_texto("{pasta}/{n}.txt"):
+            caso Erro(_): retornar Ok(0)
+            caso Ok(t):
+                combinar arq.gravacao_de(t):
+                    caso Nada: retornar Ok(0)
+                    caso Algo(g):
+                        adicionar(lidos, t)
+                        adicionar(numeros, g)
+    para cada g em numeros:
+        se g != numeros[0]:
+            retornar Ok(0)
+    var i := 0
+    para cada n em conteudos():
+        arq.gravar_texto("{pasta}/{n}.txt.anterior", lidos[i])?
+        i = i + 1
+    retornar Ok(i)
+
+// Grava tudo na pasta, que precisa existir. Devolve a quantidade de registros.
+func gravar(self: Sistema, pasta: texto) -> Resultado<inteiro, texto> em Sistema:
+    guardar_anterior(pasta)?
+    // O número avança mesmo se a gravação falhar, para uma nova tentativa não se misturar com esta.
+    self.gravacao = self.gravacao + 1
+    var total := 0
+    para cada n em conteudos():
+        var linhas := self.registros(n)
+        arq.gravar_texto("{pasta}/{n}.txt", arq.montar(n, self.gravacao, linhas))?
+        total = total + tamanho(linhas)
+    retornar Ok(total)
+
+// Registros seguidos, a partir de 'inicio', cujo primeiro campo é a chave.
+privado func seguintes(registros: Lista<Lista<texto>>, inicio: inteiro, chave: texto) -> Lista<Lista<texto>>:
+    var fim := inicio
+    enquanto fim < tamanho(registros) e registros[fim][0] == chave:
+        fim = fim + 1
+    retornar registros[inicio:fim]
+
+privado func carregar_cadastros(self: Sistema, clientes: arq.Arquivo, produtos: arq.Arquivo, movimentos: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
+    var i := 0
+    para cada r em clientes.registros:
+        combinar self.clientes.restaurar(r):
+            caso Erro(m): retornar Erro(arq.no_registro(clientes, i, m))
+            caso Ok: i = i + 1
+    i = 0
+    para cada r em produtos.registros:
+        combinar self.produtos.restaurar(r):
+            caso Erro(m): retornar Erro(arq.no_registro(produtos, i, m))
+            caso Ok: i = i + 1
+    i = 0
+    para cada r em movimentos.registros:
+        combinar self.produtos.restaurar_movimento(r):
+            caso Erro(m): retornar Erro(arq.no_registro(movimentos, i, m))
+            caso Ok: i = i + 1
+    i = 0
+    para cada r em produtos.registros:
+        combinar self.produtos.conferir_saldo(r):
+            caso Erro(m): retornar Erro(arq.no_registro(produtos, i, m))
+            caso Ok: i = i + 1
+    retornar Ok(i)
+
+privado func conferir_pedido(self: Sistema, p: ped.Pedido) -> Resultado<inteiro, texto> em Sistema:
+    self.clientes.exigir(p.cliente)?
+    para cada i em p.itens:
+        self.produtos.exigir(i.produto)?
+    retornar Ok(p.numero)
+
+privado func carregar_pedidos(self: Sistema, pedidos: arq.Arquivo, itens: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
+    var i := 0
+    var usados := 0
+    para cada r em pedidos.registros:
+        var linhas := seguintes(itens.registros, usados, r[0])
+        combinar self.pedidos.restaurar(r, linhas):
+            caso Erro(m): retornar Erro(arq.no_registro(pedidos, i, m))
+            caso Ok(p):
+                combinar self.conferir_pedido(p):
+                    caso Erro(m): retornar Erro(arq.no_registro(pedidos, i, m))
+                    caso Ok: i = i + 1
+        usados = usados + tamanho(linhas)
+    se usados < tamanho(itens.registros):
+        retornar Erro(arq.no_registro(itens, usados, "SIS-007: item fora de ordem ou de pedido inexistente"))
+    retornar Ok(i)
+
+// A conta precisa concordar com o pedido que a gerou.
+privado func conferir_conta(self: Sistema, c: fin.Conta) -> Resultado<inteiro, texto> em Sistema:
+    var p := self.pedidos.exigir(c.pedido)?
+    se p.situacao == "aberto":
+        retornar Erro("SIS-008: a conta {c.id} é de um pedido aberto")
+    se c.cliente != p.cliente ou c.original != p.total ou c.cancelada != (p.situacao == "cancelado"):
+        retornar Erro("SIS-009: a conta {c.id} não concorda com o pedido {p.numero}")
+    retornar Ok(c.id)
+
+privado func carregar_contas(self: Sistema, contas: arq.Arquivo, pagamentos: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
+    var i := 0
+    var usados := 0
+    para cada r em contas.registros:
+        var linhas := seguintes(pagamentos.registros, usados, r[0])
+        combinar self.financeiro.restaurar(r, linhas):
+            caso Erro(m): retornar Erro(arq.no_registro(contas, i, m))
+            caso Ok(c):
+                combinar self.conferir_conta(c):
+                    caso Erro(m): retornar Erro(arq.no_registro(contas, i, m))
+                    caso Ok: i = i + 1
+        usados = usados + tamanho(linhas)
+    se usados < tamanho(pagamentos.registros):
+        retornar Erro(arq.no_registro(pagamentos, usados, "SIS-010: pagamento fora de ordem ou de conta inexistente"))
+    para cada p em self.pedidos.na_situacao("finalizado"):
+        combinar self.financeiro.do_pedido(p.numero):
+            caso Nada: retornar Erro("SIS-011: o pedido finalizado {p.numero} não tem conta")
+            caso Algo(_): i = i + 0
+    retornar Ok(i)
+
+// Lê e confere tudo. Só devolve um sistema se os sete arquivos forem coerentes entre si.
+// Com 'anterior', lê as cópias da gravação passada.
+func carregar(pasta: texto, desconto_maximo: inteiro = 10, prazo: inteiro = 30, anterior: booleano = falso) -> Resultado<Sistema, texto>:
+    var fim := ".txt"
+    se anterior:
+        fim = ".txt.anterior"
+    var clientes := arq.ler("{pasta}/clientes{fim}", "clientes", 8)?
+    var produtos := arq.ler("{pasta}/produtos{fim}", "produtos", 7)?
+    var movimentos := arq.ler("{pasta}/movimentos{fim}", "movimentos", 5)?
+    var pedidos := arq.ler("{pasta}/pedidos{fim}", "pedidos", 7)?
+    var itens := arq.ler("{pasta}/itens{fim}", "itens", 4)?
+    var contas := arq.ler("{pasta}/contas{fim}", "contas", 8)?
+    var pagamentos := arq.ler("{pasta}/pagamentos{fim}", "pagamentos", 4)?
+    para cada a em [produtos, movimentos, pedidos, itens, contas, pagamentos]:
+        se a.gravacao != clientes.gravacao:
+            retornar Erro("SIS-012: '{a.caminho}' é da gravação {a.gravacao}, e '{clientes.caminho}', da {clientes.gravacao}")
+    var s := novo(desconto_maximo, prazo)
+    s.gravacao = clientes.gravacao
+    s.carregar_cadastros(clientes, produtos, movimentos)?
+    s.carregar_pedidos(pedidos, itens)?
+    s.carregar_contas(contas, pagamentos)?
+    retornar Ok(s)

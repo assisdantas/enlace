@@ -1,0 +1,10 @@
+// recurso: L10: tipo do módulo em anotação e valor padrão com o apelido
+// esperado: funciona; o parâmetro não atrapalha o tipo
+importar "_mod/ap_c.enlace" como c
+func f(a: c.T, b: inteiro = c.dobro(4)) -> inteiro:
+    retornar a.valor + b
+func g(c: c.T) -> inteiro:
+    retornar c.valor
+func principal():
+    var x: c.T = c.T(1)
+    imprimir(f(x), f(x, 1), g(x), f(b: c.dobro(1), a: c.cria(5)))

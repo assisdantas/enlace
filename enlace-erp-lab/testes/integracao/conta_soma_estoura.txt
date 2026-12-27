@@ -1,0 +1,6 @@
+verdadeiro
+Erro(FIN-014: a soma das contas passa do limite)
+verdadeiro paga
+--- erros
+
+--- codigo 0

@@ -1,0 +1,18 @@
+// recurso: retornar de tentar, dentro de combinar, dentro de laço
+// esperado: nenhum tratador sobra
+func f(l: Lista<Opcional<inteiro>>) -> inteiro:
+    para cada o em l:
+        combinar o:
+            caso Algo(x):
+                tentar:
+                    retornar 100 / x
+                capturar falha:
+                    imprimir("zero")
+            caso Nada: imprimir("nada")
+    retornar 0
+func principal():
+    imprimir(f([Nada, Algo(0), Algo(5), Algo(1)]))
+    tentar:
+        imprimir(1 / 0)
+    capturar falha:
+        imprimir("principal")

@@ -1,0 +1,10 @@
+// recurso: declaração com todos os tipos compostos
+// esperado: referência
+tipo P(a: inteiro)
+func principal():
+    var l: Lista<inteiro> = []
+    var o: Opcional<texto> = Nada
+    var r: Resultado<inteiro, texto> = Erro("x")
+    var p: P = P(1)
+    var f: Funcao = func(): 1
+    imprimir(l, o, r, p, f())

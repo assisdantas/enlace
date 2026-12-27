@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 8: variável não definida: 'sumiu'
+  linha 9: variável não definida: 'outro'
+--- codigo 1

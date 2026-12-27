@@ -1,0 +1,8 @@
+// recurso: lista vazia sem anotação aceita qualquer item
+// esperado: referência; o erro aparece ao executar
+func principal():
+    var l := []
+    adicionar(l, 1)
+    adicionar(l, "a")
+    imprimir(l)
+    imprimir(tamanho(l))

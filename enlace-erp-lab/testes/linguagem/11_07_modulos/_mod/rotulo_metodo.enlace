@@ -1,0 +1,6 @@
+tipo P(nome: texto)
+func rotulo(self: P) -> texto em P:
+    retornar "método de P"
+func testar() -> texto:
+    var c := P("x")
+    retornar c.rotulo()

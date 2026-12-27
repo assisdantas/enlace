@@ -1,0 +1,9 @@
+// recurso: tipo de módulo em anotação
+// esperado: parâmetro, retorno, lista e campo
+importar "_mod/geo.enlace" como g
+tipo Caixa(p: g.Ponto)
+func anda(p: g.Ponto) -> g.Ponto:
+    retornar g.Ponto(p.x + 1)
+func principal():
+    var l: Lista<g.Ponto> = [anda(g.Ponto(1))]
+    imprimir(l[0].x, Caixa(l[0]).p.x)

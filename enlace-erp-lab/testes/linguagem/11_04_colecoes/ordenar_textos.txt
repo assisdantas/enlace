@@ -1,0 +1,4 @@
+[, Zebra, ab, abacaxi, banana, z, Á, é]
+--- erros
+
+--- codigo 0

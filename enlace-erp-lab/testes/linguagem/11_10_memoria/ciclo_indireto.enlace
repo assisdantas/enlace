@@ -1,0 +1,13 @@
+// recurso: memória: dois valores que se referem um ao outro
+// esperado: defeito planejado: hoje cresce
+// memoria: 1
+// limitacao: M14
+tipo No(v: inteiro, viz: Lista<No>)
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        var a := No(1, [])
+        var b := No(2, [a])
+        adicionar(a.viz, b)
+        i = i + 1
+    imprimir("fim")

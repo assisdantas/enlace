@@ -1,0 +1,33 @@
+// recurso: L10: apelido escondido por parâmetro, laço, padrão, função criada no lugar, variável de bloco e de erro
+// esperado: vale o nome mais próximo; fora do bloco, o apelido volta
+importar "_mod/ap_c.enlace" como c
+tipo P(nome: texto)
+func parametro(c: P) -> texto:
+    retornar c.nome
+func variadico(...c: P) -> texto:
+    retornar c[0].nome
+func principal():
+    imprimir(parametro(P("parâmetro")), variadico(P("variável")), c.nome())
+    para cada c em [P("laço")]:
+        imprimir(c.nome)
+    imprimir(c.nome())
+    combinar Algo(P("padrão")):
+        caso Algo(c) se c.nome == "padrão": imprimir(c.nome)
+        caso _: imprimir(c.nome())
+    combinar Algo(P("x")):
+        caso Nada: imprimir("nunca")
+        caso _: imprimir(c.nome())
+    combinar P("direto"):
+        caso c: imprimir(c.nome)
+    imprimir((func(c: P): c.nome)(P("função")), (func(x: P): c.nome() + x.nome)(P("!")))
+    se verdadeiro:
+        imprimir(c.nome())
+        var c := P("bloco")
+        imprimir(c.nome, "{c.nome}")
+        c.nome = "trocado"
+        imprimir(c.nome)
+    imprimir(c.nome(), "{c.nome()}")
+    enquanto verdadeiro e c.dobro(1) == 2:
+        var c := P(c.nome() + " na criação")
+        imprimir(c.nome)
+        retornar

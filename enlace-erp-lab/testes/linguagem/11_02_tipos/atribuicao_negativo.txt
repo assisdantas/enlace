@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'f' é uma função e não pode ser trocada
+  linha 8: variável não definida: 'nada_aqui'
+--- codigo 1

@@ -1,0 +1,30 @@
+// Demonstração: lê a base de exemplo, registra o movimento de um dia, mostra os relatórios e grava em outra pasta.
+// Executar a partir de enlace-erp-lab, com a pasta dados/saida já criada (ferramentas/executar.sh cuida disso).
+
+importar "sistema.enlace" como sis
+
+func atender(s: sis.Sistema, hoje: inteiro) -> Resultado<inteiro, texto>:
+    s.produtos.entrada(hoje, 30, 40, "compra 3")?
+    var p := s.criar_pedido(3, hoje, [[30, 12], [20, 5]], 500)?
+    imprimir("Pedido {p.numero} lançado")
+    var conta := s.finalizar(p.numero, hoje)?
+    imprimir("Conta {conta} gerada")
+    s.receber(conta, hoje, p.total, "PIX {p.numero}")?
+    retornar Ok(conta)
+
+func principal():
+    var hoje := 20270301
+    combinar sis.carregar("dados/exemplo"):
+        caso Erro(m): imprimir("Não foi possível ler a base:", m)
+        caso Ok(s):
+            imprimir("Base lida: gravação {s.gravacao}")
+            combinar atender(s, hoje):
+                caso Ok(c): imprimir("Conta {c} paga")
+                caso Erro(m): imprimir("Atendimento interrompido:", m)
+            imprimir()
+            para cada r em [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(20270101, 20271231), s.relatorio_contas(), s.relatorio_vencidas(hoje), s.relatorio_recebido(), s.relatorio_pendente(hoje)]:
+                sis.imprimir_relatorio(r)
+                imprimir()
+            combinar s.gravar("dados/saida"):
+                caso Ok(n): imprimir("{n} registros gravados em dados/saida")
+                caso Erro(m): imprimir("Não foi possível gravar:", m)

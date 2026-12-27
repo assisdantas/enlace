@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'abs' espera 1 argumento(s), recebeu 0
+  linha 6: função 'abs' espera 1 argumento(s), recebeu 2
+  linha 7: argumento 1 de 'abs' espera número, recebeu texto
+--- codigo 1

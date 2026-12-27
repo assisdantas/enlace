@@ -1,0 +1,5 @@
+// recurso: cenário completo: operacao normal
+// esperado: contas feitas à mão: 390,00 + 577,80 faturados, 490,00 recebidos, 33 registros
+importar "../../cenarios/operacao_normal.enlace" como cenario
+func principal():
+    cenario.principal()

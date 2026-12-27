@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'a' declarada como texto, mas recebeu inteiro
+  linha 6: 'b' declarada como inteiro, mas recebeu decimal
+  linha 7: 'c' declarada como Lista<inteiro>, mas recebeu Lista<texto>
+  linha 9: 'd' declarada como inteiro, mas recebeu texto
+--- codigo 1

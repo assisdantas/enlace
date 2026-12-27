@@ -1,0 +1,6 @@
+// recurso: dois sorteios seguidos na faixa completa
+// esperado: a chance de repetir é de 1 em 2^64
+func principal():
+    var a := aleatorio_inteiro(-9223372036854775808, 9223372036854775807)
+    var b := aleatorio_inteiro(-9223372036854775808, 9223372036854775807)
+    imprimir(a != b)

@@ -1,0 +1,6 @@
+// recurso: nomes de arquivo com acento
+// esperado: importar, gravar e ler
+importar "_mod/módulo_ação.enlace" como m
+func principal():
+    escrever_arquivo_texto("relatório_ção.txt", m.nome())
+    imprimir(ler_arquivo_texto("relatório_ção.txt"))

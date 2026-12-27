@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'P' não pode ser usado como padrão; os construtores são Algo, Nada, Ok e Erro
+--- codigo 1

@@ -1,0 +1,13 @@
+// recurso: erro no segundo argumento
+// esperado: o efeito do primeiro permanece; a função não executa
+func f(l: Lista<inteiro>, x: inteiro):
+    imprimir("nunca")
+func marca(l: Lista<inteiro>) -> Lista<inteiro>:
+    adicionar(l, 1)
+    retornar l
+func principal():
+    var l: Lista<inteiro> = []
+    tentar:
+        f(marca(l), [1][4])
+    capturar falha:
+        imprimir("erro", l)

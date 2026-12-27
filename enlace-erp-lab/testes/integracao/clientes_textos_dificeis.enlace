@@ -1,0 +1,21 @@
+// recurso: nomes com Unicode, símbolos e 20 mil caracteres
+// esperado: guardados e recuperados sem mudança
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.vazio()
+    var longo := "x"
+    enquanto tamanho(longo) < 16384:
+        longo = longo + longo
+    var nomes := ["中文 😀", "a|b\\c\\p|", "linha 1\nlinha 2", "aspas \" e \{chaves}", longo]
+    var i := 1
+    para cada t em nomes:
+        s.clientes.cadastrar(i, t, "{10000000000 + i}", "São João d'Aliança", "GO")
+        i = i + 1
+    s.gravar(".")
+    combinar b.ler():
+        caso Erro(m): imprimir(m)
+        caso Ok(x):
+            i = 0
+            para cada t em nomes:
+                imprimir(x.clientes.lista[i].nome == t, tamanho(t))
+                i = i + 1

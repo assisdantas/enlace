@@ -1,0 +1,4 @@
+[] Nada Erro(x) P(1) 1
+--- erros
+
+--- codigo 0

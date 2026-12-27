@@ -1,0 +1,10 @@
+// recurso: o valor é calculado uma só vez
+// esperado: um efeito
+func f() -> inteiro:
+    imprimir("calculou")
+    retornar 3
+func principal():
+    combinar f():
+        caso 1: imprimir(1)
+        caso 2: imprimir(2)
+        caso 3: imprimir(3)

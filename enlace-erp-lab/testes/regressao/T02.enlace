@@ -1,0 +1,11 @@
+// recurso: atribuir valor de outro tipo
+// esperado: recusado em variável, campo e item
+tipo P(a: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    var x: inteiro = 1
+    x = "texto"
+    var p := P(1)
+    p.a = verdadeiro
+    var l := [1]
+    l[0] = 1.5

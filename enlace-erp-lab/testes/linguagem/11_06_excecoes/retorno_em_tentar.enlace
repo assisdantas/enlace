@@ -1,0 +1,15 @@
+// recurso: retornar de tentar, repetido
+// esperado: nenhum tratador sobra
+func f(i: inteiro) -> inteiro:
+    tentar:
+        retornar i
+    capturar falha:
+        retornar -1
+func principal():
+    var i := 0
+    var s := 0
+    enquanto i < 2000:
+        s = s + f(i)
+        i = i + 1
+    imprimir(s)
+    imprimir(1 / 0)

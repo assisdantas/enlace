@@ -1,0 +1,16 @@
+// recurso: retornar dentro de tentar e de capturar, seguido de outro erro
+// esperado: l[i] quando existe, -1 quando não: 7 -1 8 -1
+func pega(l: Lista<inteiro>, i: inteiro) -> inteiro:
+    tentar:
+        retornar l[i]
+    capturar falha:
+        retornar -1
+
+func principal():
+    para cada i em [0, 5, 1, 7]:
+        imprimir(pega([7, 8], i))
+    tentar:
+        imprimir([1][9])
+    capturar falha:
+        imprimir(falha)
+    imprimir(1 / 0)

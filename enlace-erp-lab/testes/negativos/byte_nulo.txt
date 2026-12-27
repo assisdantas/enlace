@@ -1,0 +1,4 @@
+
+--- erros
+erro: '<TESTES>/negativos/byte_nulo.enlace' não é um arquivo de texto
+--- codigo 1

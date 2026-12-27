@@ -1,0 +1,11 @@
+// recurso: trocar variável com closure enquanto outra a usa
+// esperado: g enxerga a variável f, não a função antiga
+func principal():
+    var f := func(x: inteiro): x + 1
+    var g := func(x: inteiro): f(x) * 2
+    imprimir(g(1))
+    f = func(x: inteiro): x + 100
+    imprimir(g(1))
+    var h := f
+    f = func(x: inteiro): 0
+    imprimir(g(1), h(1))

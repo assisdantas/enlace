@@ -1,0 +1,10 @@
+// recurso: tipos iguais por dentro são diferentes
+// esperado: recusado
+tipo A(x: inteiro)
+tipo B(x: inteiro)
+func f(a: A):
+    imprimir(a)
+func principal():
+    imprimir("MARCADOR")
+    f(B(1))
+    imprimir(A(1) == B(1))

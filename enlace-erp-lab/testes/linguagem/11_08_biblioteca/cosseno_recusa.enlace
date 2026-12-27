@@ -1,0 +1,7 @@
+// recurso: cosseno: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    cosseno()
+    cosseno(1, 1)
+    cosseno("1")

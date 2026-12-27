@@ -1,0 +1,3 @@
+// recurso: arquivo só com comentário
+// esperado: mensagem e linha da referência; nada executa
+// nada aqui

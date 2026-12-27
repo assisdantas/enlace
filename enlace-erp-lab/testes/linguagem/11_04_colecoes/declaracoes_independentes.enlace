@@ -1,0 +1,12 @@
+// recurso: duas listas criadas com o mesmo literal
+// esperado: cada literal cria uma lista
+func nova() -> Lista<inteiro>:
+    retornar [1]
+func principal():
+    var a: Lista<inteiro> = []
+    var b: Lista<inteiro> = []
+    adicionar(a, 1)
+    var c := nova()
+    var d := nova()
+    adicionar(c, 2)
+    imprimir(a, b, c, d)

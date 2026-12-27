@@ -1,0 +1,5 @@
+// recurso: função embutida dentro de função embutida
+// esperado: contas à mão
+func principal():
+    imprimir(maiusculo(unir_texto(dividir_texto(substituir(aparar("  a,b;c "), ";", ","), ","), "+")))
+    imprimir(arredondar(raiz(decimal(abs(-10)))) + tamanho(dividir_texto("1 2 3", " ")))

@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: lista de inteiro com um item texto
+  linha 6: o item é inteiro, mas recebeu texto
+--- codigo 1

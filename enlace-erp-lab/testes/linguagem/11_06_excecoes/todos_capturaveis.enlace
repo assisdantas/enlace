@@ -1,0 +1,30 @@
+// recurso: cada erro que a referência promete capturar
+// esperado: lista da referência
+tipo P(a: inteiro)
+func v(x: Funcao):
+    tentar:
+        x()
+        imprimir("NÃO FALHOU")
+    capturar falha:
+        imprimir(falha)
+func casa(x: inteiro) -> inteiro:
+    combinar x:
+        caso 1: retornar 1
+    retornar 0
+func laco(x: Lista<Lista<inteiro>>):
+    para cada i em x[0]:
+        imprimir(i)
+func principal():
+    var d := []
+    adicionar(d, 5)
+    v(func(): [1][1])
+    v(func(): d[0].campo)
+    v(func(): d[0].metodo())
+    v(func(): casa(2))
+    v(func(): laco(d))
+    v(func(): 9223372036854775807 + 1)
+    v(func(): 1 / 0)
+    v(func(): d[0] - "a")
+    v(func(): d[0]())
+    v(func(): tamanho(d[0]))
+    v(func(): ler_arquivo_texto("não existe"))

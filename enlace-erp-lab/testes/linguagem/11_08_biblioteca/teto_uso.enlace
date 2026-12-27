@@ -1,0 +1,11 @@
+// recurso: teto: uso, valores vazios, Unicode e limites
+// esperado: tabela da referência, calculado à parte
+func principal():
+    imprimir(teto(1.1))
+    imprimir(teto(-1.9))
+    imprimir(teto(3))
+    imprimir(teto(0.0001))
+    tentar:
+        imprimir(teto(9300000000000000000.0))
+    capturar falha:
+        imprimir(falha)

@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'remover' espera 2 argumento(s), recebeu 0
+  linha 6: função 'remover' espera 2 argumento(s), recebeu 3
+  linha 7: argumento 1 de 'remover' espera lista, recebeu texto
+  linha 8: argumento 2 de 'remover' espera inteiro, recebeu decimal
+--- codigo 1

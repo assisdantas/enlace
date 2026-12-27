@@ -1,0 +1,5 @@
+// recurso: função com letra trocada
+// esperado: mensagem e linha da referência; nada executa
+func principal():
+    imprimir("MARCADOR")
+    imprimri(1)

@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'f' de 'duas' espera Funcao, recebeu inteiro
+  linha 9: valor do tipo inteiro não pode ser chamado como função
+--- codigo 1

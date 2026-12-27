@@ -1,0 +1,48 @@
+CLIENTES CADASTRADOS
+Código  Nome  Documento  Cidade  Ativo
+(nenhum registro)
+Clientes: 0, ativos: 0
+PRODUTOS CADASTRADOS
+Código  Descrição  Unidade  Preço  Ativo
+(nenhum registro)
+Produtos: 0
+ESTOQUE ATUAL
+Código  Descrição  Saldo  Unidade  Valor
+(nenhum registro)
+Valor em estoque: R$ 0,00
+PRODUTOS ABAIXO DO ESTOQUE MÍNIMO
+Código  Descrição  Saldo  Mínimo  Falta
+(nenhum registro)
+Produtos: 0
+PEDIDOS POR SITUAÇÃO
+Situação    Pedidos    Total
+aberto            0  R$ 0,00
+finalizado        0  R$ 0,00
+cancelado         0  R$ 0,00
+Pedidos: 0
+FATURAMENTO DE 01/01/2027 A 31/12/2027
+Pedido  Data  Cliente  Desconto  Total
+(nenhum registro)
+Faturamento: R$ 0,00
+CONTAS A RECEBER
+Conta  Pedido  Cliente  Vencimento  Original  Recebido  Saldo  Situação
+(nenhum registro)
+Saldo: R$ 0,00
+CONTAS VENCIDAS EM 01/06/2027
+Conta  Pedido  Cliente  Vencimento  Original  Recebido  Saldo  Situação
+(nenhum registro)
+Vencido: R$ 0,00
+TOTAL RECEBIDO
+Data  Conta  Cliente  Comprovante  Valor
+(nenhum registro)
+Recebido: R$ 0,00
+SALDO FINANCEIRO PENDENTE
+Item        Valor
+Original  R$ 0,00
+Recebido  R$ 0,00
+Pendente  R$ 0,00
+Vencido   R$ 0,00
+Clientes inadimplentes: 0
+--- erros
+
+--- codigo 0

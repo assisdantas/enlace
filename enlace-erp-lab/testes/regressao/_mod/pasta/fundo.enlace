@@ -1,0 +1,3 @@
+importar "../sombra.enlace" como s
+func dez() -> inteiro:
+    retornar s.total() * 2

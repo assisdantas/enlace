@@ -1,0 +1,6 @@
+// recurso: texto sem aspas de fechamento
+// esperado: o erro aponta a linha onde o texto começa
+func principal():
+    imprimir("MARCADOR")
+    imprimir("aberto)
+    imprimir(1)

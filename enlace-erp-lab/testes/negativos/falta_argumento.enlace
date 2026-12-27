@@ -1,0 +1,7 @@
+// recurso: construtor com campo faltando
+// esperado: mensagem e linha da referência; nada executa
+tipo P(a: inteiro, b: texto)
+func principal():
+    imprimir("MARCADOR")
+    P(1)
+    P(1, "a", 2)
