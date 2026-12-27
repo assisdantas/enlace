@@ -229,17 +229,18 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Regra:** Nomes sem tipo recebem o próximo tipo escrito: em `a, b: inteiro64, c: booleano`, `a` e `b` são
   `inteiro64`. Vale para funções, métodos, funções anônimas e campos de `tipo`. O tipo continua obrigatório. Parâmetro
   com valor padrão ou `...` é declarado sozinho.
-- **Descartado:** Separar os grupos com `;`, que criaria dois separadores para a mesma coisa; agrupar em `var` com
-  qualquer valor, porque não ficaria claro se ele vale para todas as variáveis. O caso do zero está em aberto.
+- **Descartado:** Separar os grupos com `;`, que criaria dois separadores para a mesma coisa; agrupar em `var`
+  nesta mesma entrega, que segue em aberto.
 - **Consequência:** Nenhum programa existente muda, pois hoje essa escrita é recusada. Fica para a v0.8 por causa da
   D19. Parâmetros sem tipo, se um dia existirem, não poderão se misturar com grupos.
 
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.
-- **Variáveis agrupadas iniciadas com zero:** ideia do mantenedor, para usar no futuro se for conveniente.
-  `var a, b: inteiro64 = 0` seria aceito só com o valor 0; com qualquer outro, cada variável é declarada separada. Como
-  o zero é igual para todas, não há a dúvida que tirou `var` da D26. Falta decidir se vale só para números ou também
-  para `""` e `falso`, e pesar com a possibilidade de receber dois resultados de uma função (`var a, b := f()`).
+- **Variáveis agrupadas:** ideia do mantenedor, para usar no futuro se for conveniente. `var a, b: inteiro64 = 0` daria
+  o mesmo valor às duas, com qualquer tipo e qualquer valor. Não há ambiguidade: quem escreve um valor para o grupo diz
+  que ele vale para todas. Para valores diferentes, cada variável é declarada separada. Falta decidir se, em
+  `var a, b: Lista<inteiro> = []`, cada uma recebe a própria lista (proposta da coordenação técnica) ou as duas dividem
+  a mesma, e pesar com a possibilidade de receber dois resultados de uma função (`var a, b := f()`).
 - **Argumentos para o programa:** hoje um programa não recebe nada da linha de comando.
 - **Comentários de documentação:** que forma teriam, para aparecer nos editores.
