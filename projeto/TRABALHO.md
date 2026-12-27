@@ -85,7 +85,8 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E12 | `importar` a partir da pasta do arquivo (L9, D25) | Núcleo | Concluída | Mesmo resultado de qualquer pasta, nos oito ambientes; documentos e extensão atualizados |
 | E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Na fila, v0.8 | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
 | E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Na fila, v0.10 | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |
-| E15 | Enlace ERP Lab: sistema de gestão escrito em Enlace e validação completa da v0.7 | Validação | Em andamento: auditoria e plano, depois aprovação do mantenedor | Aplicação funcionando e parecer de liberação com evidências, sem defeito impeditivo |
+| E15 | Enlace ERP Lab: sistema de gestão escrito em Enlace e validação completa da v0.7 | Validação | Em andamento: plano aprovado, em construção | Aplicação funcionando e parecer de liberação com evidências, sem defeito impeditivo |
+| E16 | Corrigir os achados médios da validação (T15, B10) | Núcleo | Em revisão | Testes cobrindo todas as funções embutidas; oito ambientes aprovados |
 
 ## Riscos acompanhados
 

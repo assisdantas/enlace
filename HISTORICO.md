@@ -161,6 +161,9 @@ mudanças para quem escreve programas:
 - **Nomes de arquivo com acento no Windows**, em `importar` e ao ler ou gravar arquivos.
 - **`importar` parte da pasta do arquivo que importa**, e não mais da pasta em que o programa é executado.
   Quem escrevia o caminho desde a raiz do projeto precisa ajustá-lo. Ler e gravar arquivos não mudou.
+- **Argumentos errados percebidos só ao executar**, em funções embutidas e em `Funcao`, agora podem ser capturados com
+  `tentar`. Antes, encerravam o programa.
+- **Mensagens de tipo completas**: `Lista<inteiro>` contra `Lista<texto>`, em vez de `Lista<...>` nos dois lados.
 - **Escapes em textos**: `\n`, `\t`, `\"`, `\\`, `\{` e `\}`.
 - **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).
 - **Memória**: sair de um bloco com `retornar`, `?` ou erro não vaza mais. O teste que chegava a

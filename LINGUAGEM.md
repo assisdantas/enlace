@@ -550,12 +550,13 @@ por fora: linha 4: divisão por zero
 
 **Podem ser capturados:** posição inexistente em lista, campo ou método inexistente, `combinar` sem caso que sirva,
 `para cada` em algo que não é lista, conta que não cabe em 64 bits, divisão por zero, operação entre tipos que não
-a aceitam, chamada de algo que não é função e falhas de arquivo.
+a aceitam, chamada de algo que não é função, argumento errado que só aparece ao executar, em função embutida ou em
+`Funcao`, e falhas de arquivo.
 
-**Sempre encerram o programa:** excesso de chamadas umas dentro das outras, falta de memória e argumentos errados
-passados a uma `Funcao`.
+**Sempre encerram o programa:** excesso de chamadas umas dentro das outras e falta de memória.
 
-Um erro que ninguém captura mostra a mensagem com a linha e encerra o programa com código 1. Para falhas esperadas,
+Um erro que ninguém captura mostra a mensagem e encerra o programa com código 1. A mensagem traz a linha, exceto quando o
+erro vem de dentro de uma função embutida ou dos argumentos de uma `Funcao`. Para falhas esperadas,
 prefira `Resultado`: ele aparece no tipo da função, e quem chama precisa tratá-lo.
 
 ## Módulos

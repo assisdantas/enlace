@@ -16,8 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 60 defeitos encontrados, 48 estão corrigidos, inclusive todos os críticos, e 12 estão
-planejados para as [próximas versões](../ROADMAP.md).
+**Situação atual:** dos 63 defeitos encontrados, 50 estão corrigidos, inclusive todos os críticos, e 13 estão
+planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; T15, B10 e B11 vieram depois, da
+validação da v0.7.
 
 ## Conclusão
 
@@ -90,6 +91,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | T12 | MÉDIO | Nome de tipo inexistente é aceito em anotações | Corrigido |
 | T13 | MÉDIO | Métodos recusam valores padrão, argumentos nomeados e variáveis | Corrigido |
 | T14 | MÉDIO | Função passada como valor não tem tipo | Planejado |
+| T15 | MÉDIO | A mensagem de tipos diferentes não mostra a diferença: `Lista<...>` contra `Lista<...>` | Corrigido |
 
 ### Léxico, sintaxe e módulos
 
@@ -118,6 +120,8 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Planejado |
 | B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
 | B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado |
+| B10 | MÉDIO | Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de `tentar` | Corrigido |
+| B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Planejado |
 
 ## Avaliação por área
 
