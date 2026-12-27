@@ -39,7 +39,9 @@ Variáveis aceitas:
 Para experimentar o pacote: no VS Code, **Extensões: Instalar do VSIX...**
 
 O pacote é reproduzível: o mesmo código gera o mesmo arquivo. Ele contém só o que
-`scripts/empacotar.mjs` lista. Publicar exige autorização explícita; as tags serão `extensao-X.Y.Z`.
+`scripts/empacotar.mjs` lista. O pacote sai junto com as
+versões da linguagem: `testes.yml` o monta e anexa à versão, que é publicada só depois de revisada. Publicar em loja
+exige autorização explícita.
 
 ## Dependências
 

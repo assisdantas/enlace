@@ -35,6 +35,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D21 | Referência no site, gerada de uma fonte só | Em vigor |
 | D22 | Dividir o `enlace.c` só depois da v0.7 | Em vigor |
 | D23 | Versões e auditoria também no site | Em vigor |
+| D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -200,6 +201,14 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Descartado:** Manter os links para os arquivos do repositório.
 - **Consequência:** Estende a D21 a `ROADMAP.md` e `projeto/AUDITORIA.md`. Os demais documentos internos seguem só no
   repositório.
+
+## D24 — A extensão do VS Code sai junto com a v0.7
+
+- **Quem decidiu:** Mantenedor.
+- **Motivo:** Quem baixa o interpretador já encontra o editor preparado, sem depender de uma loja.
+- **Descartado:** Publicar agora, separada; esperar a loja do VS Code, que exige criar uma conta de publicador.
+- **Consequência:** Cada versão da linguagem leva o pacote `.vsix` atual, que mantém numeração própria. A loja segue como
+  decisão futura.
 
 ## Em aberto
 
