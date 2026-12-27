@@ -45,6 +45,9 @@ jobs:
           # erro aparece na primeira vez, sem depender de sorte.
           - { nome: linux-sanitizadores, sistema: ubuntu-latest, so_teste: true, repeticoes: 3,
               flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
+    env:
+      # a árvore do programa só é devolvida ao encerrar, e ciclos de referência ainda vazam
+      ASAN_OPTIONS: detect_leaks=0
     defaults:
       run:
         shell: bash
@@ -55,8 +58,6 @@ jobs:
           ${{ matrix.cc || 'gcc' }} --version
           ${{ matrix.cc || 'gcc' }} -std=c11 -Wall -Wextra -Werror -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
       - name: Testar (${{ matrix.repeticoes || 80 }} repetições)
-        env:
-          ASAN_OPTIONS: detect_leaks=0   # ciclos de referência ainda vazam, ver projeto/AUDITORIA.md
         run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
       - name: Testar a linha de comando
         run: testes/comando.sh ./enlace${{ matrix.ext }}
