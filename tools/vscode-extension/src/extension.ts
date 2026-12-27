@@ -1,0 +1,167 @@
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import { examinar, type Situacao, temVariavelDoEditor } from './interpretador.js';
+
+const ORIGEM = 'Enlace';
+
+interface Execucao { tarefa?: vscode.TaskExecution; processo?: number; inicio: number; interrompida: boolean }
+let atual: Execucao | undefined;
+let estado: vscode.LanguageStatusItem;
+
+export function activate(contexto: vscode.ExtensionContext): void {
+  estado = vscode.languages.createLanguageStatusItem('enlace.interpretador', { language: 'enlace' });
+  estado.name = 'Interpretador do Enlace';
+  estado.command = { command: 'enlace.selecionarInterpretador', title: 'Selecionar' };
+  contexto.subscriptions.push(
+    estado,
+    vscode.commands.registerCommand('enlace.executarArquivo', executarArquivo),
+    vscode.commands.registerCommand('enlace.interromper', interromper),
+    vscode.commands.registerCommand('enlace.selecionarInterpretador', selecionarInterpretador),
+    vscode.workspace.onDidGrantWorkspaceTrust(() => atualizarEstado()),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('enlace.interpretador.caminho')) void atualizarEstado();
+    }),
+    vscode.tasks.onDidStartTaskProcess((e) => { if (atual && ehAtual(e.execution)) atual.processo = e.processId; }),
+    vscode.tasks.onDidEndTaskProcess((e) => { if (ehAtual(e.execution)) encerrar(e.exitCode); }),
+    // cobre o programa que nem chegou a iniciar, caso em que não há evento de processo
+    vscode.tasks.onDidEndTask((e) => {
+      const execucao = ehAtual(e.execution) ? atual : undefined;
+      if (execucao) setTimeout(() => { if (atual === execucao) encerrar(undefined); }, 500);
+    }),
+  );
+  void atualizarEstado();
+}
+
+/** Um programa curto pode terminar antes de executeTask() devolver a execução; aí vale a origem da tarefa. */
+function ehAtual(tarefa: vscode.TaskExecution): boolean {
+  if (!atual) return false;
+  return atual.tarefa ? atual.tarefa === tarefa : tarefa.task.source === ORIGEM;
+}
+
+async function situacao(): Promise<Situacao> {
+  return examinar(vscode.workspace.getConfiguration('enlace').get<string>('interpretador.caminho', ''));
+}
+
+async function atualizarEstado(): Promise<void> {
+  if (!vscode.workspace.isTrusted) {
+    estado.text = 'Enlace: pasta não confiável';
+    estado.detail = 'O interpretador só é usado em pastas confiáveis.';
+    estado.severity = vscode.LanguageStatusSeverity.Information;
+    return;
+  }
+  const s = await situacao();
+  const achado = s.tipo === 'testado' || s.tipo === 'nao_testado';
+  estado.text = achado ? `Enlace ${s.versao}` : 'Enlace: sem interpretador';
+  estado.detail = s.mensagem;
+  estado.severity = achado ? vscode.LanguageStatusSeverity.Information : vscode.LanguageStatusSeverity.Warning;
+}
+
+async function selecionarInterpretador(): Promise<void> {
+  const escolha = await vscode.window.showQuickPick(
+    [
+      { label: 'Escolher arquivo...', arquivo: true },
+      { label: 'Usar o que estiver no PATH', arquivo: false },
+    ],
+    { title: 'Interpretador do Enlace' },
+  );
+  if (!escolha) return;
+  let caminho = '';
+  if (escolha.arquivo) {
+    const arquivos = await vscode.window.showOpenDialog({
+      title: 'Selecione o interpretador do Enlace',
+      openLabel: 'Selecionar',
+      filters: process.platform === 'win32' ? { Programas: ['exe'] } : undefined,
+    });
+    if (!arquivos?.length) return;
+    caminho = arquivos[0].fsPath;
+  }
+  const s = await examinar(caminho);
+  if (s.tipo === 'invalido') { void vscode.window.showErrorMessage(s.mensagem); return; }
+  await vscode.workspace.getConfiguration('enlace').update('interpretador.caminho', caminho || undefined, vscode.ConfigurationTarget.Global);
+  if (s.tipo === 'ausente') void vscode.window.showWarningMessage(s.mensagem);
+  else void vscode.window.showInformationMessage(s.mensagem);
+}
+
+async function executarArquivo(recurso?: vscode.Uri): Promise<void> {
+  if (!vscode.workspace.isTrusted) return avisar('Só é possível executar programas em uma pasta confiável.');
+  if (atual) return avisar('Já há um programa em execução. Interrompa-o antes de executar outro.');
+  const execucao: Execucao = { inicio: 0, interrompida: false };
+  marcar(execucao);
+  try {
+    const tarefa = await preparar(recurso);
+    if (!tarefa) { marcar(undefined); return; }
+    execucao.inicio = Date.now();
+    execucao.tarefa = await vscode.tasks.executeTask(tarefa);
+    if (execucao.interrompida) execucao.tarefa.terminate();
+  } catch (erro) {
+    marcar(undefined);
+    avisar(`Não foi possível executar: ${erro instanceof Error ? erro.message : String(erro)}`);
+  }
+}
+
+/** Confere arquivo e interpretador e monta a tarefa. Devolve undefined se já avisou o usuário de um problema. */
+async function preparar(recurso?: vscode.Uri): Promise<vscode.Task | undefined> {
+  const uri = recurso ?? vscode.window.activeTextEditor?.document.uri;
+  const documento = uri && (await vscode.workspace.openTextDocument(uri));
+  if (!documento || documento.languageId !== 'enlace') { avisar('Abra um arquivo .enlace para executar.'); return; }
+  if (documento.uri.scheme !== 'file') { avisar('Salve o arquivo no disco antes de executar.'); return; }
+  if (documento.isDirty && !(await documento.save())) { avisar('O arquivo não foi salvo, então não foi executado.'); return; }
+
+  const s = await situacao();
+  if (s.tipo === 'ausente' || s.tipo === 'invalido') {
+    void vscode.window.showErrorMessage(s.mensagem, 'Selecionar Interpretador').then((botao) => {
+      if (botao) void vscode.commands.executeCommand('enlace.selecionarInterpretador');
+    });
+    return;
+  }
+
+  const arquivo = documento.uri.fsPath;
+  const projeto = vscode.workspace.getWorkspaceFolder(documento.uri);
+  const modo = vscode.workspace.getConfiguration('enlace', documento.uri).get<string>('execucao.pastaDeTrabalho');
+  const pasta = modo !== 'arquivo' && projeto ? projeto.uri.fsPath : path.dirname(arquivo);
+  if (temVariavelDoEditor(s.caminho, arquivo, pasta)) { avisar("Não é possível executar: o caminho contém '${', que o VS Code trata como variável."); return; }
+
+  // ProcessExecution com lista de argumentos: nada passa por um shell
+  const tarefa = new vscode.Task({ type: 'process' }, projeto ?? vscode.TaskScope.Workspace, path.basename(arquivo), ORIGEM,
+    new vscode.ProcessExecution(s.caminho, [arquivo], { cwd: pasta }), []);
+  tarefa.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Shared, clear: true, echo: true, focus: false, showReuseMessage: false };
+  return tarefa;
+}
+
+/** Ctrl+C preserva o terminal com o que o programa já mostrou; terminate() o fecharia. */
+async function interromper(): Promise<void> {
+  const execucao = atual;
+  if (!execucao) return;
+  const repetida = execucao.interrompida;
+  execucao.interrompida = true;
+  if (!execucao.tarefa) return; // ainda sendo preparada: executarArquivo() encerra
+  const terminal = repetida ? undefined : await terminalDo(execucao.processo);
+  if (!terminal) { execucao.tarefa.terminate(); return; }
+  terminal.sendText('\x03', false);
+  setTimeout(() => { if (atual === execucao) execucao.tarefa?.terminate(); }, 2000);
+}
+
+async function terminalDo(processo: number | undefined): Promise<vscode.Terminal | undefined> {
+  if (processo === undefined) return undefined;
+  for (const terminal of vscode.window.terminals) if ((await terminal.processId) === processo) return terminal;
+  return undefined;
+}
+
+function encerrar(codigo: number | undefined): void {
+  if (!atual) return;
+  const segundos = ((Date.now() - atual.inicio) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const resultado = atual.interrompida ? 'execução interrompida'
+    : codigo === undefined ? 'o programa não iniciou ou foi fechado'
+    : `terminou com código ${codigo}`;
+  marcar(undefined);
+  vscode.window.setStatusBarMessage(`Enlace: ${resultado} (${segundos} s)`, 15000);
+}
+
+function marcar(execucao: Execucao | undefined): void {
+  atual = execucao;
+  void vscode.commands.executeCommand('setContext', 'enlace.emExecucao', execucao !== undefined);
+}
+
+function avisar(mensagem: string): void {
+  void vscode.window.showWarningMessage(mensagem);
+}
