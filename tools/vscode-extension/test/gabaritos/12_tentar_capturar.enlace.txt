@@ -1,0 +1,177 @@
+linha 1
+  func  ->  storage.type.function
+  dividir  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  a  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  b  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  :  ->  punctuation.section.block.begin
+linha 2
+  retornar  ->  keyword.control
+  a  ->  variable.other.readwrite
+  /  ->  keyword.operator.arithmetic
+  b  ->  variable.other.readwrite
+linha 4
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 5
+  var  ->  storage.type
+  precos  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  [  ->  punctuation.section.brackets.begin
+  100  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  200  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  300  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+linha 7
+  tentar  ->  keyword.control.exception
+  :  ->  punctuation.separator.colon
+linha 8
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  precos  ->  variable.other.readwrite
+  [  ->  punctuation.section.brackets.begin
+  10  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+  )  ->  punctuation.section.parens.end
+linha 9
+  capturar  ->  keyword.control.exception
+  erro  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 10
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  índice inválido:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  erro  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 12
+  tentar  ->  keyword.control.exception
+  :  ->  punctuation.separator.colon
+linha 13
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  dividir  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  10  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  0  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+  )  ->  punctuation.section.parens.end
+linha 14
+  capturar  ->  keyword.control.exception
+  erro  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 15
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  erro na divisão:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  erro  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 17
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  o programa continua normalmente depois do erro capturado  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 19
+  var  ->  storage.type
+  i  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  0  ->  constant.numeric.integer
+linha 20
+  var  ->  storage.type
+  processados  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  0  ->  constant.numeric.integer
+linha 21
+  enquanto  ->  keyword.control
+  i  ->  variable.other.readwrite
+  <  ->  keyword.operator.comparison
+  tamanho  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  precos  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  +  ->  keyword.operator.arithmetic
+  2  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 22
+  tentar  ->  keyword.control.exception
+  :  ->  punctuation.separator.colon
+linha 23
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  preço  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  i  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  :  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  precos  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  [  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.brackets.begin
+  i  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  ]  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.brackets.end
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 24
+  processados  ->  variable.other.readwrite
+  =  ->  keyword.operator.assignment
+  processados  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+linha 25
+  capturar  ->  keyword.control.exception
+  erro  ->  variable.other.readwrite
+  :  ->  punctuation.separator.colon
+linha 26
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  pulei índice  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  i  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  :  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  erro  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 27
+  i  ->  variable.other.readwrite
+  =  ->  keyword.operator.assignment
+  i  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+linha 28
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  processados com sucesso:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  processados  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end

@@ -1,0 +1,237 @@
+linha 1
+  tipo  ->  storage.type
+  Ponto  ->  entity.name.type
+  (  ->  punctuation.definition.parameters.begin
+  x  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  ,  ->  punctuation.separator
+  y  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  inteiro64  ->  support.type.primitive
+  )  ->  punctuation.definition.parameters.end
+linha 3
+  func  ->  storage.type.function
+  somar  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  self  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Ponto  ->  entity.name.type
+  ,  ->  punctuation.separator
+  outro  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Ponto  ->  entity.name.type
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  Ponto  ->  entity.name.type
+  em  ->  keyword.other
+  Ponto  ->  entity.name.type
+  :  ->  punctuation.section.block.begin
+linha 4
+  retornar  ->  keyword.control
+  Ponto  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  self  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  x  ->  variable.other.property
+  +  ->  keyword.operator.arithmetic
+  outro  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  x  ->  variable.other.property
+  ,  ->  punctuation.separator
+  self  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  y  ->  variable.other.property
+  +  ->  keyword.operator.arithmetic
+  outro  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  y  ->  variable.other.property
+  )  ->  punctuation.section.parens.end
+linha 6
+  func  ->  storage.type.function
+  distancia_quad  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  self  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Ponto  ->  entity.name.type
+  ,  ->  punctuation.separator
+  outro  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Ponto  ->  entity.name.type
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  em  ->  keyword.other
+  Ponto  ->  entity.name.type
+  :  ->  punctuation.section.block.begin
+linha 7
+  var  ->  storage.type
+  dx  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  self  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  x  ->  variable.other.property
+  -  ->  keyword.operator.arithmetic
+  outro  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  x  ->  variable.other.property
+linha 8
+  var  ->  storage.type
+  dy  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  self  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  y  ->  variable.other.property
+  -  ->  keyword.operator.arithmetic
+  outro  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  y  ->  variable.other.property
+linha 9
+  retornar  ->  keyword.control
+  dx  ->  variable.other.readwrite
+  *  ->  keyword.operator.arithmetic
+  dx  ->  variable.other.readwrite
+  +  ->  keyword.operator.arithmetic
+  dy  ->  variable.other.readwrite
+  *  ->  keyword.operator.arithmetic
+  dy  ->  variable.other.readwrite
+linha 11
+  tipo  ->  storage.type
+  Pilha  ->  entity.name.type
+  <  ->  punctuation.definition.typeparameters.begin
+  T  ->  entity.name.type.parameter
+  >  ->  punctuation.definition.typeparameters.end
+  (  ->  punctuation.definition.parameters.begin
+  itens  ->  variable.other.property
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  T  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
+  )  ->  punctuation.definition.parameters.end
+linha 13
+  func  ->  storage.type.function
+  topo  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  self  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Pilha  ->  entity.name.type
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  inteiro64  ->  support.type.primitive
+  em  ->  keyword.other
+  Pilha  ->  entity.name.type
+  :  ->  punctuation.section.block.begin
+linha 14
+  retornar  ->  keyword.control
+  self  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  itens  ->  variable.other.property
+  [  ->  punctuation.section.brackets.begin
+  tamanho  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  self  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  itens  ->  variable.other.property
+  )  ->  punctuation.section.parens.end
+  -  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+linha 16
+  func  ->  storage.type.function
+  principal  ->  entity.name.function
+  (  ->  punctuation.definition.parameters.begin
+  )  ->  punctuation.definition.parameters.end
+  :  ->  punctuation.section.block.begin
+linha 17
+  var  ->  storage.type
+  a  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  Ponto  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  0  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  0  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+linha 18
+  var  ->  storage.type
+  b  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  Ponto  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  3  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  4  ->  constant.numeric.integer
+  )  ->  punctuation.section.parens.end
+linha 19
+  var  ->  storage.type
+  c  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  a  ->  variable.other.readwrite
+  .  ->  punctuation.accessor
+  somar  ->  entity.name.function.member
+  (  ->  punctuation.section.parens.begin
+  b  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+linha 20
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  a + b = (  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  c  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  .  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.accessor
+  x  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.property
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  ,  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  c  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  .  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.accessor
+  y  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.property
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  )  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 21
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  distancia_quad(a, b) =  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  a  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  .  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.accessor
+  distancia_quad  ->  string.quoted.double meta.interpolation meta.embedded.expression entity.name.function.member
+  (  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.begin
+  b  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  )  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.end
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 23
+  var  ->  storage.type
+  p  ->  variable.other.declaration
+  :=  ->  keyword.operator.assignment
+  Pilha  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  [  ->  punctuation.section.brackets.begin
+  10  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  20  ->  constant.numeric.integer
+  ,  ->  punctuation.separator
+  30  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+  )  ->  punctuation.section.parens.end
+linha 24
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  topo da pilha:  ->  string.quoted.double
+  {  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+  p  ->  string.quoted.double meta.interpolation meta.embedded.expression variable.other.readwrite
+  .  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.accessor
+  topo  ->  string.quoted.double meta.interpolation meta.embedded.expression entity.name.function.member
+  (  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.begin
+  )  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.end
+  }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end

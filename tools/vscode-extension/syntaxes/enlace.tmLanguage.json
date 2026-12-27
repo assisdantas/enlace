@@ -1,0 +1,763 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Enlace",
+  "scopeName": "source.enlace",
+  "fileTypes": [
+    "enlace"
+  ],
+  "patterns": [
+    {
+      "include": "#comentario"
+    },
+    {
+      "include": "#importacao"
+    },
+    {
+      "include": "#funcao"
+    },
+    {
+      "include": "#declaracao-tipo"
+    },
+    {
+      "include": "#variavel"
+    },
+    {
+      "include": "#expressao"
+    }
+  ],
+  "repository": {
+    "comentario": {
+      "name": "comment.line.double-slash.enlace",
+      "begin": "//",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.enlace"
+        }
+      },
+      "end": "$"
+    },
+    "importacao": {
+      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:importar)(?![\\w\\x{80}-\\x{10FFFF}])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.import.enlace"
+        }
+      },
+      "end": "$",
+      "patterns": [
+        {
+          "include": "#comentario"
+        },
+        {
+          "include": "#texto"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(como)\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.enlace"
+            },
+            "2": {
+              "name": "entity.name.namespace.enlace"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:como)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "keyword.control.import.enlace"
+        }
+      ]
+    },
+    "funcao": {
+      "patterns": [
+        {
+          "comment": "função ou método com nome",
+          "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(func|funcao|função)\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)\\s*(?=\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.function.enlace"
+            },
+            "2": {
+              "name": "entity.name.function.enlace"
+            }
+          },
+          "end": "(:)|$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.block.begin.enlace"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#cabecalho"
+            }
+          ]
+        },
+        {
+          "comment": "função anônima",
+          "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(func|funcao|função)\\s*(?=\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.function.enlace"
+            }
+          },
+          "end": "(:)|$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.block.begin.enlace"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#cabecalho"
+            }
+          ]
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:func|funcao|função)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "storage.type.function.enlace"
+        }
+      ]
+    },
+    "cabecalho": {
+      "patterns": [
+        {
+          "include": "#comentario"
+        },
+        {
+          "include": "#parametros"
+        },
+        {
+          "begin": "->",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.arrow.enlace"
+            }
+          },
+          "end": "(?=:|$|(?<![\\w\\x{80}-\\x{10FFFF}])em(?![\\w\\x{80}-\\x{10FFFF}]))",
+          "patterns": [
+            {
+              "include": "#tipo"
+            }
+          ]
+        },
+        {
+          "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:em)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.other.enlace"
+            }
+          },
+          "end": "(?=:|$)",
+          "patterns": [
+            {
+              "include": "#tipo"
+            }
+          ]
+        }
+      ]
+    },
+    "parametros": {
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.parameters.begin.enlace"
+        }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.parameters.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "match": "\\.\\.\\.",
+          "name": "keyword.operator.variadic.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*:)",
+          "name": "variable.parameter.enlace"
+        },
+        {
+          "include": "#anotacao"
+        },
+        {
+          "include": "#expressao"
+        }
+      ]
+    },
+    "anotacao": {
+      "begin": ":(?!=)",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.separator.annotation.enlace"
+        }
+      },
+      "end": "(?=[=),]|:=|//|$)",
+      "patterns": [
+        {
+          "include": "#tipo"
+        }
+      ]
+    },
+    "tipo": {
+      "patterns": [
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(decimal)\\s*(\\()\\s*(\\d+)\\s*(,)\\s*(\\d+)\\s*(\\))",
+          "captures": {
+            "1": {
+              "name": "support.type.primitive.enlace"
+            },
+            "2": {
+              "name": "punctuation.section.parens.begin.enlace"
+            },
+            "3": {
+              "name": "constant.numeric.integer.enlace"
+            },
+            "4": {
+              "name": "punctuation.separator.enlace"
+            },
+            "5": {
+              "name": "constant.numeric.integer.enlace"
+            },
+            "6": {
+              "name": "punctuation.section.parens.end.enlace"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:inteiro|inteiro32|inteiro64|decimal|texto|booleano)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "support.type.primitive.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:Lista|Opcional|Resultado|Funcao|Função)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "support.type.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)(\\.)(?=\\s*[A-Za-z_\\x{80}-\\x{10FFFF}])",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.enlace"
+            },
+            "2": {
+              "name": "punctuation.accessor.enlace"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*",
+          "name": "entity.name.type.enlace"
+        },
+        {
+          "begin": "<",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.typeparameters.begin.enlace"
+            }
+          },
+          "end": "(>)|(?=[=):]|$)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.typeparameters.end.enlace"
+            }
+          },
+          "patterns": [
+            {
+              "match": ",",
+              "name": "punctuation.separator.enlace"
+            },
+            {
+              "include": "#tipo"
+            }
+          ]
+        }
+      ]
+    },
+    "declaracao-tipo": {
+      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(tipo)(?:\\s+(escopo))?\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.enlace"
+        },
+        "2": {
+          "name": "storage.modifier.enlace"
+        },
+        "3": {
+          "name": "entity.name.type.enlace"
+        }
+      },
+      "end": "$",
+      "patterns": [
+        {
+          "include": "#comentario"
+        },
+        {
+          "begin": "<",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.typeparameters.begin.enlace"
+            }
+          },
+          "end": "(>)|$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.typeparameters.end.enlace"
+            }
+          },
+          "patterns": [
+            {
+              "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*",
+              "name": "entity.name.type.parameter.enlace"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.enlace"
+            }
+          ]
+        },
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.parameters.begin.enlace"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.parameters.end.enlace"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comentario"
+            },
+            {
+              "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*:)",
+              "name": "variable.other.property.enlace"
+            },
+            {
+              "include": "#anotacao"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.enlace"
+            }
+          ]
+        }
+      ]
+    },
+    "variavel": {
+      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(var)\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.enlace"
+        },
+        "2": {
+          "name": "variable.other.declaration.enlace"
+        }
+      },
+      "end": "(:=)|(=)|(?=//)|$",
+      "endCaptures": {
+        "1": {
+          "name": "keyword.operator.assignment.enlace"
+        },
+        "2": {
+          "name": "keyword.operator.assignment.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#anotacao"
+        }
+      ]
+    },
+    "expressao": {
+      "patterns": [
+        {
+          "include": "#comentario"
+        },
+        {
+          "include": "#texto"
+        },
+        {
+          "include": "#funcao"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])\\d[\\d_]*\\.\\d[\\d_]*",
+          "name": "constant.numeric.decimal.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])\\d[\\d_]*",
+          "name": "constant.numeric.integer.enlace"
+        },
+        {
+          "include": "#palavras"
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.enlace"
+            },
+            "2": {
+              "name": "entity.name.function.member.enlace"
+            }
+          }
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.enlace"
+            },
+            "2": {
+              "name": "variable.other.property.enlace"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:imprimir|tamanho|adicionar|remover|maiusculo|minusculo|aparar|contem|substituir|dividir_texto|unir_texto|abs|piso|teto|arredondar|decimal|raiz|potencia|minimo|maximo|ordenar|inverter|ler_arquivo_texto|escrever_arquivo_texto|agora_ms|aleatorio|aleatorio_inteiro|seno|cosseno|log|log10)(?![\\w\\x{80}-\\x{10FFFF}])(?=\\s*\\()",
+          "name": "support.function.builtin.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:Algo|Nada|Ok|Erro)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "support.function.constructor.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*\\()",
+          "name": "entity.name.function.call.enlace"
+        },
+        {
+          "include": "#parenteses"
+        },
+        {
+          "include": "#colchetes"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*",
+          "name": "variable.other.readwrite.enlace"
+        },
+        {
+          "include": "#operadores"
+        }
+      ]
+    },
+    "parenteses": {
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.begin.enlace"
+        }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?!(?:func|funcao|função)(?![\\w\\x{80}-\\x{10FFFF}]))[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*:(?!=))",
+          "name": "variable.parameter.enlace"
+        },
+        {
+          "include": "#expressao"
+        }
+      ]
+    },
+    "colchetes": {
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.brackets.begin.enlace"
+        }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.brackets.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expressao"
+        }
+      ]
+    },
+    "palavras": {
+      "patterns": [
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:se|senao|senão|senaose|senãose|combinar|caso|retornar|enquanto|para|cada|em|tarefa|ceder)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "keyword.control.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:tentar|capturar|relancar|relançar)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "keyword.control.exception.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:importar|como)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "keyword.control.import.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:e|ou|nao|não)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "keyword.operator.logical.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:verdadeiro|falso)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "constant.language.boolean.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:var|tipo)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "storage.type.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:privado|escopo)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "storage.modifier.enlace"
+        }
+      ]
+    },
+    "operadores": {
+      "patterns": [
+        {
+          "match": "->",
+          "name": "keyword.operator.arrow.enlace"
+        },
+        {
+          "match": ":=",
+          "name": "keyword.operator.assignment.enlace"
+        },
+        {
+          "match": "==|!=|<=|>=|<|>",
+          "name": "keyword.operator.comparison.enlace"
+        },
+        {
+          "match": "[-+*/%]",
+          "name": "keyword.operator.arithmetic.enlace"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.enlace"
+        },
+        {
+          "match": "!",
+          "name": "keyword.operator.logical.enlace"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.propagation.enlace"
+        },
+        {
+          "match": "\\.\\.\\.",
+          "name": "keyword.operator.variadic.enlace"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.enlace"
+        },
+        {
+          "match": ":",
+          "name": "punctuation.separator.colon.enlace"
+        },
+        {
+          "match": "[^\\s\\w\\x{80}-\\x{10FFFF}()\\[\\].]",
+          "name": "invalid.illegal.enlace"
+        }
+      ]
+    },
+    "texto": {
+      "name": "string.quoted.double.enlace",
+      "begin": "\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.enlace"
+        }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#interpolacao"
+        }
+      ]
+    },
+    "escape": {
+      "patterns": [
+        {
+          "match": "\\\\[ntr\"\\\\{}]",
+          "name": "constant.character.escape.enlace"
+        },
+        {
+          "match": "\\\\.",
+          "name": "invalid.illegal.escape.enlace"
+        }
+      ]
+    },
+    "interpolacao": {
+      "name": "meta.interpolation.enlace",
+      "contentName": "meta.embedded.expression.enlace",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.begin.enlace"
+        }
+      },
+      "end": "(\\})|(?=\")",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.interpolation.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#texto-interno"
+        },
+        {
+          "include": "#expressao-interna"
+        }
+      ]
+    },
+    "texto-interno": {
+      "comment": "texto dentro de {...}: as aspas são escritas com barra invertida",
+      "name": "string.quoted.double.enlace",
+      "begin": "\\\\\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.enlace"
+        }
+      },
+      "end": "(\\\\\")|(?=\")",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.string.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#interpolacao"
+        }
+      ]
+    },
+    "expressao-interna": {
+      "patterns": [
+        {
+          "include": "#texto-interno"
+        },
+        {
+          "include": "#funcao"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])\\d[\\d_]*\\.\\d[\\d_]*",
+          "name": "constant.numeric.decimal.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])\\d[\\d_]*",
+          "name": "constant.numeric.integer.enlace"
+        },
+        {
+          "include": "#palavras"
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.enlace"
+            },
+            "2": {
+              "name": "entity.name.function.member.enlace"
+            }
+          }
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.enlace"
+            },
+            "2": {
+              "name": "variable.other.property.enlace"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:imprimir|tamanho|adicionar|remover|maiusculo|minusculo|aparar|contem|substituir|dividir_texto|unir_texto|abs|piso|teto|arredondar|decimal|raiz|potencia|minimo|maximo|ordenar|inverter|ler_arquivo_texto|escrever_arquivo_texto|agora_ms|aleatorio|aleatorio_inteiro|seno|cosseno|log|log10)(?![\\w\\x{80}-\\x{10FFFF}])(?=\\s*\\()",
+          "name": "support.function.builtin.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:Algo|Nada|Ok|Erro)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "name": "support.function.constructor.enlace"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*\\()",
+          "name": "entity.name.function.call.enlace"
+        },
+        {
+          "include": "#parenteses-internos"
+        },
+        {
+          "include": "#colchetes-internos"
+        },
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*",
+          "name": "variable.other.readwrite.enlace"
+        },
+        {
+          "include": "#operadores"
+        }
+      ]
+    },
+    "parenteses-internos": {
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.begin.enlace"
+        }
+      },
+      "end": "(\\))|(?=[\"}])",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.parens.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?!(?:func|funcao|função)(?![\\w\\x{80}-\\x{10FFFF}]))[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*:(?!=))",
+          "name": "variable.parameter.enlace"
+        },
+        {
+          "include": "#expressao-interna"
+        }
+      ]
+    },
+    "colchetes-internos": {
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.brackets.begin.enlace"
+        }
+      },
+      "end": "(\\])|(?=[\"}])",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.brackets.end.enlace"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#expressao-interna"
+        }
+      ]
+    }
+  }
+}
