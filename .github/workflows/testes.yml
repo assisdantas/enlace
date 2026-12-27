@@ -27,6 +27,12 @@ jobs:
           - { nome: windows-x64, sistema: windows-latest, flags: "-static", ext: ".exe" }
           # alternativa usada em processadores sem troca de pilha própria; não vira pacote
           - { nome: linux-pthread, sistema: ubuntu-latest, flags: "-DENLACE_TAREFAS_PTHREAD -pthread -lm", so_teste: true }
+          - { nome: linux-clang, sistema: ubuntu-latest, flags: "-lm", cc: clang, so_teste: true }
+          # Detectores de erro de memória e de comportamento indefinido. Usam threads porque o
+          # AddressSanitizer não acompanha a troca de pilha própria. Poucas repetições: aqui um
+          # erro aparece na primeira vez, sem depender de sorte.
+          - { nome: linux-sanitizadores, sistema: ubuntu-latest, so_teste: true, repeticoes: 3,
+              flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
     defaults:
       run:
         shell: bash
@@ -34,10 +40,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compilar
         run: |
-          gcc --version
-          gcc -std=c11 -Wall -Wextra -Werror -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
-      - name: Testar (80 repetições)
-        run: testes/rodar.sh -n 80 ./enlace${{ matrix.ext }}
+          ${{ matrix.cc || 'gcc' }} --version
+          ${{ matrix.cc || 'gcc' }} -std=c11 -Wall -Wextra -Werror -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
+      - name: Testar (${{ matrix.repeticoes || 80 }} repetições)
+        env:
+          ASAN_OPTIONS: detect_leaks=0   # ciclos de referência ainda vazam, ver projeto/AUDITORIA.md
+        run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
       - if: ${{ !matrix.so_teste }}
         uses: actions/upload-artifact@v7
         with:
