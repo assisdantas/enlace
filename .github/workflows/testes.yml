@@ -114,11 +114,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: pacotes
           path: pacotes
-      - run: gh release create "$GITHUB_REF_NAME" pacotes/* --draft --generate-notes --title "Enlace $GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" pacotes/* --draft --notes-file "projeto/notas/$GITHUB_REF_NAME.md" --title "Enlace $GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
