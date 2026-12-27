@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 
-const projeto = vscode.workspace.workspaceFolders![0].uri.fsPath;
+const semPasta = !vscode.workspace.workspaceFolders;
+const projeto = semPasta ? process.env.ENLACE_TESTE_SOLTO! : vscode.workspace.workspaceFolders![0].uri.fsPath;
 const caminho = (...partes: string[]) => path.join(projeto, ...partes);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function ate(condicao: () => boolean, oque: string, limite = 20000): Promise<void> {
@@ -14,6 +15,7 @@ async function ate(condicao: () => boolean, oque: string, limite = 20000): Promi
 let iniciadas = 0;
 const fins: (number | undefined)[] = [];
 const avisos: string[] = [];
+let escolha: string | undefined; // botão que o próximo aviso devolve
 
 async function abrir(nome: string, fonte: string): Promise<vscode.TextDocument> {
   mkdirSync(path.dirname(caminho(nome)), { recursive: true });
@@ -31,7 +33,7 @@ async function executar(): Promise<number | undefined> {
 }
 const grava = (arquivo: string, texto: string) => `func principal():\n    escrever_arquivo_texto("${arquivo}", "${texto}")\n`;
 
-const testes: [string, () => Promise<void>][] = [
+const comPasta: [string, () => Promise<void>][] = [
   ['reconhece a linguagem e não executa nada ao abrir', async () => {
     const d = await abrir('abrir.enlace', grava('nao_deveria.txt', 'x'));
     assert.equal(d.languageId, 'enlace');
@@ -146,13 +148,45 @@ const testes: [string, () => Promise<void>][] = [
   }],
 ];
 
+const soltos: [string, () => Promise<void>][] = [
+  ['sem pasta aberta, oferece abrir a do arquivo em vez de falhar', async () => {
+    const comandos = vscode.commands as unknown as Record<string, unknown>;
+    const original = vscode.commands.executeCommand;
+    let pasta: vscode.Uri | undefined;
+    // abrir a pasta de verdade fecharia a janela dos testes
+    comandos.executeCommand = async (nome: string, ...args: unknown[]) => {
+      if (nome === 'vscode.openFolder') pasta = args[0] as vscode.Uri;
+      else return original(nome, ...args);
+    };
+    try {
+      const d = await abrir('solto.enlace', 'func principal():\n');
+      await vscode.window.activeTextEditor!.edit((e) => e.insert(new vscode.Position(1, 0), '    escrever_arquivo_texto("solto.txt", "x")\n'));
+      await vscode.commands.executeCommand('enlace.executarArquivo');
+      await espera(500);
+      assert.equal(iniciadas, 0);
+      assert(!d.isDirty, 'o arquivo precisa estar salvo antes de trocar de pasta');
+      assert(avisos.some((a) => a.includes('abra a pasta do programa')), JSON.stringify(avisos));
+      assert(!pasta, 'só abre a pasta se o usuário pedir');
+      escolha = 'Abrir a Pasta';
+      // também mostra que a primeira tentativa não deixou a extensão presa
+      await vscode.commands.executeCommand('enlace.executarArquivo');
+      await ate(() => pasta !== undefined, 'pedido para abrir a pasta');
+      assert.equal(path.relative(pasta!.fsPath, projeto), '');
+    } finally {
+      comandos.executeCommand = original;
+      escolha = undefined;
+    }
+  }],
+];
+const testes = semPasta ? soltos : comPasta;
+
 export async function run(): Promise<void> {
   vscode.tasks.onDidStartTaskProcess(() => { iniciadas++; });
   vscode.tasks.onDidEndTaskProcess((e) => { fins.push(e.exitCode); });
   const janela = vscode.window as unknown as Record<string, unknown>;
-  for (const metodo of ['showErrorMessage', 'showWarningMessage']) janela[metodo] = async (mensagem: string) => { avisos.push(mensagem); };
+  for (const metodo of ['showErrorMessage', 'showWarningMessage']) janela[metodo] = async (mensagem: string) => { avisos.push(mensagem); return escolha; };
   const falhas: string[] = [];
-  console.log(`VS Code ${vscode.version}`);
+  console.log(`VS Code ${vscode.version}, ${semPasta ? 'sem' : 'com'} pasta aberta`);
   for (const [nome, teste] of testes) {
     try { await teste(); console.log(`ok ${nome}`); }
     catch (erro) { falhas.push(nome); console.log(`FALHOU ${nome}\n${erro instanceof Error ? erro.stack : erro}`); }

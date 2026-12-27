@@ -1,14 +1,18 @@
+import { homedir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { examinar, type Situacao, temVariavelDoEditor } from './interpretador.js';
 
 const ORIGEM = 'Enlace';
+const REABRIR = 'arquivoParaReabrir';
 
 interface Execucao { tarefa?: vscode.TaskExecution; processo?: number; inicio: number; interrompida: boolean }
 let atual: Execucao | undefined;
 let estado: vscode.LanguageStatusItem;
+let memoria: vscode.Memento;
 
 export function activate(contexto: vscode.ExtensionContext): void {
+  memoria = contexto.globalState;
   estado = vscode.languages.createLanguageStatusItem('enlace.interpretador', { language: 'enlace' });
   estado.name = 'Interpretador do Enlace';
   estado.command = { command: 'enlace.selecionarInterpretador', title: 'Selecionar' };
@@ -30,6 +34,7 @@ export function activate(contexto: vscode.ExtensionContext): void {
     }),
   );
   void atualizarEstado();
+  void reabrirArquivo();
 }
 
 /** Um programa curto pode terminar antes de executeTask() devolver a execução; aí vale a origem da tarefa. */
@@ -119,6 +124,7 @@ async function preparar(recurso?: vscode.Uri): Promise<vscode.Task | undefined> 
   const projeto = vscode.workspace.getWorkspaceFolder(documento.uri);
   const modo = vscode.workspace.getConfiguration('enlace', documento.uri).get<string>('execucao.pastaDeTrabalho');
   const pasta = modo !== 'arquivo' && projeto ? projeto.uri.fsPath : path.dirname(arquivo);
+  if (!vscode.workspace.workspaceFolders?.length && path.relative(homedir(), pasta)) { oferecerPasta(arquivo); return; }
   if (temVariavelDoEditor(s.caminho, arquivo, pasta)) { avisar("Não é possível executar: o caminho contém '${', que o VS Code trata como variável."); return; }
 
   // ProcessExecution com lista de argumentos: nada passa por um shell
@@ -126,6 +132,25 @@ async function preparar(recurso?: vscode.Uri): Promise<vscode.Task | undefined> 
     new vscode.ProcessExecution(s.caminho, [arquivo], { cwd: pasta }), []);
   tarefa.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Shared, clear: true, echo: true, focus: false, showReuseMessage: false };
   return tarefa;
+}
+
+/** Sem pasta aberta, o VS Code só inicia terminais na pasta pessoal, onde `importar` e os arquivos do programa se perderiam. */
+function oferecerPasta(arquivo: string): void {
+  const abrir = 'Abrir a Pasta';
+  void vscode.window.showWarningMessage('Para executar, abra a pasta do programa. O arquivo será reaberto nela.', abrir).then(async (botao) => {
+    if (botao !== abrir) return;
+    await memoria.update(REABRIR, arquivo);
+    await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(path.dirname(arquivo)), { forceReuseWindow: true });
+  });
+}
+
+/** Abrir uma pasta recarrega a janela e fecha o arquivo; aqui ele volta. */
+async function reabrirArquivo(): Promise<void> {
+  const arquivo = memoria.get<string>(REABRIR);
+  const pasta = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  if (!arquivo || !pasta || path.relative(pasta, path.dirname(arquivo))) return;
+  await memoria.update(REABRIR, undefined);
+  await vscode.window.showTextDocument(vscode.Uri.file(arquivo));
 }
 
 /** Ctrl+C preserva o terminal com o que o programa já mostrou; terminate() o fecharia. */
