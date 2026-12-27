@@ -53,7 +53,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | M12 | ALTO | `retornar` de dentro de `se`, `para cada` ou `combinar` vaza escopo e valores: cerca de 500 MB em 300 mil chamadas | Corrigido |
 | M13 | ALTO | Cada `tipo`, `Algo`, `Ok` ou `Erro` criado vaza o próprio nome | Corrigido |
 | M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Planejado |
-| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam | Planejado |
+| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Planejado |
 | M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado |
 
 ### Números
