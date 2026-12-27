@@ -32,6 +32,7 @@ cumpre seus critérios.
 - [x] Detectores de erro de memória e um segundo compilador nos testes
 - [x] Nenhuma função obsoleta dos sistemas
 - [x] Referência da linguagem com exemplos executados
+- [x] `importar` acha o módulo a partir do arquivo que importa, de onde quer que o programa seja executado
 - [x] Programas prontos para baixar
 
 ## v0.8: Base
@@ -74,7 +75,7 @@ programas corretos.
 
 - [ ] Liberar da memória valores que se referem uns aos outros em círculo
 - [ ] Limites de memória e de tempo configuráveis
-- [ ] Módulos isolados entre si, com caminho a partir do arquivo que importa
+- [ ] Módulos isolados entre si
 - [ ] Esperar uma tarefa, receber seu resultado e cancelá-la
 
 **Pronta quando:** um programa que cria círculos sem parar mantiver a memória estável.

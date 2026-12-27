@@ -501,7 +501,8 @@ por fora: linha 4: divisão por zero</pre>
     imprimir(geo.area(r))</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">12</pre>
 <ul>
-<li><strong>O caminho</strong> parte da pasta em que você executa o interpretador, não da pasta do arquivo que importa.</li>
+<li><strong>O caminho</strong> parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use <code>/</code> para entrar em uma pasta e <code>..</code> para voltar: <code>importar "../comum/datas.enlace" como datas</code>.</li>
+<li><strong>Só o <code>importar</code> funciona assim.</strong> Os arquivos que o programa lê e grava partem da pasta em que ele é executado.</li>
 <li><strong><code>privado</code></strong> impede o uso de uma função ou tipo fora do próprio arquivo.</li>
 <li><strong>Dois arquivos não podem se importar</strong> um ao outro, nem em círculo.</li>
 <li><strong>Cada importação é independente:</strong> se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são diferentes entre si.</li>

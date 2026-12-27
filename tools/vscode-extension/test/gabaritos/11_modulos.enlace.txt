@@ -1,7 +1,7 @@
 linha 1
   importar  ->  keyword.control.import
   "  ->  string.quoted.double punctuation.definition.string.begin
-  examples/lib_geometria.enlace  ->  string.quoted.double
+  lib_geometria.enlace  ->  string.quoted.double
   "  ->  string.quoted.double punctuation.definition.string.end
   como  ->  keyword.control.import
   geo  ->  entity.name.namespace

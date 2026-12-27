@@ -1,0 +1,5 @@
+importar "modulos/a.enlace" como a
+importar "modulos/nao_existe.enlace" como n
+
+func principal():
+    imprimir("não deveria executar")

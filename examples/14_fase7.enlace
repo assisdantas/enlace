@@ -1,4 +1,4 @@
-importar "examples/lib_privado.enlace" como lib
+importar "lib_privado.enlace" como lib
 
 func principal():
     var numeros := [10, 20, 30, 40, 50]

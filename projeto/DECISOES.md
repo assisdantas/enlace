@@ -36,6 +36,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D22 | Dividir o `enlace.c` só depois da v0.7 | Em vigor |
 | D23 | Versões e auditoria também no site | Em vigor |
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
+| D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -209,6 +210,16 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Descartado:** Publicar agora, separada; esperar a loja do VS Code, que exige criar uma conta de publicador.
 - **Consequência:** Cada versão da linguagem leva o pacote `.vsix` atual, que mantém numeração própria. A loja segue como
   decisão futura.
+
+## D25 — `importar` parte da pasta do arquivo que importa
+
+- **Quem decidiu:** Mantenedor, por proposta da coordenação técnica.
+- **Motivo:** O mesmo programa funcionava ou falhava conforme a pasta de onde era executado; no editor, isso aparecia
+  logo no primeiro uso. Antes do primeiro lançamento, a mudança não quebra programas de ninguém.
+- **Descartado:** Esperar a v0.11, como estava previsto; fazer a extensão adivinhar a pasta; procurar também na pasta de
+  execução, o que deixaria dúvida sobre qual arquivo foi usado.
+- **Consequência:** Exceção à D19. Corrige o defeito L9 da auditoria. Ler e gravar arquivos continua partindo da pasta
+  de execução, como nas outras linguagens.
 
 ## Em aberto
 

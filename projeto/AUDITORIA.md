@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 60 defeitos encontrados, 47 estão corrigidos, inclusive todos os críticos, e 13 estão
+**Situação atual:** dos 60 defeitos encontrados, 48 estão corrigidos, inclusive todos os críticos, e 12 estão
 planejados para as [próximas versões](../ROADMAP.md).
 
 ## Conclusão
@@ -103,7 +103,7 @@ A descrição registra o que foi encontrado; a coluna "Situação", o estado atu
 | L6 | MÉDIO | Erro dentro de `{...}` ou depois de texto com várias linhas aponta a linha errada | Corrigido |
 | L7 | MÉDIO | O que sobra dentro de `{1 2 3}` é ignorado | Corrigido |
 | L8 | MÉDIO | Declaração `privado` é visível para quem importa, e método de `tipo` privado não funciona | Corrigido |
-| L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Planejado |
+| L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Corrigido |
 
 ### Biblioteca, tarefas e segurança
 

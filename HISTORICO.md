@@ -159,6 +159,8 @@ mudanças para quem escreve programas:
 - **Nomes que só diferem no acento** (`preço` e `preco`) no mesmo lugar são recusados, e o erro
   sugere o nome certo.
 - **Nomes de arquivo com acento no Windows**, em `importar` e ao ler ou gravar arquivos.
+- **`importar` parte da pasta do arquivo que importa**, e não mais da pasta em que o programa é executado.
+  Quem escrevia o caminho desde a raiz do projeto precisa ajustá-lo. Ler e gravar arquivos não mudou.
 - **Escapes em textos**: `\n`, `\t`, `\"`, `\\`, `\{` e `\}`.
 - **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).
 - **Memória**: sair de um bloco com `retornar`, `?` ou erro não vaza mais. O teste que chegava a

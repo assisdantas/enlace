@@ -24,7 +24,7 @@ O arquivo é salvo antes de ser executado.
 | Configuração | Padrão | Para que serve |
 |---|---|---|
 | `enlace.interpretador.caminho` | vazio | Caminho completo do interpretador. Vazio: procura no `PATH`. Só vale nas configurações do usuário; um projeto não consegue trocá-lo. |
-| `enlace.execucao.pastaDeTrabalho` | `projeto` | Pasta de onde o programa roda: a pasta aberta (`projeto`) ou a do arquivo (`arquivo`). Os caminhos de `importar` partem dela. |
+| `enlace.execucao.pastaDeTrabalho` | `projeto` | Pasta de onde o programa roda: a pasta aberta (`projeto`) ou a do arquivo (`arquivo`). Os arquivos que o programa lê ou grava partem dela. |
 
 ## Segurança e privacidade
 

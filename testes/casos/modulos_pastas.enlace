@@ -1,0 +1,4 @@
+importar "modulos/pasta/dentro.enlace" como d
+
+func principal():
+    imprimir(d.todos())

@@ -1,4 +1,4 @@
-importar "examples/lib_geometria.enlace" como geo
+importar "lib_geometria.enlace" como geo
 
 func principal():
     var a := geo.Vetor2(1, 2)

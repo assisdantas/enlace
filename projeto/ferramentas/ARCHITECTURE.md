@@ -34,7 +34,7 @@ Rótulos usados nestes documentos: **medido** (executado nesta auditoria), **có
 | O programa lê argumentos, ambiente ou teclado? | Não há função embutida para isso, entre as 31 | código: `BUILTINS`, `enlace.c:2388` |
 | Códigos de saída | 0 em sucesso; **1 para tudo o mais**: uso errado, sintaxe, tipos e falha na execução | medido |
 | Onde saem os erros | stderr, em UTF-8; no Windows, com CRLF | medido |
-| Como `importar` acha o arquivo | A partir da pasta de trabalho do processo, não do arquivo que importa | medido; defeito L9 da auditoria |
+| Como `importar` acha o arquivo | A partir da pasta do arquivo que importa | medido; era o defeito L9 da auditoria |
 
 ### 2.2 Diagnósticos
 
@@ -272,7 +272,7 @@ as mudanças e ajusta o [roadmap da linguagem](../../ROADMAP.md).
 | N7 | Entregar a saída sem atraso quando ela vai para um pipe | v0.8, depois da divisão do arquivo | Console do Studio e da extensão |
 | N8 | Formatador oficial, com o lexador preservando comentários | v0.8 (já previsto) | Formatação |
 | N9 | Avisos: variável não usada, código inalcançável | Depois da v0.8 | Avisos no editor |
-| N10 | `importar` relativo ao arquivo | v0.11 (já previsto) | Projetos com subpastas |
+| N10 | `importar` relativo ao arquivo | **Feito**, na v0.7 | Projetos com subpastas |
 | N11 | Ganchos de depuração | Depois da v0.8 | [DAP](DEBUGGER.md) |
 | N12 | Argumentos para o programa | Em aberto: é mudança na linguagem | "Executar com argumentos" |
 

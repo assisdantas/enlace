@@ -386,6 +386,7 @@ static Token *espera(Parser *p, TipoToken t, const char *desc) {
 static void pula_newlines(Parser *p) { while (checa(p, T_NEWLINE)) avanca(p); }
 
 static char *ler_arquivo(const char *caminho);
+static FILE *abrir_arquivo(const char *caminho, const char *modo);
 static int eh_tag_construtora(const char *nome);
 
 static Node *parse_expressao(Parser *p);
@@ -514,8 +515,8 @@ static Node *parse(Tokens toks);
    do programa atual, renomeadas com prefixo "apelido." (funções e tipos ficam
    "apelido.nome"; métodos mantêm o nome original mas têm 'dono' prefixado, pra dispatch
    'instancia.metodo()' continuar batendo quando a instância foi construída via
-   'apelido.Tipo(...)'). Caminho é resolvido relativo ao diretório de trabalho do processo,
-   não ao arquivo que importa — ver LINGUAGEM.md.
+   'apelido.Tipo(...)'). O caminho parte da pasta do arquivo que importa (caminho_importado).
+   Já os arquivos que o programa lê e grava partem do diretório de trabalho do processo.
 
    Cada OCORRÊNCIA de 'importar' faz sua própria mescla independente, mesmo que o mesmo
    arquivo já tenha sido importado em outro lugar do programa — de propósito: se B e C
@@ -533,6 +534,58 @@ static char **pilha_importacao; static int n_pilha_importacao = 0, cap_pilha_imp
 static void pilha_importacao_push(const char *caminho) {
     CRESCER(pilha_importacao, n_pilha_importacao, cap_pilha_importacao);
     pilha_importacao[n_pilha_importacao++] = xstrdup(caminho);
+}
+
+static int eh_separador(char c) {
+#ifdef _WIN32
+    if (c == '\\') return 1;
+#endif
+    return c == '/';
+}
+/* Posição, no caminho, do que vem depois da raiz ("/", "C:/", "//servidor"); 0 se for relativo. */
+static size_t tamanho_raiz(const char *c) {
+    size_t n = 0;
+#ifdef _WIN32
+    if (isalpha((unsigned char)c[0]) && c[1] == ':') n = 2;
+    if (n == 0 && eh_separador(c[0]) && eh_separador(c[1])) return 2;
+#endif
+    return eh_separador(c[n]) ? n + 1 : n;
+}
+/* Tira "." e "..", no próprio texto. Sem isso, o mesmo arquivo teria vários nomes, e uma importação
+   em círculo passando por "../" nunca seria reconhecida. */
+static void normalizar_caminho(char *c) {
+    size_t raiz = tamanho_raiz(c);
+    for (size_t i = 0; i < raiz; i++) if (eh_separador(c[i])) c[i] = '/';
+    char *base = c + raiz, *dst = base, *src = base;
+    while (*src) {
+        while (eh_separador(*src)) src++;
+        char *ini = src;
+        while (*src && !eh_separador(*src)) src++;
+        size_t n = (size_t)(src - ini);
+        if (n == 0 || (n == 1 && ini[0] == '.')) continue;
+        if (n == 2 && ini[0] == '.' && ini[1] == '.') {
+            char *ult = dst;
+            while (ult > base && ult[-1] != '/') ult--;
+            int sobe = dst > base && !(dst - ult == 2 && ult[0] == '.' && ult[1] == '.');
+            if (sobe) { dst = ult > base ? ult - 1 : base; continue; }
+            if (raiz) continue;   /* acima da raiz não há nada */
+        }
+        if (dst > base) *dst++ = '/';
+        memmove(dst, ini, n);
+        dst += n;
+    }
+    *dst = 0;
+}
+/* Onde está o arquivo pedido por um 'importar' escrito em 'de'. */
+static char *caminho_importado(const char *de, const char *caminho) {
+    size_t pasta = tamanho_raiz(de);
+    for (size_t i = pasta; de[i]; i++) if (eh_separador(de[i])) pasta = i + 1;
+    if (tamanho_raiz(caminho)) pasta = 0;
+    size_t tam = pasta + strlen(caminho) + 1;
+    char *r = xmalloc(tam);
+    snprintf(r, tam, "%.*s%s", (int)pasta, de, caminho);
+    normalizar_caminho(r);
+    return r;
 }
 
 static int eh_alias_importado(const char *nome) {
@@ -642,14 +695,20 @@ static void renomear_nos(Node *n, const Renomeacao *r) {
     n_sombras = marca;
 }
 
-static void mesclar_importado(Node *prog, const char *caminho, const char *apelido) {
+static void mesclar_importado(Node *prog, const char *pedido, const char *apelido, int linha) {
+    const char *de = pilha_importacao[n_pilha_importacao - 1];
+    char *caminho = caminho_importado(de, pedido);
     for (int i = 0; i < n_pilha_importacao; i++)
         if (strcmp(pilha_importacao[i], caminho) == 0) erro_fatal("importação cíclica envolvendo '%s'", caminho);
     CRESCER(aliases_importados, n_aliases_importados, cap_aliases_importados);
     aliases_importados[n_aliases_importados++] = xstrdup(apelido);
 
+    FILE *f = abrir_arquivo(caminho, "rb");
+    if (!f) erro_fatal("%s, linha %d: não foi possível abrir '%s'", de, linha, caminho);
+    fclose(f);
     pilha_importacao_push(caminho);
     char *fonte = ler_arquivo(caminho);
+    free(caminho);
     Tokens toks = lexar(fonte, 1);
     free(fonte);
     Node *sub = parse(toks);
@@ -683,7 +742,7 @@ static void parse_importar(Parser *p, Node *prog) {
     espera(p, T_COMO, "'como'");
     Token *apelido_tok = espera(p, T_IDENT, "apelido do módulo");
     espera(p, T_NEWLINE, "quebra de linha");
-    mesclar_importado(prog, caminho_tok->texto, apelido_tok->texto);
+    mesclar_importado(prog, caminho_tok->texto, apelido_tok->texto, caminho_tok->linha);
 }
 
 static Node *parse_programa(Parser *p) {
@@ -3571,6 +3630,7 @@ int main(int argc, char **argv) {
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
     pilha_importacao_push(argv[1]);
+    normalizar_caminho(pilha_importacao[0]);
     char *fonte = ler_arquivo(argv[1]);
     Tokens toks = lexar(fonte, 1);
     Node *programa = parse(toks);
