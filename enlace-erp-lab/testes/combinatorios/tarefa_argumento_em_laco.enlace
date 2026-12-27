@@ -1,0 +1,12 @@
+// recurso: argumentos de tarefa criada em laço
+// esperado: hoje são avaliados quando a tarefa começa, e não ao agendar; a referência não diz qual vale
+// limitacao: P12
+func f(n: inteiro):
+    imprimir(n)
+func principal():
+    var i := 0
+    enquanto i < 3:
+        tarefa f(i)
+        i = i + 1
+    ceder
+    ceder

@@ -1,0 +1,2 @@
+func rotulo() -> texto:
+    retornar "função de outro módulo"

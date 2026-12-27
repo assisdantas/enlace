@@ -1,0 +1,7 @@
+// recurso: apelido de quem importa igual a uma variável de outro módulo
+// esperado: o módulo funciona igual com qualquer apelido
+// defeito: P11
+importar "_mod/rotulo_funcao.enlace" como c
+importar "_mod/rotulo_metodo.enlace" como m
+func principal():
+    imprimir(m.testar())

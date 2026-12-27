@@ -1,5 +1,4 @@
-base
-campo
+método de P função de outro módulo
 --- erros
 
 --- codigo 0

@@ -1,6 +1,7 @@
 # Enlace ERP Lab: diagnóstico e plano
 
-**Situação:** aguardando aprovação da arquitetura. Nada do ERP nem da suíte foi escrito.
+**Situação:** aprovado em 27 de dezembro de 2026, com os três pontos da seção 8.3 aceitos como propostos. Etapas 1 a 7
+concluídas; faltam as etapas 8 e 9. O andamento está na seção 9.
 
 O ERP Lab é uma aplicação empresarial escrita em Enlace e uma suíte independente que valida a linguagem. Juntos, eles
 devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
@@ -19,7 +20,8 @@ devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
 - O ERP é viável em Enlace puro. Um esboço com clientes, pedidos e módulos já funciona.
 - **A estrutura sugerida precisa mudar em um ponto:** um `modelos.enlace` importado por vários módulos não funciona,
   porque cada importação cria tipos diferentes. A seção 5 propõe outra divisão, já testada.
-- Há sete achados novos, nenhum crítico ou alto. Os dois de nível médio já foram corrigidos (seção 1.3).
+- O diagnóstico teve sete achados, nenhum crítico ou alto; os dois de nível médio foram corrigidos (seção 1.3). A
+  construção da suíte e do ERP trouxe mais cinco, **um deles alto: P11** (seção 9.2).
 - Nesta máquina só dá para validar Windows com GCC. Linux, macOS, Clang e AddressSanitizer dependem de decisão
   (seção 8.3).
 
@@ -310,7 +312,7 @@ enlace-erp-lab/
   testes/
     linguagem/             uma pasta para cada categoria, de 11.1 a 11.10
     combinatorios/  negativos/  regressao/  integracao/  desempenho/
-  ferramentas/             executar.sh, validar.sh, gerar_relatorio.sh, medir.py, mutar.py
+  ferramentas/             executar.sh, validar.sh, validar.py, mutar.py
 ```
 
 Diferenças em relação à sugestão:
@@ -425,3 +427,42 @@ espaço para os testes de memória, que são mais longos.
 4. **Linux nesta máquina:** há um Ubuntu instalado, sem compilador. Instalar `gcc` e `clang` nele exige a senha de
    administrador e permitiria rodar AddressSanitizer, Clang e Linux x64 localmente. Sem isso, dependem da integração
    contínua, como macOS e ARM64.
+
+## 9. Andamento
+
+### 9.1 Etapas
+
+| Etapa | Situação | Resultado |
+|---|---|---|
+| 1. Executor | Concluída | Autoteste de 17 situações. `validar.py` reuniu o relatório e a medição de memória, que seriam ferramentas separadas |
+| 2. Regressão | Concluída | 54 testes: 52 aprovados, 2 ignorados por serem de outros sistemas |
+| 3. Linguagem | Concluída | 384 testes nas 10 categorias |
+| 4. Combinações e negativos | Concluída | 60 cenários e mais 1 de limitação, 45 negativos e 10.000 mutações sem nenhuma queda |
+| 5 a 7. ERP | Concluídas | Aplicação completa, 4 cenários e 64 testes de integração |
+| 8. Medição | A fazer | |
+| 9. Plataformas e parecer | A fazer | |
+
+Nas 10.000 mutações, 9.368 foram recusadas com mensagem, 625 executaram e 7 não terminaram. Nas sete, a mutação apagou o
+`i = i + 1` de um laço: a repetição sem fim é do próprio programa.
+
+Doze falhas de regra foram introduzidas de propósito em cópias do ERP. Os testes de integração pegaram 11; a que escapou
+mostrou um teste fraco, que foi reforçado e passou a pegá-la.
+
+Nos quatro testes de cenário completo, a saída esperada foi gravada depois da execução e conferida à mão, valor por
+valor. É a única exceção à regra da seção 4.
+
+### 9.2 Achados da construção
+
+| ID | Nível proposto | Achado | Programa mínimo |
+|---|---|---|---|
+| P8 | MÉDIO | Com um valor de tipo não conhecido na checagem, `+` entre número e texto junta os dois em vez de dar erro. A referência diz que `+` só junta texto com texto | `linguagem/11_02_tipos/soma_texto_numero` |
+| P9 | MÉDIO | `?` não confere o tipo do erro: uma função `-> Resultado<inteiro, texto>` pode devolver `Erro(1)` | `linguagem/11_02_tipos/resultado_negativo` |
+| P10 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53: `9007199254740993 == 9007199254740992.0` é verdadeiro | `linguagem/11_09_numeros/comparacao_inteiro_decimal` |
+| **P11** | **ALTO** | **O apelido de uma importação vale também dentro dos outros arquivos e passa na frente das variáveis locais.** Se quem importa usa o apelido `c`, um módulo importado que tenha uma variável `c` deixa de funcionar. Quase sempre aparece um erro de tipo sem sentido, mas `c.nome` ou `c.rotulo()` pode usar **a função de outro módulo, sem aviso** | `linguagem/11_07_modulos/apelido_troca_funcao`, `apelido_como_variavel` e `apelido_invade_modulo` |
+| P12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa. Tarefas criadas em um laço recebem todas o último valor de `i`. A referência não diz qual é o comportamento | `combinatorios/tarefa_argumento_em_laco` |
+
+P8, P9 e P11 têm testes que exigem o comportamento certo e hoje aparecem como defeito confirmado. P10 e P12 registram o
+comportamento de hoje como limitação.
+
+**Contorno no ERP:** apelidos de importação que não coincidem com nomes de variáveis, e uma variável própria por volta
+para os argumentos de tarefas.

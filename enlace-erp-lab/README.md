@@ -1,0 +1,64 @@
+# Enlace ERP Lab
+
+Um pequeno ERP escrito inteiramente em Enlace, e uma suíte de testes que usa o ERP e centenas de programas menores para
+validar a linguagem.
+
+- **Aplicação:** clientes, produtos, estoque, pedidos, contas a receber, dez relatórios e gravação em arquivos.
+- **Suíte:** cada recurso da linguagem, recursos combinados, programas inválidos, defeitos já corrigidos e o próprio ERP.
+
+Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md).
+
+## Como o ERP é organizado
+
+```text
+app/
+  principal.enlace       demonstração
+  sistema.enlace         reúne os módulos e aplica as regras que cruzam cadastros
+  clientes.enlace  produtos.enlace  pedidos.enlace  financeiro.enlace
+  relatorios.enlace      montagem de tabelas e somas
+  persistencia.enlace    formato dos arquivos
+  comum/                 textos, datas e índice de busca
+cenarios/                quatro programas completos
+dados/exemplo/           base lida pela demonstração
+```
+
+Só `sistema.enlace` conhece todos os módulos. Um pedido guarda o código do cliente, e não o cliente, porque cada
+importação de um arquivo cria tipos diferentes.
+
+## Regras principais
+
+- **Dinheiro é inteiro, em centavos.** `R$ 125,90` é `12590`. Um valor que não cabe é recusado, nunca arredondado.
+- **Toda operação que pode falhar devolve `Resultado`**, com um código no começo: `EST-002: saldo insuficiente do
+  produto 7: há 3`.
+- **Tudo ou nada.** Uma operação confere tudo antes de alterar. Se devolve `Erro`, nada mudou.
+- **Finalizar** um pedido baixa o estoque e gera a conta a receber. **Cancelar** devolve o estoque e cancela a conta, mas
+  só enquanto nada tiver sido recebido.
+- **Datas são inteiros** no formato `AAAAMMDD`. O dia de hoje é sempre informado por quem chama.
+
+## Arquivos
+
+Cada cadastro é um arquivo de texto, com um registro por linha e campos separados por `|`:
+
+```text
+ENLACE-ERP|1|clientes|2
+1|José da Conceição|12345678901|||Natal|RN|S
+FIM|1
+```
+
+O cabeçalho traz o formato, a versão, o conteúdo e o número da gravação. O rodapé traz a quantidade de registros. Dentro
+dos campos, `\` vira `\\`, `|` vira `\p` e quebras de linha viram `\n` e `\r`.
+
+A leitura confere cada campo e também a concordância entre os arquivos: saldo com movimentos, total com itens, conta com
+pagamentos e com o pedido.
+
+## Limitações
+
+- **Não há gravação transacional.** A linguagem não renomeia arquivos. Uma interrupção no meio pode deixar arquivos de
+  gravações diferentes; a leitura percebe isso pelo número da gravação e recusa. A gravação passada fica nos arquivos
+  `.anterior`, e voltar a ela é uma escolha de quem opera: `carregar(pasta, 10, 30, verdadeiro)`.
+- **As pastas precisam existir.** A linguagem não cria pastas.
+- **Os dígitos verificadores** de CPF e CNPJ não são conferidos, só o tamanho e os caracteres.
+- **Não há estorno de pagamento.**
+- **O faturamento** usa a data do pedido.
+- **Um registro alterado fora de `sistema.enlace`** não passa pelas regras: quem recebe um cliente ou pedido recebe o
+  próprio registro, e não uma cópia.
