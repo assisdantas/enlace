@@ -276,7 +276,8 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROAD
 
 Relatos de erro, dúvidas e sugestões são bem-vindos nas
 [issues](https://github.com/assisdantas/enlace/issues). Num relato de erro, inclua o menor programa
-`.enlace` que reproduz o problema, a saída obtida e a esperada, e o sistema operacional.
+`.enlace` que reproduz o problema, a saída obtida e a esperada, o resultado de
+`enlace --versao` e o sistema operacional.
 
 Ao alterar o interpretador, rode os testes. Mudanças em tarefas, exceções ou memória pedem
 repetição, porque falhas nessas áreas podem ser intermitentes:
@@ -284,6 +285,7 @@ repetição, porque falhas nessas áreas podem ser intermitentes:
 ```bash
 testes/rodar.sh          # uma vez
 testes/rodar.sh -n 80    # 80 vezes cada programa
+testes/comando.sh        # opções da linha de comando
 ```
 
 No Windows, use o Git Bash. Um teste novo é um programa em `testes/casos`, com a saída gravada por

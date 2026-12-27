@@ -30,10 +30,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nome: linux-x64, sistema: ubuntu-latest, flags: "-lm" }
-          - { nome: linux-arm64, sistema: ubuntu-24.04-arm, flags: "-lm" }
-          - { nome: macos-arm64, sistema: macos-latest, flags: "-lm" }
-          - { nome: macos-x64, sistema: macos-15-intel, flags: "-lm" }
+          # Os binários destes cinco viram pacotes, e precisam rodar em sistemas mais antigos que o
+          # do executor: por isso -static no Linux e a versão mínima no macOS.
+          - { nome: linux-x64, sistema: ubuntu-latest, flags: "-static -lm" }
+          - { nome: linux-arm64, sistema: ubuntu-24.04-arm, flags: "-static -lm" }
+          - { nome: macos-arm64, sistema: macos-latest, flags: "-mmacosx-version-min=11.0 -lm" }
+          - { nome: macos-x64, sistema: macos-15-intel, flags: "-mmacosx-version-min=11.0 -lm" }
           - { nome: windows-x64, sistema: windows-latest, flags: "-static", ext: ".exe" }
           # alternativa usada em processadores sem troca de pilha própria; não vira pacote
           - { nome: linux-pthread, sistema: ubuntu-latest, flags: "-DENLACE_TAREFAS_PTHREAD -pthread -lm", so_teste: true }
@@ -56,6 +58,8 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=0   # ciclos de referência ainda vazam, ver projeto/AUDITORIA.md
         run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
+      - name: Testar a linha de comando
+        run: testes/comando.sh ./enlace${{ matrix.ext }}
       - if: ${{ !matrix.so_teste && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
         uses: actions/upload-artifact@v7
         with:
@@ -74,6 +78,9 @@ jobs:
         with:
           pattern: enlace-*
           path: binarios
+      - name: Conferir se a tag é a versão do código
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: grep -qx "#define ENLACE_VERSAO \"${GITHUB_REF_NAME#v}\"" enlace.c
       - run: testes/empacotar.sh "$VERSAO" binarios pacotes
         env:
           VERSAO: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'teste' }}

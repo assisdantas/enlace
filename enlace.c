@@ -5,7 +5,7 @@
 /* ============================================================
    ENLACE — interpretador de referência em C11, sem dependências além da libc.
 
-   Uso:   ./enlace caminho/arquivo.enlace
+   Uso:   ./enlace caminho/arquivo.enlace   (ou ./enlace --versao)
    Build: gcc -std=c11 -O2 -o enlace enlace.c -lm
 
    Seções, na ordem: lexador, árvore e parser, avaliador, funções embutidas, checador de
@@ -17,6 +17,8 @@
 #ifndef _WIN32
 #define _DEFAULT_SOURCE 1
 #endif
+
+#define ENLACE_VERSAO "0.7.0"
 
 #include <errno.h>
 #include <limits.h>
@@ -3451,7 +3453,8 @@ int main(int argc, char **argv) {
     SetConsoleCP(CP_UTF8);
 #endif
     base_pilha_analise = AQUI_NA_PILHA;
-    if (argc != 2) { fprintf(stderr, "uso: %s <arquivo.enlace>\n", argv[0]); return 1; }
+    if (argc != 2) { fprintf(stderr, "uso: %s <arquivo.enlace>\n     %s --versao\n", argv[0], argv[0]); return 1; }
+    if (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
