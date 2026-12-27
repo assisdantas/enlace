@@ -41,6 +41,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, para a v0.10 |
 | D28 | Decisões do dia a dia ficam com a coordenação técnica | Em vigor |
 | D29 | `tarefa` calcula os argumentos ao agendar | Em vigor |
+| D30 | `enlace.c` congelado até a publicação da v0.7 | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -295,6 +296,14 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Descartado:** Só documentar o comportamento antigo.
 - **Consequência:** Erro ao calcular um argumento acontece em quem agenda, e pode ser capturado ali. Listas e `tipo`s
   continuam compartilhados.
+
+## D30 — `enlace.c` congelado até a publicação da v0.7
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** O [parecer](../enlace-erp-lab/RESULTADOS_VALIDACAO.md) aprovou a v0.7, com ressalvas, só para o `enlace.c`
+  do commit `ac43711`.
+- **Consequência:** Até a publicação, só entra correção de defeito crítico ou alto, e as duas suítes são repetidas em todos
+  os ambientes. O resto espera a v0.8. As ressalvas do parecer vão para as notas da versão.
 
 ## Em aberto
 

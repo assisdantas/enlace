@@ -781,7 +781,13 @@ O que ainda não existe:
 - permissões: um programa acessa tudo o que você acessa;
 - uso do Enlace dentro de outros programas.
 
-Valores que se referem uns aos outros em círculo, como uma lista que contém a si mesma, só são liberados da memória
-quando o programa termina.
+O que pode surpreender:
+
+- **Erro em tarefa:** um erro que uma tarefa não captura encerra o programa inteiro.
+- **Memória:** valores que se referem em círculo, como uma lista que contém a si mesma, só são liberados quando o programa
+  termina. O mesmo vale para os valores já calculados de uma expressão que um erro interrompe: até algumas centenas de
+  bytes por erro nos casos simples.
+- **Contas sem resultado:** `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, sem erro.
+- **Saída para arquivo ou outro programa:** o que ainda não foi entregue se perde se o programa for interrompido à força.
 
 O que está previsto, e em que ordem, está em [Versões](ROADMAP.md).

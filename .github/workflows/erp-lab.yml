@@ -42,6 +42,9 @@ jobs:
           - { nome: windows-x64, sistema: windows-latest }
           - { nome: linux-pthread, sistema: ubuntu-latest, opcoes: "-O2 -DENLACE_TAREFAS_PTHREAD -pthread" }
           - { nome: linux-clang, sistema: ubuntu-latest, cc: clang }
+          # a troca de pilha própria das tarefas, que o AddressSanitizer não acompanha
+          - { nome: linux-ubsan, sistema: ubuntu-latest, repeticoes: 3,
+              opcoes: "-O2 -g -fsanitize=undefined -fno-sanitize-recover=all" }
           # os detectores acusam na primeira vez: poucas repetições bastam (ver testes.yml)
           - { nome: linux-sanitizadores, sistema: ubuntu-latest, repeticoes: 3,
               opcoes: "-O2 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread" }
