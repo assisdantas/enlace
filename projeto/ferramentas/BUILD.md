@@ -16,6 +16,18 @@ Na pasta `tools/vscode-extension`:
 
 O teste dentro do VS Code abre uma janela por alguns segundos. Ele usa perfil, extensões e pasta pessoal
 temporários: só `--user-data-dir` não basta, porque o VS Code também grava em `~/.vscode/argv.json`.
+
+Trocar a pasta pessoal tem um efeito no macOS: o VS Code procura as Chaves (Keychain) nela, não acha, e o
+sistema abre um diálogo que ninguém responde. A consulta é feita no processo principal, que fica parado,
+e nem as mensagens dos testes aparecem. Por isso os testes usam `--use-inmemory-secretstorage`, que não
+consulta as Chaves. Medido em 27 de dezembro de 2026, no `macos-latest`, com o VS Code 1.151.1:
+
+| Pasta pessoal | Opção | Resultado |
+|---|---|---|
+| Temporária | nenhuma | Parado; o último registro é `Checking if encryption is available...` |
+| Do usuário | nenhuma | 13 testes passam |
+| Temporária | `--use-inmemory-secretstorage` | 13 testes passam |
+
 Variáveis aceitas:
 
 | Variável | Para que serve |

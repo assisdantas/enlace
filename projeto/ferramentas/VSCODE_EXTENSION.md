@@ -76,8 +76,8 @@ Em 27 de dezembro de 2026, no Windows 11, com o VS Code 1.151.1 e o interpretado
 - Pacote instalado num perfil vazio, com a tela conferida: ícone, cores, saída ao vivo, erro com código,
   interrupção e pasta não confiável.
 
-Na integração contínua, os mesmos testes passaram no Linux, no Windows e no Linux com o VS Code 1.100.
+Na integração contínua, os mesmos testes passaram no Linux, no Windows, no macOS e no Linux com o VS Code
+1.100.
 
-**Ainda não verificado:** a extensão dentro do VS Code no macOS. O editor abre, mas os testes não
-começam, e a causa não é conhecida; lá passaram só os testes fora do editor. Também faltam: tema claro e de alto contraste; a janela de escolher o arquivo do
-interpretador; Remote SSH, WSL e contêineres.
+**Ainda não verificado:** tema claro e de alto contraste; a janela de escolher o arquivo do interpretador;
+Remote SSH, WSL e contêineres.
