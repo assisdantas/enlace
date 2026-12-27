@@ -8,8 +8,10 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["docs/**", "**.md"]   # site e textos não precisam de teste (tags sempre rodam)
+    # site, textos e ferramentas não mudam o interpretador (tags sempre rodam)
+    paths-ignore: ["docs/**", "**.md", "tools/**", ".github/workflows/ferramentas.yml"]
   pull_request:
+    paths-ignore: ["docs/**", "**.md", "tools/**", ".github/workflows/ferramentas.yml"]
   workflow_dispatch:   # manual: testa e monta os pacotes, sem criar release
 
 permissions:
