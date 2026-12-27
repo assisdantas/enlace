@@ -9,7 +9,7 @@
 |---|---|
 | Identificador | `enlace-language.enlace-vscode` (proposto; o publicador ainda não foi criado) |
 | Nome | Enlace for Visual Studio Code |
-| Versão | 0.1.0, prévia |
+| Versão | 0.1.1, prévia |
 | VS Code mínimo | 1.100 |
 | Dependências no pacote | nenhuma |
 
@@ -27,6 +27,13 @@ A gramática é `syntaxes/enlace.tmLanguage.json`. Decisões:
 
 Limite conhecido: uma gramática TextMate lê linha a linha. Um cabeçalho de função quebrado antes da
 `->` perde a cor do tipo de retorno. As cores por significado (Fase 2, item 2.5) resolvem isso.
+
+## Arquivo aberto sem pasta
+
+Sem pasta aberta, o VS Code recusa qualquer terminal que não comece na pasta pessoal do usuário. Executar ali quebraria
+`importar` e gravaria arquivos no lugar errado. Por isso a extensão salva o arquivo e oferece abrir a pasta dele.
+Como isso recarrega a janela, ela guarda o caminho e reabre o arquivo depois; `workspaceContains:*.enlace` faz a
+extensão iniciar nesse momento.
 
 ## Interpretador
 
@@ -72,7 +79,8 @@ aviso de caracteres que se passam por outros, como o "а" cirílico, continua li
 
 Em 27 de dezembro de 2026, no Windows 11, com o VS Code 1.151.1 e o interpretador 0.7.0 de `a2009a1`:
 
-- 71 testes de cores, indentação e interpretador; 13 testes dentro do VS Code.
+- 71 testes de cores, indentação e interpretador; 14 testes dentro do VS Code, um deles sem
+  pasta aberta.
 - Pacote instalado num perfil vazio, com a tela conferida: ícone, cores, saída ao vivo, erro com código,
   interrupção e pasta não confiável.
 

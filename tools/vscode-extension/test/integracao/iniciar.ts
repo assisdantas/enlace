@@ -1,4 +1,4 @@
-// Abre um VS Code com perfil e extensões temporários e roda os testes dentro dele.
+// Abre um VS Code com perfil e extensões temporários e roda os testes dentro dele: com uma pasta e sem nenhuma.
 //   ENLACE=caminho          interpretador (padrão: o da raiz do repositório)
 //   VSCODE=caminho          usa um VS Code já instalado, em vez de baixar um
 //   VERSAO_VSCODE=1.100.0   versão a baixar (padrão: a estável)
@@ -21,15 +21,19 @@ async function principal(): Promise<void> {
   // --user-data-dir não basta: o VS Code também grava em ~/.vscode/argv.json, comum a todos os perfis
   process.env.HOME = process.env.USERPROFILE = path.join(temp, 'pessoal');
   mkdirSync(process.env.HOME);
+  // sem pasta aberta: o arquivo fica fora do projeto
+  const solto = path.join(temp, 'solto ação');
+  mkdirSync(solto);
   try {
-    await runTests({
+    for (const abrir of [[projeto], []]) await runTests({
       vscodeExecutablePath: process.env.VSCODE || undefined,
       version: process.env.VERSAO_VSCODE || undefined,
       extensionDevelopmentPath: extensao,
       extensionTestsPath: path.join(__dirname, 'testes.js'),
+      extensionTestsEnv: { ENLACE_TESTE_SOLTO: solto },
       // Sem isto, no macOS, o VS Code procura as Chaves (Keychain) na pasta pessoal temporária, não acha e para
       // num diálogo do sistema, antes do primeiro teste.
-      launchArgs: [projeto, '--use-inmemory-secretstorage', '--disable-extensions', '--user-data-dir', path.join(temp, 'perfil'), '--extensions-dir', path.join(temp, 'extensoes')],
+      launchArgs: [...abrir, '--use-inmemory-secretstorage', '--disable-extensions', '--user-data-dir', path.join(temp, 'perfil'), '--extensions-dir', path.join(temp, 'extensoes')],
     });
   } finally {
     try { rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { console.warn(`não foi possível apagar ${temp}`); }

@@ -3,7 +3,7 @@
   "publisher": "enlace-language",
   "displayName": "Enlace for Visual Studio Code",
   "description": "Suporte à linguagem Enlace: cores, edição e execução de programas .enlace.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "preview": true,
   "license": "MPL-2.0",
   "icon": "images/icone.png",
@@ -31,7 +31,9 @@
     "workspace"
   ],
   "main": "./out/src/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "workspaceContains:*.enlace"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
