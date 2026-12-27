@@ -6,6 +6,8 @@ validar a linguagem.
 - **Aplicação:** clientes, produtos, estoque, pedidos, contas a receber, dez relatórios e gravação em arquivos.
 - **Suíte:** cada recurso da linguagem, recursos combinados, programas inválidos, defeitos já corrigidos e o próprio ERP.
 
+**Resultado:** a v0.7 foi [aprovada com ressalvas](RESULTADOS_VALIDACAO.md).
+
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).
 

@@ -62,6 +62,26 @@ No Windows, `agora_ms()` avança em saltos de até 16 ms. Fases menores que isso
   sequência, não acumulam.
 - **Uma chamada de função** custa cerca de 1 µs, e um erro capturado, menos de 2 µs.
 
+## Em relação à versão auditada
+
+Mediana de cinco medidas, feitas em seguida nas duas versões. A anterior é o commit `8c12699`, de antes da auditoria.
+
+| Programa | Antes (ms) | Agora (ms) | Antes (MB) | Agora (MB) |
+|---|---|---|---|---|
+| `D07_lista_extensa` | 424 | 428 | 103,7 | 106,0 |
+| `D08_ordenar` | 247 | 241 | 46,9 | 49,2 |
+| `D11_recursao` | 267 | 253 | 100,7 | 6,7 |
+| `D13_chamadas` | 1.085 | 1.065 | 3,9 | 6,6 |
+| `D15_dividir_e_unir` | 137 | 137 | 70,2 | 72,5 |
+| `D16_arquivo` | 155 | 164 | 56,3 | 58,4 |
+| `D17_closures_e_metodos` | 557 | 539 | 3,9 | 6,6 |
+| `D18_excecoes` | 322 | 330 | 22,4 | 6,6 |
+| `D19_resultado` | 770 | 749 | 97,5 | 11,2 |
+
+As correções não deixaram o interpretador mais lento, e a memória deixou de crescer em recursão, exceções e `Resultado`. O
+consumo mínimo subiu cerca de 2,5 MB. `D02`, `D14` e `D20` ficaram de fora porque a versão anterior não dá o resultado
+certo, e os programas do ERP, porque nela o `importar` não acha os módulos. `D01` e `D03` não foram comparados.
+
 ## Repetir a medição
 
 ```sh

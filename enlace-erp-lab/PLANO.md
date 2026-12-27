@@ -1,7 +1,7 @@
 # Enlace ERP Lab: diagnóstico e plano
 
-**Situação:** aprovado em 27 de dezembro de 2026, com os três pontos da seção 8.3 aceitos como propostos. Etapas 1 a 8
-concluídas; falta a etapa 9. O andamento está na seção 9.
+**Situação:** aprovado em 27 de dezembro de 2026, com os três pontos da seção 8.3 aceitos como propostos. As nove etapas estão
+concluídas. O parecer está em [RESULTADOS_VALIDACAO.md](RESULTADOS_VALIDACAO.md), e o andamento, na seção 9.
 
 O ERP Lab é uma aplicação empresarial escrita em Enlace e uma suíte independente que valida a linguagem. Juntos, eles
 devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
@@ -22,8 +22,8 @@ devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
   porque cada importação cria tipos diferentes. A seção 5 propõe outra divisão, já testada.
 - O diagnóstico teve sete achados, nenhum crítico ou alto; os dois de nível médio foram corrigidos (seção 1.3). A
   construção da suíte e do ERP trouxe mais seis, um deles alto, o P11. O P11 e os três médios foram corrigidos (seção 9.2).
-- Nesta máquina só dá para validar Windows com GCC. Linux, macOS, Clang e AddressSanitizer dependem de decisão
-  (seção 8.3).
+- Nesta máquina só deu para validar Windows com GCC. Linux, macOS, Clang e AddressSanitizer foram validados na integração
+  contínua do projeto.
 
 ## 1. Diagnóstico do estado atual
 
@@ -66,17 +66,15 @@ programa. Falta:
 O interpretador não é alterado por este projeto. P1 e P2 foram corrigidos pelo núcleo em `df02f35` e conferidos aqui com os
 programas mínimos e com variações. P3 a P7 continuam como estão e contam como limitações conhecidas.
 
-| ID | Nível proposto | Achado | Programa mínimo |
+| ID | Nível | Achado | Programa mínimo |
 |---|---|---|---|
 | P1 | MÉDIO, corrigido (B10) | Função embutida que recebe um valor de tipo errado, vindo de lista sem anotação, encerra o programa mesmo dentro de `tentar`. A referência só prevê isso para argumentos de uma `Funcao` | `var l := []`, `adicionar(l, 5)` e, dentro de `tentar`, `tamanho(l[0])` |
 | P2 | MÉDIO, corrigido (T15) | A mensagem não diz qual é a diferença entre tipos com parâmetro: `devolve Lista<...>, mas a função declara -> Lista<...>` | `func f() -> Lista<texto>:` com `retornar [1]` |
-| P3 | BAIXO | `raiz(-1)`, `log(0)` e `potencia(10, 400)` devolvem `nan`, `-inf` e `inf` sem erro, embora a divisão decimal por zero seja erro | `imprimir(raiz(-1), log(0), potencia(10, 400))` |
-| P4 | BAIXO | `para cada` sobre um texto conhecido passa pela checagem e só falha na execução | `para cada c em "abc":` |
-| P5 | BAIXO | Padrão com número negativo é recusado, e a referência não avisa | `combinar 5:` com `caso -5:` |
-| P6 | BAIXO | Arquivo de código com bytes que não são UTF-8 é aceito, e os bytes saem como estão. A referência exige UTF-8 | Texto com o byte `FF` |
-| P7 | BAIXO | Comparar com `==`, ou imprimir, uma estrutura encadeada de 200 mil níveis encerra o programa com "pilha de chamadas excedida". O fim é controlado, mas não pode ser capturado | Duas cadeias de 200 mil `No`, comparadas com `==` |
-
-P6 pode ser resolvido no código ou só na referência: a escolha é do projeto.
+| P3 | MÉDIO, planejado (N14) | `raiz(-1)`, `log(0)` e `potencia(10, 400)` devolvem `nan`, `-inf` e `inf` sem erro, embora a divisão decimal por zero seja erro | `imprimir(raiz(-1), log(0), potencia(10, 400))` |
+| P4 | BAIXO, planejado (T18) | `para cada` sobre um texto conhecido passa pela checagem e só falha na execução | `para cada c em "abc":` |
+| P5 | BAIXO, planejado (L11) | Padrão com número negativo é recusado, e a referência não avisa | `combinar 5:` com `caso -5:` |
+| P6 | BAIXO, planejado (L12) | Arquivo de código com bytes que não são UTF-8 é aceito, e os bytes saem como estão. A referência exige UTF-8 | Texto com o byte `FF` |
+| P7 | BAIXO, planejado (M17) | Comparar com `==`, ou imprimir, uma estrutura encadeada de 200 mil níveis encerra o programa com "pilha de chamadas excedida". O fim é controlado, mas não pode ser capturado | Duas cadeias de 200 mil `No`, comparadas com `==` |
 
 **Limitação conhecida que afeta o ERP.** O defeito planejado M15 foi medido: um erro no meio da construção de um valor,
 como em `Ok(l[5])`, retém cerca de 50 bytes por ocorrência; em `Ok(P("t{i}", l[5]))`, cerca de 130. Buscar o valor antes
@@ -440,7 +438,7 @@ espaço para os testes de memória, que são mais longos.
 | 4. Combinações e negativos | Concluída | 61 cenários, 45 negativos e 10.000 mutações sem nenhuma queda |
 | 5 a 7. ERP | Concluídas | Aplicação completa, 4 cenários e 66 testes de integração |
 | 8. Medição | Concluída no Windows com GCC | Seção 9.3 e [DESEMPENHO.md](DESEMPENHO.md) |
-| 9. Plataformas e parecer | A fazer | |
+| 9. Plataformas e parecer | Concluída | Oito ambientes sem nenhum reprovado. [Parecer](RESULTADOS_VALIDACAO.md): aprovado com ressalvas |
 
 Doze falhas de regra foram introduzidas de propósito em cópias do ERP. Os testes de integração pegaram 11; a que escapou
 mostrou um teste fraco, que foi reforçado e passou a pegá-la.
@@ -450,14 +448,14 @@ foram conferidos à mão: totais, saldos, vencimentos e quantidade de registros.
 
 ### 9.2 Achados da construção
 
-| ID | Nível proposto | Achado | Programa mínimo |
+| ID | Nível | Achado | Programa mínimo |
 |---|---|---|---|
 | P8 | MÉDIO, corrigido (T16) | Com um valor de tipo não conhecido na checagem, `+` entre número e texto junta os dois em vez de dar erro. A referência diz que `+` só junta texto com texto | `linguagem/11_02_tipos/soma_texto_numero` |
 | P9 | MÉDIO, corrigido (T17) | `?` não confere o tipo do erro: uma função `-> Resultado<inteiro, texto>` pode devolver `Erro(1)` | `linguagem/11_02_tipos/resultado_negativo` |
 | P10 | BAIXO, planejado (N13) | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53: `9007199254740993 == 9007199254740992.0` é verdadeiro | `linguagem/11_09_numeros/comparacao_inteiro_decimal` |
 | **P11** | **ALTO**, corrigido (L10) | **O apelido de uma importação vale também dentro dos outros arquivos e passa na frente das variáveis locais.** Se quem importa usa o apelido `c`, um módulo importado que tenha uma variável `c` deixa de funcionar. Quase sempre aparece um erro de tipo sem sentido, mas `c.nome` ou `c.rotulo()` pode usar **a função de outro módulo, sem aviso** | `linguagem/11_07_modulos/apelido_troca_funcao`, `apelido_como_variavel` e `apelido_invade_modulo` |
 | P12 | MÉDIO, corrigido (B12) | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa. Tarefas criadas em um laço recebem todas o último valor de `i`. A referência não diz qual é o comportamento | `combinatorios/tarefa_argumento_em_laco` |
-| P13 | BAIXO | Uma variável com o nome de um `tipo`, ou de `Algo`, `Ok` e `Erro`, não o esconde quando é chamada: `Q(1)` cria o tipo. Com o nome de uma função, vale a variável | `linguagem/11_03_funcoes/sombra_de_tipo` |
+| P13 | BAIXO, planejado (L13) | Uma variável com o nome de um `tipo`, ou de `Algo`, `Ok` e `Erro`, não o esconde quando é chamada: `Q(1)` cria o tipo. Com o nome de uma função, vale a variável | `linguagem/11_03_funcoes/sombra_de_tipo` |
 
 A tabela descreve o comportamento de antes das correções, feitas pelo núcleo em `ac43711`. Elas foram atacadas aqui com 14
 testes novos em `regressao/` e cerca de 20 programas avulsos, sem nenhuma falha. No interpretador anterior, 11 dos 14
@@ -475,6 +473,7 @@ Windows 11 x64 com GCC 15.2.0, interpretador do commit `ac43711`.
 | Suíte com o detector de comportamento indefinido, 3 repetições | Mesmo resultado |
 | 10.000 mutações, com o detector | 9.391 recusadas com mensagem, 599 executadas, 10 sem fim e nenhuma queda |
 | Desempenho | 20 programas com resultado certo |
+| Compilação de depuração (`-O0 -g`), 3 repetições | Mesmo resultado |
 
 **Dois testes foram repetidos à parte.** Na passagem completa, `integracao/memoria_leitura` e `memoria_recusas` reprovaram por
 defeito do executor: ele copiava o programa para outra pasta, e o `importar` não achava o módulo. O executor foi
