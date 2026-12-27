@@ -7,7 +7,7 @@ devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
 
 | O que foi avaliado | Valor |
 |---|---|
-| Commit | `6eb84cf3c8ae83fb1b50024ce5b4fb03c3e89fff` |
+| Commit em validação | `df02f35`, com P1 e P2 corrigidos. O diagnóstico partiu de `6eb84cf` |
 | Versão | `Enlace 0.7.0` |
 | Compilador | GCC 15.2.0 (MSYS2, MinGW-w64), `-std=c11 -Wall -Wextra -Werror -O2` |
 | Sistema | Windows 11 x64, Intel i7-13650HX, 32 GB |
@@ -19,13 +19,15 @@ devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
 - O ERP é viável em Enlace puro. Um esboço com clientes, pedidos e módulos já funciona.
 - **A estrutura sugerida precisa mudar em um ponto:** um `modelos.enlace` importado por vários módulos não funciona,
   porque cada importação cria tipos diferentes. A seção 5 propõe outra divisão, já testada.
-- Há sete achados novos, nenhum crítico ou alto. Estão na seção 1.3.
+- Há sete achados novos, nenhum crítico ou alto. Os dois de nível médio já foram corrigidos (seção 1.3).
 - Nesta máquina só dá para validar Windows com GCC. Linux, macOS, Clang e AddressSanitizer dependem de decisão
   (seção 8.3).
 
 ## 1. Diagnóstico do estado atual
 
 ### 1.1 O que foi executado
+
+Em `6eb84cf`:
 
 | Verificação | Resultado |
 |---|---|
@@ -44,6 +46,9 @@ O detector usado foi `-fsanitize=undefined -fsanitize-undefined-trap-on-error`, 
 precisa de biblioteca. Ele cobre a troca de tarefas do Windows, mas **não** detecta uso de memória já liberada. Isso
 exige o AddressSanitizer, que não existe no MinGW instalado.
 
+Repetido em `df02f35`: a suíte tem agora 52 programas e passou inteira, com 80 repetições e com o detector. Também
+passaram os testes da linha de comando, as páginas e outras 2.000 mutações.
+
 ### 1.2 O que a suíte atual cobre e o que falta
 
 A suíte tem 15 exemplos e 35 casos. Protege bem os defeitos já corrigidos, mas quase sempre com um recurso por
@@ -56,23 +61,27 @@ programa. Falta:
 
 ### 1.3 Achados desta fase
 
-Nenhum foi corrigido: o interpretador não é alterado por este projeto. A classificação é uma proposta.
+O interpretador não é alterado por este projeto. P1 e P2 foram corrigidos pelo núcleo em `df02f35` e conferidos aqui com os
+programas mínimos e com variações. P3 a P7 continuam como estão e contam como limitações conhecidas.
 
 | ID | Nível proposto | Achado | Programa mínimo |
 |---|---|---|---|
-| P1 | MÉDIO | Função embutida que recebe um valor de tipo errado, vindo de lista sem anotação, encerra o programa mesmo dentro de `tentar`. A referência só prevê isso para argumentos de uma `Funcao` | `var l := []`, `adicionar(l, 5)` e, dentro de `tentar`, `tamanho(l[0])` |
-| P2 | MÉDIO | A mensagem não diz qual é a diferença entre tipos com parâmetro: `devolve Lista<...>, mas a função declara -> Lista<...>` | `func f() -> Lista<texto>:` com `retornar [1]` |
+| P1 | MÉDIO, corrigido (B10) | Função embutida que recebe um valor de tipo errado, vindo de lista sem anotação, encerra o programa mesmo dentro de `tentar`. A referência só prevê isso para argumentos de uma `Funcao` | `var l := []`, `adicionar(l, 5)` e, dentro de `tentar`, `tamanho(l[0])` |
+| P2 | MÉDIO, corrigido (T15) | A mensagem não diz qual é a diferença entre tipos com parâmetro: `devolve Lista<...>, mas a função declara -> Lista<...>` | `func f() -> Lista<texto>:` com `retornar [1]` |
 | P3 | BAIXO | `raiz(-1)`, `log(0)` e `potencia(10, 400)` devolvem `nan`, `-inf` e `inf` sem erro, embora a divisão decimal por zero seja erro | `imprimir(raiz(-1), log(0), potencia(10, 400))` |
 | P4 | BAIXO | `para cada` sobre um texto conhecido passa pela checagem e só falha na execução | `para cada c em "abc":` |
 | P5 | BAIXO | Padrão com número negativo é recusado, e a referência não avisa | `combinar 5:` com `caso -5:` |
 | P6 | BAIXO | Arquivo de código com bytes que não são UTF-8 é aceito, e os bytes saem como estão. A referência exige UTF-8 | Texto com o byte `FF` |
 | P7 | BAIXO | Comparar com `==`, ou imprimir, uma estrutura encadeada de 200 mil níveis encerra o programa com "pilha de chamadas excedida". O fim é controlado, mas não pode ser capturado | Duas cadeias de 200 mil `No`, comparadas com `==` |
 
-P1 e P6 podem ser corrigidos no código ou só na referência: a escolha é do projeto.
+P6 pode ser resolvido no código ou só na referência: a escolha é do projeto.
 
 **Limitação conhecida que afeta o ERP.** O defeito planejado M15 foi medido: um erro no meio da construção de um valor,
 como em `Ok(l[5])`, retém cerca de 50 bytes por ocorrência; em `Ok(P("t{i}", l[5]))`, cerca de 130. Buscar o valor antes
 de construir evita o vazamento. Sem erro, 800 mil chamadas ficaram em 6,6 MB.
+
+Os erros que a correção de P1 tornou capturáveis também retêm os argumentos: cerca de 60 bytes por ocorrência com um
+texto, e 320 com um texto e uma lista. É o mesmo defeito: `remover([1, 2], 9)` já retinha cerca de 290. Só pesa em programa que repita esse erro muitas vezes.
 
 ## 2. Recursos da v0.7 que serão exercitados
 
@@ -132,16 +141,16 @@ parte. A saída do interpretador nunca é gravada como esperada. Quando os dois 
 | 11.10 Memória | 28 | Cada caso roda com N e 8N repetições; a memória máxima não pode acompanhar N |
 | Combinatórios | 60 | Seção 4.3 |
 | Negativos escritos à mão | 45 | Seção 4.4 |
-| Regressão da auditoria | 48 | Seção 4.2 |
+| Regressão da auditoria | 50 | Seção 4.2 |
 | Integração do ERP | 60 | Seção 4.5 |
 | Desempenho | 20 | Medidos à parte, sem aprovar nem reprovar por tempo |
-| **Total** | **601** | |
+| **Total** | **603** | |
 
 Todo programa com erro de tipo começa imprimindo `MARCADOR`. O teste reprova se essa palavra aparecer na saída.
 
 ### 4.2 Defeitos corrigidos
 
-Um teste por defeito: 48. O nome do arquivo leva o código da auditoria. O programa é novo, sem copiar o da suíte atual.
+Um teste por defeito: 50. O nome do arquivo leva o código da auditoria. O programa é novo, sem copiar o da suíte atual.
 
 | Grupo | Teste de regressão |
 |---|---|
@@ -167,9 +176,10 @@ Um teste por defeito: 48. O nome do arquivo leva o código da auditoria. O progr
 | L5, L6, L7 | Texto sem fechar; linha certa após texto de várias linhas; sobra dentro de `{...}` |
 | L9 | Mesmo resultado a partir de três pastas |
 | B1, B2 | `tamanho` e maiúsculas com acento; falha de gravação (disco cheio só no Linux) |
+| T15, B10 | Tipos completos nas mensagens; argumento errado em função embutida e em `Funcao`, com e sem `tentar` |
 | B3, B8 | `agora_ms` conta desde 1970; nomes de arquivo com acento |
 
-Os 12 defeitos planejados (M14, M15, M16, N6, N12, T9, T14, B4, B5, B6, B7 e B9) aparecem no relatório como limitação
+Os 13 defeitos planejados (M14, M15, M16, N6, N12, T9, T14, B4, B5, B6, B7, B9 e B11) aparecem no relatório como limitação
 conhecida. Onde for possível observar, um programa registra o comportamento de hoje, fora da conta de aprovados.
 
 ### 4.3 Cenários combinatórios
@@ -354,7 +364,7 @@ correção aqui.
 | Etapa | Entrega | Pronta quando |
 |---|---|---|
 | 1. Executor | `validar.sh`, relatório, medição de memória | Reconhece de propósito uma falha de saída, de código, de tempo e um `MARCADOR` executado |
-| 2. Regressão | 48 testes | Todos executados ou marcados como não aplicáveis ao sistema |
+| 2. Regressão | 50 testes | Todos executados ou marcados como não aplicáveis ao sistema |
 | 3. Linguagem | Categorias 11.1 a 11.10 | 368 testes, com as 33 palavras e as 31 funções cobertas |
 | 4. Combinações e negativos | 60 cenários, 45 negativos e 10.000 mutações | Nenhuma queda sem explicação |
 | 5. ERP, cadastros | `comum`, clientes, produtos e estoque | Regras das seções 4 e 5 da especificação |
@@ -384,8 +394,8 @@ A regressão e a linguagem vêm antes do ERP. Assim, uma falha no ERP não se co
 
 | Item | Quantidade |
 |---|---|
-| Testes | 601 |
-| Execuções nas 80 repetições (581 testes, sem os de desempenho) | 46.480 |
+| Testes | 603 |
+| Execuções nas 80 repetições (583 testes, sem os de desempenho) | 46.640 |
 | Mutações | 10.000 |
 | Tempo estimado das 80 repetições nesta máquina | De 17 a 30 minutos |
 
