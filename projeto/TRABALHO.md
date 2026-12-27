@@ -83,6 +83,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E11 | Extensão do VS Code nos pacotes da versão, com instruções no site e no README | Núcleo | Concluída | Pacote montado pelo GitHub instala e executa um programa; textos prontos para janeiro |
 | E12 | `importar` a partir da pasta do arquivo (L9, D25) | Núcleo | Concluída | Mesmo resultado de qualquer pasta, nos oito ambientes; documentos e extensão atualizados |
 | E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Na fila, v0.8 | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
+| E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Na fila, v0.10 | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |
 
 ## Riscos acompanhados
 

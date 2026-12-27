@@ -38,7 +38,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
 | D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor, para a v0.8 |
-| D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, em estudo, sem versão |
+| D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, para a v0.10 |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -237,7 +237,8 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 
 ## D27 — Variáveis agrupadas com um valor inicial comum
 
-- **Quem decidiu:** Mantenedor, em proposta com as ressalvas abaixo. Em estudo, sem versão definida.
+- **Quem decidiu:** Mantenedor, em proposta com as ressalvas abaixo. Versão: v0.10, depois de definidas as
+  regras de cópia, porque a regra 3 depende delas.
 - **O que é:** Uma declaração com várias variáveis e um só valor inicial, que vale para todas, com qualquer tipo:
 
 ```text
@@ -259,7 +260,7 @@ var nome, apelido: texto = "sem nome"
 coleções, os objetos e a concorrência.
 
 **Receber vários resultados é outro recurso.** `var a, b: T = valor` repete um valor comum. `var a, b := funcao()`, se
-vier a existir, entrega um resultado a cada variável, com regras próprias de quantidade, ordem e compatibilidade.
+vier a existir, entrega um resultado a cada variável, com regras próprias de quantidade, ordem e compatibilidade. Segue em estudo, sem versão.
 
 **A resolver antes de implementar**
 

@@ -192,6 +192,8 @@ footer a { color: #fff; }
 <li class="falta"><span class="oculto">A fazer: </span><code>tipo Pilha&lt;T&gt;(...)</code> com <code>T</code> conferido em cada uso, inclusive nos métodos</li>
 <li class="falta"><span class="oculto">A fazer: </span>Interfaces: declarar um contrato e conferir quem o cumpre</li>
 <li class="falta"><span class="oculto">A fazer: </span>Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados</li>
+<li class="falta"><span class="oculto">A fazer: </span>Regras de cópia definidas para cada tipo, com cópia completa de listas e <code>tipo</code>s</li>
+<li class="falta"><span class="oculto">A fazer: </span>Variáveis agrupadas: <code>var a, b: inteiro64 = 0</code>, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a lista de uma não muda a da outra</li>
 </ul>
 <p>Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam menos dependência entre os tipos.</p>
 <p><strong>Pronta quando:</strong> misturar tipos na mesma <code>Pilha&lt;T&gt;</code> for erro antes da execução, sem recusar programas corretos.</p>
@@ -233,7 +235,6 @@ footer a { color: #fff; }
 <h2 id="em-estudo-e-fora-dos-planos">Em estudo e fora dos planos<a class="elo" href="#em-estudo-e-fora-dos-planos" aria-label="Link para esta seção">#</a></h2>
 <ul>
 <li><strong>Vários núcleos ao mesmo tempo:</strong> a forma depende de medições, depois da v0.8.</li>
-<li><strong>Variáveis agrupadas:</strong> <code>var a, b: inteiro64 = 0</code>, com qualquer tipo e valor. Aprovado, sem versão definida. Cada variável tem o próprio valor: mudar a lista de uma não muda a da outra.</li>
 <li><strong>Mais de um resultado por função:</strong> <code>var a, b := funcao()</code>, um resultado para cada variável.</li>
 <li><strong>Máquina virtual:</strong> só se a velocidade for um limite medido em programas reais.</li>
 <li><strong>Compilar para um programa nativo:</strong> fora dos planos. O mesmo arquivo <code>.enlace</code> deve rodar em qualquer sistema que tenha o interpretador.</li>
