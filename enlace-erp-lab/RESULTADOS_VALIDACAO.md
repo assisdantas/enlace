@@ -13,6 +13,15 @@ ressalvas da [seção G](#g-parecer-de-liberação).
 Validação feita em 27 de dezembro de 2026. O parecer vale só para o `enlace.c` indicado abaixo: qualquer mudança nele pede
 nova execução.
 
+**Verificado depois do parecer, com o mesmo `enlace.c`:**
+
+- **Troca de pilha própria com o UBSan:** 613 aprovados no Linux x64, com 3 repetições e nenhuma ocorrência
+  ([execução 52165313614](https://github.com/assisdantas/enlace/actions/runs/52165313614)). Com o AddressSanitizer, ela
+  continua sem verificação.
+- **Pacotes para baixar:** montados na [execução 52165346581](https://github.com/assisdantas/enlace/actions/runs/52165346581).
+  Os de Windows x64 e Linux x64 foram extraídos e passaram nas duas suítes, uma vez. Os de macOS e Linux ARM64 não foram
+  extraídos; o interpretador que levam passou na suíte do projeto antes de ser empacotado.
+
 ## A. Identificação
 
 | Item | Valor |
