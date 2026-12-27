@@ -1,3 +1,7 @@
+# Custo zero, por estas regras:
+# - só executores padrão, gratuitos em repositório público (nunca os avançados, sempre cobrados);
+# - se o repositório virar privado, nada roda, porque aí os minutos passam a contar;
+# - artefatos só quando há pacote para montar, e por poucos dias; sem cache.
 name: Testes
 
 on:
@@ -11,8 +15,14 @@ on:
 permissions:
   contents: read
 
+# um envio novo cancela o teste do anterior; versões (tags) nunca são canceladas
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   testes:
+    if: ${{ !github.event.repository.private }}
     name: ${{ matrix.nome }}
     runs-on: ${{ matrix.sistema }}
     timeout-minutes: 10
@@ -46,11 +56,12 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=0   # ciclos de referência ainda vazam, ver projeto/AUDITORIA.md
         run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
-      - if: ${{ !matrix.so_teste }}
+      - if: ${{ !matrix.so_teste && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
         uses: actions/upload-artifact@v7
         with:
           name: enlace-${{ matrix.nome }}
           path: enlace${{ matrix.ext }}
+          retention-days: 1
 
   pacotes:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
