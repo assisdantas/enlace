@@ -292,3 +292,9 @@ No Windows, use o Git Bash. Um teste novo é um programa em `testes/casos`, com 
 ## Licença
 
 [GNU General Public License v3.0](LICENSE).
+
+O [site](https://assisdantas.github.io/enlace/) usa as fontes
+[Gabarito](https://github.com/naipefoundry/gabarito) e
+[Red Hat Mono](https://github.com/RedHatOfficial/RedHatFont), ambas sob a
+[SIL Open Font License 1.1](https://openfontlicense.org). O gerador de números aleatórios segue o
+[SplitMix64](https://prng.di.unimi.it/splitmix64.c), de Sebastiano Vigna, em domínio público.
