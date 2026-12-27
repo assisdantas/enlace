@@ -121,8 +121,7 @@ Têm versões próprias e não atrasam as da linguagem.
 ## Em estudo e fora dos planos
 
 - **Vários núcleos ao mesmo tempo:** a forma depende de medições, depois da v0.8.
-- **Variáveis agrupadas iniciadas com zero:** `var a, b: inteiro64 = 0`. Com qualquer outro valor, cada variável
-  continuaria sendo declarada separada.
+- **Variáveis agrupadas:** `var a, b: inteiro64 = 0`, com qualquer tipo e qualquer valor, que valeria para todas.
 - **Máquina virtual:** só se a velocidade for um limite medido em programas reais.
 - **Compilar para um programa nativo:** fora dos planos. O mesmo arquivo `.enlace` deve rodar em qualquer
   sistema que tenha o interpretador.
