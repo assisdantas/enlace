@@ -26,11 +26,11 @@ if os.name == "nt":
             (n, ctypes.c_size_t) for n in ("pico", "atual", "a", "b", "c", "d", "pagina", "pico_pagina")]
 
 
-def executar(comando, pasta, limite):
+def executar(comando, pasta, limite, ambiente=None):
     """Devolve (código ou 'tempo', saída, erros, segundos, pico de memória em MB)."""
     inicio = time.perf_counter()
     with tempfile.TemporaryFile() as fs, tempfile.TemporaryFile() as fe:
-        p = subprocess.Popen(comando, stdin=subprocess.DEVNULL, stdout=fs, stderr=fe, cwd=pasta)
+        p = subprocess.Popen(comando, stdin=subprocess.DEVNULL, stdout=fs, stderr=fe, cwd=pasta, env=ambiente)
         pico = 0.0
         if os.name == "nt":
             try:
@@ -108,12 +108,15 @@ def testar(arq, raiz, binario, repeticoes):
     if "sistemas" in h and SISTEMA not in re.split(r"[,\s]+", h["sistemas"]):
         return fim("ignorado", "só em " + h["sistemas"])
     limite = float(h.get("tempo", 30))
+    ambiente = None
+    if "memoria" in h:   # o AddressSanitizer guarda a memória liberada, o que pareceria vazamento
+        ambiente = dict(os.environ, ASAN_OPTIONS=os.environ.get("ASAN_OPTIONS", "") + ":quarantine_size_mb=0:thread_local_quarantine_size_kb=0")
     pasta = pathlib.Path(tempfile.mkdtemp(prefix="erplab_"))
     try:
         for _ in range(repeticoes):
             for sobra in list(pasta.iterdir()):   # cada repetição começa sem arquivos da anterior
                 shutil.rmtree(sobra) if sobra.is_dir() else sobra.unlink()
-            codigo, s, e, gasto, pico = executar([binario, str(arq)], pasta, limite)
+            codigo, s, e, gasto, pico = executar([binario, arq.as_posix()], pasta, limite, ambiente)
             obtido = montar(codigo, texto(s, raiz), texto(e, raiz))
             r["execucoes"] += 1; r["segundos"] = max(r["segundos"], gasto); r["pico_mb"] = max(r["pico_mb"], pico)
             if obtido != quer or (recusado and b"MARCADOR" in s):
@@ -131,7 +134,7 @@ def testar(arq, raiz, binario, repeticoes):
             # a cópia fica em outra pasta, e 'importar' parte da pasta do arquivo
             copia = re.sub(r'^importar "([^"]+)"', lambda m: f'importar "{(arq.parent / m[1]).resolve().as_posix()}"', copia, flags=re.M)
             maior.write_text(copia, encoding="utf-8")
-            codigo, _, e, _, pico8 = executar([binario, str(maior)], pasta, limite * 8)
+            codigo, _, e, _, pico8 = executar([binario, maior.as_posix()], pasta, limite * 8, ambiente)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
             if codigo != 0 or cresceu > float(h["memoria"]):
