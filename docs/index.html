@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enlace, a linguagem de programação em português</title>
-<meta name="description" content="Linguagem de programação interpretada, em português, que aponta os erros antes de o programa rodar. Código aberto, em um único arquivo C.">
+<meta name="description" content="Linguagem em português para regras de negócio, automação e aplicações profissionais. Aponta os erros antes de o programa rodar.">
 <link rel="canonical" href="https://assisdantas.github.io/enlace/">
 <meta property="og:title" content="Enlace, a linguagem de programação em português">
-<meta property="og:description" content="Aponta os erros antes de o programa rodar. Código aberto, em um único arquivo C.">
+<meta property="og:description" content="Regras de negócio, automação e aplicações profissionais em português, com os erros apontados antes de o programa rodar.">
 <meta property="og:url" content="https://assisdantas.github.io/enlace/">
 <meta property="og:locale" content="pt_BR">
 <meta name="theme-color" content="#1b45c2">
@@ -91,6 +91,7 @@ pre { font: 400 .98rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; }
 
 .usos { background: var(--elo); }
 .usos .duas { margin-top: 2.5rem; }
+.usos .duas + p, .versoes + p { margin-top: 2.5rem; }
 .usos ul { padding: 0; list-style: none; margin-top: 1rem; }
 .usos li { padding: .75rem 0; border-top: 2px solid var(--tinta); }
 
@@ -137,7 +138,7 @@ footer a { color: #fff; }
     </nav>
     <div class="chamada">
       <h1>Programe na língua em que você pensa</h1>
-      <p>Enlace é uma linguagem de programação em português, das palavras-chave às mensagens de erro. E ela aponta os erros antes de o programa rodar.</p>
+      <p>Enlace é uma linguagem em português para regras de negócio, automação e aplicações profissionais. Os erros aparecem antes de o programa rodar.</p>
       <div class="acoes">
         <a class="botao" href="#instalar">Instalar o Enlace</a>
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
@@ -162,7 +163,7 @@ func principal():
     imprimir(cliente.endereco)
     imprimir(sald)</pre></div>
     <div class="resposta">
-      <pre id="resultado" aria-live="polite">2 erro(s) de tipo -- o programa nao foi executado:
+      <pre id="resultado" aria-live="polite">2 erro(s) de tipo -- o programa não foi executado:
   linha 7: tipo 'Cliente' não tem campo 'endereco'
   linha 8: variável não definida: 'sald'</pre>
       <button class="botao" id="corrigir" type="button" hidden>Corrigir o programa</button>
@@ -252,7 +253,7 @@ func principal():
     para cada i em [1, 2, 3]:
         ceder</pre>
     <div>
-      <p><code>tarefa</code> agenda um trabalho, e <code>ceder</code> passa a vez para o próximo. Hoje as tarefas se revezam; rodar ao mesmo tempo está previsto para a versão 0.10.</p>
+      <p><code>tarefa</code> agenda um trabalho, e <code>ceder</code> passa a vez para o próximo. As tarefas se revezam: só uma roda por vez, e a troca acontece onde você escolher.</p>
       <pre class="saida">A: 1
 B: 1
 A: 2
@@ -264,41 +265,43 @@ B: 2</pre>
 </section>
 
 <section class="usos">
-  <h2>Para que serve</h2>
-  <p class="intro">Quem aprende a programar em português costuma aprender duas coisas ao mesmo tempo: a lógica e o inglês. O Enlace tira a segunda do caminho.</p>
+  <h2>A regra e o código na mesma língua</h2>
+  <p class="intro">Regras de negócio são discutidas em português e escritas em outra língua. No caminho, quem conhece a regra deixa de conseguir lê-la. O Enlace quer manter o código legível para as duas partes.</p>
   <div class="duas">
     <div>
-      <h3>Hoje</h3>
+      <h3>Já funciona</h3>
       <ul>
-        <li>Aprender e ensinar lógica de programação</li>
-        <li>Pequenos scripts de texto, listas e arquivos</li>
-        <li>Protótipos de regras de negócio</li>
-        <li>Estudar como um interpretador funciona por dentro</li>
+        <li>Regras escritas em português, com acento e tudo</li>
+        <li>Tipos conferidos antes da execução</li>
+        <li>Falhas declaradas no tipo da função</li>
+        <li>Contas com inteiros que nunca passam do limite em silêncio</li>
       </ul>
     </div>
     <div>
-      <h3>Onde queremos chegar</h3>
+      <h3>No caminho da 1.0</h3>
       <ul>
-        <li>Automação feita por quem não é programador</li>
-        <li>Regras que as pessoas da área consigam ler e conferir</li>
-        <li>Cursos completos em português</li>
-        <li>Linguagem de script dentro de outros programas</li>
+        <li>Decimal exato, para finanças e impostos</li>
+        <li>Permissões: o programa só acessa o que você autorizar</li>
+        <li>Regras em Enlace dentro de sistemas em C, Python, Delphi e Lazarus</li>
       </ul>
     </div>
   </div>
+  <p class="intro">Hoje o Enlace serve para aprender, criar pequenos scripts e prototipar regras. Ainda não use em produção.</p>
 </section>
 
 <section id="versoes">
-  <h2>Uma versão a cada dois meses</h2>
-  <p class="intro">As datas são metas. Uma versão só sai quando cumpre os critérios descritos no <a href="https://github.com/assisdantas/enlace/blob/main/ROADMAP.md">planejamento completo</a>.</p>
+  <h2>Primeiro confiável, depois maior</h2>
+  <p class="intro">A primeira versão sai em janeiro de 2027. As outras seguem uma ordem, sem data: cada uma sai quando cumpre os critérios do <a href="https://github.com/assisdantas/enlace/blob/main/ROADMAP.md">planejamento completo</a>.</p>
   <ol class="versoes">
-    <li><strong>0.7</strong><span>janeiro de 2027</span><span>Primeira versão pública, com programas prontos para baixar</span></li>
-    <li><strong>0.8</strong><span>março de 2027</span><span>Tipos genéricos conferidos de verdade</span></li>
-    <li><strong>0.9</strong><span>maio de 2027</span><span>Limpeza de memória para estruturas em ciclo</span></li>
-    <li><strong>0.10</strong><span>julho de 2027</span><span>Tarefas rodando ao mesmo tempo</span></li>
-    <li><strong>0.11</strong><span>setembro de 2027</span><span>Interfaces e herança</span></li>
-    <li><strong>1.0</strong><span>novembro de 2027</span><span>Linguagem estável: o que você escrever continua funcionando em toda a série 1</span></li>
+    <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública, depois de uma <a href="https://github.com/assisdantas/enlace/blob/main/projeto/AUDITORIA.md">auditoria completa</a></span></li>
+    <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
+    <li><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento definido</span></li>
+    <li><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
+    <li><strong>0.11</strong><span>Memória</span><span>Limites configuráveis e módulos isolados</span></li>
+    <li><strong>0.12</strong><span>Integração</span><span>API em C, permissões e a primeira aplicação real</span></li>
+    <li><strong>1.0</strong><span>Estável</span><span>Especificação completa: o que você escrever continua funcionando em toda a série 1</span></li>
   </ol>
+  <p>Depois vêm a 2.0, com biblioteca e ferramentas para uso profissional, e a 3.0, com pacotes e um ecossistema próprio.</p>
 </section>
 
 <section class="instalar" id="instalar">
@@ -333,7 +336,7 @@ gcc -std=c11 -O2 -o enlace.exe enlace.c
 
 <script>
 // Cores do código: palavras-chave, textos e comentários
-const PALAVRAS = 'func funcao var tipo escopo se senao senaose combinar caso retornar enquanto para cada em tarefa verdadeiro falso e ou nao importar como tentar capturar ceder relancar privado'.split(' ');
+const PALAVRAS = 'func funcao var tipo escopo se senao senaose combinar caso retornar enquanto para cada em tarefa verdadeiro falso e ou nao importar como tentar capturar ceder relancar privado função senão senãose não relançar'.split(' ');
 const escapar = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const colorir = s => s.replace(/("(?:\\.|[^"\\])*")|(\/\/.*)|([\p{L}_][\p{L}\p{N}_]*)|[^"\/\p{L}_]+|./gu, (m, texto, coment, nome) =>
   texto ? `<span class="t">${escapar(m)}</span>` : coment ? `<span class="c">${escapar(m)}</span>` :

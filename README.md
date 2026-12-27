@@ -1,6 +1,6 @@
 # Enlace
 
-**Uma linguagem de programação em português, com checagem de tipos antes da execução.**
+**Uma linguagem em português para regras de negócio, automação e aplicações profissionais.**
 
 [Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Roadmap](ROADMAP.md) · [Referência da linguagem](LINGUAGEM.md)
 
@@ -18,15 +18,18 @@ português. O interpretador é um único arquivo C11, sem dependências além da
 
 ## Propósito
 
-Quem fala português normalmente aprende a programar traduzindo duas coisas ao mesmo tempo: a
-lógica e o inglês. O Enlace remove a segunda barreira sem virar uma linguagem de brinquedo. Três
-princípios guiam o projeto:
+Regras de negócio são discutidas em português e escritas em outra língua. No caminho, quem
+conhece a regra deixa de conseguir lê-la. O Enlace quer que o código continue legível para as duas
+partes, sem abrir mão do que se espera de uma linguagem profissional.
 
-- **Português de verdade.** Das palavras-chave às mensagens de erro, com acentos em nomes.
-- **Erros antes da execução.** Se o checador encontra um problema de tipo, nenhuma instrução
-  roda, e todos os erros encontrados aparecem de uma vez, com o número da linha.
-- **Simplicidade para levar a qualquer lugar.** Um arquivo C, um comando para compilar. O mesmo
-  programa `.enlace` deve rodar onde houver o interpretador, sem etapa de compilação.
+Três diferenciais guiam o projeto:
+
+- **Programação empresarial em português.** Das palavras-chave às mensagens de erro, uma regra
+  pode ser lida e conferida por quem a definiu.
+- **Segurança e previsibilidade.** Tipos conferidos antes da execução e erros explícitos já
+  funcionam. Decimal exato e permissões de execução estão no caminho da 1.0.
+- **Integração com sistemas existentes.** O objetivo é executar regras em Enlace dentro de sistemas
+  em C, Python, Delphi e Lazarus, sem reescrevê-los. Ainda não disponível.
 
 ## A linguagem em exemplos
 
@@ -72,7 +75,7 @@ func principal():
 ```
 
 ```text
-2 erro(s) de tipo -- o programa nao foi executado:
+2 erro(s) de tipo -- o programa não foi executado:
   linha 6: tipo 'Cliente' não tem campo 'endereco'
   linha 7: variável não definida: 'sald'
 ```
@@ -194,7 +197,9 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
 - Ciclos indiretos de referência não são liberados da memória.
 - As tarefas se revezam em uma única thread; não há paralelismo.
 - `decimal` é ponto flutuante: não use para cálculos financeiros exatos.
-- Não há herança, interfaces, rede nem expressões regulares.
+- Não há herança, interfaces, rede, banco de dados nem expressões regulares.
+- Não há permissões: um programa acessa os mesmos arquivos que você. Não execute código de
+  terceiros sem ler.
 
 A lista completa está na [referência da linguagem](LINGUAGEM.md#15-o-que-a-linguagem-explicitamente-não-tem-ainda).
 
@@ -209,31 +214,34 @@ A lista completa está na [referência da linguagem](LINGUAGEM.md#15-o-que-a-lin
 
 **Onde queremos chegar**
 
-- Automação de tarefas do dia a dia por quem não é programador profissional.
-- Regras de negócio que as pessoas da área consigam ler e conferir.
-- Cursos e materiais didáticos completos em português.
-- Linguagem de script embutida em outros programas.
+- Regras de finanças, impostos e faturamento, com decimal exato.
+- Regras de ERP que a área responsável consiga ler e alterar.
+- Serviços e APIs.
+- Automação industrial e de processos.
+- Linguagem de regras embutida em sistemas que já existem.
 
 ## Próximos passos
 
-As datas são metas de um projeto em desenvolvimento, não compromissos.
+Só a v0.7 tem data. As demais saem quando cumprem seus critérios.
 
-| Versão | Meta | Entrega principal |
-|---|---|---|
-| **v0.7** | janeiro de 2027 | Primeira release: testes automatizados, Linux e macOS validados |
-| **v0.8** | março de 2027 | Tipos genéricos checados de verdade |
-| **v0.9** | maio de 2027 | Coletor de ciclos de memória |
-| **v0.10** | julho de 2027 | Paralelismo com threads do sistema |
-| **v0.11** | setembro de 2027 | Interfaces e herança |
-| **v1.0** | novembro de 2027 | Linguagem estável, com compromisso de compatibilidade |
+| Versão | Entrega principal |
+|---|---|
+| **v0.7** (janeiro de 2027) | Primeira release, com os defeitos da [auditoria](projeto/AUDITORIA.md) corrigidos |
+| **v0.8** | Base interna: fuzzing contínuo e interpretador sem estado global |
+| **v0.9** | Decimal exato |
+| **v0.10** | Genéricos reais e interfaces |
+| **v0.11** | Memória: ciclos, limites e módulos isolados |
+| **v0.12** | Uso embutido em outros sistemas, com permissões |
+| **v1.0** | Linguagem estável, com especificação formal |
 
-O detalhe de cada versão e a visão para depois da 1.0 estão no [ROADMAP](ROADMAP.md).
+O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão no [ROADMAP](ROADMAP.md).
 
 ## Arquivos
 
 - `enlace.c` — lexador, parser, checador de tipos, avaliador e escalonador.
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje.
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas e visão de futuro.
+- [`projeto/AUDITORIA.md`](projeto/AUDITORIA.md) — diagnóstico técnico e situação de cada defeito.
 - [`HISTORICO.md`](HISTORICO.md) — o que foi construído em cada fase.
 - `testes/` — suíte automatizada e casos de teste.
 - `examples/*.enlace`:

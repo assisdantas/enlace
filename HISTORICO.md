@@ -143,3 +143,20 @@ Ver `examples/13_tarefas.enlace`.
   chamável por nome comum dentro do próprio arquivo).
 
 Ver `examples/14_fase7.enlace` + `examples/lib_privado.enlace`.
+
+## Auditoria e correções da v0.7
+
+A [auditoria](projeto/AUDITORIA.md) encontrou falhas que os exemplos não revelavam. Principais
+mudanças para quem escreve programas:
+
+- **`caso Nada:`** agora é o construtor. Antes, em primeiro lugar, casava com qualquer valor.
+- **Checador mais completo**: atribuições, condições, comparações, listas, funções embutidas e
+  retorno em todos os caminhos. Alguns programas que rodavam com um erro escondido agora são
+  recusados.
+- **Inteiros não dão mais a volta**: passar do limite é erro capturável. `1_000` vale mil.
+- **`==` compara o conteúdo** de listas e `tipo`s; `<` e `>` também ordenam textos.
+- **Acentos nas palavras-chave** (`não`, `senão`, `função`), em `maiusculo` e em `tamanho`.
+- **Escapes em textos**: `\n`, `\t`, `\"`, `\\`, `\{` e `\}`.
+- **`privado` de verdade**, e tipos de módulos em anotações (`geo.Vetor`).
+- **Memória**: sair de um bloco com `retornar`, `?` ou erro não vaza mais. O teste que chegava a
+  600 MB fica em 1,1 MB.

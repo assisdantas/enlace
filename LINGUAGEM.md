@@ -41,10 +41,9 @@ encontrada` antes mesmo de rodar o checador de tipos.
 - Identificadores aceitam acentuação (qualquer byte ≥ 0x80 é tratado como parte de
   identificador — não há validação de UTF-8 real, é um teste de byte alto).
 - Literais numéricos aceitam `_` como separador (`1_000`). `123.45` é decimal; sem ponto
-  é inteiro.
-- Strings usam `"..."`, com `\` como escape simples (o caractere seguinte é copiado
-  literalmente — não há decodificação de `\n`, `\t` etc., é apenas "não trate `\"` como
-  fim de string").
+  é inteiro. Um inteiro que não cabe em 64 bits é erro.
+- Strings usam `"..."` e podem ocupar várias linhas. Os escapes são `\n`, `\t`, `\r`, `\"`,
+  `\\`, `\{` e `\}`; qualquer outro é erro. String sem aspas de fechamento também é erro.
 
 ### Palavras-chave
 
@@ -55,7 +54,8 @@ tarefa  verdadeiro  falso  e  ou  nao
 importar  como  tentar  capturar  ceder  relancar  privado
 ```
 
-`func` e `funcao` são sinônimos.
+`func` e `funcao` são sinônimos. As formas com acento também valem: `função`, `senão`,
+`senãose`, `não` e `relançar`.
 
 ### Operadores e pontuação
 
@@ -74,7 +74,7 @@ aritmética (unária) e subtração (binária).
 | Sintaxe                  | Representação interna | Observação |
 |---------------------------|-----------------------|---|
 | `inteiro`, `inteiro32`, `inteiro64` | `long long` (64 bits) | as três formas são **idênticas** hoje — não há distinção de largura, `inteiro32` não trunca |
-| `decimal(P, E)`           | `double`               | precisão e escala são **parseadas e descartadas**; não há ponto fixo, é sempre IEEE 754 double |
+| `decimal` ou `decimal(P, E)` | `double`               | precisão e escala são **parseadas e descartadas**; não há ponto fixo, é sempre IEEE 754 double |
 | `texto`                    | string C (`char *`)    | |
 | `booleano`                 | `verdadeiro` / `falso` | |
 
@@ -89,6 +89,8 @@ var total := 0                // sem anotação, tipo inferido, usa ':='
 `:=` vs `=` **não é imposta**: você pode escrever `var x: inteiro = 5` ou até
 `var x := 5` sem checagem cruzada entre presença de anotação e qual operador foi usado.
 `var` sempre cria uma nova ligação no escopo atual (não há `const`).
+
+O valor atribuído precisa ser compatível com o tipo da variável, campo ou item de lista.
 
 Atribuição a variável ou campo já existente usa `=` (sem `var`):
 
@@ -105,8 +107,8 @@ func nome(param1: Tipo1, param2: Tipo2) -> TipoRetorno:
 ```
 
 - Parâmetros são obrigatoriamente tipados; retorno é opcional (sem `->`, o checador
-  trata o tipo de retorno como desconhecido, e nada valida chamadas de `retornar` sem
-  valor).
+  trata o tipo de retorno como desconhecido).
+- Função com `->` precisa chegar a um `retornar` com valor por todos os caminhos.
 - `func nome(self: Tipo, ...) em Tipo:` declara um **método** de `Tipo` (ver seção 14). O
   nome depois de `em` precisa ser um `tipo` conhecido — senão é erro de tipo.
 - Corpo de função é sempre um bloco indentado. A forma de instrução única na mesma linha
@@ -199,6 +201,8 @@ enquanto i < 3:
 
 ### `para cada ... em ...`
 
+Itens acrescentados durante o laço ficam de fora; remover itens encurta o laço.
+
 Itera apenas sobre `Lista<T>` — usar em outro tipo é erro capturável em
 runtime ("'para cada' requer uma lista").
 
@@ -225,7 +229,8 @@ Padrões suportados (`parse_padrao`):
 - literal (`caso 0:`, `caso "x":`, `caso verdadeiro:`)
 - bind simples (`caso x:` — captura qualquer valor no nome `x`)
 - curinga `_`
-- construtor com sub-padrões (`caso Algo(x):`, `caso Ok(v):`)
+- construtor com sub-padrões (`caso Algo(x):`, `caso Ok(v):`), inclusive aninhados
+- construtor sozinho (`caso Nada:`, `caso Ok:`), que aceita qualquer conteúdo
 - guarda opcional: `caso Algo(x) se x > 10:`
 
 Em runtime, se nenhum `caso` casar, é **erro capturável** ("'combinar' não exaustivo").
@@ -298,7 +303,8 @@ imprimir("Olá, {nome}! Total: {total + 1}")
 ```
 
 Qualquer coisa entre `{` e `}` dentro de uma string é relexada e reparseada como uma
-expressão Enlace completa (suporta chaves aninhadas contando profundidade). Não há
+expressão Enlace completa (suporta chaves aninhadas contando profundidade). Precisa ser uma
+única expressão; aspas dentro dela são escritas `\"`, e uma chave literal, `\{`. Não há
 formatação (largura, casas decimais, etc.) — cada valor é convertido para texto com
 `valor_para_texto`.
 
@@ -320,10 +326,14 @@ postfixos: chamada() .campo [indice] [ini:fim] ?
 - `e`/`ou` fazem **curto-circuito** (avaliam o lado direito só se necessário).
 - `+` entre `texto` e qualquer outra coisa faz concatenação (convertendo o outro
   operando para texto); entre numéricos, soma.
-- `%` sempre usa `ival` de ambos os operandos (assume inteiros).
-- Comparação `==`/`!=` só compara valores do mesmo tipo "compatível" (numéricos entre
-  si, texto com texto, booleano com booleano); comparação entre tipos incompatíveis
-  (ex.: struct com struct) sempre dá `falso`/`verdadeiro` sem erro.
+- Operações entre inteiros que passam do limite de `inteiro64` são **erro capturável**, nunca
+  dão a volta. Divisão e resto por zero também, inclusive entre decimais.
+- `<`, `>`, `<=` e `>=` comparam números entre si ou textos entre si. A ordem dos textos é a dos
+  bytes em UTF-8: maiúsculas antes de minúsculas, e letras acentuadas depois de `z`.
+- `==` e `!=` comparam o conteúdo: duas listas, dois valores do mesmo `tipo` ou dois `Algo` são
+  iguais se todos os seus itens forem. Duas funções só são iguais se forem o mesmo valor.
+- As condições de `se`, `enquanto` e guardas, e os lados de `e`/`ou`/`nao`, precisam ser
+  booleanos.
 
 ## 12. Funções embutidas (builtins)
 
@@ -333,18 +343,18 @@ tipos quanto pelo runtime — adicionar uma nova é uma linha nessa tabela, nada
 | Nome | Assinatura efetiva | Comportamento |
 |---|---|---|
 | `imprimir(...)` | variádica | imprime os argumentos separados por espaço + quebra de linha; aceita qualquer tipo |
-| `tamanho(x)` | 1 argumento | tamanho de `Lista` ou `texto`; erro fatal para qualquer outro tipo |
+| `tamanho(x)` | 1 argumento | número de itens da `Lista`, ou de caracteres do `texto` |
 | `adicionar(lista, valor)` | 2 argumentos | acrescenta `valor` ao fim de `lista`, **mutando in-place** (visível em todo alias da mesma lista) |
 | `remover(lista, indice)` | 2 argumentos | remove e devolve o item em `indice`, mutando `lista` in-place; erro capturável se fora dos limites |
-| `ordenar(lista)` | 1 argumento | ordena `lista` in-place, ascendente (numérico por valor, texto por `strcmp`) |
+| `ordenar(lista)` | 1 argumento | ordena `lista` in-place, ascendente (só números ou só textos) |
 | `inverter(lista)` | 1 argumento | inverte `lista` in-place |
-| `ler_arquivo_texto(caminho)` | 1 argumento texto | -> `texto`; lança erro capturável se não conseguir abrir |
-| `escrever_arquivo_texto(caminho, conteudo)` | 2 argumentos texto | grava (sobrescrevendo); lança erro capturável se não conseguir abrir |
-| `agora_ms()` | sem argumentos | -> `inteiro`, milissegundos (relógio de parede, não uptime do processo) |
+| `ler_arquivo_texto(caminho)` | 1 argumento texto | -> `texto`; lança erro capturável se não conseguir ler, ou se não for um arquivo de texto |
+| `escrever_arquivo_texto(caminho, conteudo)` | 2 argumentos texto | grava (sobrescrevendo); lança erro capturável se não conseguir abrir ou gravar |
+| `agora_ms()` | sem argumentos | -> `inteiro`, milissegundos desde 1970 (relógio do sistema) |
 | `aleatorio()` | sem argumentos | -> `decimal` em `[0, 1)` |
-| `aleatorio_inteiro(min, max)` | 2 argumentos inteiro | -> `inteiro` em `[min, max]` (inclusive); `rand()` simples, não criptográfico |
+| `aleatorio_inteiro(min, max)` | 2 argumentos inteiro | -> `inteiro` em `[min, max]` (inclusive); não serve para segurança |
 | `seno(x)` / `cosseno(x)` / `log(x)` / `log10(x)` | 1 argumento numérico | -> `decimal` |
-| `maiusculo(s)` / `minusculo(s)` | 1 argumento texto | conversão de caixa **byte a byte** (só ASCII — acentos em UTF-8 não são alterados, mesma limitação de "byte alto" do lexador, ver seção 2) |
+| `maiusculo(s)` / `minusculo(s)` | 1 argumento texto | conversão de caixa, para o alfabeto português e demais letras latinas de U+00C0 a U+00FE |
 | `aparar(s)` | 1 argumento texto | remove espaços/tabs/quebras de linha das pontas |
 | `contem(s, sub)` | 2 argumentos texto | `verdadeiro` se `sub` aparece em `s` |
 | `substituir(s, de, para)` | 3 argumentos texto | substitui todas as ocorrências de `de` por `para` |
@@ -369,12 +379,21 @@ processo sai com código 1.
 
 O que é pego hoje:
 - variável ou função usada sem estar definida (typo em nome);
-- número de argumentos errado em chamada de função ou construtor de `tipo`;
+- argumentos errados em chamada de função, método, construtor de `tipo` ou função embutida:
+  quantidade, tipo, nome inexistente ou repetido;
+- atribuição de um tipo a uma variável, campo ou lista de outro;
+- lista com itens de tipos diferentes, e índice que não é inteiro;
+- condição que não é booleana, e comparação entre tipos diferentes;
+- função com `->` que pode terminar sem devolver valor;
+- tipo inexistente em uma anotação, e nome de função, `tipo` ou método repetido;
+- `relancar` fora de `capturar`;
 - `inteiro` operado com `decimal` sem conversão explícita (`+ - * / %`);
 - acesso a campo que não existe em um `tipo`;
 - `combinar` não exaustivo sobre `Opcional`/`Resultado` (falta `Algo`/`Nada` ou
-  `Ok`/`Erro`, sem curinga `_` ou bind cobrindo o resto);
-- operador `?` usado em algo que não é `Opcional`/`Resultado`.
+  `Ok`/`Erro`, sem curinga `_` ou bind cobrindo o resto). Caso com guarda, ou que só aceita
+  certos conteúdos (`caso Algo(1)`), não conta;
+- operador `?` usado em algo que não é `Opcional`/`Resultado`, ou em função que devolve
+  outra coisa.
 
 Ver `examples/07_com_erros.enlace` para os 6 casos de erro de propósito.
 
@@ -383,6 +402,8 @@ Ver `examples/07_com_erros.enlace` para os 6 casos de erro de propósito.
 - **Compatibilidade "frouxa"**: quando um dos lados é `TB_DESCONHECIDO` (inferência não
   soube o tipo), `tipos_compativeis` aceita qualquer coisa — evita bloquear código
   válido por falso positivo, ao custo de não pegar todo erro real.
+- Funções guardadas em variáveis (`Funcao`) não têm assinatura: chamá-las com argumentos errados
+  só é percebido na execução.
 - Sem checagem de ownership / uso-após-mover.
 - Genéricos aninhados (`Lista<Opcional<Lista<T>>>`) são checados só estruturalmente
   (comparação recursiva de `p1`/`p2`), sem unificação completa de tipos.
@@ -411,19 +432,13 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   **consome** a referência recebida. Escopos de bloco (`se`/`enquanto`/`para
   cada`/`combinar`) são criados e liberados a cada iteração/uso, não só no fim da função
   — é isso que garante que um laço de milhões de iterações não cresce em memória sem
-  limite. **Duas lacunas conhecidas, aceitas conscientemente**: (1) ciclos de
-  referência indiretos (ex.: uma estrutura cuja closure captura outra que captura a
-  primeira) nunca são coletados — só o ciclo direto de auto-captura é tratado, ver
-  "Fecho guardado na própria variável" abaixo; (2) um `retornar`/`?` que interrompe a execução
-  de dentro de blocos aninhados pula, via `longjmp`, a liberação dos escopos daqueles
-  blocos especificamente ativos no momento do retorno antecipado (blocos de iterações já
-  concluídas antes do retorno já foram liberados normalmente) — um leak limitado pela
-  profundidade de aninhamento no ponto de retorno, não pelo número de iterações do laço.
-  Além disso, valores temporários de expressão que nunca chegam a ser guardados em
-  variável, lista/campo, ou usados como argumento de função de usuário (ex.: o operando
-  de um `combinar ... caso _:` descartado, ou o resultado de uma guarda `se`) também não
-  são liberados individualmente — leak pequeno, limitado pela complexidade da expressão,
-  não pelo laço em volta dela.
+  limite. Quando `retornar`, `?` ou um erro abandona
+  blocos pela metade, quem recebe o salto libera o que eles seguravam (a pilha `vivos` de cada
+  tarefa). Liberar uma estrutura encadeada longa usa uma fila, não recursão.
+  **Lacunas conhecidas**: (1) ciclos indiretos de referência nunca são coletados, inclusive uma
+  lista que contém a si mesma — só a auto-captura direta é tratada, ver "Fecho guardado na
+  própria variável" abaixo; (2) valores temporários de uma expressão interrompida no meio por um
+  erro ou `?` (ex.: o texto já montado em `"a" + f()?`) não são liberados.
 - **Listas mutam por referência compartilhada**: listas (`V_LISTA`) e os payloads de
   tagged/struct usam um bloco `RcList { rc, len, cap, itens }` só deles — copiar uma
   `Value` de lista (passar como argumento, atribuir a outra variável) copia o ponteiro
@@ -444,13 +459,14 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
 - Listas vazias (`[]`) e valores sem inferência suficiente ficam com tipo
   `TB_DESCONHECIDO`, o que os torna compatíveis com qualquer anotação de tipo no
   checador (nenhum erro é emitido, mesmo que o uso real depois seja incompatível).
-- `imprimir_valor` de `V_DEC` usa `%g` — pode imprimir em notação científica para
-  valores muito grandes/pequenos.
+- `decimal` é impresso com até 15 dígitos significativos; valores muito grandes ou pequenos
+  aparecem em notação científica.
 - Erro capturável sem nenhum `tentar` ativo se comporta como fatal: imprime na stderr e sai
   com código 1 (ver "Tratamento de erro genérico" abaixo).
-- `maiusculo`/`minusculo` operam byte a byte (via `toupper`/`tolower` da libc, locale
-  "C") — só afetam ASCII; acentos em UTF-8 (bytes ≥ 0x80) passam intocados, consistente
-  com o resto do lexador/runtime não fazer validação real de UTF-8.
+- `tamanho` de texto conta caracteres Unicode: um emoji composto, ou uma letra seguida de acento
+  separado, conta mais de um.
+- Código com centenas de níveis de aninhamento é recusado ("código aninhado demais"), e uma
+  chamada aceita no máximo 1000 argumentos.
 - **Funções anônimas (`func(params) [-> tipo]: expressão`) são closures de verdade**:
   fecham sobre o `Env` vivo do escopo onde aparecem (mesmo ponteiro que as funções de
   topo já usavam para `globais`), então enxergam e capturam variáveis locais da função
@@ -474,10 +490,7 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   (`func f(x: inteiro64, y: inteiro64 = 10):`) e **varargs**
   (`func f(...ns: inteiro64):`, vira `Lista<inteiro64>` dentro do corpo) funcionam pra
   chamada de função **e** construção de `tipo` (`Ponto(y: 2, x: 1)` reordena os campos
-  nomeados). O checador valida nome/tipo de cada argumento nomeado, mas **não** valida a
-  contagem exata de obrigatórios preenchidos quando há mistura de nomeado com
-  posicional/default (evita falso positivo à custa de deixar passar uma omissão real,
-  que aí vira erro em runtime — "parâmetro não informado").
+  nomeados). Métodos também.
 
 - **Métodos em `tipo`**: `func nome(self: TipoDono, outros...) [-> tipo] em TipoDono:
   corpo` declara um MÉTODO em vez de função livre — chamado como
@@ -494,9 +507,7 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   checagem de que todo uso de `Pilha<T>` no programa usa o MESMO `T` consistentemente
   (ex.: nada impede misturar `adicionar` de tipos diferentes na "mesma" pilha, do ponto
   de vista do checador). **Não se estende a métodos** declarados separadamente com `em
-  Pilha` — `T` usado na assinatura de um método vira um `TB_NOMEADO` literal "T" comum
-  (provavelmente nunca compatível com nada), porque o parser já saiu de escopo dos
-  parâmetros genéricos quando chega no método. Pra generics reais (unificação,
+  Pilha`: ali `T` é um nome sem relação com o conteúdo da pilha, compatível só com ele mesmo. Pra generics reais (unificação,
   especialização por instanciação, propagação pra métodos) seria preciso generalizar
   `Tipo.p1/p2` (dois slots fixos) pra uma lista de parâmetros de verdade — não feito
   ainda, ver seção 15.
@@ -508,7 +519,8 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   prefixo `"apelido."`. `apelido.nome(...)` **não é um valor em tempo de execução nem
   acesso de campo** — o parser reescreve `apelido.nome` pra um único identificador
   qualificado `"apelido.nome"` assim que reconhece `apelido` como um alias de import já
-  visto (por isso `importar` tem que vir antes de qualquer uso do alias no arquivo).
+  visto (por isso `importar` tem que vir antes de qualquer uso do alias no arquivo). Vale
+  também em anotações: `func area(r: apelido.Retangulo)`.
   Caminho é resolvido relativo ao **diretório de trabalho do processo**, não ao arquivo
   que importa (limitação da versão simples — sem resolução de caminho relativo real).
   Cada ocorrência de `importar` faz sua própria mescla independente, mesmo que o mesmo
@@ -530,67 +542,28 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   função estiverem no meio — e restaura `profundidade` pro valor de antes do `tentar`
   (senão um laço que lança e captura repetidamente esgotaria `MAX_PROFUNDIDADE` mesmo em
   código raso, já que o `longjmp` pula por cima da baixa normal de `chamar_funcao`).
-  Convertidos pra exceção capturável (antes eram sempre fatais, `exit(1)`): índice de
-  lista fora dos limites (leitura, escrita, `remover()`), campo/método inexistente,
-  `combinar` não exaustivo em runtime, `'para cada'` sobre algo que não é lista, valor não
-  chamável, e **divisão/módulo inteiro por zero** (bug novo corrigido nesta fase — antes
-  disso `a / 0` com `a`/`0` inteiros era comportamento indefinido em C, podia derrubar o
-  processo com `SIGFPE`; agora é sempre um erro tratável, capturado ou fatal). Erros de
-  contrato de builtin (tipo/contagem errada de argumento), `variável não definida`
-  (deveria ter sido pega estaticamente) e erros do próprio interpretador (pilha de
-  chamada excedida, sem memória) continuam sempre fatais — não passam por
-  `tentar/capturar`.
-  **Vazamento de frame corrigido (Fase 7.1)**: cada `Tarefa` mantém uma `pilha_envs[]`
-  paralela a `pilha_retorno`/`pilha_excecao` — `chamar_funcao` registra seu `local` no
-  índice da profundidade atual ao entrar; o `catch` de `tentar`, antes de restaurar
-  `profundidade`, libera (`env_release`) todo `local` registrado entre a profundidade de
-  quando o `tentar` começou e a profundidade no momento do erro — exatamente os frames que
-  o `longjmp` pulou sem rodar sua limpeza normal. Revalidado com os mesmos 200 mil
-  lançamentos através de 3 níveis de chamada aninhada: de ~350MB pra ~21MB de pico
-  (memória "normal" de programa rodando, não mais um vazamento proporcional ao número de
-  exceções).
-- **`relancar`**: usável só dentro de um bloco `capturar` (checagem em runtime via
-  `Tarefa.profundidade_captura`, um contador que sobe ao entrar num `capturar` e desce ao
-  sair — fora disso é erro fatal). Propaga o mesmo valor de erro pro `tentar` ativo
-  seguinte mais externo, ou fatal se não houver nenhum. A mesma restauração de
-  `profundidade`/`profundidade_captura` do item acima também se aplica quando o
-  relançamento atravessa frames — sem isso, um `relancar` de dentro de chamadas aninhadas
-  deixaria `profundidade_captura` inflado pra sempre.
-  **Implementado como "trampolim de dois saltos curtos"**, não um salto único direto pro
-  handler avô: `relancar` só salta até um `jmp_buf` próprio do `tentar` atual
-  (`Tarefa.pilha_relancar[minha_exc]`, no mesmo "nível de profundidade de pilha" que um
-  `lancar_erro` comum alcançaria); dali, um SEGUNDO `longjmp`, separado, sobe pro handler
-  pai. Motivo: um único `longjmp` saltando direto de dentro do corpo do `capturar`
-  (potencialmente muitos níveis de chamada abaixo) pro handler avô, pulando por cima do
-  `tentar` intermediário inteiro, causava **corrupção de memória intermitente
-  (~20-30% das execuções) em `-O1`/`-O2`** no GCC/MinGW-w64 15.2 usado no desenvolvimento — um
-  problema de geração de código do compilador para `setjmp`/`longjmp` encadeado dentro de
-  funções grandes e mutuamente recursivas (`executar`/`avaliar`), não um bug de lógica:
-  reproduzido de forma consistente, mas uma reprodução isolada e mínima em C puro (sem o
-  resto do interpretador) **não** reproduziu o problema, e forçar só as funções
-  `executar`/`chamar_funcao` a compilar em `-O0`
-  (`__attribute__((optimize("O0")))`, resto do arquivo continua em `-O2`) eliminou a
-  corrupção de forma confiável (0 falhas em centenas de execuções, antes ~20-30%) — a
-  correção que ficou. O redesenho pro trampolim de dois saltos foi tentado antes dessa
-  descoberta e não resolveu sozinho, mas foi mantido porque é estruturalmente mais simples
-  de raciocinar (nunca salta de um contexto arbitrariamente fundo, sempre de um contexto
-  raso "acabado de chegar") — ver os comentários em `ND_TRY`/`ND_RELANCAR` no código.
+  São capturáveis: índice de lista fora dos limites, campo/método inexistente, `combinar` não
+  exaustivo em runtime, `'para cada'` sobre algo que não é lista, valor não chamável, divisão e
+  resto por zero, resultado inteiro fora do limite, operação ou comparação entre tipos que não a
+  aceitam, e falhas de arquivo. Argumentos errados numa chamada, `variável não definida` e erros
+  do próprio interpretador (pilha de chamadas excedida, sem memória) são sempre fatais.
+- **`relancar`**: propaga o erro do `capturar` atual pro `tentar` ativo seguinte mais externo, ou é
+  fatal se não houver nenhum. Durante o `capturar`, o `tentar` continua ocupando sua posição em
+  `pilha_excecao`, marcado como já usado: por isso um `tentar` aninhado ali dentro não
+  interfere no erro externo. `executar` e `chamar_funcao` são compiladas em `-O0`: com
+  otimização, o GCC/MinGW-w64 15.2 chegou a corromper memória em 20 a 30% das execuções. O
+  desenho atual corrigiu defeitos que podem ter sido a causa, mas o atributo só deve sair depois
+  de verificação própria.
 - **Slicing de lista**: `lista[ini:fim]`, com qualquer um dos dois lados podendo faltar
   (`lista[:fim]`, `lista[ini:]`, `lista[:]`). Sempre cria uma **lista nova** (com os itens
   retidos, não uma view/referência pro array original) — índices fora dos limites são
   recortados pro intervalo válido em vez de erro (`lista[2:100]` não estoura, só vai até o
   fim; `ini > fim` depois do recorte dá lista vazia). Nome interno do nó é `ND_SLICE`,
   reaproveita `n->a` (alvo) e `n->b` (início), com o fim opcional guardado em `n->list[0]`.
-- **Módulos: `privado`**: `privado func nome(...):` ou `privado tipo Nome(...):` marca a
-  declaração como não-exportável — continua chamável por nome comum de dentro do próprio
-  arquivo (inclusive por outra declaração pública do mesmo arquivo), mas não vira
-  `apelido.nome` pra quem importa (`achar_funcao_decl`/`achar_tipo_decl` simplesmente nunca
-  encontram o nome qualificado, porque ele nunca foi criado). Reaproveita `Node.bval`
-  (não usado em `ND_FUNC_DECL`/`ND_TIPO_DECL`) como flag. **Limitação**: declarações
-  privadas mantêm o nome original sem qualificação nenhuma no programa final mesclado —
-  podem colidir com outro nome idêntico vindo de outro arquivo importado ou do próprio
-  programa principal; não há um namespace de verdade isolando módulos entre si, só entre
-  público/privado dentro de um arquivo.
+- **Módulos: `privado`**: `privado func nome(...):` ou `privado tipo Nome(...):` só pode ser
+  usado dentro do próprio arquivo. Ao importar, a declaração recebe um nome interno que não
+  existe na sintaxe (`apelido::nome`): quem importa não consegue alcançá-la, e privados de mesmo
+  nome em módulos diferentes não se misturam.
 
 ## 15. O que a linguagem explicitamente não tem (ainda)
 
@@ -598,9 +571,10 @@ hoje deveria saber, mesmo que não estejam refletidas na "intenção" da linguag
   `tipo Pilha<T>(...)` ainda é frouxo (`TB_DESCONHECIDO`), não um parâmetro de tipo de
   verdade (ver seção 14, "Generics de usuário em `tipo`").
 - Herança/interfaces.
-- Namespace de verdade entre módulos (`privado` distingue público/privado dentro de UM
-  arquivo, mas declarações privadas de arquivos diferentes ainda podem colidir por nome
-  — ver seção 14, "Módulos: `privado`").
+- Caminho de `importar` relativo ao arquivo que importa.
+- Decimal exato, com precisão e arredondamento definidos.
+- Permissões e limites de execução: um programa acessa os mesmos arquivos que o usuário.
+- Uso embutido em outros programas.
 - Builtins de regex, compressão, rede, ou matemática além do conjunto da seção 12
   (trigonométricas/log/log10 adicionadas na Fase 7, mas ainda sem tangente, funções
   hiperbólicas, etc.).

@@ -1,82 +1,119 @@
 # Roadmap do Enlace
 
-O plano é uma versão a cada dois meses, até a 1.0 em novembro de 2027. As datas são **metas**: uma
-versão só sai quando cumpre seus critérios de conclusão, mesmo que atrase.
+O Enlace quer ser uma linguagem moderna, em português, para regras de negócio, automação e
+aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
+viver dentro de sistemas que já existem.
+
+Só a v0.7 tem data. As outras versões são uma **ordem**, não um calendário: cada uma sai quando
+cumpre seus critérios.
 
 ## Visão geral
 
-| Versão | Meta | Tema | Depende de |
-|---|---|---|---|
-| v0.7 | janeiro de 2027 | Primeira release pública | – |
-| v0.8 | março de 2027 | Genéricos reais | v0.7 |
-| v0.9 | maio de 2027 | Coletor de ciclos | v0.7 |
-| v0.10 | julho de 2027 | Paralelismo real | v0.9 |
-| v0.11 | setembro de 2027 | Interfaces e herança | v0.8 |
-| v1.0 | novembro de 2027 | Estabilidade | todas |
+| Versão | Tema | Depende de |
+|---|---|---|
+| v0.7 | Confiança: primeira release pública, em janeiro de 2027 | – |
+| v0.8 | Base interna | v0.7 |
+| v0.9 | Números exatos | v0.7 |
+| v0.10 | Tipos | v0.8 |
+| v0.11 | Memória e módulos | v0.8 |
+| v0.12 | Incorporação e permissões | v0.8, v0.9 |
+| v1.0 | Linguagem estável | todas |
+| v2.0 | Uso profissional | v1.0 |
+| v3.0 | Ecossistema | v2.0 |
 
-As Fases 1 a 7, já concluídas, formam a base da v0.7 e estão descritas no [histórico](HISTORICO.md).
+O diagnóstico que embasa esta ordem está na [auditoria técnica](projeto/AUDITORIA.md). As Fases 1 a
+7, já concluídas, estão no [histórico](HISTORICO.md).
 
-## v0.7 — Primeira release pública
+## v0.7 — Confiança
 
-- [x] Memória, closures, métodos, módulos, exceções e tarefas cooperativas (Fases 1 a 7)
-- [x] Erro claro quando a recursão passa do limite
-- [x] Conversão `decimal(x)`
-- [x] Aceitar arquivos com quebra de linha do Windows (CRLF)
-- [x] Testes automatizados, com repetição para falhas intermitentes
-- [x] Validação em Linux e macOS
+- [x] Memória, closures, métodos, módulos, exceções e tarefas cooperativas
+- [x] Testes automatizados em Linux, macOS e Windows, com repetição para falhas intermitentes
 - [x] Troca de tarefas sem funções obsoletas do sistema
+- [x] Auditoria completa do interpretador
+- [x] Correção dos defeitos marcados para esta versão, cada um com teste de regressão
+- [x] Sanitizadores e um segundo compilador na integração contínua
 - [ ] Binários prontos para baixar (geração automática pronta; saem com a primeira release)
 
-**Pronta quando:** todos os exemplos passarem nos três sistemas, automaticamente.
+## v0.8 — Base interna
 
-## v0.8 — Genéricos reais (Fase 8)
+- [ ] Estado do interpretador reunido em um contexto, sem variáveis globais
+- [ ] Código dividido em componentes, sem mudar o comportamento
+- [ ] Fuzzing contínuo do lexador e do parser, e testes de falta de memória
+- [ ] Erros internos devolvidos a quem chamou, em vez de encerrar o processo
+- [ ] Formatador e modo de só verificar (`enlace --verificar`)
 
-- [ ] `tipo Pilha<T>(...)` com `T` checado em cada uso
-- [ ] `T` disponível também nos métodos do tipo
+**Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de
+fuzzing não produzir nenhuma queda.
+
+## v0.9 — Números exatos
+
+- [ ] `decimal(P, E)` exato, com precisão, escala, arredondamento e limite definidos
+- [ ] Larguras de inteiro de verdade
+- [ ] Datas e formatação de valores
+
+**Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e
+testada.
+
+## v0.10 — Tipos
+
+- [ ] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
+- [ ] Interfaces: declarar um contrato e conferir quem o cumpre
+- [ ] Tipo de função com assinatura, e valores imutáveis
+
+Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos com
+menos acoplamento.
 
 **Pronta quando:** misturar tipos na mesma `Pilha<T>` for erro antes da execução, sem recusar
-programas que hoje são válidos.
+programas corretos.
 
-## v0.9 — Coletor de ciclos (Fase 9)
+## v0.11 — Memória e módulos
 
-- [ ] Detectar e liberar estruturas que se referenciam em círculo
+- [ ] Liberar estruturas que se referenciam em círculo
+- [ ] Limites de memória e de tempo configuráveis
+- [ ] Módulos com espaço de nomes próprio e caminho relativo ao arquivo
+- [ ] Esperar uma tarefa, receber seu resultado e cancelá-la
 
 **Pronta quando:** um programa que cria ciclos sem parar mantiver a memória estável.
 
-## v0.10 — Paralelismo real (Fase 10)
+## v0.12 — Incorporação e permissões
 
-- [ ] Execução em threads do sistema operacional
-- [ ] Esperar uma tarefa, receber seu resultado e cancelá-la
+- [ ] API em C para executar regras em Enlace dentro de outros programas
+- [ ] Permissões: um programa só acessa o que foi autorizado
+- [ ] Primeira aplicação real, com exemplos em C, Python, Delphi e Lazarus
 
-O desenho previsto usa uma trava global do interpretador. Ela mantém o acesso à memória seguro, mas
-limita o ganho em cálculos puros; o benefício maior é em operações de espera.
+**Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros
+sem que uma falha na regra derrube o sistema.
 
-**Pronta quando:** os testes de estresse passarem repetidamente sem falhas intermitentes.
+## v1.0 — Linguagem estável
 
-## v0.11 — Interfaces e herança (Fase 11)
-
-- [ ] Declarar um contrato e checar quem o implementa
-- [ ] Reaproveitar campos e métodos entre tipos
-
-**Pronta quando:** uma função puder receber qualquer tipo que cumpra uma interface, com checagem
-antes da execução.
-
-## v1.0 — Estabilidade
-
+- [ ] Especificação da linguagem, independente deste interpretador
 - [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1.x
-- [ ] Referência completa e um tutorial para iniciantes
-- [ ] Isolamento completo de nomes entre módulos
+- [ ] Tutorial para iniciantes e guia para quem vem de outras linguagens
 - [ ] Mensagens de erro com sugestão ("você quis dizer `imprimir`?")
 
-## Depois da 1.0
+**Pronta quando:** a especificação estiver completa e conferida por testes próprios, com memória e
+sistema de tipos validados.
 
-Ideias que orientam o projeto, sem data nem ordem definida:
+## v2.0 — Uso profissional
 
-- **Desempenho:** bytecode com máquina virtual, se a velocidade virar um limite real.
-- **Biblioteca padrão:** expressões regulares, rede, datas, JSON e decimal exato.
-- **Ferramentas:** extensão para editores, formatador de código e modo interativo.
-- **Ecossistema:** gerenciador de pacotes e uso embutido em outros programas.
-- **Segurança:** checagem de uso de valores depois de transferidos.
+Biblioteca padrão madura (JSON, texto, rede, bancos de dados), depurador, suporte a editores,
+medição de desempenho e execução mais rápida, se as medições justificarem.
+
+## v3.0 — Ecossistema
+
+Pacotes, integração com bibliotecas de outras linguagens, execução isolada e aplicações
+empresariais consolidadas.
+
+## Projetos que orientam as decisões
+
+Cada recurso precisa servir a pelo menos um destes: sistema financeiro, serviço de API, automação
+industrial, regras de ERP e linguagem embutida em outro produto.
+
+## Decisões em estudo
+
+- **Paralelismo.** Uma trava global é simples, mas limita o ganho. A alternativa são instâncias
+  isoladas, uma por thread, trocando mensagens. A escolha depende de medições, depois da v0.8.
+- **Máquina virtual.** Só se a velocidade for um limite medido em programas reais.
 
 ## O que não está nos planos
 
