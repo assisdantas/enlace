@@ -80,6 +80,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
 | E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Concluída | Os 13 testes passam no macOS; causa em [`BUILD.md`](ferramentas/BUILD.md) |
 | E10 | Referência, versões e auditoria no site, geradas dos documentos | Núcleo | Concluída | Páginas publicadas e conferidas a cada envio |
+| E11 | Extensão do VS Code nos pacotes da versão, com instruções no site e no README | Núcleo | Em andamento | Pacote montado pelo GitHub instala e executa um programa; textos prontos para janeiro |
 
 ## Riscos acompanhados
 

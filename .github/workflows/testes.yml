@@ -87,6 +87,17 @@ jobs:
       - run: testes/empacotar.sh "$VERSAO" binarios pacotes
         env:
           VERSAO: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'teste' }}
+      # a extensão do VS Code vai junto, com a versão dela; os testes estão em ferramentas.yml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Montar a extensão do VS Code
+        working-directory: tools/vscode-extension
+        run: |
+          npm ci --ignore-scripts
+          npm run empacotar
+          mv enlace-vscode-*.vsix ../../pacotes/
       - uses: actions/upload-artifact@v7
         with:
           name: pacotes
