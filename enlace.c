@@ -89,10 +89,12 @@ static _Noreturn void erro_fatal(const char *fmt, ...) {
 /* Parser, renomeação de módulos e checador são recursivos e rodam na pilha do processo (a
    menor é a do Windows, 2 MB). Código aninhado demais vira erro claro antes de estourá-la. */
 #define PILHA_ANALISE (700 * 1024)
+/* Endereço do quadro atual na pilha C. Não serve o de uma variável local: o AddressSanitizer pode
+   mover as variáveis para fora da pilha. */
+#define AQUI_NA_PILHA ((uintptr_t)__builtin_frame_address(0))
 static uintptr_t base_pilha_analise;
 static void checar_aninhamento(int linha) {
-    volatile char marca = 0;
-    uintptr_t aqui = (uintptr_t)&marca;
+    uintptr_t aqui = AQUI_NA_PILHA;
     if (aqui < base_pilha_analise && base_pilha_analise - aqui > PILHA_ANALISE)
         erro_fatal("linha %d: código aninhado demais", linha);
 }
@@ -1524,8 +1526,7 @@ static void trocar_para_escalonador(void);
    Chamada na entrada de avaliar/executar/chamar_funcao, por onde toda recursão do programa
    passa. Supõe pilha crescendo pra baixo (verdade em x86/ARM). */
 static inline void checar_pilha(void) {
-    volatile char marca = 0;
-    if ((uintptr_t)&marca < tarefa_atual->limite_pilha)
+    if (AQUI_NA_PILHA < tarefa_atual->limite_pilha)
         erro_fatal("pilha de chamadas excedida (recursão profunda demais)");
 }
 
@@ -2296,7 +2297,7 @@ static Value builtin_agora_ms(Value *args, int nargs) {
     return v_int((long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 #endif
 }
-/* SplitMix64: mesma qualidade em todo sistema (o rand() do Windows só dá 32768 valores). Não
+/* SplitMix64, de Sebastiano Vigna (domínio público): mesma qualidade em todo sistema (o rand() do Windows só dá 32768 valores). Não
    serve pra segurança. */
 static uint64_t estado_aleatorio;
 static uint64_t sortear(void) {
@@ -3383,8 +3384,7 @@ static void escalonador_preparar(void) {}
    até ela terminar; quem chama (tarefa_entrada) devolve o controle pro escalonador */
 static void tarefa_corpo(void) {
     Tarefa *t = tarefa_atual;
-    volatile char base = 0;   /* praticamente o topo da pilha desta tarefa */
-    t->limite_pilha = (uintptr_t)&base - TAREFA_TAM_PILHA + TAREFA_FOLGA_PILHA;
+    t->limite_pilha = AQUI_NA_PILHA - TAREFA_TAM_PILHA + TAREFA_FOLGA_PILHA;
     Value v = t->eh_principal ? chamar_funcao(t->chamada, globais, NULL, NULL, 0)
                                : avaliar(t->chamada, t->env);
     value_release(v);
@@ -3446,8 +3446,7 @@ int main(int argc, char **argv) {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
-    volatile char base = 0;
-    base_pilha_analise = (uintptr_t)&base;
+    base_pilha_analise = AQUI_NA_PILHA;
     if (argc != 2) { fprintf(stderr, "uso: %s <arquivo.enlace>\n", argv[0]); return 1; }
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
