@@ -2557,6 +2557,8 @@ static char *ler_arquivo(const char *caminho) {
     fclose(f);
     if (!buf) erro_fatal("falha ao ler '%s'", caminho);
     if (memchr(buf, 0, n)) erro_fatal("'%s' não é um arquivo de texto", caminho);
+    /* marca invisível (BOM) que alguns editores do Windows põem no começo de arquivos UTF-8 */
+    if (n >= 3 && memcmp(buf, "\xEF\xBB\xBF", 3) == 0) memmove(buf, buf + 3, n - 2);
     /* CRLF -> LF: arquivo salvo por editor do Windows vale igual. Só código-fonte passa por
        aqui — ler_arquivo_texto() devolve o conteúdo intacto. */
     char *dst = buf;

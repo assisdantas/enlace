@@ -36,7 +36,7 @@ encontrada` antes mesmo de rodar o checador de tipos.
 - Dentro de `(...)` ou `[...]`, quebras de linha **não** fecham a linha lógica e não
   disparam regras de indentação — permite listas e chamadas multi-linha
   (`examples/06_lista_multilinha.enlace`).
-- Quebras de linha podem ser LF ou CRLF (Windows).
+- Quebras de linha podem ser LF ou CRLF (Windows). O arquivo deve ser UTF-8, com ou sem BOM.
 - Comentários: `// até o fim da linha`. Não há comentários de bloco.
 - Identificadores aceitam acentuação (qualquer byte ≥ 0x80 é tratado como parte de
   identificador — não há validação de UTF-8 real, é um teste de byte alto).
