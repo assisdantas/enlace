@@ -1,0 +1,22 @@
+{
+  "comments": { "lineComment": "//" },
+  "brackets": [["(", ")"], ["[", "]"]],
+  "autoClosingPairs": [
+    { "open": "(", "close": ")", "notIn": ["string", "comment"] },
+    { "open": "[", "close": "]", "notIn": ["string", "comment"] },
+    { "open": "\"", "close": "\"", "notIn": ["string", "comment"] },
+    { "open": "{", "close": "}", "notIn": ["comment"] }
+  ],
+  "surroundingPairs": [["(", ")"], ["[", "]"], ["{", "}"], ["\"", "\""]],
+  "folding": { "offSide": true },
+  "onEnterRules": [
+    {
+      "beforeText": "^\\s*(?:privado\\s+)?(?:func|funcao|função|se|senao|senão|senaose|senãose|enquanto|para|combinar|caso|tentar|capturar)(?![\\wÀ-ÿ]).*:\\s*(?://[^\"]*)?$",
+      "action": { "indent": "indent" }
+    },
+    {
+      "beforeText": "^\\s*(?:retornar|relancar|relançar)(?![\\wÀ-ÿ])(?!.*[(\\[,]\\s*$).*$",
+      "action": { "indent": "outdent" }
+    }
+  ]
+}
