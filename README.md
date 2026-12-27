@@ -13,7 +13,7 @@ func principal():
 Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
 português. O interpretador é um único arquivo C11, sem dependências além da biblioteca padrão.
 
-> **Estado atual: protótipo funcional, antes da primeira release.** A sintaxe ainda pode mudar.
+> **Estado atual: protótipo público, versão 0.7.** A sintaxe ainda pode mudar.
 > Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
 
 ## Propósito
@@ -154,6 +154,39 @@ Há mais programas na pasta [`examples`](examples).
 
 ## Começar
 
+### Baixar pronto
+
+Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o
+pacote do seu sistema:
+
+| Sistema | Pacote terminado em |
+|---|---|
+| Windows (x64) | `windows-x64.zip` |
+| Linux (Intel ou AMD) | `linux-x64.tar.gz` |
+| Linux (ARM) | `linux-arm64.tar.gz` |
+| macOS 11 ou mais novo (Apple Silicon) | `macos-arm64.tar.gz` |
+| macOS 11 ou mais novo (Intel) | `macos-x64.tar.gz` |
+
+Extraia, abra um terminal dentro da pasta e rode o primeiro exemplo:
+
+```bash
+./enlace examples/01_ola.enlace
+```
+
+No Windows, o comando é `.\enlace.exe examples\01_ola.enlace`. O Enlace é um programa de terminal:
+com dois cliques, a janela abre e fecha em seguida.
+
+**Se o sistema avisar que não reconhece o programa:** os binários ainda não têm assinatura digital
+paga. Só prossiga se você baixou o pacote da página acima.
+
+- **Windows:** no aviso do SmartScreen, escolha "Mais informações" e "Executar assim mesmo".
+- **macOS:** depois da primeira tentativa, vá em Ajustes do Sistema, "Privacidade e Segurança", e
+  clique em "Abrir Mesmo Assim" ([orientação da Apple](https://support.apple.com/pt-br/102445)).
+
+Se preferir não liberar o aviso, compile você mesmo.
+
+### Compilar
+
 Você precisa apenas de um compilador C.
 
 ```bash
@@ -222,11 +255,11 @@ A lista completa está na [referência da linguagem](LINGUAGEM.md#15-o-que-a-lin
 
 ## Próximos passos
 
-Só a v0.7 tem data. As demais saem quando cumprem seus critérios.
+As próximas versões não têm data: saem quando cumprem seus critérios.
 
 | Versão | Entrega principal |
 |---|---|
-| **v0.7** (janeiro de 2027) | Primeira release, com os defeitos da [auditoria](projeto/AUDITORIA.md) corrigidos |
+| **v0.7** (atual) | Primeira release, com os defeitos da [auditoria](projeto/AUDITORIA.md) corrigidos |
 | **v0.8** | Base interna: fuzzing contínuo e interpretador sem estado global |
 | **v0.9** | Decimal exato |
 | **v0.10** | Genéricos reais e interfaces |

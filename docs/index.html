@@ -92,6 +92,8 @@ pre { font: 400 .98rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; }
 .usos { background: var(--elo); }
 .usos .duas { margin-top: 2.5rem; }
 .usos .duas + p, .versoes + p { margin-top: 2.5rem; }
+.baixar { margin-top: 2rem; }
+.instalar .compilar { margin-top: 4rem; }
 .usos ul { padding: 0; list-style: none; margin-top: 1rem; }
 .usos li { padding: .75rem 0; border-top: 2px solid var(--tinta); }
 
@@ -144,7 +146,7 @@ footer a { color: #fff; }
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
       </div>
     </div>
-    <p class="estado">Protótipo funcional. A primeira versão sai em janeiro de 2027, e a sintaxe ainda pode mudar.</p>
+    <p class="estado">Versão 0.7, protótipo público. A sintaxe ainda pode mudar.</p>
   </div>
   <div class="painel" aria-hidden="true"></div>
 </header>
@@ -291,7 +293,7 @@ B: 2</pre>
 
 <section id="versoes">
   <h2>Primeiro confiável, depois maior</h2>
-  <p class="intro">A primeira versão sai em janeiro de 2027. As outras seguem uma ordem, sem data: cada uma sai quando cumpre os critérios do <a href="https://github.com/assisdantas/enlace/blob/main/ROADMAP.md">planejamento completo</a>.</p>
+  <p class="intro">A 0.7 é a primeira versão. As outras seguem uma ordem, sem data: cada uma sai quando cumpre os critérios do <a href="https://github.com/assisdantas/enlace/blob/main/ROADMAP.md">planejamento completo</a>.</p>
   <ol class="versoes">
     <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública, depois de uma <a href="https://github.com/assisdantas/enlace/blob/main/projeto/AUDITORIA.md">auditoria completa</a></span></li>
     <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
@@ -305,8 +307,12 @@ B: 2</pre>
 </section>
 
 <section class="instalar" id="instalar">
-  <h2>Instale com um compilador C</h2>
-  <p class="intro">O interpretador é um único arquivo, sem outras dependências. Funciona em Linux, macOS e Windows.</p>
+  <h2>Baixe, extraia e rode</h2>
+  <p class="intro">Há pacotes para Windows, Linux e macOS. Extraia o do seu sistema, abra um terminal na pasta e rode <code>./enlace examples/01_ola.enlace</code> (no Windows, <code>.\enlace.exe examples\01_ola.enlace</code>).</p>
+  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.7</a></p>
+  <p class="nota">Os programas ainda não têm assinatura digital, então o Windows ou o macOS pode mostrar um aviso na primeira vez. <a href="https://github.com/assisdantas/enlace#baixar-pronto">Veja como proceder</a>, ou compile você mesmo.</p>
+  <h2 class="compilar">Ou compile</h2>
+  <p class="intro">O interpretador é um único arquivo C, sem outras dependências.</p>
   <div class="duas">
     <div>
       <h3>Linux e macOS</h3>

@@ -4,14 +4,14 @@ O Enlace quer ser uma linguagem moderna, em português, para regras de negócio,
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
 viver dentro de sistemas que já existem.
 
-Só a v0.7 tem data. As outras versões são uma **ordem**, não um calendário: cada uma sai quando
+A v0.7 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
 cumpre seus critérios.
 
 ## Visão geral
 
 | Versão | Tema | Depende de |
 |---|---|---|
-| v0.7 | Confiança: primeira release pública, em janeiro de 2027 | – |
+| v0.7 | Confiança: primeira release pública (atual) | – |
 | v0.8 | Base interna | v0.7 |
 | v0.9 | Números exatos | v0.7 |
 | v0.10 | Tipos | v0.8 |
@@ -32,7 +32,7 @@ O diagnóstico que embasa esta ordem está na [auditoria técnica](projeto/AUDIT
 - [x] Auditoria completa do interpretador
 - [x] Correção dos defeitos marcados para esta versão, cada um com teste de regressão
 - [x] Sanitizadores e um segundo compilador na integração contínua
-- [ ] Binários prontos para baixar (geração automática pronta; saem com a primeira release)
+- [x] Binários prontos para baixar
 
 ## v0.8 — Base interna
 
