@@ -29,7 +29,8 @@ nova execução.
   somava a memória do Python à do programa, o que também podia esconder um vazamento pequeno. Com a medida corrigida, a
   memória ficou em 5,0 MB de 300 a 4.800 voltas, e a suíte passou no pacote. Os números de memória do
   Linux anteriores a esta correção não servem para comparação. O teste de tarefas, medido do mesmo jeito,
-  ficou em cerca de 8 MB de 300 a 19.200 voltas.
+  ficou em cerca de 8 MB de 300 a 19.200 voltas. Sob o AddressSanitizer, a memória cresce cerca de 200 bytes por tarefa
+  criada, registro do próprio detector: sem ele, o mesmo programa não cresce. Só nesse ambiente, há uma folga de 3 MB.
 
 ## A. Identificação
 

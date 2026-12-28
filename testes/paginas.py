@@ -128,6 +128,23 @@ def conferir_auditoria():
         falhas.append(f'projeto/AUDITORIA.md: a contagem não bate com as tabelas; o certo: "{frase} planejados"')
 
 
+def codigos():
+    """projeto/ferramentas/CODIGOS.md: o código de cada erro anterior à execução, tirado de enlace.c."""
+    achados = re.findall(r'(?:erro_fonte|erro_tipo|erro_arquivo)\("(E\d+)",[^"]*?"((?:[^"\\]|\\.)*)"', codigo_c)
+    achados += [('E6005', re.search(r'\*falta = "([^"]*)"', codigo_c)[1])]
+    mensagens = {}
+    for codigo, texto in achados:
+        texto = texto.replace('\\\\', '\\').replace('%%', '%')
+        if mensagens.setdefault(codigo, texto) != texto:
+            falhas.append(f'enlace.c: {codigo} usado para duas mensagens: "{mensagens[codigo]}" e "{texto}"')
+    if len(set(mensagens.values())) != len(mensagens) or set(re.findall(r'"(E\d{4})"', codigo_c)) != set(mensagens):
+        falhas.append('enlace.c: mensagem com dois códigos, ou código que a lista não alcança')
+    linhas = [f'| `{c}` | `{re.sub(r"%(?:s|d|c)", "…", mensagens[c])}` |' for c in sorted(mensagens)]
+    return ('# Códigos de erro\n\nGerado de `enlace.c` por `testes/paginas.py`; não edite. `…` é a parte que muda.\n\n'
+            'Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar ([D33](../DECISOES.md)).\n\n'
+            '| Código | Mensagem |\n|---|---|\n' + '\n'.join(linhas) + '\n')
+
+
 # ---------- Markdown para HTML (só o que os documentos de PAGINAS usam) ----------
 
 def colorir(texto):
@@ -255,6 +272,8 @@ for origem, doc in docs.items():
                          ('DESCRICAO', descricao), ('MENU', menu), ('CONTEUDO', converter(doc, origem))):
         pagina = pagina.replace('{{' + marca + '}}', valor)
     geradas[RAIZ / 'docs' / pasta / 'index.html'] = pagina
+
+geradas[RAIZ / 'projeto/ferramentas/CODIGOS.md'] = codigos()
 
 for arquivo, pagina in geradas.items():
     if '--conferir' in sys.argv:

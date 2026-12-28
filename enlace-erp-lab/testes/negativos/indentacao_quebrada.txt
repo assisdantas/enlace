@@ -1,4 +1,4 @@
 
 --- erros
-erro: indentação inconsistente na linha 7
+erro: linha 7: indentação inconsistente
 --- codigo 1

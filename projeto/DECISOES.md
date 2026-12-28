@@ -44,6 +44,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D30 | `enlace.c` congelado até a publicação da v0.7 | Cumprida |
 | D31 | Todo defeito planejado tem versão | Em vigor |
 | D32 | Lançamento da v0.7 antecipado para dezembro de 2026 | Em vigor |
+| D33 | `--verificar` com códigos de erro fixos | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -320,6 +321,18 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Motivo:** O parecer aprovou a versão com ressalvas, e nada mais faltava para publicar.
 - **Consequência:** A etiqueta `v0.7.0` montou os pacotes e um rascunho, que o mantenedor publicou no mesmo dia. O
   `enlace.c` é o mesmo que foi validado.
+
+## D33 — `--verificar` com códigos de erro fixos
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Editores e integração contínua precisam dos erros sem executar o programa. A mensagem pode melhorar com o
+  tempo; por isso, quem precisa reconhecer um erro usa o código.
+- **Descartado:** Um código por grupo, que não distingue os erros; mudar a saída da execução, da qual testes e pessoas
+  já dependem.
+- **Consequência:** Um código não muda de sentido nem é reaproveitado. A lista, em
+  [CODIGOS.md](ferramentas/CODIGOS.md), é gerada do interpretador. Colunas entram no JSON quando o lexador as guardar, sem
+  mudar o `formato`. A execução continua mostrando só a linha. A única mudança nela: três mensagens que punham a linha no
+  fim passam a começar por ela.
 
 ## Em aberto
 

@@ -176,3 +176,9 @@ mudanças para quem escreve programas:
   texto com texto; para o resto, use `"{valor}"`.
 - **Licença**: de GPL 3.0 para Mozilla Public License 2.0, para que o Enlace possa ser usado dentro de
   sistemas fechados.
+
+## v0.8, em desenvolvimento
+
+- **`enlace --verificar`** confere um programa sem executá-lo. Cada erro vem com arquivo, linha e um código fixo, e
+  `--formato json` entrega o resultado a outros programas.
+- **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.

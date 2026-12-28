@@ -1,4 +1,4 @@
 
 --- erros
-erro: caractere inesperado '@' na linha 5
+erro: linha 5: caractere inesperado '@'
 --- codigo 1

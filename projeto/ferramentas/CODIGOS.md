@@ -1,0 +1,86 @@
+# Códigos de erro
+
+Gerado de `enlace.c` por `testes/paginas.py`; não edite. `…` é a parte que muda.
+
+Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar ([D33](../DECISOES.md)).
+
+| Código | Mensagem |
+|---|---|
+| `E1001` | `indentação profunda demais` |
+| `E1002` | `indentação inconsistente` |
+| `E1003` | `texto sem aspas de fechamento` |
+| `E1004` | `caractere inesperado '…'` |
+| `E1005` | `'\…' não é um escape conhecido (use \\ para uma barra invertida)` |
+| `E1006` | `falta '}' no texto (use \{ para uma chave literal)` |
+| `E1007` | `'{}' vazio no texto (use \{ para uma chave literal)` |
+| `E1008` | `só uma expressão é aceita entre '{' e '}'` |
+| `E1009` | `número grande demais para inteiro64: …` |
+| `E1010` | `número grande demais: …` |
+| `E2001` | `código aninhado demais` |
+| `E2002` | `esperado …` |
+| `E2003` | `parâmetro '...' variádico precisa ser o último` |
+| `E2004` | `declaração de topo inesperada` |
+| `E2005` | `expressão inesperada` |
+| `E2006` | `chamada com mais de … argumentos` |
+| `E3001` | `já existe '…'; '…' só muda o acento` |
+| `E3002` | `tipo não existe: '…'…` |
+| `E3003` | `… '…' não tem '…'…` |
+| `E3004` | `tipo '…' não tem campo nem método '…'…` |
+| `E3005` | `função ou variável não definida: '…'…` |
+| `E3006` | `variável não definida: '…'…` |
+| `E3007` | `tipo '…' não tem campo '…'…` |
+| `E3008` | `… não tem campo '…'` |
+| `E3009` | `'…' não pode ser usado como padrão; os construtores são Algo, Nada, Ok e Erro` |
+| `E3010` | `'…' é uma função e não pode ser trocada` |
+| `E3011` | `parâmetro repetido: '…'` |
+| `E3012` | `… '…' repete o nome usado na linha …` |
+| `E3013` | `… '…' só muda o acento de '…', da linha …` |
+| `E3014` | `campo repetido em '…': '…'` |
+| `E3015` | `campos de '…' só diferem no acento: '…' e '…'` |
+| `E3016` | `método '…' declarado 'em …', mas '…' não é um tipo conhecido` |
+| `E4001` | `… precisa ser booleano, mas é …` |
+| `E4002` | `… precisa ser inteiro, mas é …` |
+| `E4003` | `a lista guarda …, mas recebeu …` |
+| `E4004` | `'…' entre … e …: os tipos são diferentes` |
+| `E4005` | `'…' só compara números entre si ou textos entre si, não … e …` |
+| `E4006` | `'…' entre … e … sem conversão explícita — use decimal(x) ou trate um dos dois` |
+| `E4007` | `operador '…' não se aplica entre … e …` |
+| `E4008` | `'-' não se aplica a …` |
+| `E4009` | `lista de … com um item …` |
+| `E4010` | `… não aceita índice, só lista` |
+| `E4011` | `… não aceita fatia, só lista` |
+| `E4012` | `operador '?' requer Opcional/Resultado, mas expressão é do tipo …` |
+| `E4013` | `'?' não pode ser usado direto em 'tarefa': não há função de onde retornar` |
+| `E4014` | `'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> …` |
+| `E4015` | `'?' sobre … numa função que devolve …` |
+| `E4016` | `caso … nunca casa com …` |
+| `E4017` | `caso '…' nunca casa com …` |
+| `E4018` | `'combinar' não exaustivo: faltam os casos '…' e/ou '…' (ou um curinga '_')` |
+| `E4019` | `'…' declarada como …, mas recebeu …` |
+| `E4020` | `só é possível atribuir a uma variável, um campo ou um item de lista` |
+| `E4021` | `……… é …, mas recebeu …` |
+| `E4022` | `'retornar' devolve …, mas a função declara -> …` |
+| `E4023` | `'retornar' sem valor, mas a função declara -> …` |
+| `E4024` | `'relancar' só pode ser usado dentro de um bloco 'capturar'` |
+| `E4025` | `valor padrão de '…' deveria ser …, mas é …` |
+| `E4026` | `função '…' declara -> …, mas pode terminar sem 'retornar'` |
+| `E5001` | `'…' de '…' informado duas vezes` |
+| `E5002` | `'…' de '…' espera …, recebeu …` |
+| `E5003` | `falta '…' na chamada de '…'` |
+| `E5004` | `… '…' espera pelo menos … argumento(s), recebeu …` |
+| `E5005` | `… '…' espera … argumento(s), recebeu …` |
+| `E5006` | `… '…' espera entre … e … argumentos, recebeu …` |
+| `E5007` | `'…' não aceita argumento nomeado` |
+| `E5008` | `função '…' espera … argumento(s), recebeu …` |
+| `E5009` | `argumento … de '…' espera …, recebeu …` |
+| `E5010` | `'…' precisa de dois números do mesmo tipo — use decimal(x)` |
+| `E5011` | `'…' aceita no máximo … valor(es), recebeu …` |
+| `E5012` | `valor do tipo … não pode ser chamado como função` |
+| `E5013` | `caso '…' recebeu … nome(s) entre parênteses` |
+| `E5014` | `'principal' não recebe parâmetros` |
+| `E5015` | `método '…' precisa receber a instância como primeiro parâmetro` |
+| `E6001` | `importação cíclica envolvendo '…'` |
+| `E6002` | `não foi possível abrir '…'` |
+| `E6003` | `falha ao ler '…'` |
+| `E6004` | `'…' não é um arquivo de texto` |
+| `E6005` | `função 'principal' não encontrada` |

@@ -767,6 +767,31 @@ caso o erro, se houver, aparece durante a execução.
 
 Erros de escrita, como um parêntese que falta, são mostrados um por vez.
 
+### Conferir sem executar
+
+A partir da v0.8, ainda não publicada, `--verificar` confere o programa e **nunca o executa**:
+
+```bash
+./enlace --verificar vendas.enlace
+```
+
+Cada erro vem com o arquivo, a linha e um código fixo, inclusive quando está em um módulo importado:
+
+```text
+vendas.enlace:6: E3006: variável não definida: 'sald'
+impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -> decimal
+2 erro(s) encontrado(s).
+```
+
+| Opção | Para que serve |
+|---|---|
+| `--biblioteca` | Conferir um módulo, que não tem `principal` |
+| `--formato json` | Entregar o resultado a outro programa, como um editor |
+
+O programa termina com o código 0 se não há erros, 1 se há e 2 se o arquivo não pôde ser lido ou uma opção está errada. A
+primeira letra e o primeiro número do código dizem o assunto: `E1` escrita do código, `E2` sintaxe, `E3` nomes, `E4` tipos,
+`E5` chamadas e `E6` módulos. São mostrados até 256 erros.
+
 ## Limitações
 
 O que ainda não existe:

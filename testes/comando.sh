@@ -15,6 +15,8 @@ conferir() {
 versao="$(sed -n 's/^#define ENLACE_VERSAO "\(.*\)"$/\1/p' enlace.c)"
 conferir versao 0 "Enlace $versao" "$bin" --versao
 conferir sem_argumento 1 "uso:" "$bin"
+conferir verificar 0 "Nenhum erro encontrado." "$bin" --verificar examples/01_ola.enlace
+conferir verificar_sem_arquivo 2 "uso:" "$bin" --verificar
 conferir versao_com_acento 0 "Enlace $versao" "$bin" --versão
 conferir arquivo_inexistente 1 "não foi possível abrir" "$bin" nao_existe.enlace
 

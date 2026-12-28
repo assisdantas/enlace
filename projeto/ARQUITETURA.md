@@ -90,6 +90,9 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   como delimitar um bloco ali.
 - **Apelidos** valem por arquivo (`inicio_aliases`) e são resolvidos depois de cada declaração lida, por `renomear_nos`,
   que sabe quais variáveis locais os escondem.
+- **Diagnósticos:** erros anteriores à execução passam por `erro_fonte` (interrompe a leitura) ou `erro_tipo` (continua),
+  sempre com um código. `arquivo_atual` diz o arquivo; cada nó guarda o seu. `--verificar` mostra a lista e encerra antes de
+  criar a tarefa principal.
 - **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa.
 - **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
   forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
@@ -121,8 +124,7 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 |---|---|---|
 | Estado em variáveis globais e encerramento do processo em erros fatais | Não dá para embutir nem rodar duas instâncias | v0.8 |
 | Um arquivo só | Difícil dividir trabalho e revisar | v0.8 |
-| Erros só com a linha, e um erro de sintaxe por vez | Editores não conseguem apontar o trecho | v0.8 |
-| Não há como verificar sem executar | Sem diagnóstico seguro em editores | v0.8 |
+| Erros sem a coluna, e um erro de sintaxe por vez | Editores não conseguem apontar o trecho | v0.8 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
 | Ciclos indiretos não são liberados | Memória cresce em alguns programas | v0.11 |
 | Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |

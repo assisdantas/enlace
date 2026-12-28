@@ -48,7 +48,7 @@ Rótulos usados nestes documentos: **medido** (executado nesta auditoria), **có
 Não há coluna, nome de arquivo, código nem severidade em nenhuma fase. Desde `a2009a1`, a mensagem
 traz uma sugestão, em texto, quando o nome só difere no acento.
 
-Pontos que afetam as ferramentas, todos **medidos**:
+Pontos que afetam as ferramentas, todos **medidos** na 0.7.0. O `--verificar` resolveu o arquivo, a biblioteca e o formato:
 
 - **Erro em módulo importado não diz o arquivo.** Um erro na linha 2 de `sub/lib.enlace` aparece
   como `linha 2`, igual a um erro na linha 2 do arquivo principal. O mesmo ocorre na execução.
@@ -147,12 +147,21 @@ por teste contra `enlace --descrever-linguagem`.
 
 ## 5. Contratos propostos
 
-Os nomes de opções abaixo são **propostas**; nenhuma existe na 0.7.0.
+Só o `--verificar` existe, a partir da v0.8. Os outros nomes são **propostas**.
 
 ### 5.1 `enlace --verificar <arquivo>`
 
 Analisa e nunca executa. Texto no stderr, como hoje. Com `--formato json`, um documento no stdout.
-Já previsto na v0.8 do [roadmap da linguagem](../../ROADMAP.md).
+
+```json
+{"formato": 1, "versao": "0.8.0", "arquivos": ["vendas.enlace", "impostos.enlace"],
+ "diagnosticos": [{"codigo": "E3006", "severidade": "erro", "arquivo": 0, "linha": 6,
+                   "mensagem": "variável não definida: 'sald'"}]}
+```
+
+`arquivo` é a posição em `arquivos`, cujos caminhos partem da pasta de execução. Os diagnósticos vêm por arquivo e linha, sem
+repetição, e são no máximo 256. As colunas (`inicio` e `fim`, como em 5.2) entram com a N3. Um arquivo principal que não pode
+ser lido é código 2, com a mensagem no stderr e nada no stdout. Os códigos estão em [CODIGOS.md](CODIGOS.md).
 
 | Código | Significado |
 |---|---|
@@ -182,7 +191,7 @@ Esse formato dispensa um leitor de JSON no núcleo. O que não vier na entrada �
   "versao": "0.8.0",
   "arquivos": ["C:/projeto/vendas.enlace", "C:/projeto/lib/impostos.enlace"],
   "diagnosticos": [{
-    "codigo": "E3001", "severidade": "erro", "arquivo": 0,
+    "codigo": "E3006", "severidade": "erro", "arquivo": 0,
     "inicio": [6, 13], "fim": [6, 17],
     "mensagem": "variável não definida: 'sald'",
     "sugestoes": [{ "titulo": "Trocar por 'saldo'", "texto": "saldo" }]
@@ -263,8 +272,8 @@ as mudanças e ajusta o [roadmap da linguagem](../../ROADMAP.md).
 | ID | Proposta | Versão | Necessária para |
 |---|---|---|---|
 | N0 | Abrir caminhos com acento no Windows | **Feito** (`0456a3a`) | Projetos com nomes acentuados |
-| N1 | `--verificar`, `--biblioteca` e códigos de saída 0, 1 e 2 | v0.8, abertura | Diagnósticos |
-| N2 | Diagnóstico como estrutura: código, severidade, arquivo, posição | v0.8, abertura | Diagnósticos |
+| N1 | `--verificar`, `--biblioteca` e códigos de saída 0, 1 e 2 | **Feito**, na v0.8 | Diagnósticos |
+| N2 | Diagnóstico como estrutura: código, severidade, arquivo, linha | **Feito**, na v0.8 | Diagnósticos |
 | N3 | Início e fim em `Token` e `Node`, arquivo de origem e nome original | v0.8, depois da divisão do arquivo | Quase todo o LSP |
 | N4 | Parser que se recupera e segue após um erro | v0.8, depois da divisão do arquivo | Autocomplete, vários erros por vez |
 | N5 | `--analisar`: conteúdo pela entrada padrão, símbolos, escopos e tipos | v0.8, depois da divisão do arquivo | LSP |

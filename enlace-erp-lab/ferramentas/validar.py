@@ -150,7 +150,9 @@ def testar(arq, raiz, binario, repeticoes):
             codigo, _, e, _, pico8 = executar([binario, maior.as_posix()], pasta, limite * 8, ambiente, True)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
-            if codigo != 0 or cresceu > float(h["memoria"]):
+            # o AddressSanitizer guarda cerca de 200 bytes por tarefa criada, até o fim do programa
+            folga = 0 if "limitacao" in h else float(os.environ.get("ERPLAB_FOLGA_MB", 0))
+            if codigo != 0 or cresceu > float(h["memoria"]) + folga:
                 return fim("limitação conhecida" if "limitacao" in h and codigo == 0 else "reprovado",
                            f"memória cresceu {cresceu:.1f} MB de N para 8N (código {codigo}{" " + texto(e, raiz) if e else ""})")
             if "limitacao" in h:

@@ -18,7 +18,7 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
-#define ENLACE_VERSAO "0.7.0"
+#define ENLACE_VERSAO "0.8.0-dev"
 
 #include <errno.h>
 #include <limits.h>
@@ -54,14 +54,22 @@
 
 /* ---------------- utilitários genéricos ---------------- */
 
+/* o que 'enlace' faz com o programa: executar, ou só conferir (--verificar) */
+static enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON } modo = EXECUTAR;
+
+/* encerra por um motivo que não é defeito do programa conferido */
+static _Noreturn void sem_memoria(void) {
+    fprintf(stderr, "erro: sem memória\n");
+    exit(modo == EXECUTAR ? 1 : 2);
+}
 static void *xmalloc(size_t n) {
     void *p = malloc(n);
-    if (!p) { fprintf(stderr, "erro: sem memória\n"); exit(1); }
+    if (!p) sem_memoria();
     return p;
 }
 static void *xrealloc(void *p, size_t n) {
     void *q = realloc(p, n);
-    if (!q) { fprintf(stderr, "erro: sem memória\n"); exit(1); }
+    if (!q) sem_memoria();
     return q;
 }
 static char *xstrdup(const char *s) {
@@ -93,6 +101,103 @@ static _Noreturn void erro_fatal(const char *fmt, ...) {
     exit(1);
 }
 
+/* ---------------- diagnósticos ----------------
+   Erros achados antes de executar: do lexador, do parser, dos módulos e do checador de tipos. Cada
+   mensagem tem um código fixo, que ferramentas podem guardar: E1 escrita do código, E2 sintaxe, E3
+   nomes, E4 tipos, E5 chamadas, E6 módulos e programa. Um código nunca muda de sentido nem é
+   reaproveitado. A lista fica em projeto/ferramentas/CODIGOS.md, gerada por testes/paginas.py. */
+#define MAX_DIAGNOSTICOS 256
+typedef struct { const char *codigo; int arquivo, linha; char *mensagem; } Diagnostico;
+static Diagnostico diagnosticos[MAX_DIAGNOSTICOS]; static int n_diagnosticos = 0;
+static char **arquivos_fonte; static int n_arquivos_fonte = 0, cap_arquivos_fonte = 0;
+static int arquivo_atual = 0;   /* arquivo em leitura ou da declaração em conferência */
+
+static int registrar_arquivo(const char *caminho) {
+    for (int i = 0; i < n_arquivos_fonte; i++) if (strcmp(arquivos_fonte[i], caminho) == 0) return i;
+    CRESCER(arquivos_fonte, n_arquivos_fonte, cap_arquivos_fonte);
+    arquivos_fonte[n_arquivos_fonte] = xstrdup(caminho);
+    return n_arquivos_fonte++;
+}
+static void diagnosticar(const char *codigo, int linha, const char *mensagem) {
+    if (n_diagnosticos >= MAX_DIAGNOSTICOS) return;
+    if (modo != EXECUTAR)   /* um módulo importado duas vezes é conferido duas vezes */
+        for (int i = 0; i < n_diagnosticos; i++) {
+            Diagnostico *d = &diagnosticos[i];
+            if (d->arquivo == arquivo_atual && d->linha == linha && strcmp(d->mensagem, mensagem) == 0) return;
+        }
+    diagnosticos[n_diagnosticos++] = (Diagnostico){ codigo, arquivo_atual, linha, xstrdup(mensagem) };
+}
+
+/* tamanho do caractere UTF-8 que começa em 's', ou 0 se os bytes não formam um */
+static int tamanho_utf8(const unsigned char *s) {
+    int n = s[0] < 0x80 ? 1 : s[0] >= 0xC2 && s[0] <= 0xDF ? 2 : (s[0] & 0xF0) == 0xE0 ? 3 : s[0] >= 0xF0 && s[0] <= 0xF4 ? 4 : 0;
+    for (int i = 1; i < n; i++) if ((s[i] & 0xC0) != 0x80) return 0;
+    if ((s[0] == 0xE0 && s[1] < 0xA0) || (s[0] == 0xED && s[1] > 0x9F)) return 0;
+    if ((s[0] == 0xF0 && s[1] < 0x90) || (s[0] == 0xF4 && s[1] > 0x8F)) return 0;
+    return n;
+}
+static void imprimir_json(const char *texto) {
+    putchar('"');
+    for (const unsigned char *s = (const unsigned char *)texto; *s; ) {
+        int n = tamanho_utf8(s);
+        if (n == 0) { fputs("\\ufffd", stdout); s++; continue; }   /* JSON não aceita bytes soltos */
+        if (*s == '"' || *s == '\\') { putchar('\\'); putchar(*s); }
+        else if (*s < 0x20) printf("\\u%04x", (unsigned)*s);
+        else fwrite(s, 1, (size_t)n, stdout);
+        s += n;
+    }
+    putchar('"');
+}
+/* mostra o que a conferência achou, por arquivo e linha, e encerra */
+static _Noreturn void terminar_verificacao(void) {
+    for (int i = 1; i < n_diagnosticos; i++) {   /* ordenação estável; são poucos */
+        Diagnostico d = diagnosticos[i];
+        int j = i;
+        for (; j > 0; j--) {
+            Diagnostico *a = &diagnosticos[j - 1];
+            if (a->arquivo < d.arquivo || (a->arquivo == d.arquivo && a->linha <= d.linha)) break;
+            diagnosticos[j] = *a;
+        }
+        diagnosticos[j] = d;
+    }
+    if (modo == VERIFICAR_JSON) {
+        printf("{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"arquivos\":[");
+        for (int i = 0; i < n_arquivos_fonte; i++) { if (i) putchar(','); imprimir_json(arquivos_fonte[i]); }
+        printf("],\"diagnosticos\":[");
+        for (int i = 0; i < n_diagnosticos; i++) {
+            Diagnostico *d = &diagnosticos[i];
+            printf("%s{\"codigo\":\"%s\",\"severidade\":\"erro\",\"arquivo\":%d,\"linha\":%d,\"mensagem\":", i ? "," : "", d->codigo, d->arquivo, d->linha);
+            imprimir_json(d->mensagem);
+            putchar('}');
+        }
+        printf("]}\n");
+    } else {
+        for (int i = 0; i < n_diagnosticos; i++) {
+            Diagnostico *d = &diagnosticos[i];
+            fprintf(stderr, "%s:%d: %s: %s\n", arquivos_fonte[d->arquivo], d->linha, d->codigo, d->mensagem);
+        }
+        if (n_diagnosticos) fprintf(stderr, "%d erro(s) encontrado(s).\n", n_diagnosticos);
+        else printf("Nenhum erro encontrado.\n");
+    }
+    exit(n_diagnosticos ? 1 : 0);
+}
+/* erro que impede de continuar a leitura do programa */
+static _Noreturn void erro_fonte(const char *codigo, int linha, const char *fmt, ...) {
+    char corpo[2048];
+    va_list ap;
+    va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
+    if (modo == EXECUTAR) erro_fatal("linha %d: %s", linha, corpo);
+    diagnosticar(codigo, linha, corpo);
+    terminar_verificacao();
+}
+/* o mesmo, para um arquivo que não dá para usar. 'linha' é a do 'importar', ou 0 no arquivo principal */
+static _Noreturn void erro_arquivo(const char *codigo, int linha, const char *fmt, const char *caminho) {
+    if (modo != EXECUTAR && linha > 0) erro_fonte(codigo, linha, fmt, caminho);
+    if (modo == EXECUTAR) erro_fatal(fmt, caminho);
+    fprintf(stderr, "erro: "); fprintf(stderr, fmt, caminho); fprintf(stderr, "\n");
+    exit(2);
+}
+
 /* Parser, renomeação de módulos e checador são recursivos e rodam na pilha do processo (a
    menor é a do Windows, 2 MB). Código aninhado demais vira erro claro antes de estourá-la. */
 #define PILHA_ANALISE (700 * 1024)
@@ -103,7 +208,7 @@ static uintptr_t base_pilha_analise;
 static void checar_aninhamento(int linha) {
     uintptr_t aqui = AQUI_NA_PILHA;
     if (aqui < base_pilha_analise && base_pilha_analise - aqui > PILHA_ANALISE)
-        erro_fatal("linha %d: código aninhado demais", linha);
+        erro_fonte("E2001", linha, "código aninhado demais");
 }
 
 /* ---------------- lexador ---------------- */
@@ -206,7 +311,7 @@ static Tokens lexar(const char *fonte, int linha) {
 
             int indent = indent_largura(inicio_linha, (int)(conteudo - inicio_linha));
             if (indent > pilha[topo]) {
-                if (topo + 1 >= 256) erro_fatal("indentação profunda demais na linha %d", linha);
+                if (topo + 1 >= 256) erro_fonte("E1001", linha, "indentação profunda demais");
                 pilha[++topo] = indent;
                 tokens_push(&toks, T_INDENT, NULL, linha);
             }
@@ -214,7 +319,7 @@ static Tokens lexar(const char *fonte, int linha) {
                 topo--;
                 tokens_push(&toks, T_DEDENT, NULL, linha);
             }
-            if (indent != pilha[topo]) erro_fatal("indentação inconsistente na linha %d", linha);
+            if (indent != pilha[topo]) erro_fonte("E1002", linha, "indentação inconsistente");
             p = conteudo;
         } else {
             /* dentro de () ou []: início de linha de continuação — só pula espaços */
@@ -248,7 +353,7 @@ static Tokens lexar(const char *fonte, int linha) {
                     if (*p == '\n') linha++;
                     p++;
                 }
-                if (!*p) erro_fatal("linha %d: texto sem aspas de fechamento", linha_ini);
+                if (!*p) erro_fonte("E1003", linha_ini, "texto sem aspas de fechamento");
                 char *txt = xstrndup(ini, p - ini);
                 tokens_push(&toks, T_STR, txt, linha_ini);
                 free(txt);
@@ -289,7 +394,7 @@ static Tokens lexar(const char *fonte, int linha) {
                     p += l; achou = 1; break;
                 }
             }
-            if (!achou) erro_fatal("caractere inesperado '%c' na linha %d", *p, linha);
+            if (!achou) erro_fonte("E1004", linha, "caractere inesperado '%c'", *p);
         }
 
         if (profundidade_parenteses > 0 && *p == '\n') {
@@ -333,7 +438,7 @@ typedef struct Tipo {
 
 typedef struct Node {
     NodeType tipo;
-    int linha;
+    int linha, arquivo;    /* arquivo: posição em 'arquivos_fonte' */
     char *str;             /* nome / operador / campo / texto literal */
     long long ival;
     double dval;
@@ -359,6 +464,7 @@ static Node *node_new(NodeType tipo, int linha) {
     memset(n, 0, sizeof(Node));
     n->tipo = tipo;
     n->linha = linha;
+    n->arquivo = arquivo_atual;
     return n;
 }
 static void list_add(Node ***list, int *len, Node *item) {
@@ -380,12 +486,12 @@ static Token *pk(Parser *p) { return &p->t[p->pos]; }
 static int checa(Parser *p, TipoToken t) { return pk(p)->tipo == t; }
 static Token *avanca(Parser *p) { Token *tok = &p->t[p->pos]; if (tok->tipo != T_EOF) p->pos++; return tok; }
 static Token *espera(Parser *p, TipoToken t, const char *desc) {
-    if (!checa(p, t)) erro_fatal("linha %d: esperado %s", pk(p)->linha, desc);
+    if (!checa(p, t)) erro_fonte("E2002", pk(p)->linha, "esperado %s", desc);
     return avanca(p);
 }
 static void pula_newlines(Parser *p) { while (checa(p, T_NEWLINE)) avanca(p); }
 
-static char *ler_arquivo(const char *caminho);
+static char *ler_arquivo(const char *caminho, int linha);
 static FILE *abrir_arquivo(const char *caminho, const char *modo);
 static int eh_tag_construtora(const char *nome);
 
@@ -719,12 +825,15 @@ static void mesclar_importado(Node *prog, const char *pedido, const char *apelid
     const char *de = pilha_importacao[n_pilha_importacao - 1];
     char *caminho = caminho_importado(de, pedido);
     for (int i = 0; i < n_pilha_importacao; i++)
-        if (strcmp(pilha_importacao[i], caminho) == 0) erro_fatal("importação cíclica envolvendo '%s'", caminho);
+        if (strcmp(pilha_importacao[i], caminho) == 0) erro_arquivo("E6001", linha, "importação cíclica envolvendo '%s'", caminho);
     FILE *f = abrir_arquivo(caminho, "rb");
-    if (!f) erro_fatal("%s, linha %d: não foi possível abrir '%s'", de, linha, caminho);
+    if (!f && modo == EXECUTAR) erro_fatal("%s, linha %d: não foi possível abrir '%s'", de, linha, caminho);
+    if (!f) erro_arquivo("E6002", linha, "não foi possível abrir '%s'", caminho);
     fclose(f);
+    char *fonte = ler_arquivo(caminho, linha);
     pilha_importacao_push(caminho);
-    char *fonte = ler_arquivo(caminho);
+    int arquivo_de_quem_importa = arquivo_atual;
+    arquivo_atual = registrar_arquivo(caminho);
     free(caminho);
     Tokens toks = lexar(fonte, 1);
     free(fonte);
@@ -755,6 +864,7 @@ static void mesclar_importado(Node *prog, const char *pedido, const char *apelid
         else trocar_nome(&d->str, &r);
         list_add(&prog->list, &prog->list_len, d);
     }
+    arquivo_atual = arquivo_de_quem_importa;
     for (int i = 0; i < r.n; i++) { free(r.de[i]); free(r.para[i]); }
     free(r.de); free(r.para);
 }
@@ -801,7 +911,7 @@ static void parse_parametros(Parser *p, Node *n) {
         n->defaults[n->names_len - 1] = def;
         if (este_variadico) {
             n->variadico = 1;
-            if (checa(p, T_VIRGULA)) erro_fatal("linha %d: parâmetro '...' variádico precisa ser o último", pk(p)->linha);
+            if (checa(p, T_VIRGULA)) erro_fonte("E2003", pk(p)->linha, "parâmetro '...' variádico precisa ser o último");
             break;
         }
         if (!checa(p, T_VIRGULA)) break;
@@ -904,7 +1014,7 @@ static Node *parse_declaracao_topo(Parser *p) {
     Node *n;
     if (checa(p, T_FUNC)) n = parse_funcao(p);
     else if (checa(p, T_TIPO)) n = parse_tipo_decl(p);
-    else { erro_fatal("linha %d: declaração de topo inesperada", pk(p)->linha); }
+    else { erro_fonte("E2004", pk(p)->linha, "declaração de topo inesperada"); }
     n->bval = privado;
     return n;
 }
@@ -1204,7 +1314,7 @@ static Node *parse_texto_interpolado(const char *bruto, int linha) {
                 case 't': c = '\t'; break;
                 case 'r': c = '\r'; break;
                 case '"': case '\\': case '{': case '}': break;
-                default: erro_fatal("linha %d: '\\%c' não é um escape conhecido (use \\\\ para uma barra invertida)", linha, c ? c : ' ');
+                default: erro_fonte("E1005", linha, "'\\%c' não é um escape conhecido (use \\\\ para uma barra invertida)", c ? c : ' ');
             }
         } else if (c == '{') {
             size_t fim = i + 1;
@@ -1212,7 +1322,7 @@ static Node *parse_texto_interpolado(const char *bruto, int linha) {
                 if (bruto[fim] == '{') prof++;
                 else if (bruto[fim] == '}' && --prof == 0) break;
             }
-            if (fim >= len) erro_fatal("linha %d: falta '}' no texto (use \\{ para uma chave literal)", linha);
+            if (fim >= len) erro_fonte("E1006", linha, "falta '}' no texto (use \\{ para uma chave literal)");
             char *sub = xmalloc(fim - i); size_t k = 0;
             for (size_t j = i + 1; j < fim; j++) {
                 if (bruto[j] == '\\' && bruto[j + 1] == '"') continue;       /* aspas dentro da expressão */
@@ -1222,10 +1332,10 @@ static Node *parse_texto_interpolado(const char *bruto, int linha) {
             sub[k] = 0;
             Tokens toks = lexar(sub, linha);
             Parser sub_p = { toks.itens, toks.len, 0 };
-            if (checa(&sub_p, T_EOF)) erro_fatal("linha %d: '{}' vazio no texto (use \\{ para uma chave literal)", linha);
+            if (checa(&sub_p, T_EOF)) erro_fonte("E1007", linha, "'{}' vazio no texto (use \\{ para uma chave literal)");
             list_add(&n->list, &n->list_len, parse_expressao(&sub_p));
             pula_newlines(&sub_p);
-            if (!checa(&sub_p, T_EOF)) erro_fatal("linha %d: só uma expressão é aceita entre '{' e '}'", linha);
+            if (!checa(&sub_p, T_EOF)) erro_fonte("E1008", linha, "só uma expressão é aceita entre '{' e '}'");
             for (size_t j = i; j < fim; j++) if (bruto[j] == '\n') linha++;
             free(sub);
             i = fim;
@@ -1242,13 +1352,13 @@ static Node *parse_primaria(Parser *p) {
     if (checa(p, T_INT)) {
         avanca(p);
         Node *n = node_new(ND_LIT_INT, t->linha); errno = 0; n->ival = strtoll(t->texto, NULL, 10);
-        if (errno == ERANGE) erro_fatal("linha %d: número grande demais para inteiro64: %s", t->linha, t->texto);
+        if (errno == ERANGE) erro_fonte("E1009", t->linha, "número grande demais para inteiro64: %s", t->texto);
         return n;
     }
     if (checa(p, T_DEC)) {
         avanca(p);
         Node *n = node_new(ND_LIT_DEC, t->linha); n->dval = strtod(t->texto, NULL);
-        if (isinf(n->dval)) erro_fatal("linha %d: número grande demais: %s", t->linha, t->texto);
+        if (isinf(n->dval)) erro_fonte("E1010", t->linha, "número grande demais: %s", t->texto);
         return n;
     }
     if (checa(p, T_STR)) { avanca(p); return parse_texto_interpolado(t->texto, t->linha); }
@@ -1277,14 +1387,14 @@ static Node *parse_primaria(Parser *p) {
         return n;
     }
     if (checa(p, T_FUNC)) return parse_func_lit(p);
-    erro_fatal("linha %d: expressão inesperada", t->linha);
+    erro_fonte("E2005", t->linha, "expressão inesperada");
 }
 
 /* um argumento de chamada: 'nome: expr' (nomeado) ou 'expr' (posicional). 'n->names[i]'
    fica paralelo a 'n->list[i]' — NULL quando o argumento é posicional. */
 #define MAX_ARGUMENTOS 1000   /* os argumentos ficam na pilha (alloca): têm que caber em TAREFA_FOLGA_PILHA */
 static void parse_argumento_chamada(Parser *p, Node *n) {
-    if (n->list_len >= MAX_ARGUMENTOS) erro_fatal("linha %d: chamada com mais de %d argumentos", pk(p)->linha, MAX_ARGUMENTOS);
+    if (n->list_len >= MAX_ARGUMENTOS) erro_fonte("E2006", pk(p)->linha, "chamada com mais de %d argumentos", MAX_ARGUMENTOS);
     char *nome = NULL;
     if (checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_DOISPONTOS) {
         nome = xstrdup(pk(p)->texto);
@@ -2646,14 +2756,15 @@ static void executar(Node *n, Env *env) {
     }
 }
 
-static char *ler_arquivo(const char *caminho) {
+/* arquivo de código-fonte; 'linha' é a do 'importar' que o pediu, ou 0 no arquivo principal */
+static char *ler_arquivo(const char *caminho, int linha) {
     FILE *f = abrir_arquivo(caminho, "rb");
-    if (!f) erro_fatal("não foi possível abrir '%s'", caminho);
+    if (!f) erro_arquivo("E6002", linha, "não foi possível abrir '%s'", caminho);
     size_t n = 0;
     char *buf = ler_tudo(f, &n);
     fclose(f);
-    if (!buf) erro_fatal("falha ao ler '%s'", caminho);
-    if (memchr(buf, 0, n)) erro_fatal("'%s' não é um arquivo de texto", caminho);
+    if (!buf) erro_arquivo("E6003", linha, "falha ao ler '%s'", caminho);
+    if (memchr(buf, 0, n)) erro_arquivo("E6004", linha, "'%s' não é um arquivo de texto", caminho);
     /* marca invisível (BOM) que alguns editores do Windows põem no começo de arquivos UTF-8 */
     if (n >= 3 && memcmp(buf, "\xEF\xBB\xBF", 3) == 0) memmove(buf, buf + 3, n - 2);
     /* CRLF -> LF: arquivo salvo por editor do Windows vale igual. Só código-fonte passa por
@@ -2705,17 +2816,11 @@ static Node *achar_funcao_decl(const char *nome) {
     return NULL;
 }
 
-#define MAX_ERROS_TIPO 256
-static char *erros_tipo[MAX_ERROS_TIPO]; static int n_erros_tipo = 0;
-static void erro_tipo(int linha, const char *fmt, ...) {
-    if (n_erros_tipo >= MAX_ERROS_TIPO) return;
+static void erro_tipo(const char *codigo, int linha, const char *fmt, ...) {
     char corpo[512];
-    va_list ap; va_start(ap, fmt);
-    vsnprintf(corpo, sizeof corpo, fmt, ap);
-    va_end(ap);
-    char *msg = xmalloc(600);
-    snprintf(msg, 600, "linha %d: %s", linha, corpo);
-    erros_tipo[n_erros_tipo++] = msg;
+    va_list ap;
+    va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
+    diagnosticar(codigo, linha, corpo);
 }
 
 /* Próxima letra de um nome sem o acento: 'ç' vale 'c'. Cobre as letras latinas de U+00C0 a
@@ -2772,7 +2877,7 @@ static const char *parecido_visivel(EscopoTipo *esc, const char *nome) {
 /* define uma variável escrita pelo usuário; recusa a que só difere no acento de outra visível */
 static void declarar_variavel(EscopoTipo *esc, const char *nome, Tipo *t, int linha) {
     const char *outro = esc_buscar(esc, nome) ? NULL : parecido_no_escopo(esc, nome);
-    if (outro) erro_tipo(linha, "já existe '%s'; '%s' só muda o acento", outro, nome);
+    if (outro) erro_tipo("E3001", linha, "já existe '%s'; '%s' só muda o acento", outro, nome);
     esc_definir(esc, nome, t);
 }
 
@@ -2846,11 +2951,11 @@ static int tipo_conhecido(Tipo *t) { return t && t->base != TB_DESCONHECIDO; }
 
 static void exigir_booleano(Tipo *t, int linha, const char *onde) {
     if (tipo_conhecido(t) && t->base != TB_BOOLEANO)
-        erro_tipo(linha, "%s precisa ser booleano, mas é %s", onde, tipo_nome_legivel(t));
+        erro_tipo("E4001", linha, "%s precisa ser booleano, mas é %s", onde, tipo_nome_legivel(t));
 }
 static void exigir_inteiro(Tipo *t, int linha, const char *onde) {
     if (tipo_conhecido(t) && t->base != TB_INT)
-        erro_tipo(linha, "%s precisa ser inteiro, mas é %s", onde, tipo_nome_legivel(t));
+        erro_tipo("E4002", linha, "%s precisa ser inteiro, mas é %s", onde, tipo_nome_legivel(t));
 }
 
 /* confere os nomes de tipo escritos numa anotação */
@@ -2859,7 +2964,7 @@ static void checar_tipo_existe(Tipo *t, int linha) {
     if (t->base == TB_NOMEADO && !eh_funcao(t) && !achar_tipo_decl(t->nome)) {
         int generico = 0;
         for (int i = 0; i < n_nomes_genericos; i++) if (strcmp(nomes_genericos[i], t->nome) == 0) generico = 1;
-        if (!generico) erro_tipo(linha, "tipo não existe: '%s'%s", t->nome,
+        if (!generico) erro_tipo("E3002", linha, "tipo não existe: '%s'%s", t->nome,
                                   voce_quis_dizer(parecido_decl(decls_tipos, n_decls_tipos, t->nome)));
     }
     checar_tipo_existe(t->p1, linha);
@@ -2880,7 +2985,7 @@ static void checar_argumentos(Node *n, Tipo **args, Node *decl, int pula, const 
         if (argnome) {
             for (int k = pula; k < n_fixos; k++) if (strcmp(decl->names[k], argnome) == 0) { idx = k; break; }
             if (idx < 0) {
-                erro_tipo(n->list[i]->linha, "%s '%s' não tem '%s'%s", oque, nome, argnome,
+                erro_tipo("E3003", n->list[i]->linha, "%s '%s' não tem '%s'%s", oque, nome, argnome,
                           voce_quis_dizer(parecido_em(decl->names + pula, n_fixos - pula, argnome)));
                 nomeado_errado = 1;
                 continue;
@@ -2889,11 +2994,11 @@ static void checar_argumentos(Node *n, Tipo **args, Node *decl, int pula, const 
         else if (decl->variadico) idx = n_fixos;
         else { sobras++; continue; }
         if (idx < n_fixos) {
-            if (preenchido[idx]) erro_tipo(n->list[i]->linha, "'%s' de '%s' informado duas vezes", decl->names[idx], nome);
+            if (preenchido[idx]) erro_tipo("E5001", n->list[i]->linha, "'%s' de '%s' informado duas vezes", decl->names[idx], nome);
             preenchido[idx] = 1;
         }
         if (!tipos_compativeis(decl->tipos_lista[idx], args[i]))
-            erro_tipo(n->list[i]->linha, "'%s' de '%s' espera %s, recebeu %s",
+            erro_tipo("E5002", n->list[i]->linha, "'%s' de '%s' espera %s, recebeu %s",
                       decl->names[idx], nome, tipo_nome_legivel(decl->tipos_lista[idx]), tipo_nome_legivel(args[i]));
     }
     int minimo = 0, falta = -1;
@@ -2905,13 +3010,13 @@ static void checar_argumentos(Node *n, Tipo **args, Node *decl, int pula, const 
     if (sobras || (falta >= 0 && !nomeado_errado)) {
         int maximo = n_fixos - pula;
         if (falta >= 0 && !sobras && n->list_len >= minimo)
-            erro_tipo(n->linha, "falta '%s' na chamada de '%s'", decl->names[falta], nome);
+            erro_tipo("E5003", n->linha, "falta '%s' na chamada de '%s'", decl->names[falta], nome);
         else if (decl->variadico)
-            erro_tipo(n->linha, "%s '%s' espera pelo menos %d argumento(s), recebeu %d", oque, nome, minimo, n->list_len);
+            erro_tipo("E5004", n->linha, "%s '%s' espera pelo menos %d argumento(s), recebeu %d", oque, nome, minimo, n->list_len);
         else if (minimo == maximo)
-            erro_tipo(n->linha, "%s '%s' espera %d argumento(s), recebeu %d", oque, nome, maximo, n->list_len);
+            erro_tipo("E5005", n->linha, "%s '%s' espera %d argumento(s), recebeu %d", oque, nome, maximo, n->list_len);
         else
-            erro_tipo(n->linha, "%s '%s' espera entre %d e %d argumentos, recebeu %d", oque, nome, minimo, maximo, n->list_len);
+            erro_tipo("E5006", n->linha, "%s '%s' espera entre %d e %d argumentos, recebeu %d", oque, nome, minimo, maximo, n->list_len);
     }
     free(preenchido);
 }
@@ -2919,11 +3024,11 @@ static void checar_argumentos(Node *n, Tipo **args, Node *decl, int pula, const 
 static Tipo *checar_builtin(Node *n, Tipo **args, BuiltinDef *b) {
     int nargs = n->list_len;
     for (int i = 0; i < nargs; i++)
-        if (n->names && n->names[i]) erro_tipo(n->list[i]->linha, "'%s' não aceita argumento nomeado", b->nome);
+        if (n->names && n->names[i]) erro_tipo("E5007", n->list[i]->linha, "'%s' não aceita argumento nomeado", b->nome);
     if (b->params[0] == '*') return b->checar(args, nargs);
     int esperados = (int)strlen(b->params);
     if (nargs != esperados) {
-        erro_tipo(n->linha, "função '%s' espera %d argumento(s), recebeu %d", b->nome, esperados, nargs);
+        erro_tipo("E5008", n->linha, "função '%s' espera %d argumento(s), recebeu %d", b->nome, esperados, nargs);
         return b->checar(args, nargs);
     }
     for (int i = 0; i < nargs; i++) {
@@ -2937,12 +3042,12 @@ static Tipo *checar_builtin(Node *n, Tipo **args, BuiltinDef *b) {
             case 'l': if (t != TB_LISTA) quer = "lista"; break;
             case 'm': if (t != TB_LISTA && t != TB_TEXTO) quer = "lista ou texto"; break;
         }
-        if (quer) erro_tipo(n->list[i]->linha, "argumento %d de '%s' espera %s, recebeu %s", i + 1, b->nome, quer, tipo_nome_legivel(args[i]));
+        if (quer) erro_tipo("E5009", n->list[i]->linha, "argumento %d de '%s' espera %s, recebeu %s", i + 1, b->nome, quer, tipo_nome_legivel(args[i]));
     }
     if (b->fn == builtin_adicionar && args[0] && args[0]->base == TB_LISTA && !tipos_compativeis(args[0]->p1, args[1]))
-        erro_tipo(n->linha, "a lista guarda %s, mas recebeu %s", tipo_nome_legivel(args[0]->p1), tipo_nome_legivel(args[1]));
+        erro_tipo("E4003", n->linha, "a lista guarda %s, mas recebeu %s", tipo_nome_legivel(args[0]->p1), tipo_nome_legivel(args[1]));
     if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_compativeis(args[0], args[1]))
-        erro_tipo(n->linha, "'%s' precisa de dois números do mesmo tipo — use decimal(x)", b->nome);
+        erro_tipo("E5010", n->linha, "'%s' precisa de dois números do mesmo tipo — use decimal(x)", b->nome);
     return b->checar(args, nargs);
 }
 
@@ -2963,7 +3068,7 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
             const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
             for (int i = 0; tdecl && !certo && i < n_metodos_decls; i++)
                 if (strcmp(metodos_decls[i]->dono, alvo->nome) == 0) certo = parecido_decl(&metodos_decls[i], 1, n->a->str);
-            erro_tipo(n->linha, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(alvo), n->a->str, voce_quis_dizer(certo));
+            erro_tipo("E3004", n->linha, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(alvo), n->a->str, voce_quis_dizer(certo));
         }
         return tipo_new(TB_DESCONHECIDO);   /* campo que guarda função, ou tipo desconhecido */
     }
@@ -2975,7 +3080,7 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
         if (eh_tag_construtora(nome)) {
             int opcional = strcmp(nome, "Algo") == 0 || strcmp(nome, "Nada") == 0;
             int maximo = strcmp(nome, "Nada") != 0;
-            if (n->list_len > maximo) erro_tipo(n->linha, "'%s' aceita no máximo %d valor(es), recebeu %d", nome, maximo, n->list_len);
+            if (n->list_len > maximo) erro_tipo("E5011", n->linha, "'%s' aceita no máximo %d valor(es), recebeu %d", nome, maximo, n->list_len);
             Tipo *r = tipo_new(opcional ? TB_OPCIONAL : TB_RESULTADO);
             Tipo *conteudo = n->list_len ? args[0] : NULL;
             if (strcmp(nome, "Erro") == 0) r->p2 = conteudo; else r->p1 = conteudo;
@@ -2996,10 +3101,10 @@ static Tipo *checar_call(Node *n, EscopoTipo *esc) {
             if (b) return checar_builtin(n, args, b);
             const char *certo = parecido_visivel(esc, nome);
             if (!certo) certo = parecido_decl(decls_tipos, n_decls_tipos, nome);
-            erro_tipo(n->linha, "função ou variável não definida: '%s'%s", nome, voce_quis_dizer(certo));
+            erro_tipo("E3005", n->linha, "função ou variável não definida: '%s'%s", nome, voce_quis_dizer(certo));
         }
     }
-    if (tipo_conhecido(alvo) && !eh_funcao(alvo)) erro_tipo(n->linha, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(alvo));
+    if (tipo_conhecido(alvo) && !eh_funcao(alvo)) erro_tipo("E5012", n->linha, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(alvo));
     return tipo_new(TB_DESCONHECIDO);
 }
 
@@ -3018,7 +3123,7 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
             if (eh_tag_construtora(n->str)) return tipo_new(TB_DESCONHECIDO);
             Tipo *t = esc_buscar(esc, n->str);
             if (!t && !achar_funcao_decl(n->str) && !achar_builtin(n->str))
-                erro_tipo(n->linha, "variável não definida: '%s'%s", n->str, voce_quis_dizer(parecido_visivel(esc, n->str)));
+                erro_tipo("E3006", n->linha, "variável não definida: '%s'%s", n->str, voce_quis_dizer(parecido_visivel(esc, n->str)));
             return t ? t : tipo_new(TB_DESCONHECIDO);
         }
         case ND_BINARY: {
@@ -3032,13 +3137,13 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
             }
             if (strcmp(op, "==") == 0 || strcmp(op, "!=") == 0) {
                 if (!(tipo_eh_numerico(a) && tipo_eh_numerico(b)) && !tipos_compativeis(a, b))
-                    erro_tipo(n->linha, "'%s' entre %s e %s: os tipos são diferentes", op, tipo_nome_legivel(a), tipo_nome_legivel(b));
+                    erro_tipo("E4004", n->linha, "'%s' entre %s e %s: os tipos são diferentes", op, tipo_nome_legivel(a), tipo_nome_legivel(b));
                 return tipo_new(TB_BOOLEANO);
             }
             if (op[0] == '<' || op[0] == '>') {
                 int serve = !tipo_conhecido(a) || !tipo_conhecido(b)
                           || (tipo_eh_numerico(a) && tipo_eh_numerico(b)) || (a->base == TB_TEXTO && b->base == TB_TEXTO);
-                if (!serve) erro_tipo(n->linha, "'%s' só compara números entre si ou textos entre si, não %s e %s", op, tipo_nome_legivel(a), tipo_nome_legivel(b));
+                if (!serve) erro_tipo("E4005", n->linha, "'%s' só compara números entre si ou textos entre si, não %s e %s", op, tipo_nome_legivel(a), tipo_nome_legivel(b));
                 return tipo_new(TB_BOOLEANO);
             }
             /* + - * / % : aritmética só entre mesmo tipo numérico, ou '+' entre texto */
@@ -3046,19 +3151,18 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                 return tipo_new(TB_TEXTO);
             if (tipo_eh_numerico(a) && tipo_eh_numerico(b)) {
                 if (a->base != b->base)
-                    erro_tipo(n->linha,
-                        "'%s' entre %s e %s sem conversão explícita — use decimal(x) ou trate um dos dois",
+                    erro_tipo("E4006", n->linha, "'%s' entre %s e %s sem conversão explícita — use decimal(x) ou trate um dos dois",
                         n->str, tipo_nome_legivel(a), tipo_nome_legivel(b));
                 return a->base == TB_DECIMAL || b->base == TB_DECIMAL ? tipo_new(TB_DECIMAL) : tipo_new(TB_INT);
             }
             if (a && b && a->base != TB_DESCONHECIDO && b->base != TB_DESCONHECIDO)
-                erro_tipo(n->linha, "operador '%s' não se aplica entre %s e %s", n->str, tipo_nome_legivel(a), tipo_nome_legivel(b));
+                erro_tipo("E4007", n->linha, "operador '%s' não se aplica entre %s e %s", n->str, tipo_nome_legivel(a), tipo_nome_legivel(b));
             return tipo_new(TB_DESCONHECIDO);
         }
         case ND_UNARY: {
             Tipo *a = checar_expr(n->a, esc);
             if (strcmp(n->str, "nao") == 0) { exigir_booleano(a, n->linha, "o valor negado"); return tipo_new(TB_BOOLEANO); }
-            if (tipo_conhecido(a) && !tipo_eh_numerico(a)) erro_tipo(n->linha, "'-' não se aplica a %s", tipo_nome_legivel(a));
+            if (tipo_conhecido(a) && !tipo_eh_numerico(a)) erro_tipo("E4008", n->linha, "'-' não se aplica a %s", tipo_nome_legivel(a));
             return a;
         }
         case ND_LIST_LIT: {
@@ -3067,7 +3171,7 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                 Tipo *t = checar_expr(n->list[i], esc);
                 if (!elem) elem = t;
                 else if (!tipos_compativeis(elem, t))
-                    erro_tipo(n->list[i]->linha, "lista de %s com um item %s", tipo_nome_legivel(elem), tipo_nome_legivel(t));
+                    erro_tipo("E4009", n->list[i]->linha, "lista de %s com um item %s", tipo_nome_legivel(elem), tipo_nome_legivel(t));
             }
             Tipo *r = tipo_new(TB_LISTA); r->p1 = elem; return r;
         }
@@ -3088,16 +3192,16 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
                 if (tdecl) {
                     for (int i = 0; i < tdecl->names_len; i++)
                         if (strcmp(tdecl->names[i], n->str) == 0) return tdecl->tipos_lista[i];
-                    erro_tipo(n->linha, "tipo '%s' não tem campo '%s'%s", alvo->nome, n->str,
+                    erro_tipo("E3007", n->linha, "tipo '%s' não tem campo '%s'%s", alvo->nome, n->str,
                               voce_quis_dizer(parecido_em(tdecl->names, tdecl->names_len, n->str)));
                 }
-            } else if (tipo_conhecido(alvo)) erro_tipo(n->linha, "%s não tem campo '%s'", tipo_nome_legivel(alvo), n->str);
+            } else if (tipo_conhecido(alvo)) erro_tipo("E3008", n->linha, "%s não tem campo '%s'", tipo_nome_legivel(alvo), n->str);
             return tipo_new(TB_DESCONHECIDO);
         }
         case ND_INDEX: {
             Tipo *alvo = checar_expr(n->a, esc);
             exigir_inteiro(checar_expr(n->b, esc), n->linha, "o índice");
-            if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo(n->linha, "%s não aceita índice, só lista", tipo_nome_legivel(alvo));
+            if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo("E4010", n->linha, "%s não aceita índice, só lista", tipo_nome_legivel(alvo));
             if (alvo && alvo->base == TB_LISTA) return alvo->p1 ? alvo->p1 : tipo_new(TB_DESCONHECIDO);
             return tipo_new(TB_DESCONHECIDO);
         }
@@ -3105,21 +3209,21 @@ static Tipo *checar_expr(Node *n, EscopoTipo *esc) {
             Tipo *alvo = checar_expr(n->a, esc);
             if (n->b) exigir_inteiro(checar_expr(n->b, esc), n->linha, "o início da fatia");
             if (n->list_len) exigir_inteiro(checar_expr(n->list[0], esc), n->linha, "o fim da fatia");
-            if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo(n->linha, "%s não aceita fatia, só lista", tipo_nome_legivel(alvo));
+            if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo("E4011", n->linha, "%s não aceita fatia, só lista", tipo_nome_legivel(alvo));
             return (alvo && alvo->base == TB_LISTA) ? alvo : tipo_new(TB_DESCONHECIDO);
         }
         case ND_PROPAGATE: {
             Tipo *alvo = checar_expr(n->a, esc);
             if (alvo && alvo->base != TB_DESCONHECIDO && alvo->base != TB_OPCIONAL && alvo->base != TB_RESULTADO) {
-                erro_tipo(n->linha, "operador '?' requer Opcional/Resultado, mas expressão é do tipo %s", tipo_nome_legivel(alvo));
+                erro_tipo("E4012", n->linha, "operador '?' requer Opcional/Resultado, mas expressão é do tipo %s", tipo_nome_legivel(alvo));
                 return tipo_new(TB_DESCONHECIDO);
             }
-            if (em_tarefa) erro_tipo(n->linha, "'?' não pode ser usado direto em 'tarefa': não há função de onde retornar");
+            if (em_tarefa) erro_tipo("E4013", n->linha, "'?' não pode ser usado direto em 'tarefa': não há função de onde retornar");
             else if (tipo_conhecido(retorno_atual) && retorno_atual->base != TB_OPCIONAL && retorno_atual->base != TB_RESULTADO)
-                erro_tipo(n->linha, "'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> %s", tipo_nome_legivel(retorno_atual));
+                erro_tipo("E4014", n->linha, "'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> %s", tipo_nome_legivel(retorno_atual));
             else if (tipo_conhecido(retorno_atual) && tipo_conhecido(alvo) &&
                      (retorno_atual->base != alvo->base || !tipos_compativeis(retorno_atual->p2, alvo->p2)))
-                erro_tipo(n->linha, "'?' sobre %s numa função que devolve %s", tipo_nome_legivel(alvo), tipo_nome_legivel(retorno_atual));
+                erro_tipo("E4015", n->linha, "'?' sobre %s numa função que devolve %s", tipo_nome_legivel(alvo), tipo_nome_legivel(retorno_atual));
             return alvo && alvo->p1 ? alvo->p1 : tipo_new(TB_DESCONHECIDO);
         }
         default: return tipo_new(TB_DESCONHECIDO);
@@ -3134,16 +3238,16 @@ static void checar_padrao(Node *pat, Tipo *alvo, EscopoTipo *esc) {
     if (pat->tipo == ND_PAT_BIND) { declarar_variavel(esc, pat->str, alvo, pat->linha); return; }
     if (pat->tipo == ND_PAT_LITERAL) {
         Tipo *t = checar_expr(pat->a, esc);
-        if (!tipos_compativeis(alvo, t)) erro_tipo(pat->linha, "caso %s nunca casa com %s", tipo_nome_legivel(t), tipo_nome_legivel(alvo));
+        if (!tipos_compativeis(alvo, t)) erro_tipo("E4016", pat->linha, "caso %s nunca casa com %s", tipo_nome_legivel(t), tipo_nome_legivel(alvo));
         return;
     }
     if (pat->tipo != ND_PAT_CTOR) return;
     int opcional = strcmp(pat->str, "Algo") == 0 || strcmp(pat->str, "Nada") == 0;
-    if (!eh_tag_construtora(pat->str)) erro_tipo(pat->linha, "'%s' não pode ser usado como padrão; os construtores são Algo, Nada, Ok e Erro", pat->str);
+    if (!eh_tag_construtora(pat->str)) erro_tipo("E3009", pat->linha, "'%s' não pode ser usado como padrão; os construtores são Algo, Nada, Ok e Erro", pat->str);
     else if (tipo_conhecido(alvo) && alvo->base != (opcional ? TB_OPCIONAL : TB_RESULTADO))
-        erro_tipo(pat->linha, "caso '%s' nunca casa com %s", pat->str, tipo_nome_legivel(alvo));
+        erro_tipo("E4017", pat->linha, "caso '%s' nunca casa com %s", pat->str, tipo_nome_legivel(alvo));
     else if (!pat->bval && pat->list_len != (strcmp(pat->str, "Nada") != 0))
-        erro_tipo(pat->linha, "caso '%s' recebeu %d nome(s) entre parênteses", pat->str, pat->list_len);
+        erro_tipo("E5013", pat->linha, "caso '%s' recebeu %d nome(s) entre parênteses", pat->str, pat->list_len);
     Tipo *conteudo = !alvo ? NULL : strcmp(pat->str, "Erro") == 0 ? alvo->p2 : alvo->p1;
     for (int i = 0; i < pat->list_len; i++) checar_padrao(pat->list[i], conteudo, esc);
 }
@@ -3166,7 +3270,7 @@ static void checar_exaustividade(Node *match, Tipo *alvo) {
         if (aceita && strcmp(pat->str, nome_b) == 0) tem_b = 1;
     }
     if (!tem_curinga && !(tem_a && tem_b))
-        erro_tipo(match->linha, "'combinar' não exaustivo: faltam os casos '%s' e/ou '%s' (ou um curinga '_')", nome_a, nome_b);
+        erro_tipo("E4018", match->linha, "'combinar' não exaustivo: faltam os casos '%s' e/ou '%s' (ou um curinga '_')", nome_a, nome_b);
 }
 
 /* 1 se a execução nunca passa do fim desta lista de instruções: todo caminho retorna, relança
@@ -3202,18 +3306,18 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
             Tipo *vt = checar_expr(n->a, esc);
             checar_tipo_existe(n->tipo1, n->linha);
             if (n->tipo1 && !tipos_compativeis(n->tipo1, vt))
-                erro_tipo(n->linha, "'%s' declarada como %s, mas recebeu %s", n->str, tipo_nome_legivel(n->tipo1), tipo_nome_legivel(vt));
+                erro_tipo("E4019", n->linha, "'%s' declarada como %s, mas recebeu %s", n->str, tipo_nome_legivel(n->tipo1), tipo_nome_legivel(vt));
             declarar_variavel(esc, n->str, n->tipo1 ? n->tipo1 : vt, n->linha);
             return;
         }
         case ND_ASSIGN: {
             Tipo *alvo = checar_expr(n->a, esc), *valor = checar_expr(n->b, esc);
             if (n->a->tipo != ND_IDENT && n->a->tipo != ND_FIELD && n->a->tipo != ND_INDEX)
-                erro_tipo(n->linha, "só é possível atribuir a uma variável, um campo ou um item de lista");
+                erro_tipo("E4020", n->linha, "só é possível atribuir a uma variável, um campo ou um item de lista");
             else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(n->a->str) || achar_builtin(n->a->str)))
-                erro_tipo(n->linha, "'%s' é uma função e não pode ser trocada", n->a->str);
+                erro_tipo("E3010", n->linha, "'%s' é uma função e não pode ser trocada", n->a->str);
             else if (!tipos_compativeis(alvo, valor))
-                erro_tipo(n->linha, "%s%s%s é %s, mas recebeu %s", n->a->str ? "'" : "", n->a->str ? n->a->str : "o item", n->a->str ? "'" : "",
+                erro_tipo("E4021", n->linha, "%s%s%s é %s, mas recebeu %s", n->a->str ? "'" : "", n->a->str ? n->a->str : "o item", n->a->str ? "'" : "",
                           tipo_nome_legivel(alvo), tipo_nome_legivel(valor));
             return;
         }
@@ -3241,9 +3345,9 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
         case ND_RETURN: {
             Tipo *rt = n->a ? checar_expr(n->a, esc) : tipo_new(TB_DESCONHECIDO);
             if (retorno_esperado && n->a && !tipos_compativeis(retorno_esperado, rt))
-                erro_tipo(n->linha, "'retornar' devolve %s, mas a função declara -> %s", tipo_nome_legivel(rt), tipo_nome_legivel(retorno_esperado));
+                erro_tipo("E4022", n->linha, "'retornar' devolve %s, mas a função declara -> %s", tipo_nome_legivel(rt), tipo_nome_legivel(retorno_esperado));
             if (retorno_esperado && !n->a)
-                erro_tipo(n->linha, "'retornar' sem valor, mas a função declara -> %s", tipo_nome_legivel(retorno_esperado));
+                erro_tipo("E4023", n->linha, "'retornar' sem valor, mas a função declara -> %s", tipo_nome_legivel(retorno_esperado));
             return;
         }
         case ND_WHILE:
@@ -3269,7 +3373,7 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
         case ND_TASK: em_tarefa = 1; checar_expr(n->a, esc); em_tarefa = 0; return;
         case ND_CEDER: return;
         case ND_RELANCAR:
-            if (!em_capturar) erro_tipo(n->linha, "'relancar' só pode ser usado dentro de um bloco 'capturar'");
+            if (!em_capturar) erro_tipo("E4024", n->linha, "'relancar' só pode ser usado dentro de um bloco 'capturar'");
             return;
         case ND_EXPR_STMT: checar_expr(n->a, esc); return;
         default: return;
@@ -3286,11 +3390,11 @@ static void esc_definir_parametros(EscopoTipo *esc, Node *decl) {
     for (int j = 0; j < decl->names_len; j++) {
         checar_tipo_existe(decl->tipos_lista[j], decl->linha);
         for (int k = 0; k < j; k++)
-            if (strcmp(decl->names[k], decl->names[j]) == 0) erro_tipo(decl->linha, "parâmetro repetido: '%s'", decl->names[j]);
+            if (strcmp(decl->names[k], decl->names[j]) == 0) erro_tipo("E3011", decl->linha, "parâmetro repetido: '%s'", decl->names[j]);
         if (decl->defaults && decl->defaults[j]) {
             Tipo *t = checar_expr(decl->defaults[j], esc);
             if (!tipos_compativeis(decl->tipos_lista[j], t))
-                erro_tipo(decl->linha, "valor padrão de '%s' deveria ser %s, mas é %s", decl->names[j], tipo_nome_legivel(decl->tipos_lista[j]), tipo_nome_legivel(t));
+                erro_tipo("E4025", decl->linha, "valor padrão de '%s' deveria ser %s, mas é %s", decl->names[j], tipo_nome_legivel(decl->tipos_lista[j]), tipo_nome_legivel(t));
         }
         Tipo *t = decl->tipos_lista[j];
         if (decl->variadico && j == decl->names_len - 1) { t = tipo_new(TB_LISTA); t->p1 = decl->tipos_lista[j]; }
@@ -3308,7 +3412,7 @@ static void checar_corpo(Node *f, EscopoTipo *esc) {
     esc_definir_parametros(esc, f);
     checar_stmt_lista(f->list, f->list_len, esc, f->tipo1);
     if (f->tipo1 && !sempre_termina(f->list, f->list_len))
-        erro_tipo(f->linha, "função '%s' declara -> %s, mas pode terminar sem 'retornar'", f->str, tipo_nome_legivel(f->tipo1));
+        erro_tipo("E4026", f->linha, "função '%s' declara -> %s, mas pode terminar sem 'retornar'", f->str, tipo_nome_legivel(f->tipo1));
     retorno_atual = retorno_salvo;
     em_tarefa = tarefa_salva;
     em_capturar = capturar_salvo;
@@ -3317,16 +3421,18 @@ static void checar_corpo(Node *f, EscopoTipo *esc) {
 /* o mesmo nome declarado duas vezes (no programa inteiro a segunda venceria em silêncio) ou
    dois nomes que só diferem no acento */
 static void checar_repetidos(Node **decls, int n, const char *oque) {
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
+        arquivo_atual = decls[i]->arquivo;
         for (int k = 0; k < i; k++) {
             if (decls[i]->dono && strcmp(decls[i]->dono, decls[k]->dono) != 0) continue;
             if (strcmp(decls[i]->str, decls[k]->str) == 0)
-                erro_tipo(decls[i]->linha, "%s '%s' repete o nome usado na linha %d", oque, decls[i]->str, decls[k]->linha);
+                erro_tipo("E3012", decls[i]->linha, "%s '%s' repete o nome usado na linha %d", oque, decls[i]->str, decls[k]->linha);
             else if (so_muda_acento(decls[i]->str, decls[k]->str))
-                erro_tipo(decls[i]->linha, "%s '%s' só muda o acento de '%s', da linha %d", oque, decls[i]->str, decls[k]->str, decls[k]->linha);
+                erro_tipo("E3013", decls[i]->linha, "%s '%s' só muda o acento de '%s', da linha %d", oque, decls[i]->str, decls[k]->str, decls[k]->linha);
             else continue;
             break;
         }
+    }
 }
 
 static void checar_programa(Node *programa) {
@@ -3341,24 +3447,27 @@ static void checar_programa(Node *programa) {
 
     for (int i = 0; i < n_decls_tipos; i++) {
         Node *t = decls_tipos[i];
+        arquivo_atual = t->arquivo;
         for (int j = 0; j < t->names_len; j++) {
             checar_tipo_existe(t->tipos_lista[j], t->linha);
             for (int k = 0; k < j; k++)
-                if (strcmp(t->names[k], t->names[j]) == 0) erro_tipo(t->linha, "campo repetido em '%s': '%s'", t->str, t->names[j]);
-                else if (so_muda_acento(t->names[k], t->names[j])) erro_tipo(t->linha, "campos de '%s' só diferem no acento: '%s' e '%s'", t->str, t->names[k], t->names[j]);
+                if (strcmp(t->names[k], t->names[j]) == 0) erro_tipo("E3014", t->linha, "campo repetido em '%s': '%s'", t->str, t->names[j]);
+                else if (so_muda_acento(t->names[k], t->names[j])) erro_tipo("E3015", t->linha, "campos de '%s' só diferem no acento: '%s' e '%s'", t->str, t->names[k], t->names[j]);
         }
     }
     for (int i = 0; i < n_funcoes_decls; i++) {
         Node *f = funcoes_decls[i];
-        if (strcmp(f->str, "principal") == 0 && f->names_len > 0) erro_tipo(f->linha, "'principal' não recebe parâmetros");
+        arquivo_atual = f->arquivo;
+        if (strcmp(f->str, "principal") == 0 && f->names_len > 0) erro_tipo("E5014", f->linha, "'principal' não recebe parâmetros");
         checar_corpo(f, esc_new(NULL));
     }
     /* métodos já foram coletados por main() */
     for (int i = 0; i < n_metodos_decls; i++) {
         Node *m = metodos_decls[i];
+        arquivo_atual = m->arquivo;
         if (!achar_tipo_decl(m->dono))
-            erro_tipo(m->linha, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
-        if (m->names_len == 0) erro_tipo(m->linha, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
+            erro_tipo("E3016", m->linha, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
+        if (m->names_len == 0) erro_tipo("E5015", m->linha, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
         checar_corpo(m, esc_new(NULL));
     }
 }
@@ -3694,6 +3803,13 @@ static void argumentos_utf8(int argc, char **argv) {
 }
 #endif
 
+static int uso(const char *programa) {
+    fprintf(stderr, "uso: %s <arquivo.enlace>\n"
+                    "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
+                    "     %s --versao\n", programa, programa, programa);
+    return modo == EXECUTAR ? 1 : 2;
+}
+
 int main(int argc, char **argv) {
 #ifdef _WIN32
     /* sem isso, o console do Windows mostra acentos como lixo (Ã©, Ã¡ etc.)
@@ -3703,14 +3819,27 @@ int main(int argc, char **argv) {
     argumentos_utf8(argc, argv);
 #endif
     base_pilha_analise = AQUI_NA_PILHA;
-    if (argc != 2) { fprintf(stderr, "uso: %s <arquivo.enlace>\n     %s --versao\n", argv[0], argv[0]); return 1; }
-    if (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
+    const char *arquivo = argc == 2 ? argv[1] : NULL;
+    int biblioteca = 0;   /* conferir um módulo, que não precisa de 'principal' */
+    if (argc == 2 && (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0)) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
+    if (argc >= 2 && strcmp(argv[1], "--verificar") == 0) {
+        modo = VERIFICAR_TEXTO;
+        arquivo = NULL;
+        for (int i = 2; i < argc; i++) {
+            if (strcmp(argv[i], "--biblioteca") == 0) biblioteca = 1;
+            else if (strcmp(argv[i], "--formato") == 0 && i + 1 < argc && strcmp(argv[i + 1], "json") == 0) { modo = VERIFICAR_JSON; i++; }
+            else if (strncmp(argv[i], "--", 2) == 0 || arquivo) return uso(argv[0]);
+            else arquivo = argv[i];
+        }
+    }
+    if (!arquivo) return uso(argv[0]);
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
-    pilha_importacao_push(argv[1]);
+    pilha_importacao_push(arquivo);
     normalizar_caminho(pilha_importacao[0]);
-    char *fonte = ler_arquivo(argv[1]);
+    arquivo_atual = registrar_arquivo(pilha_importacao[0]);
+    char *fonte = ler_arquivo(arquivo, 0);
     Tokens toks = lexar(fonte, 1);
     Node *programa = parse(toks);
     n_pilha_importacao--;
@@ -3737,12 +3866,17 @@ int main(int argc, char **argv) {
             decls_tipos[n_decls_tipos++] = d;
         }
     }
-    if (!principal) erro_fatal("função 'principal' não encontrada");
+    if (!principal && !biblioteca) {
+        const char *falta = "função 'principal' não encontrada";
+        if (modo == EXECUTAR) erro_fatal("%s", falta);
+        diagnosticar("E6005", 1, falta);
+    }
 
     checar_programa(programa);
-    if (n_erros_tipo > 0) {
-        fprintf(stderr, "%d erro(s) de tipo -- o programa não foi executado:\n", n_erros_tipo);
-        for (int i = 0; i < n_erros_tipo; i++) fprintf(stderr, "  %s\n", erros_tipo[i]);
+    if (modo != EXECUTAR) terminar_verificacao();
+    if (n_diagnosticos > 0) {
+        fprintf(stderr, "%d erro(s) de tipo -- o programa não foi executado:\n", n_diagnosticos);
+        for (int i = 0; i < n_diagnosticos; i++) fprintf(stderr, "  linha %d: %s\n", diagnosticos[i].linha, diagnosticos[i].mensagem);
         return 1;
     }
 
