@@ -16,6 +16,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E1008` | `só uma expressão é aceita entre '{' e '}'` |
 | `E1009` | `número grande demais para inteiro64: …` |
 | `E1010` | `número grande demais: …` |
+| `E1011` | `o arquivo precisa ser salvo em UTF-8` |
 | `E2001` | `código aninhado demais` |
 | `E2002` | `esperado …` |
 | `E2003` | `parâmetro '...' variádico precisa ser o último` |
@@ -38,6 +39,8 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3014` | `campo repetido em '…': '…'` |
 | `E3015` | `campos de '…' só diferem no acento: '…' e '…'` |
 | `E3016` | `método '…' declarado 'em …', mas '…' não é um tipo conhecido` |
+| `E3017` | `'…' é o nome de um tipo; escolha outro nome para a variável` |
+| `E3018` | `'…' é um construtor da linguagem; escolha outro nome para a variável` |
 | `E4001` | `… precisa ser booleano, mas é …` |
 | `E4002` | `… precisa ser inteiro, mas é …` |
 | `E4003` | `a lista guarda …, mas recebeu …` |
@@ -64,6 +67,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4024` | `'relancar' só pode ser usado dentro de um bloco 'capturar'` |
 | `E4025` | `valor padrão de '…' deveria ser …, mas é …` |
 | `E4026` | `função '…' declara -> …, mas pode terminar sem 'retornar'` |
+| `E4027` | `'para cada' percorre uma lista, mas recebeu …` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu …` |
 | `E5003` | `falta '…' na chamada de '…'` |

@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 3: o arquivo precisa ser salvo em UTF-8
+--- codigo 1

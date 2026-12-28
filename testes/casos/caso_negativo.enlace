@@ -1,0 +1,15 @@
+// L11: número negativo como padrão
+func nome(n: inteiro) -> texto:
+    combinar n:
+        caso -1: retornar "menos um"
+        caso -9223372036854775808: retornar "o menor"
+        caso 1: retornar "um"
+        caso _: retornar "outro"
+func principal():
+    imprimir(nome(-1), nome(1), nome(-2), nome(-9223372036854775808))
+    combinar -0.5:
+        caso -0.5: imprimir("metade")
+        caso _: imprimir("outro")
+    combinar Algo(-3):
+        caso Algo(-3): imprimir("dentro")
+        caso _: imprimir("outro")

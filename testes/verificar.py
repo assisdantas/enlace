@@ -111,13 +111,13 @@ with tempfile.TemporaryDirectory() as temp:
     doc = em_json('biblioteca', '--biblioteca', 'partes/base.enlace', pasta=temp)[1] or {'diagnosticos': []}
     conferir('biblioteca', [d['codigo'] for d in doc['diagnosticos']] == ['E3006'], doc)
 
-    # nome com acento, aspas na mensagem e bytes que não são UTF-8 continuam em JSON válido
+    # nome com acento e aspas na mensagem continuam em JSON válido; arquivo fora de UTF-8 é recusado
     gravar('ação.enlace', 'func principal():\n    imprimir("a" + 1, "x\\\\y")\n')
     doc = em_json('acento', 'ação.enlace', pasta=temp)[1] or {'arquivos': []}
     conferir('acento', doc['arquivos'] == ['ação.enlace'], doc)
     gravar('latin1.enlace', 'func principal():\n    imprimir(pre\xe7o)\n'.encode('latin-1'))
-    doc = em_json('fora de UTF-8', 'latin1.enlace', pasta=temp)[1] or {'diagnosticos': [{'mensagem': ''}]}
-    conferir('fora de UTF-8', '\ufffd' in doc['diagnosticos'][0]['mensagem'], doc)
+    doc = em_json('fora de UTF-8', 'latin1.enlace', pasta=temp)[1] or {'diagnosticos': []}
+    conferir('fora de UTF-8', [(d['codigo'], d['linha']) for d in doc['diagnosticos']] == [('E1011', 2)], doc)
 
     # uso incorreto ou arquivo inacessível: código 2 e nada na saída, para não ser confundido com erro no programa
     for argumentos in ([], ['--formato', 'json'], ['--formato', 'xml', 'a.enlace'], ['--outra', 'a.enlace'], ['a.enlace', 'b.enlace'],

@@ -1,4 +1,5 @@
-executou
+
 --- erros
-erro: linha 6: 'para cada' requer uma lista
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'para cada' percorre uma lista, mas recebeu texto
 --- codigo 1

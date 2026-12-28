@@ -282,6 +282,17 @@ static void tokens_push_numero(Tokens *t, TipoToken tipo, const char *ini, size_
     free(txt);
 }
 
+/* Um arquivo salvo em outra codificação (comum no Windows) teria os textos estragados na saída. */
+static void conferir_utf8(const char *fonte) {
+    int linha = 1;
+    for (const unsigned char *s = (const unsigned char *)fonte; *s; ) {
+        int n = tamanho_utf8(s);
+        if (n == 0) erro_fonte("E1011", linha, "o arquivo precisa ser salvo em UTF-8");
+        if (*s == '\n') linha++;
+        s += n;
+    }
+}
+
 static Tokens lexar(const char *fonte, int linha) {
     Tokens toks = {0};
     int pilha[256]; int topo = 0; pilha[0] = 0;
@@ -500,6 +511,7 @@ static Node **parse_bloco(Parser *p, int *out_len);
 static Node **parse_corpo(Parser *p, int *out_len);
 static Node *parse_instrucao(Parser *p);
 static Node *parse_primaria(Parser *p);
+static Node *parse_unaria(Parser *p);
 static Node *parse_se_continuacao(Parser *p);
 static Node *parse_func_lit(Parser *p);
 
@@ -588,6 +600,11 @@ static Node *parse_padrao(Parser *p) {
     if (checa(p, T_INT) || checa(p, T_DEC) || checa(p, T_STR) || checa(p, T_VERDADEIRO) || checa(p, T_FALSO)) {
         Node *n = node_new(ND_PAT_LITERAL, linha);
         n->a = parse_primaria(p);
+        return n;
+    }
+    if (checa(p, T_MENOS) && (p->t[p->pos + 1].tipo == T_INT || p->t[p->pos + 1].tipo == T_DEC)) {
+        Node *n = node_new(ND_PAT_LITERAL, linha);
+        n->a = parse_unaria(p);
         return n;
     }
     Token *id = espera(p, T_IDENT, "identificador de padrão");
@@ -835,6 +852,7 @@ static void mesclar_importado(Node *prog, const char *pedido, const char *apelid
     int arquivo_de_quem_importa = arquivo_atual;
     arquivo_atual = registrar_arquivo(caminho);
     free(caminho);
+    conferir_utf8(fonte);
     Tokens toks = lexar(fonte, 1);
     free(fonte);
     int inicio_de_quem_importa = inicio_aliases;
@@ -2887,9 +2905,21 @@ static const char *parecido_visivel(EscopoTipo *esc, const char *nome) {
     for (BuiltinDef *b = BUILTINS; !achado && b->nome; b++) if (so_muda_acento(b->nome, nome)) achado = b->nome;
     return achado;
 }
-/* define uma variável escrita pelo usuário; recusa a que só difere no acento de outra visível */
+/* 'tipo' com esse nome declarado no arquivo em conferência; os de um módulo têm prefixo no nome */
+static int tipo_do_arquivo(const char *nome) {
+    for (int i = 0; i < n_decls_tipos; i++) {
+        const char *t = decls_tipos[i]->str, *fim = strrchr(t, '.'), *privado = strrchr(t, ':');
+        if (privado > fim) fim = privado;
+        if (decls_tipos[i]->arquivo == arquivo_atual && strcmp(fim ? fim + 1 : t, nome) == 0) return 1;
+    }
+    return 0;
+}
+/* define uma variável escrita pelo usuário; recusa a que só difere no acento de outra visível e a
+   que tem o nome de um 'tipo', porque 'Nome(...)' ficaria ambíguo */
 static void declarar_variavel(EscopoTipo *esc, const char *nome, Tipo *t, int linha) {
     const char *outro = esc_buscar(esc, nome) ? NULL : parecido_no_escopo(esc, nome);
+    if (tipo_do_arquivo(nome)) erro_tipo("E3017", linha, "'%s' é o nome de um tipo; escolha outro nome para a variável", nome);
+    if (eh_tag_construtora(nome)) erro_tipo("E3018", linha, "'%s' é um construtor da linguagem; escolha outro nome para a variável", nome);
     if (outro) erro_tipo("E3001", linha, "já existe '%s'; '%s' só muda o acento", outro, nome);
     esc_definir(esc, nome, t);
 }
@@ -3369,6 +3399,7 @@ static void checar_stmt(Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
             return;
         case ND_FOREACH: {
             Tipo *it = checar_expr(n->a, esc);
+            if (tipo_conhecido(it) && it->base != TB_LISTA) erro_tipo("E4027", n->linha, "'para cada' percorre uma lista, mas recebeu %s", tipo_nome_legivel(it));
             EscopoTipo *local = esc_new(esc);
             declarar_variavel(local, n->str, it && it->base == TB_LISTA ? it->p1 : tipo_new(TB_DESCONHECIDO), n->linha);
             checar_stmt_lista(n->list, n->list_len, local, retorno_esperado);
@@ -3853,6 +3884,7 @@ int main(int argc, char **argv) {
     normalizar_caminho(pilha_importacao[0]);
     arquivo_atual = registrar_arquivo(pilha_importacao[0]);
     char *fonte = ler_arquivo(arquivo, 0);
+    conferir_utf8(fonte);
     Tokens toks = lexar(fonte, 1);
     Node *programa = parse(toks);
     n_pilha_importacao--;

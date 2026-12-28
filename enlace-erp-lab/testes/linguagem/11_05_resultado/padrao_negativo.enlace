@@ -1,6 +1,5 @@
 // recurso: número negativo como padrão
-// esperado: hoje é recusado
-// limitacao: P5
+// esperado: aceito, como em expressões
 func principal():
     combinar 5:
         caso -5: imprimir("menos cinco")

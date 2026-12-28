@@ -42,13 +42,14 @@ ordem das funções e dos tipos não importa, mas um módulo precisa ser importa
   não.
 - **Linhas longas** podem ser quebradas livremente dentro de `(...)` e `[...]`.
 - **Comentários** começam com `//` e vão até o fim da linha. Não há comentário de bloco.
-- **O arquivo** deve estar em UTF-8. Quebras de linha do Windows e do Linux funcionam.
+- **O arquivo** precisa estar em UTF-8; em outra codificação, ele é recusado. Quebras de linha do Windows e do Linux funcionam.
 
 ### Nomes
 
 Nomes podem ter letras, números e `_`, mas não começam por número. Acentos são aceitos e fazem parte do nome:
 `preço` e `preco` são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no
-mesmo lugar e, se você usar o errado, sugere o certo.
+mesmo lugar e, se você usar o errado, sugere o certo. Uma variável também não pode ter o nome de um `tipo` do mesmo
+arquivo nem de `Algo`, `Nada`, `Ok` e `Erro`.
 
 ```enlace
 func principal():
@@ -232,7 +233,7 @@ contagem: 3
 
 ### `para cada`
 
-Percorre os itens de uma lista.
+Percorre os itens de uma lista. Outro valor, como um texto, é recusado antes de executar.
 
 ```enlace
 func principal():
@@ -498,7 +499,7 @@ sem número
 
 | Padrão | Aceita |
 |---|---|
-| `caso 0`, `caso "x"`, `caso verdadeiro` | Exatamente aquele valor |
+| `caso 0`, `caso -1`, `caso "x"`, `caso verdadeiro` | Exatamente aquele valor |
 | `caso x` | Qualquer valor, que recebe o nome `x` |
 | `caso _` | Qualquer valor, sem dar nome |
 | `caso Algo(x)`, `caso Ok(Algo(x))` | Aquela forma, com o conteúdo em `x` |

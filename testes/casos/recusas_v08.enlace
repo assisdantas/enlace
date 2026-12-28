@@ -1,0 +1,18 @@
+// T18: 'para cada' só percorre lista; L13: variável com o nome de um 'tipo'
+importar "modulos/tipo_variavel.enlace" como m
+tipo Q(a: inteiro)
+func f(Q: inteiro) -> inteiro:
+    retornar Q
+func principal():
+    para cada c em "abc":
+        imprimir(c)
+    para cada n em 3:
+        imprimir(n)
+    para cada n em Algo([1]):
+        imprimir(n)
+    var Q := 1
+    para cada Q em [1]:
+        imprimir(Q)
+    var Ok := 1
+    var V := m.dobro(1)
+    imprimir(V)

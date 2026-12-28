@@ -183,4 +183,8 @@ mudanças para quem escreve programas:
   `--formato json` entrega o resultado a outros programas.
 - **Erros de funções embutidas** e dos argumentos de uma `Funcao` também informam a linha. Quem compara o texto capturado
   por `tentar` precisa considerar o começo `linha N:`.
+- **Erros percebidos antes de executar:** `para cada` sobre algo que não é lista, e variável com o nome de um `tipo` ou de
+  `Algo`, `Nada`, `Ok` e `Erro`. O programa que fazia isso precisa trocar o nome.
+- **Arquivo que não está em UTF-8** é recusado, com a linha. Antes, os textos saíam estragados.
+- **Número negativo em `caso`**: `caso -1:`.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.

@@ -1,4 +1,5 @@
-Q(1) variável
---- erros
 
---- codigo 0
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 6: 'Q' é o nome de um tipo; escolha outro nome para a variável
+--- codigo 1

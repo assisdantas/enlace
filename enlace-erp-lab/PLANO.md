@@ -71,9 +71,9 @@ programas mínimos e com variações. P3 a P7 continuam como estão e contam com
 | P1 | MÉDIO, corrigido (B10) | Função embutida que recebe um valor de tipo errado, vindo de lista sem anotação, encerra o programa mesmo dentro de `tentar`. A referência só prevê isso para argumentos de uma `Funcao` | `var l := []`, `adicionar(l, 5)` e, dentro de `tentar`, `tamanho(l[0])` |
 | P2 | MÉDIO, corrigido (T15) | A mensagem não diz qual é a diferença entre tipos com parâmetro: `devolve Lista<...>, mas a função declara -> Lista<...>` | `func f() -> Lista<texto>:` com `retornar [1]` |
 | P3 | MÉDIO, planejado (N14) | `raiz(-1)`, `log(0)` e `potencia(10, 400)` devolvem `nan`, `-inf` e `inf` sem erro, embora a divisão decimal por zero seja erro | `imprimir(raiz(-1), log(0), potencia(10, 400))` |
-| P4 | BAIXO, planejado (T18) | `para cada` sobre um texto conhecido passa pela checagem e só falha na execução | `para cada c em "abc":` |
-| P5 | BAIXO, planejado (L11) | Padrão com número negativo é recusado, e a referência não avisa | `combinar 5:` com `caso -5:` |
-| P6 | BAIXO, planejado (L12) | Arquivo de código com bytes que não são UTF-8 é aceito, e os bytes saem como estão. A referência exige UTF-8 | Texto com o byte `FF` |
+| P4 | BAIXO, corrigido na v0.8 (T18) | `para cada` sobre um texto conhecido passa pela checagem e só falha na execução | `para cada c em "abc":` |
+| P5 | BAIXO, corrigido na v0.8 (L11) | Padrão com número negativo é recusado, e a referência não avisa | `combinar 5:` com `caso -5:` |
+| P6 | BAIXO, corrigido na v0.8 (L12) | Arquivo de código com bytes que não são UTF-8 é aceito, e os bytes saem como estão. A referência exige UTF-8 | Texto com o byte `FF` |
 | P7 | BAIXO, planejado (M17) | Comparar com `==`, ou imprimir, uma estrutura encadeada de 200 mil níveis encerra o programa com "pilha de chamadas excedida". O fim é controlado, mas não pode ser capturado | Duas cadeias de 200 mil `No`, comparadas com `==` |
 
 **Limitação conhecida que afeta o ERP.** O defeito planejado M15 foi medido: um erro no meio da construção de um valor,
@@ -455,7 +455,7 @@ foram conferidos à mão: totais, saldos, vencimentos e quantidade de registros.
 | P10 | BAIXO, planejado (N13) | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53: `9007199254740993 == 9007199254740992.0` é verdadeiro | `linguagem/11_09_numeros/comparacao_inteiro_decimal` |
 | **P11** | **ALTO**, corrigido (L10) | **O apelido de uma importação vale também dentro dos outros arquivos e passa na frente das variáveis locais.** Se quem importa usa o apelido `c`, um módulo importado que tenha uma variável `c` deixa de funcionar. Quase sempre aparece um erro de tipo sem sentido, mas `c.nome` ou `c.rotulo()` pode usar **a função de outro módulo, sem aviso** | `linguagem/11_07_modulos/apelido_troca_funcao`, `apelido_como_variavel` e `apelido_invade_modulo` |
 | P12 | MÉDIO, corrigido (B12) | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa. Tarefas criadas em um laço recebem todas o último valor de `i`. A referência não diz qual é o comportamento | `combinatorios/tarefa_argumento_em_laco` |
-| P13 | BAIXO, planejado (L13) | Uma variável com o nome de um `tipo`, ou de `Algo`, `Ok` e `Erro`, não o esconde quando é chamada: `Q(1)` cria o tipo. Com o nome de uma função, vale a variável | `linguagem/11_03_funcoes/sombra_de_tipo` |
+| P13 | BAIXO, corrigido na v0.8 (L13) | Uma variável com o nome de um `tipo`, ou de `Algo`, `Ok` e `Erro`, não o esconde quando é chamada: `Q(1)` cria o tipo. Com o nome de uma função, vale a variável | `linguagem/11_03_funcoes/sombra_de_tipo` |
 
 A tabela descreve o comportamento de antes das correções, feitas pelo núcleo em `ac43711`. Elas foram atacadas aqui com 14
 testes novos em `regressao/` e cerca de 20 programas avulsos, sem nenhuma falha. No interpretador anterior, 11 dos 14

@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 55 estão corrigidos, inclusive todos os críticos, e 20 estão
+**Situação atual:** dos 75 defeitos encontrados, 59 estão corrigidos, inclusive todos os críticos, e 16 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -97,7 +97,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | T15 | MÉDIO | A mensagem de tipos diferentes não mostra a diferença: `Lista<...>` contra `Lista<...>` | Corrigido |
 | T16 | MÉDIO | `+` junta texto com número quando o tipo só é conhecido ao executar | Corrigido |
 | T17 | MÉDIO | `?` não confere o tipo do erro que pode devolver | Corrigido |
-| T18 | BAIXO | `para cada` sobre um texto só é recusado ao executar | Planejado: v0.8 |
+| T18 | BAIXO | `para cada` sobre um texto só é recusado ao executar | Corrigido |
 
 ### Léxico, sintaxe e módulos
 
@@ -113,9 +113,9 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | L8 | MÉDIO | Declaração `privado` é visível para quem importa, e método de `tipo` privado não funciona | Corrigido |
 | L9 | MÉDIO | Caminho de `importar` depende da pasta de onde o programa é executado | Corrigido |
 | L10 | ALTO | O apelido de um módulo vale dentro de outros arquivos e passa na frente de variáveis: pode chamar a função errada, sem aviso | Corrigido |
-| L11 | BAIXO | Número negativo não é aceito como padrão em `caso` | Planejado: v0.8 |
-| L12 | BAIXO | Arquivo que não está em UTF-8 é aceito, e os textos saem estragados | Planejado: v0.8 |
-| L13 | BAIXO | Variável com o nome de um `tipo` não o esconde ao ser chamada: `Q(1)` cria o tipo | Planejado: v0.8 |
+| L11 | BAIXO | Número negativo não é aceito como padrão em `caso` | Corrigido |
+| L12 | BAIXO | Arquivo que não está em UTF-8 é aceito, e os textos saem estragados | Corrigido |
+| L13 | BAIXO | Variável com o nome de um `tipo` não o esconde ao ser chamada: `Q(1)` cria o tipo | Corrigido |
 
 ### Biblioteca, tarefas e segurança
 

@@ -162,10 +162,10 @@ footer a { color: #fff; }
 <li><strong>Bloco de uma instrução</strong> pode ficar na mesma linha: <code>se x &gt; 0: imprimir(x)</code>. No corpo de uma função, não.</li>
 <li><strong>Linhas longas</strong> podem ser quebradas livremente dentro de <code>(...)</code> e <code>[...]</code>.</li>
 <li><strong>Comentários</strong> começam com <code>//</code> e vão até o fim da linha. Não há comentário de bloco.</li>
-<li><strong>O arquivo</strong> deve estar em UTF-8. Quebras de linha do Windows e do Linux funcionam.</li>
+<li><strong>O arquivo</strong> precisa estar em UTF-8; em outra codificação, ele é recusado. Quebras de linha do Windows e do Linux funcionam.</li>
 </ul>
 <h3 id="nomes">Nomes<a class="elo" href="#nomes" aria-label="Link para esta seção">#</a></h3>
-<p>Nomes podem ter letras, números e <code>_</code>, mas não começam por número. Acentos são aceitos e fazem parte do nome: <code>preço</code> e <code>preco</code> são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no mesmo lugar e, se você usar o errado, sugere o certo.</p>
+<p>Nomes podem ter letras, números e <code>_</code>, mas não começam por número. Acentos são aceitos e fazem parte do nome: <code>preço</code> e <code>preco</code> são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no mesmo lugar e, se você usar o errado, sugere o certo. Uma variável também não pode ter o nome de um <code>tipo</code> do mesmo arquivo nem de <code>Algo</code>, <code>Nada</code>, <code>Ok</code> e <code>Erro</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
     <span class="p">var</span> preço := 10
     imprimir(preco)</pre>
@@ -280,7 +280,7 @@ verdadeiro</pre>
 contagem: 2
 contagem: 3</pre>
 <h3 id="para-cada"><code>para cada</code><a class="elo" href="#para-cada" aria-label="Link para esta seção">#</a></h3>
-<p>Percorre os itens de uma lista.</p>
+<p>Percorre os itens de uma lista. Outro valor, como um texto, é recusado antes de executar.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
     <span class="p">para</span> <span class="p">cada</span> fruta <span class="p">em</span> [<span class="t">"uva"</span>, <span class="t">"manga"</span>]:
         imprimir(fruta)</pre>
@@ -450,7 +450,7 @@ sem número</pre>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Padrão</th><th scope="col">Aceita</th></tr></thead>
 <tbody>
-<tr><td><code>caso 0</code>, <code>caso "x"</code>, <code>caso verdadeiro</code></td><td>Exatamente aquele valor</td></tr>
+<tr><td><code>caso 0</code>, <code>caso -1</code>, <code>caso "x"</code>, <code>caso verdadeiro</code></td><td>Exatamente aquele valor</td></tr>
 <tr><td><code>caso x</code></td><td>Qualquer valor, que recebe o nome <code>x</code></td></tr>
 <tr><td><code>caso _</code></td><td>Qualquer valor, sem dar nome</td></tr>
 <tr><td><code>caso Algo(x)</code>, <code>caso Ok(Algo(x))</code></td><td>Aquela forma, com o conteúdo em <code>x</code></td></tr>

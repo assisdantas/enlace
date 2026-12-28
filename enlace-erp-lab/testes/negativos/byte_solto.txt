@@ -1,4 +1,4 @@
 
 --- erros
-erro: linha 5: esperado quebra de linha
+erro: linha 5: o arquivo precisa ser salvo em UTF-8
 --- codigo 1

@@ -1,4 +1,4 @@
-
+outro
 --- erros
-erro: linha 6: esperado identificador de padrão
---- codigo 1
+
+--- codigo 0

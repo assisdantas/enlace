@@ -1,0 +1,4 @@
+tipo V(a: inteiro)
+func dobro(n: inteiro) -> inteiro:
+    var V := n
+    retornar V + V

@@ -1,7 +1,6 @@
 // recurso: para cada sobre texto conhecido
-// esperado: hoje só falha ao executar
-// limitacao: P4
+// esperado: recusado antes de executar
 func principal():
-    imprimir("executou")
+    imprimir("MARCADOR")
     para cada c em "abc":
         imprimir(c)

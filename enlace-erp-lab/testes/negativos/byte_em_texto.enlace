@@ -1,5 +1,4 @@
 // recurso: byte 0xFF dentro de um texto
-// esperado: hoje é aceito; o arquivo deveria ser recusado
-// limitacao: P6
+// esperado: o arquivo é recusado, com a linha
 func principal():
     imprimir(tamanho("a�b") > 0)
