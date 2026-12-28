@@ -50,6 +50,8 @@ e chamadas o tempo todo ficam inteiras ali, para que a divisão não custe veloc
 
 ## Regras que sustentam o projeto
 
+- **`Value` pequeno, `avaliar` enxuta.** Os dois são pagos em cada nível de recursão (D48). O que só um tipo usa fica na `union` de
+  `Value`: conferir `tipo` antes de ler. Meça com `gcc -fstack-usage`, também com `-fsanitize=address`.
 - **Tudo ou nada.** Com um erro de tipo, nenhuma instrução é executada.
 - **Na dúvida, aceitar.** O checador não recusa o que não sabe, mas recusa o que sabe estar errado.
 - **Posse dos valores.** Ler de um recipiente devolve uma referência nova; guardar consome a

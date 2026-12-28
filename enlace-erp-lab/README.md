@@ -7,7 +7,8 @@ validar a linguagem.
 - **Suíte:** cada recurso da linguagem, recursos combinados, programas inválidos, defeitos já corrigidos e o próprio ERP.
 
 **Resultado:** a v0.7 foi [aprovada com ressalvas](RESULTADOS_VALIDACAO.md). O candidato
-da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md).
+da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 está
+[em validação](RESULTADOS_V0_9.md), aprovado até aqui no Linux e no Windows.
 
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).
@@ -21,7 +22,7 @@ app/
   clientes.enlace  produtos.enlace  pedidos.enlace  financeiro.enlace
   relatorios.enlace      montagem de tabelas e somas
   persistencia.enlace    formato dos arquivos
-  comum/                 textos, datas e índice de busca
+  comum/                 dinheiro, textos e índice de busca
 cenarios/                quatro programas completos
 dados/exemplo/           base lida pela demonstração
 ```
@@ -31,26 +32,27 @@ importação de um arquivo cria tipos diferentes.
 
 ## Regras principais
 
-- **Dinheiro é inteiro, em centavos.** `R$ 125,90` é `12590`. Um valor que não cabe é recusado, nunca arredondado.
+- **Dinheiro é `decimal`**, guardado em campos `decimal(15, 2)`: até R$ 9.999.999.999.999,99. Um valor com fração de centavo ou
+  acima do limite é recusado antes de ser guardado, nunca arredondado. Somas de muitos valores usam `decimal` sem limite.
 - **Toda operação que pode falhar devolve `Resultado`**, com um código no começo: `EST-002: saldo insuficiente do
   produto 7: há 3`.
 - **Tudo ou nada.** Uma operação confere tudo antes de alterar. Se devolve `Erro`, nada mudou.
 - **Finalizar** um pedido baixa o estoque e gera a conta a receber. **Cancelar** devolve o estoque e cancela a conta, mas
   só enquanto nada tiver sido recebido.
-- **Datas são inteiros** no formato `AAAAMMDD`. O dia de hoje é sempre informado por quem chama.
+- **Datas são do tipo `data`.** O dia de hoje é sempre informado por quem chama, para o resultado não mudar com o calendário.
 
 ## Arquivos
 
 Cada cadastro é um arquivo de texto, com um registro por linha e campos separados por `|`:
 
 ```text
-ENLACE-ERP|1|clientes|2
+ENLACE-ERP|2|clientes|2
 1|José da Conceição|12345678901|||Natal|RN|S
 FIM|1
 ```
 
-O cabeçalho traz o formato, a versão, o conteúdo e o número da gravação. O rodapé traz a quantidade de registros. Dentro
-dos campos, `\` vira `\\`, `|` vira `\p` e quebras de linha viram `\n` e `\r`.
+O cabeçalho traz o formato, a versão, o conteúdo e o número da gravação. O rodapé traz a quantidade de registros. Datas são
+`2027-01-31`, e valores, `125.90`. Dentro dos campos, `\` vira `\\`, `|` vira `\p` e quebras de linha viram `\n` e `\r`.
 
 A leitura confere cada campo e também a concordância entre os arquivos: saldo com movimentos, total com itens, conta com
 pagamentos e com o pedido.
@@ -60,6 +62,7 @@ pagamentos e com o pedido.
 - **Não há gravação transacional.** A linguagem não renomeia arquivos. Uma interrupção no meio pode deixar arquivos de
   gravações diferentes; a leitura percebe isso pelo número da gravação e recusa. A gravação passada fica nos arquivos
   `.anterior`, e voltar a ela é uma escolha de quem opera: `carregar(pasta, 10, 30, verdadeiro)`.
+- **Só lê a versão 2 dos arquivos.** A versão 1, da época em que o dinheiro era guardado em centavos, é recusada com um aviso.
 - **As pastas precisam existir.** A linguagem não cria pastas.
 - **Os dígitos verificadores** de CPF e CNPJ não são conferidos, só o tamanho e os caracteres.
 - **Não há estorno de pagamento.**

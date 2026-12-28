@@ -497,3 +497,38 @@ corrigido, ganhou uma situação no autoteste, e os dois passaram com 80 repeti�
 
 Os valores esperados dos testes novos foram escritos antes da primeira execução, como na seção 4. O resultado está em
 [RESULTADOS_V0_8.md](RESULTADOS_V0_8.md).
+
+## 11. Adaptação à v0.9
+
+A seção 3 descreve o que faltava na v0.7. Três daquelas soluções próprias deixaram de ser necessárias:
+
+| Antes | Agora |
+|---|---|
+| Centavos em `inteiro` | `decimal(15, 2)` nos campos e `decimal` nas somas e nos parâmetros |
+| `AAAAMMDD` em `inteiro`, com calendário próprio em `comum/datas.enlace` | `data`, e o arquivo saiu do ERP |
+| Conversão de texto em número feita com `substituir` e `dividir_texto` | `inteiro_de_texto` e `decimal_de_texto` |
+| Moeda montada dígito a dígito | `formatar` |
+
+**O que muda nas regras:**
+
+- Um parâmetro `decimal(15, 2)` arredondaria em silêncio um valor com fração de centavo. Por isso os parâmetros são `decimal`, a
+  função `dinheiro.cabe` confere, e só então o campo guarda. Saem daí os erros `PRO-011`, `PED-017` e `FIN-019`.
+- Uma data que não existe não chega mais ao ERP: a recusa vem de `data` ou da leitura do arquivo. Os erros `EST-001`, `PED-007`, `FIN-003`
+  e `FIN-006` deixaram de existir. Entrou `SIS-013`, para o vencimento depois do ano 9999.
+- As somas dos relatórios não passam mais do limite: um `decimal` tem 38 dígitos, e cada conta usa no máximo 15. Os avisos
+  "acima do limite", `FIN-014` e `REL-001` saíram.
+- Os arquivos passaram para a versão 2, com `2027-01-31` e `125.90`.
+
+**Testes:**
+
+| O que | Como |
+|---|---|
+| Os testes do ERP | Os mesmos casos nos tipos novos. Cada diferença na saída foi lida e conferida com o valor antigo; os totais em reais dos relatórios não mudaram |
+| Limites | Fração de centavo, maior valor aceito e um centavo além, em preço, desconto, pagamento e total |
+| As 12 funções novas | Um teste de uso e um de recusa para cada uma, com o esperado escrito antes da execução |
+| `decimal(P, E)` | `linguagem/11_09_numeros/decimal_limites`: variável, campo, parâmetro e resultado |
+| Recursos combinados | `combinatorios/parcelas`: 200 parcelamentos em tarefas, com soma sempre igual ao total e vencimentos no fim do mês |
+
+Quinze falhas de regra foram introduzidas de propósito em cópias do ERP, todas de dinheiro ou de data: os testes pegaram as quinze.
+
+O resultado está em [RESULTADOS_V0_9.md](RESULTADOS_V0_9.md).

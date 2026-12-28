@@ -462,6 +462,23 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Regra:** A v0.9 vive em `v0.9-numeros`, com os documentos já atualizados. Os testes no GitHub são disparados à mão para o ramo, e ele
   entra na `main` com a publicação.
 
+## D47 — No ERP Lab, o valor é conferido antes de ser guardado
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** `decimal(15, 2)` arredonda ao guardar (D43). Para um pagamento isso esconderia um erro de quem chamou.
+- **Regra:** Parâmetros de dinheiro são `decimal`; `dinheiro.cabe` recusa fração de centavo e valor acima do limite; os campos são
+  `decimal(15, 2)`. Totais e somas usam `decimal`, sem limite.
+- **Arquivos:** A versão do formato passou de 1 para 2, sem leitura da anterior: só existiam dados de teste.
+
+## D48 — O tamanho de `Value` e do quadro de `avaliar` é conferido a cada mudança
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** O decimal de 24 bytes aumentou `Value`, que é copiado em cada nível de recursão, e um teste de 500 chamadas passou do limite
+  de pilha na compilação com detectores de erro.
+- **Regra:** Os dados que só um tipo usa dividem o mesmo espaço: função, função embutida, inteiro, data e decimal. `Value` tem 64 bytes,
+  contra 72 na v0.8. Casos raros de `avaliar` ficam em funções próprias. O quadro dela passou de 960 para 752 bytes no Windows.
+- **Descartado:** Aumentar a pilha ou diminuir o teste, que só esconderia o custo.
+
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.

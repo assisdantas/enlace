@@ -216,4 +216,6 @@ mudanças para quem escreve programas:
 - **`raiz`** e **`potencia`** com expoente inteiro também são exatas, até 38 dígitos.
 - **Inteiro com decimal** são comparados sem perda.
 - **Número com mais de 38 dígitos** no código é recusado.
+- **Recursão mais econômica:** cada nível usa cerca de 20% menos memória de pilha que na v0.8.
+- **O ERP Lab usa `decimal` e `data`**, e deixou de precisar de calendário, moeda e leitura de números próprios.
 - **`testes/numeros.py`** confere contas e datas sorteadas com as do Python.
