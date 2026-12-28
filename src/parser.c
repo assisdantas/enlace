@@ -48,10 +48,82 @@ static Token *pk(Parser *p) { return &p->t[p->pos]; }
 static int checa(Parser *p, TipoToken t) { return pk(p)->tipo == t; }
 static Token *avanca(Parser *p) { Token *tok = &p->t[p->pos]; if (tok->tipo != T_EOF) p->pos++; return tok; }
 static Token *espera(Enlace *en, Parser *p, TipoToken t, const char *desc) {
-    if (!checa(p, t)) erro_fonte(en, "E2002", pk(p)->linha, "esperado %s", desc);
+    if (!checa(p, t)) {
+        /* o que falta no fim de uma linha é dela, mesmo que a leitura só perceba mais abaixo */
+        int fim = checa(p, T_NEWLINE) || checa(p, T_EOF) || checa(p, T_DEDENT);
+        int linha = fim && p->pos > 0 ? p->t[p->pos - 1].linha : pk(p)->linha;
+        erro_fonte(en, "E2002", linha, "esperado %s", desc);
+    }
     return avanca(p);
 }
 static void pula_newlines(Parser *p) { while (checa(p, T_NEWLINE)) avanca(p); }
+
+/* ---- vários erros de uma vez ----
+   Cada declaração, instrução e 'caso' é lido por tentar_ler(). Um erro ali dentro volta para cá, o resto
+   da linha é ignorado, e a leitura continua na seguinte. O que foi lido só serve para achar os outros
+   erros: com um que seja, o programa não passa desta fase. */
+typedef struct {
+    jmp_buf ponto, *anterior;
+    int arquivo, inicio_aliases, n_aliases, n_pilha_importacao, n_generic_params, n_sombras;
+} Retomada;
+
+static void marcar_retomada(Enlace *en, Retomada *r) {
+    r->anterior = en->retomada;
+    r->arquivo = en->arquivo_atual;
+    r->inicio_aliases = en->inicio_aliases; r->n_aliases = en->n_aliases_importados;
+    r->n_pilha_importacao = en->n_pilha_importacao;
+    r->n_generic_params = en->n_generic_params_ativos;
+    r->n_sombras = en->n_sombras;
+    en->retomada = &r->ponto;
+}
+static void retomar(Enlace *en, const Retomada *r) {
+    en->retomada = r->anterior;
+    en->arquivo_atual = r->arquivo;
+    en->inicio_aliases = r->inicio_aliases; en->n_aliases_importados = r->n_aliases;
+    en->n_pilha_importacao = r->n_pilha_importacao;
+    en->n_generic_params_ativos = r->n_generic_params;
+    en->n_sombras = r->n_sombras;
+}
+/* até o fim da linha, passando por cima dos blocos em que se entrou depois de 'nivel' */
+static void pular_linha(Parser *p, int nivel) {
+    while (!checa(p, T_EOF)) {
+        if (checa(p, T_DEDENT) && nivel == 0) return;   /* fim do bloco: é de quem o abriu */
+        TipoToken t = avanca(p)->tipo;
+        if (t == T_INDENT) nivel++;
+        else if (t == T_DEDENT) nivel--;
+        if ((t == T_NEWLINE || t == T_DEDENT) && nivel == 0) return;
+    }
+}
+static void parse_casos(Enlace *en, Parser *p, Node *n);
+/* depois de um erro no que começou em 'ini', deixa a leitura no começo da instrução seguinte */
+static void sincronizar(Enlace *en, Parser *p, int ini) {
+    int nivel = 0;
+    for (int i = ini; i < p->pos; i++) nivel += p->t[i].tipo == T_INDENT ? 1 : p->t[i].tipo == T_DEDENT ? -1 : 0;
+    TipoToken anterior = p->pos > ini ? p->t[p->pos - 1].tipo : T_EOF;
+    if (nivel != 0 || (anterior != T_NEWLINE && anterior != T_DEDENT)) pular_linha(p, nivel);
+    for (;;) {
+        if (checa(p, T_INDENT)) {   /* o bloco de um cabeçalho com erro também pode ter erros */
+            Node descarte = {0};
+            if (p->t[p->pos + 1].tipo == T_CASO) parse_casos(en, p, &descarte);
+            else parse_bloco(en, p, &descarte.list_len);
+        } else if (checa(p, T_SENAO) || checa(p, T_SENAOSE) || checa(p, T_CAPTURAR)) pular_linha(p, 0);
+        else return;
+    }
+}
+/* o que 'ler' devolver, ou NULL se houver erro */
+static Node *tentar_ler(Enlace *en, Parser *p, Node *(*ler)(Enlace *, Parser *)) {
+    Retomada r;
+    int ini = p->pos;
+    marcar_retomada(en, &r);
+    if (setjmp(r.ponto) != 0) {
+        retomar(en, &r);
+        sincronizar(en, p, ini);
+        return NULL;
+    }
+    Node *n = ler(en, p);
+    en->retomada = r.anterior;
+    return n;
+}
 
 Tipo *tipo_new(Enlace *en, TipoBase base) {
     Tipo *t = xmalloc(en, sizeof(Tipo));
@@ -160,25 +232,43 @@ static Node *parse_padrao(Enlace *en, Parser *p) {
     return n;
 }
 
-static void parse_importar(Enlace *en, Parser *p, Node *prog) {
+/* Se o módulo não puder ser lido, o apelido vale assim mesmo: 'apelido.Tipo' não é outro erro. */
+static Node *ler_modulo(Enlace *en, const Token *caminho, const char *apelido) {
+    Retomada r;
+    marcar_retomada(en, &r);
+    if (setjmp(r.ponto) != 0) {
+        retomar(en, &r);
+        registrar_apelido(en, apelido);
+        return NULL;
+    }
+    Node *modulo = node_new(en, ND_PROGRAM, caminho->linha);
+    mesclar_importado(en, modulo, caminho->texto, apelido, caminho->linha);
+    en->retomada = r.anterior;
+    return modulo;
+}
+static Node *parse_importar(Enlace *en, Parser *p) {
     avanca(p); /* importar */
     Token *caminho_tok = espera(en, p, T_STR, "caminho do arquivo (texto)");
     espera(en, p, T_COMO, "'como'");
     Token *apelido_tok = espera(en, p, T_IDENT, "apelido do módulo");
     espera(en, p, T_NEWLINE, "quebra de linha");
-    mesclar_importado(en, prog, caminho_tok->texto, apelido_tok->texto, caminho_tok->linha);
+    return ler_modulo(en, caminho_tok, apelido_tok->texto);
+}
+/* uma declaração, com 'apelido.nome' já resolvido */
+static Node *parse_declaracao(Enlace *en, Parser *p) {
+    Node *d = parse_declaracao_topo(en, p);
+    if (en->n_aliases_importados > en->inicio_aliases) renomear_nos(en, d, &(Renomeacao){ .apelidos = 1 });
+    return d;
 }
 
 static Node *parse_programa(Enlace *en, Parser *p) {
     Node *prog = node_new(en, ND_PROGRAM, 1);
     pula_newlines(p);
     while (!checa(p, T_EOF)) {
-        if (checa(p, T_IMPORTAR)) parse_importar(en, p, prog);
-        else {
-            Node *d = parse_declaracao_topo(en, p);
-            if (en->n_aliases_importados > en->inicio_aliases) renomear_nos(en, d, &(Renomeacao){ .apelidos = 1 });
-            list_add(en, &prog->list, &prog->list_len, d);
-        }
+        int importa = checa(p, T_IMPORTAR);
+        Node *d = tentar_ler(en, p, importa ? parse_importar : parse_declaracao);
+        if (d && !importa) list_add(en, &prog->list, &prog->list_len, d);
+        for (int i = 0; d && importa && i < d->list_len; i++) list_add(en, &prog->list, &prog->list_len, d->list[i]);
         pula_newlines(p);
     }
     return prog;
@@ -327,7 +417,8 @@ static Node **parse_bloco(Enlace *en, Parser *p, int *out_len) {
     espera(en, p, T_INDENT, "aumento de indentação");
     Node **lst = NULL; int len = 0;
     while (!checa(p, T_DEDENT)) {
-        list_add(en, &lst, &len, parse_instrucao(en, p));
+        Node *n = tentar_ler(en, p, parse_instrucao);
+        if (n) list_add(en, &lst, &len, n);
     }
     espera(en, p, T_DEDENT, "fim de bloco");
     *out_len = len;
@@ -415,6 +506,14 @@ static Node *parse_clausula_caso(Enlace *en, Parser *p) {
     return n;
 }
 
+static void parse_casos(Enlace *en, Parser *p, Node *n) {
+    espera(en, p, T_INDENT, "bloco de casos");
+    while (checa(p, T_CASO)) {
+        Node *caso = tentar_ler(en, p, parse_clausula_caso);
+        if (caso) list_add(en, &n->list, &n->list_len, caso);
+    }
+    espera(en, p, T_DEDENT, "fim do 'combinar'");
+}
 static Node *parse_combinar(Enlace *en, Parser *p) {
     int linha = pk(p)->linha;
     avanca(p); /* combinar */
@@ -422,9 +521,7 @@ static Node *parse_combinar(Enlace *en, Parser *p) {
     n->a = parse_expressao(en, p);
     espera(en, p, T_DOISPONTOS, "':'");
     espera(en, p, T_NEWLINE, "quebra de linha");
-    espera(en, p, T_INDENT, "bloco de casos");
-    while (checa(p, T_CASO)) list_add(en, &n->list, &n->list_len, parse_clausula_caso(en, p));
-    espera(en, p, T_DEDENT, "fim do 'combinar'");
+    parse_casos(en, p, n);
     return n;
 }
 

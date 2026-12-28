@@ -636,7 +636,10 @@ Esse arquivo não existe.</pre>
 <li><code>?</code> onde não há <code>Opcional</code> ou <code>Resultado</code>, e <code>relancar</code> fora de <code>capturar</code>.</li>
 </ul>
 <p>Quando não tem certeza do tipo, como no conteúdo de uma lista criada com <code>[]</code> sem anotação, o Enlace aceita. Nesse caso o erro, se houver, aparece durante a execução.</p>
-<p>Erros de escrita, como um parêntese que falta, são mostrados um por vez.</p>
+<p>Erros de escrita, como um parêntese que falta, também aparecem todos de uma vez, no máximo um por linha. Enquanto houver algum, os tipos não são conferidos:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">2 erros de escrita -- o programa não foi executado:
+  linha 2: esperado ')'
+  linha 7: esperado ':'</pre>
 <h3 id="conferir-sem-executar">Conferir sem executar<a class="elo" href="#conferir-sem-executar" aria-label="Link para esta seção">#</a></h3>
 <p>A partir da v0.8, ainda não publicada, <code>--verificar</code> confere o programa e <strong>nunca o executa</strong>:</p>
 <pre class="bash" tabindex="0" role="region" aria-label="Texto">./enlace --verificar vendas.enlace</pre>

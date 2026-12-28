@@ -1,4 +1,4 @@
 
 --- erros
-erro: importação cíclica envolvendo 'testes/casos/modulo_ciclo.enlace'
+erro: testes/casos/modulos/pasta/volta.enlace, linha 1: importação cíclica envolvendo 'testes/casos/modulo_ciclo.enlace'
 --- codigo 1

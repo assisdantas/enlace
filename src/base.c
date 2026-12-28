@@ -105,8 +105,7 @@ static void imprimir_json(Enlace *en, const char *texto) {
 void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem) {
     snprintf(buf, tam, "%s%slinha %d: %s", arquivo ? en->arquivos_fonte[arquivo] : "", arquivo ? ", " : "", linha, mensagem);
 }
-/* mostra o que a conferência achou, por arquivo e linha, e encerra */
-_Noreturn void terminar_verificacao(Enlace *en) {
+static void ordenar_diagnosticos(Enlace *en) {
     for (int i = 1; i < en->n_diagnosticos; i++) {   /* ordenação estável; são poucos */
         Diagnostico d = en->diagnosticos[i];
         int j = i;
@@ -117,6 +116,10 @@ _Noreturn void terminar_verificacao(Enlace *en) {
         }
         en->diagnosticos[j] = d;
     }
+}
+/* mostra o que a conferência achou, por arquivo e linha, e encerra */
+_Noreturn void terminar_verificacao(Enlace *en) {
+    ordenar_diagnosticos(en);
     if (en->modo == VERIFICAR_JSON) {
         fprintf(en->saida, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"arquivos\":[");
         for (int i = 0; i < en->n_arquivos_fonte; i++) { if (i) fputc(',', en->saida); imprimir_json(en, en->arquivos_fonte[i]); }
@@ -138,31 +141,53 @@ _Noreturn void terminar_verificacao(Enlace *en) {
     }
     encerrar(en, en->n_diagnosticos ? 1 : 0);
 }
-/* erro que impede de continuar a leitura do programa */
-_Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...) {
-    char corpo[2048];
-    va_list ap;
-    va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
-    if (en->modo == EXECUTAR) {
+/* mostra os erros de escrita e encerra; o programa não segue para os tipos nem para a execução */
+_Noreturn void terminar_leitura(Enlace *en) {
+    if (en->modo != EXECUTAR) terminar_verificacao(en);
+    ordenar_diagnosticos(en);
+    int n = en->n_diagnosticos;
+    if (n > 1) fprintf(en->erros, "%d erros de escrita -- o programa não foi executado:\n", n);
+    for (int i = 0; i < n; i++) {
+        Diagnostico *d = &en->diagnosticos[i];
         char buf[4096];
-        escrever_lugar(en, buf, sizeof buf, en->arquivo_atual, linha, corpo);
-        erro_fatal(en, "%s", buf);
+        escrever_lugar(en, buf, sizeof buf, d->arquivo, d->linha, d->mensagem);
+        fprintf(en->erros, "%s%s\n", n > 1 ? "  " : "erro: ", buf);
     }
-    diagnosticar(en, codigo, linha, corpo);
-    terminar_verificacao(en);
+    encerrar(en, 1);
 }
-/* o mesmo, para um arquivo que não dá para usar. 'linha' é a do 'importar', ou 0 no arquivo principal */
+/* Guarda um erro de escrita. Só o primeiro de cada linha: os outros costumam ser consequência dele. */
+static void anotar(Enlace *en, const char *codigo, int linha, const char *fmt, va_list ap) {
+    char corpo[2048];
+    vsnprintf(corpo, sizeof corpo, fmt, ap);
+    for (int i = 0; i < en->n_diagnosticos; i++)
+        if (en->diagnosticos[i].arquivo == en->arquivo_atual && en->diagnosticos[i].linha == linha) return;
+    diagnosticar(en, codigo, linha, corpo);
+}
+/* erro de escrita que não atrapalha a leitura do que vem depois */
+void anotar_erro(Enlace *en, const char *codigo, int linha, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt); anotar(en, codigo, linha, fmt, ap); va_end(ap);
+}
+/* erro de escrita: a leitura continua no ponto de retomada mais próximo (ver Retomada, em parser.c) */
+_Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt); anotar(en, codigo, linha, fmt, ap); va_end(ap);
+    if (en->retomada && en->n_diagnosticos < MAX_DIAGNOSTICOS) longjmp(*en->retomada, 1);
+    terminar_leitura(en);
+}
+/* um arquivo que não dá para usar. 'linha' é a do 'importar', ou 0 no arquivo principal */
 _Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho) {
-    if (en->modo != EXECUTAR && linha > 0) erro_fonte(en, codigo, linha, fmt, caminho);
-    if (en->modo == EXECUTAR) erro_fatal(en, fmt, caminho);
+    if (linha > 0) erro_fonte(en, codigo, linha, fmt, caminho);
     fprintf(en->erros, "erro: "); fprintf(en->erros, fmt, caminho); fprintf(en->erros, "\n");
-    encerrar(en, 2);
+    encerrar(en, en->modo == EXECUTAR ? 1 : 2);
 }
 
 void checar_aninhamento(Enlace *en, int linha) {
     uintptr_t aqui = AQUI_NA_PILHA;
-    if (aqui < en->base_pilha_analise && en->base_pilha_analise - aqui > PILHA_ANALISE)
+    if (aqui < en->base_pilha_analise && en->base_pilha_analise - aqui > PILHA_ANALISE) {
+        en->retomada = NULL;   /* cada bloco de dentro teria o mesmo erro */
         erro_fonte(en, "E2001", linha, "código aninhado demais");
+    }
 }
 
 /* ---------------- arquivos ---------------- */

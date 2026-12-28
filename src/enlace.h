@@ -89,6 +89,7 @@ struct Enlace {
     /* leitura do programa */
     Diagnostico diagnosticos[MAX_DIAGNOSTICOS]; int n_diagnosticos;
     char **arquivos_fonte; int n_arquivos_fonte, cap_arquivos_fonte;
+    jmp_buf *retomada;                 /* onde a leitura continua depois de um erro; NULL = não continua */
     int arquivo_atual;                 /* arquivo em leitura ou da declaração em conferência */
     uintptr_t base_pilha_analise;
     char **generic_params_ativos; int n_generic_params_ativos, cap_generic_params_ativos;
@@ -344,6 +345,8 @@ void diagnosticar(Enlace *en, const char *codigo, int linha, const char *mensage
 int tamanho_utf8(const unsigned char *s);
 void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem);
 _Noreturn void terminar_verificacao(Enlace *en);
+_Noreturn void terminar_leitura(Enlace *en);
+void anotar_erro(Enlace *en, const char *codigo, int linha, const char *fmt, ...);
 _Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...);
 _Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho);
 void checar_aninhamento(Enlace *en, int linha);
@@ -365,6 +368,7 @@ Node *parse(Enlace *en, Tokens toks);
 /* modulos.c */
 void pilha_importacao_push(Enlace *en, const char *caminho);
 void normalizar_caminho(char *c);
+void registrar_apelido(Enlace *en, const char *apelido);
 int eh_alias_importado(Enlace *en, const char *nome);
 char *nome_qualificado(Enlace *en, const char *apelido, const char *nome);
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);

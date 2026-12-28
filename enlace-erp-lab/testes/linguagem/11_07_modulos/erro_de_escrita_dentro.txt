@@ -1,4 +1,4 @@
 
 --- erros
-erro: <TESTES>/linguagem/11_07_modulos/_mod/erro_sintaxe.enlace, linha 3: esperado ')'
+erro: <TESTES>/linguagem/11_07_modulos/_mod/erro_sintaxe.enlace, linha 2: esperado ')'
 --- codigo 1

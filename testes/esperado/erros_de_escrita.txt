@@ -1,0 +1,22 @@
+
+--- erros
+18 erros de escrita -- o programa não foi executado:
+  linha 1: não foi possível abrir 'testes/casos/modulos/nao_existe.enlace'
+  linha 2: esperado ':'
+  linha 3: expressão inesperada
+  linha 5: esperado ')'
+  linha 7: esperado ':'
+  linha 8: caractere inesperado '@'
+  linha 9: esperado quebra de linha
+  linha 11: expressão inesperada
+  linha 14: esperado ')'
+  linha 15: esperado identificador de padrão
+  linha 18: esperado nome de variável
+  linha 19: indentação inconsistente
+  linha 22: esperado 'capturar'
+  linha 23: esperado 'cada'
+  linha 24: '\q' não é um escape conhecido (use \\ para uma barra invertida)
+  linha 25: esperado ':'
+  linha 28: declaração de topo inesperada
+  linha 31: esperado ')'
+--- codigo 1

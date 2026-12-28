@@ -26,6 +26,7 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca) {
     conferir_utf8(en, fonte);
     Tokens toks = lexar(en, fonte, 1);
     Node *programa = parse(en, toks);
+    if (en->n_diagnosticos > 0) terminar_leitura(en);
     en->n_pilha_importacao--;
 
     en->globais = env_new(en, NULL);

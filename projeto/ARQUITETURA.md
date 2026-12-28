@@ -160,7 +160,7 @@ detectores de erro de memória.
 | Limite | Consequência | Versão |
 |---|---|---|
 | Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
-| Erros sem a coluna, e um erro de sintaxe por vez | Editores não conseguem apontar o trecho | v0.8 |
+| Erros sem a coluna | Editores não conseguem apontar o trecho | v0.8 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
 | Ciclos indiretos não são liberados | Memória cresce em alguns programas | v0.11 |
 | Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |

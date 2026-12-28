@@ -56,7 +56,7 @@ def comparar(arquivo):
             if guardado.exists():
                 conferir(nome, 'erro(s) de tipo' not in guardado.read_text(encoding='utf-8'), 'a execução recusa, e --verificar aprova')
         return
-    if doc['diagnosticos'][0]['codigo'].startswith('E6'):   # módulos: a execução escreve de outro jeito
+    if [d['codigo'] for d in doc['diagnosticos']] == ['E6005']:   # sem 'principal': a execução não informa a linha
         return
     # com erro, o programa não chega a executar; por isso é seguro rodá-lo aqui
     codigo, saida, erros = rodar(nome)
@@ -98,6 +98,12 @@ with tempfile.TemporaryDirectory() as temp:
     gravar('b.enlace', '\nimportar "partes/quebrado.enlace" como q\nfunc principal():\n    q.f()\n')
     doc = em_json('sintaxe no módulo', 'b.enlace', pasta=temp)[1] or {'diagnosticos': [], 'arquivos': []}
     conferir('sintaxe no módulo', [(doc['arquivos'][d['arquivo']], d['linha']) for d in doc['diagnosticos']] == [('partes/quebrado.enlace', 2)], doc)
+
+    # vários erros de escrita de uma vez, no programa e nos módulos, sem inventar erros que são só consequência
+    gravar('d.enlace', 'importar "partes/quebrado.enlace" como q\nimportar "partes/sumiu.enlace" como s\nfunc f(v: s.T):\n    var x := (1\n    se x\n        imprimir(1))\n    senao:\n        imprimir(2)\nfunc principal():\n    q.f()\n')
+    doc = em_json('vários de escrita', 'd.enlace', pasta=temp)[1] or {'diagnosticos': [], 'arquivos': []}
+    conferir('vários de escrita', [(d['arquivo'], d['linha'], d['codigo']) for d in doc['diagnosticos']]
+             == [(0, 2, 'E6002'), (0, 4, 'E2002'), (0, 5, 'E2002'), (0, 6, 'E2002'), (1, 2, 'E2005')], doc)
     for nome, conteudo, codigo_erro in (('nao_existe', None, 'E6002'), ('binario', b'func f():\n\0', 'E6004')):
         if conteudo:
             gravar(f'partes/{nome}.enlace', conteudo)

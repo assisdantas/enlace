@@ -48,6 +48,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D34 | Estado da instância passado a cada função | Em vigor |
 | D35 | Interpretador em `src/`, um arquivo por fase | Em vigor |
 | D36 | Gerador próprio de programas malformados | Em vigor |
+| D37 | Vários erros de escrita, retomando na instrução seguinte | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -363,6 +364,16 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Descartado:** libFuzzer e AFL, por enquanto. Guiam-se pela cobertura, mas exigem Clang ou ferramenta própria e não funcionam
   bem com a troca de pilha das tarefas. Voltam à mesa se os defeitos aparecerem por outro caminho.
 - **Consequência:** Uma queda reprova o envio e mostra o programa e a semente. O defeito corrigido vira um caso em `testes/casos/`.
+
+## D37 — Vários erros de escrita, retomando na instrução seguinte
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Corrigir um erro por vez é lento, e um editor precisa de todos. Depois de um erro, a leitura retoma na instrução
+  seguinte, no `caso` seguinte ou na declaração seguinte.
+- **Regras:** No máximo um erro por linha. Com qualquer erro de escrita, os tipos não são conferidos: metade dos erros seria falsa.
+  Um `(` esquecido termina na primeira linha que começa por uma palavra que nunca aparece dentro de parênteses, como `var` ou `se`.
+- **Descartado:** Adivinhar o sinal que falta e seguir como se estivesse lá: um palpite errado inventa erros.
+- **Conferido:** Apagando um sinal por vez de programas válidos, 271 de 273 mostram exatamente um erro.
 
 ## Em aberto
 

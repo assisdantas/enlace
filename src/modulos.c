@@ -83,6 +83,10 @@ static char *caminho_importado(Enlace *en, const char *de, const char *caminho) 
     return r;
 }
 
+void registrar_apelido(Enlace *en, const char *apelido) {
+    CRESCER(en->aliases_importados, en->n_aliases_importados, en->cap_aliases_importados);
+    en->aliases_importados[en->n_aliases_importados++] = xstrdup(en, apelido);
+}
 int eh_alias_importado(Enlace *en, const char *nome) {
     for (int i = en->inicio_aliases; i < en->n_aliases_importados; i++) if (strcmp(en->aliases_importados[i], nome) == 0) return 1;
     return 0;
@@ -200,10 +204,6 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const char *a
     char *caminho = caminho_importado(en, de, pedido);
     for (int i = 0; i < en->n_pilha_importacao; i++)
         if (strcmp(en->pilha_importacao[i], caminho) == 0) erro_arquivo(en, "E6001", linha, "importação cíclica envolvendo '%s'", caminho);
-    FILE *f = abrir_arquivo(en, caminho, "rb");
-    if (!f && en->modo == EXECUTAR) erro_fatal(en, "%s, linha %d: não foi possível abrir '%s'", de, linha, caminho);
-    if (!f) erro_arquivo(en, "E6002", linha, "não foi possível abrir '%s'", caminho);
-    fechar_arquivo(en);
     char *fonte = ler_arquivo(en, caminho, linha);
     pilha_importacao_push(en, caminho);
     int arquivo_de_quem_importa = en->arquivo_atual;
@@ -217,8 +217,7 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const char *a
     Node *sub = parse(en, toks);
     while (en->n_aliases_importados > en->inicio_aliases) xfree(en->aliases_importados[--en->n_aliases_importados]);
     en->inicio_aliases = inicio_de_quem_importa;
-    CRESCER(en->aliases_importados, en->n_aliases_importados, en->cap_aliases_importados);
-    en->aliases_importados[en->n_aliases_importados++] = xstrdup(en, apelido);
+    registrar_apelido(en, apelido);
     en->n_pilha_importacao--;
 
     /* métodos ficam de fora: são acessados pela instância, nunca por nome livre. Os nomes são

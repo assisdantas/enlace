@@ -60,6 +60,28 @@ void conferir_utf8(Enlace *en, const char *fonte) {
     }
 }
 
+/* A linha começa por uma palavra que nunca aparece dentro de '(' ou '['? Então falta fechar o que está
+   aberto: sem reconhecer isso, um ')' esquecido esconderia todo o resto do arquivo. */
+static int comeca_instrucao(const char *s) {
+    while (*s == ' ' || *s == '\t') s++;
+    const char *ini = s;
+    while (isalnum((unsigned char)*s) || *s == '_' || (unsigned char)*s >= 0x80) s++;
+    size_t n = (size_t)(s - ini);
+    for (const Keyword *k = KEYWORDS; k->palavra; k++) {
+        if (strlen(k->palavra) != n || memcmp(k->palavra, ini, n) != 0) continue;
+        switch (k->tipo) {
+            case T_FUNC:   /* sem nome, é uma função anônima, que pode ser argumento */
+                while (*s == ' ' || *s == '\t') s++;
+                return *s != '(';
+            case T_VAR: case T_TIPO: case T_SE: case T_SENAO: case T_SENAOSE: case T_COMBINAR: case T_CASO:
+            case T_RETORNAR: case T_ENQUANTO: case T_PARA: case T_TAREFA: case T_IMPORTAR: case T_TENTAR:
+            case T_CAPTURAR: case T_CEDER: case T_RELANCAR: case T_PRIVADO: return 1;
+            default: return 0;
+        }
+    }
+    return 0;
+}
+
 Tokens lexar(Enlace *en, const char *fonte, int linha) {
     Tokens toks = {0};
     int pilha[256]; int topo = 0; pilha[0] = 0;
@@ -93,11 +115,13 @@ Tokens lexar(Enlace *en, const char *fonte, int linha) {
                 pilha[++topo] = indent;
                 tokens_push(en, &toks, T_INDENT, NULL, linha);
             }
-            while (indent < pilha[topo]) {
-                topo--;
-                tokens_push(en, &toks, T_DEDENT, NULL, linha);
+            int nivel = topo;
+            while (indent < pilha[nivel]) nivel--;
+            if (indent != pilha[nivel]) {
+                anotar_erro(en, "E1002", linha, "indentação inconsistente");
+                nivel++;   /* continua como se a linha fosse do bloco mais próximo */
             }
-            if (indent != pilha[topo]) erro_fonte(en, "E1002", linha, "indentação inconsistente");
+            for (; topo > nivel; topo--) tokens_push(en, &toks, T_DEDENT, NULL, linha);
             p = conteudo;
         } else {
             /* dentro de () ou []: início de linha de continuação — só pula espaços */
@@ -172,9 +196,10 @@ Tokens lexar(Enlace *en, const char *fonte, int linha) {
                     p += l; achou = 1; break;
                 }
             }
-            if (!achou) erro_fonte(en, "E1004", linha, "caractere inesperado '%c'", *p);
+            if (!achou) { anotar_erro(en, "E1004", linha, "caractere inesperado '%c'", *p); p++; }
         }
 
+        if (profundidade_parenteses > 0 && *p == '\n' && comeca_instrucao(p + 1)) profundidade_parenteses = 0;
         if (profundidade_parenteses > 0 && *p == '\n') {
             /* dentro de () ou []: quebra de linha é só um separador visual —
                não fecha a linha lógica, não emite NEWLINE nem indenta de novo */

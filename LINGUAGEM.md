@@ -768,7 +768,14 @@ Ele recusa:
 Quando não tem certeza do tipo, como no conteúdo de uma lista criada com `[]` sem anotação, o Enlace aceita. Nesse
 caso o erro, se houver, aparece durante a execução.
 
-Erros de escrita, como um parêntese que falta, são mostrados um por vez.
+Erros de escrita, como um parêntese que falta, também aparecem todos de uma vez, no máximo um por linha. Enquanto houver algum, os
+tipos não são conferidos:
+
+```text
+2 erros de escrita -- o programa não foi executado:
+  linha 2: esperado ')'
+  linha 7: esperado ':'
+```
 
 ### Conferir sem executar
 

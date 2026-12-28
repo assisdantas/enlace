@@ -48,7 +48,8 @@ Nesta ordem:
 - [x] Interpretador dividido em partes, sem mudar o comportamento
 - [x] Teste contínuo com programas malformados, gerados aos milhares, e com falta de memória
 - [x] Erros internos devolvidos a quem chamou, em vez de encerrar o processo
-- [ ] Vários erros de escrita mostrados de uma vez, e análise do programa para editores
+- [x] Vários erros de escrita mostrados de uma vez
+- [ ] Análise do programa para editores
 - [ ] Saída entregue na hora a outros programas
 - [ ] Formatador de código
 - [ ] Vários parâmetros ou campos com o mesmo tipo escrito uma vez: `func soma(a, b: inteiro64)`

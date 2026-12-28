@@ -1,4 +1,4 @@
 
 --- erros
-erro: testes/casos/modulo_ausente.enlace, linha 2: não foi possível abrir 'testes/casos/modulos/nao_existe.enlace'
+erro: linha 2: não foi possível abrir 'testes/casos/modulos/nao_existe.enlace'
 --- codigo 1

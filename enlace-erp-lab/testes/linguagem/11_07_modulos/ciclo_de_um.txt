@@ -1,4 +1,4 @@
 
 --- erros
-erro: importação cíclica envolvendo '<TESTES>/linguagem/11_07_modulos/_mod/proprio.enlace'
+erro: <TESTES>/linguagem/11_07_modulos/_mod/proprio.enlace, linha 1: importação cíclica envolvendo '<TESTES>/linguagem/11_07_modulos/_mod/proprio.enlace'
 --- codigo 1
