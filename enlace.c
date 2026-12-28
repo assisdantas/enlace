@@ -1971,9 +1971,6 @@ static char *valor_para_texto(Enlace *en, Value v) {
    dos parâmetros fixos vira uma Lista no último parâmetro (mesmo que zero itens). O checador
    já confere tudo isso quando sabe qual função está sendo chamada; os erros daqui cobrem
    funções guardadas em variáveis. */
-#if defined(__GNUC__) && !defined(__clang__)
-__attribute__((optimize("O0")))
-#endif
 static Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **arg_nomes, int nargs) {
     checar_pilha(en);
     if (en->tarefa_atual->profundidade >= MAX_PROFUNDIDADE) erro_fatal(en, "pilha de chamadas excedida (recursão profunda demais)");
@@ -2724,9 +2721,6 @@ static const BuiltinDef *achar_builtin(const char *nome) {
 /* Escopos de bloco são abertos e soltos aqui mesmo, logo após o uso, então um laço longo não
    acumula um Env por iteração. Quando o bloco é abandonado por longjmp, quem recebe o salto
    os solta (ver Vivo). */
-#if defined(__GNUC__) && !defined(__clang__)
-__attribute__((optimize("O0")))
-#endif
 static void executar(Enlace *en, Node *n, Env *env) {
     checar_pilha(en);
     switch (n->tipo) {
