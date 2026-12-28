@@ -90,6 +90,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E16 | Corrigir os achados altos e médios da validação (T15 a T17, L10, B10, B12) | Núcleo | Concluída | Um teste para cada achado; oito ambientes aprovados |
 | E18 | Adaptar o ERP Lab e validar o candidato da v0.8 | Validação | Concluída: aprovada com ressalvas | Nenhum teste reprovado em nove ambientes e uma hora de programas malformados sem queda; [parecer](../enlace-erp-lab/RESULTADOS_V0_8.md) |
 | E19 | Chamadas de função lentas no macOS: o `setjmp` de lá guarda também a máscara de sinais; medir com `sigsetjmp(…, 0)` | Núcleo | Na fila | Tempo de `D13_chamadas` medido antes e depois no macOS; suíte com 80 repetições nos oito ambientes |
+| E20 | Lançar a v0.8 com a extensão 0.2.0 | Núcleo | Concluída em 28 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
 
 ## Riscos acompanhados
 
