@@ -57,8 +57,8 @@ do projeto.
   argumentos, sem shell. Nomes com espaço, acento, `&`, `$` ou aspas não mudam o que é executado.
 - O VS Code troca `${...}` por variáveis ao iniciar uma tarefa, e `${command:...}` executaria um comando
   do editor. Por isso caminhos com `${` são recusados.
-- A saída aparece enquanto o programa roda, porque o destino é um terminal. O defeito B9 (saída retida)
-  só afeta quem lê por um canal, como o Studio fará.
+- A saída aparece enquanto o programa roda. A partir da v0.8, isso vale também para quem lê por um canal, como o
+  Studio fará.
 - O terminal mostra o interpretador e o arquivo. A barra de status mostra o código e a duração.
 - Interromper envia Ctrl+C, que preserva a saída no terminal. Se o programa não parar em 2 segundos, ou
   no segundo pedido, a tarefa é encerrada à força e o terminal se fecha.

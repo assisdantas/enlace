@@ -53,6 +53,14 @@ if [ "${OS:-}" = Windows_NT ]; then
     conferir importar_com_barra_do_windows 0 achado em outra "$abs" '..\projeto\a.enlace'
 fi
 
+# a saída chega a quem a lê enquanto o programa ainda roda
+printf 'func principal():\n    imprimir("primeira linha")\n    enquanto verdadeiro: ceder\n' >"$temp/sem_fim.enlace"
+"$bin" "$temp/sem_fim.enlace" >"$temp/saida.txt" & processo=$!
+for _ in $(seq 100); do [ -s "$temp/saida.txt" ] && break; sleep 0.1; done
+cp "$temp/saida.txt" "$temp/antes_do_fim.txt"   # encerrar o processo também soltaria a saída retida
+kill "$processo" 2>/dev/null; wait "$processo" 2>/dev/null
+conferir saida_na_hora 0 "primeira linha" cat "$temp/antes_do_fim.txt"
+
 if [ "$(uname)" = Linux ]; then
     printf 'func principal():\n    escrever_arquivo_texto("/dev/full", "abc")\n' >"$temp/cheio.enlace"
     conferir disco_cheio 1 "falha ao gravar" "$bin" "$temp/cheio.enlace"

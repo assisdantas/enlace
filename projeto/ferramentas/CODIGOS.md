@@ -23,6 +23,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2004` | `declaração de topo inesperada` |
 | `E2005` | `expressão inesperada` |
 | `E2006` | `chamada com mais de … argumentos` |
+| `E2007` | `parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |

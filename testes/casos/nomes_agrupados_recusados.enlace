@@ -1,0 +1,16 @@
+func a(x, y):
+    retornar
+func b(x, y: inteiro = 1):
+    retornar
+func c(x, ...y: inteiro):
+    retornar
+func d(...x, y: inteiro):
+    retornar
+func e1(x y: inteiro):
+    retornar
+func f(x,: inteiro):
+    retornar
+tipo T(a, b)
+tipo U(a b: texto)
+func principal():
+    imprimir("nunca")

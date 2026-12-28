@@ -210,6 +210,34 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
     return r;
 }
 
+static Tipo *copiar_tipo(Enlace *en, const Tipo *t) {
+    if (!t) return NULL;
+    Tipo *r = tipo_new(en, t->base);
+    r->onde = t->onde;
+    r->nome = t->nome ? xstrdup(en, t->nome) : NULL;
+    r->p1 = copiar_tipo(en, t->p1); r->p2 = copiar_tipo(en, t->p2);
+    return r;
+}
+static _Noreturn void erro_sozinho(Enlace *en, Lugar onde) {
+    erro_fonte(en, "E2007", onde, "parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo");
+}
+/* 'nome: tipo' ou, com o mesmo tipo para todos, 'a, b: tipo'. Cada nome fica com uma cópia do tipo, que a
+   renomeação de módulos altera. Devolve quantos nomes leu. */
+static int parse_nomes_com_tipo(Enlace *en, Parser *p, Node *n, const char *desc) {
+    int ini = n->names_len;
+    names_add(en, n, espera(en, p, T_IDENT, desc));
+    while (checa(p, T_VIRGULA)) {
+        avanca(p);
+        if (checa(p, T_RETICENCIAS)) erro_sozinho(en, pk(p)->onde);
+        names_add(en, n, espera(en, p, T_IDENT, desc));
+    }
+    espera(en, p, T_DOISPONTOS, "':'");
+    Tipo *t = parse_tipo(en, p);
+    for (int i = ini; i < n->names_len; i++)
+        list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)(i == ini ? t : copiar_tipo(en, t)));
+    return n->names_len - ini;
+}
+
 static Node *parse_padrao(Enlace *en, Parser *p) {
     Lugar onde = pk(p)->onde;
     checar_aninhamento(en, onde);
@@ -287,7 +315,7 @@ static Node *parse_programa(Enlace *en, Parser *p) {
     return prog;
 }
 
-/* lista de parâmetros: 'nome : tipo [= default]' repetido por vírgula, com um opcional
+/* lista de parâmetros: 'nome [, nome] : tipo [= default]' repetido por vírgula, com um opcional
    '...' antes do ÚLTIMO nome marcando parâmetro variádico (coleta o resto dos argumentos
    posicionais numa Lista<tipo_declarado>). Compartilhado por 'func nome(...)' de topo e
    por lambdas 'func(...)'. */
@@ -296,13 +324,11 @@ static void parse_parametros(Enlace *en, Parser *p, Node *n) {
     for (;;) {
         int este_variadico = 0;
         if (checa(p, T_RETICENCIAS)) { avanca(p); este_variadico = 1; }
-        names_add(en, n, espera(en, p, T_IDENT, "nome de parâmetro"));
-        espera(en, p, T_DOISPONTOS, "':'");
-        list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)parse_tipo(en, p));
-        Node *def = NULL;
-        if (checa(p, T_ATRIB)) { avanca(p); def = parse_expressao(en, p); }
+        int quantos = parse_nomes_com_tipo(en, p, n, "nome de parâmetro");
+        if (quantos > 1 && (este_variadico || checa(p, T_ATRIB))) erro_sozinho(en, pk(p)->onde);
         n->defaults = xrealloc(en, n->defaults, n->names_len * sizeof(Node *));
-        n->defaults[n->names_len - 1] = def;
+        for (int i = n->names_len - quantos; i < n->names_len; i++) n->defaults[i] = NULL;
+        if (checa(p, T_ATRIB)) { avanca(p); n->defaults[n->names_len - 1] = parse_expressao(en, p); }
         if (este_variadico) {
             n->variadico = 1;
             if (checa(p, T_VIRGULA)) erro_fonte(en, "E2003", pk(p)->onde, "parâmetro '...' variádico precisa ser o último");
@@ -385,15 +411,8 @@ static Node *parse_tipo_decl(Enlace *en, Parser *p) {
         espera(en, p, T_MAIOR, "'>' fechando parâmetros genéricos");
     }
     espera(en, p, T_ABRE_P, "'('");
-    names_add(en, n, espera(en, p, T_IDENT, "campo"));
-    espera(en, p, T_DOISPONTOS, "':'");
-    list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)parse_tipo(en, p));
-    while (checa(p, T_VIRGULA)) {
-        avanca(p);
-        names_add(en, n, espera(en, p, T_IDENT, "campo"));
-        espera(en, p, T_DOISPONTOS, "':'");
-        list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)parse_tipo(en, p));
-    }
+    parse_nomes_com_tipo(en, p, n, "campo");
+    while (checa(p, T_VIRGULA)) { avanca(p); parse_nomes_com_tipo(en, p, n, "campo"); }
     espera(en, p, T_FECHA_P, "')'");
     espera(en, p, T_NEWLINE, "quebra de linha");
     en->n_generic_params_ativos -= n_generics_deste_tipo;

@@ -2,7 +2,7 @@
 
 ## Próxima versão
 
-Reconhece o Enlace 0.8, além do 0.7.
+Reconhece o Enlace 0.8, além do 0.7, inclusive as cores de parâmetros e campos agrupados: `func soma(a, b: inteiro64)`.
 
 ## 0.1.2
 

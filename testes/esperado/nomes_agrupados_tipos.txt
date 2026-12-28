@@ -1,0 +1,10 @@
+
+--- erros
+6 erro(s) de tipo -- o programa não foi executado:
+  linha 1: campo repetido em 'T': 'a'
+  linha 1: tipo não existe: 'Sumido'
+  linha 2: tipo não existe: 'Nada2'
+  linha 4: parâmetro repetido: 'p'
+  linha 7: 'y' de 'f' espera inteiro, recebeu texto
+  linha 8: função 'f' espera 4 argumento(s), recebeu 1
+--- codigo 1

@@ -1,7 +1,7 @@
-tipo Vetor2(x: inteiro64, y: inteiro64)
+tipo Vetor2(x, y: inteiro64)
 
 func somar(self: Vetor2, outro: Vetor2) -> Vetor2 em Vetor2:
     retornar Vetor2(self.x + outro.x, self.y + outro.y)
 
-func area_retangulo(largura: inteiro64, altura: inteiro64) -> inteiro64:
+func area_retangulo(largura, altura: inteiro64) -> inteiro64:
     retornar largura * altura

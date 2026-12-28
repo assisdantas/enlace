@@ -37,7 +37,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D23 | Versões e auditoria também no site | Em vigor |
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
-| D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor, para a v0.8 |
+| D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor |
 | D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, para a v0.10 |
 | D28 | Decisões do dia a dia ficam com a coordenação técnica | Em vigor |
 | D29 | `tarefa` calcula os argumentos ao agendar | Em vigor |
@@ -50,6 +50,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D36 | Gerador próprio de programas malformados | Em vigor |
 | D37 | Vários erros de escrita, retomando na instrução seguinte | Em vigor |
 | D38 | Nomes do programa para editores, em uma lista só | Em vigor |
+| D39 | Cada `imprimir` é entregue na hora | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -385,6 +386,13 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   alcance de cada nome, e nada do que está planejado para ele precisa dos dois.
 - **Consequência:** Quem resolve os nomes continua sendo só o checador. O contrato está em
   [ARCHITECTURE.md](ferramentas/ARCHITECTURE.md), e campo novo não o quebra.
+
+## D39 — Cada `imprimir` é entregue na hora
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Outro programa precisa ver a saída durante a execução, e um programa interrompido não pode perder o que já mostrou.
+- **Descartado:** Entregar na hora só fora de arquivos. Economiza cerca de 2 µs por linha gravada, em troca de uma regra a mais e de
+  perder o fim de um registro justamente quando algo dá errado.
 
 ## Em aberto
 

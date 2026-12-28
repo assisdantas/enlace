@@ -1,0 +1,24 @@
+// D26: parâmetros e campos do mesmo tipo com o tipo escrito uma vez
+importar "modulos/grupos.enlace" como m
+tipo Par<T>(a, b: T)
+tipo Conta(agencia, numero: inteiro, dono, apelido: texto, saldo: decimal)
+func soma(a, b: inteiro64, dobrar: booleano = falso, ...resto: inteiro) -> inteiro64:
+    var total := a + b
+    para cada r em resto:
+        total = total + r
+    se dobrar:
+        retornar total * 2
+    retornar total
+func junta(xs, ys: Lista<texto>, sep: texto) -> texto:
+    retornar unir_texto(xs, sep) + sep + unir_texto(ys, sep)
+func rotulo(self: Conta, antes, depois: texto) -> texto em Conta:
+    retornar antes + self.dono + depois
+func principal():
+    imprimir(soma(1, 2), soma(b: 5, a: 1), soma(1, 2, verdadeiro, 3, 4))
+    imprimir(junta(["a", "b"], ["c"], "-"))
+    var c := Conta(1, 2, "Ana", apelido: "aninha", saldo: 3.5)
+    imprimir(c.agencia, c.numero, c.dono, c.apelido, c.saldo, c.rotulo("<", depois: ">"))
+    imprimir((func(x, y: inteiro) -> inteiro: x * y)(6, 7))
+    imprimir(Par("x", "y").b)
+    var p := m.meio(m.Ponto(0.0, 0.0, "A"), m.Ponto(4.0, 2.0, "B"))
+    imprimir(p.x, p.y, p.nome)

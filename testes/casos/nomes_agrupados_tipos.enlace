@@ -1,0 +1,8 @@
+tipo T(a, a: inteiro, b, c: Sumido)
+func f(x, y: inteiro, z, w: Lista<Nada2>):
+    imprimir(x + y)
+func g(p, p: texto):
+    imprimir(p)
+func principal():
+    f(1, "2", [], [])
+    f(1)

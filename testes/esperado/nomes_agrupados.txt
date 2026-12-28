@@ -1,0 +1,9 @@
+3 6 20
+a-b-c
+1 2 Ana aninha 3.5 <Ana>
+42
+y
+2 1 A-B
+--- erros
+
+--- codigo 0

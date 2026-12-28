@@ -3,8 +3,6 @@ linha 1
   Vetor2  ->  entity.name.type
   (  ->  punctuation.definition.parameters.begin
   x  ->  variable.other.property
-  :  ->  punctuation.separator.annotation
-  inteiro64  ->  support.type.primitive
   ,  ->  punctuation.separator
   y  ->  variable.other.property
   :  ->  punctuation.separator.annotation
@@ -52,8 +50,6 @@ linha 6
   area_retangulo  ->  entity.name.function
   (  ->  punctuation.definition.parameters.begin
   largura  ->  variable.parameter
-  :  ->  punctuation.separator.annotation
-  inteiro64  ->  support.type.primitive
   ,  ->  punctuation.separator
   altura  ->  variable.parameter
   :  ->  punctuation.separator.annotation

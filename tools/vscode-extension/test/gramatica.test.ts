@@ -99,6 +99,10 @@ const CASOS: [descricao: string, fonte: string, texto: string, escopo: string, n
   ['decimal como função', 'var v := decimal(10)', 'decimal', 'support.function.builtin'],
   ['valor padrão', 'func f(x: inteiro64 = 10, y: texto = "a"):', '10', 'constant.numeric.integer'],
   ['parâmetro após valor padrão', 'func f(x: inteiro64 = 10, y: texto = "a"):', 'y', 'variable.parameter'],
+  ['parâmetros agrupados', 'func f(lado, altura: inteiro64, s: texto):', 'lado', 'variable.parameter'],
+  ['último do grupo', 'func f(lado, altura: inteiro64, s: texto):', 'altura', 'variable.parameter'],
+  ['tipo do grupo', 'func f(lado, altura: inteiro64, s: texto):', 'inteiro64', 'support.type.primitive'],
+  ['campos agrupados', 'tipo Ponto(eixo, y: decimal)', 'eixo', 'variable.other.property'],
   ['variádico', 'func f(...ns: inteiro64):', 'ns', 'variable.parameter'],
   ['variável', 'var total: inteiro64 = 1', 'total', 'variable.other.declaration'],
   ['campo de tipo', 'tipo Pilha<T>(itens: Lista<T>)', 'itens', 'variable.other.property'],
@@ -151,7 +155,7 @@ for (const exemplo of exemplos) {
 
 test('programas aceitos pelo interpretador não têm trecho marcado como inválido', () => {
   const casos = path.join(RAIZ, 'testes/casos');
-  const invalidos = new Set(['texto_aberto.enlace', 'interpolacao_sobra.enlace']);
+  const invalidos = new Set(['texto_aberto.enlace', 'erros_de_escrita.enlace', 'interpolacao_sobra.enlace']);
   const programas = [...exemplos.map((e) => path.join(RAIZ, 'examples', e)),
     ...readdirSync(casos).filter((f) => f.endsWith('.enlace') && !invalidos.has(f)).map((f) => path.join(casos, f))];
   for (const programa of programas) {

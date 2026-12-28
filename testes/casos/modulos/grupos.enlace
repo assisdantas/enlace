@@ -1,0 +1,4 @@
+importar "bom.enlace" como m
+tipo Ponto(x, y: decimal, nome: texto)
+func meio(a, b: Ponto) -> Ponto:
+    retornar Ponto((a.x + b.x) / 2.0, (a.y + b.y) / 2.0, "{a.nome}-{b.nome}")

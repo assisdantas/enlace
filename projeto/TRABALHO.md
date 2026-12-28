@@ -78,12 +78,12 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E5 | Diagnósticos no editor | Ferramentas | Na fila, v0.8 | Mesmos erros do interpretador em toda a suíte |
 | E6 | Contexto sem variáveis globais e divisão do `enlace.c` | Núcleo | Concluída | Duas instâncias no mesmo processo; comportamento igual |
 | E7 | Posições exatas, vários erros de sintaxe e análise para editores | Núcleo | Concluída | Sugestões de código funcionam em programa incompleto |
-| E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
+| E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Concluída | Editor mostra a saída durante a execução |
 | E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Concluída | Os 13 testes passam no macOS; causa em [`BUILD.md`](ferramentas/BUILD.md) |
 | E10 | Referência, versões e auditoria no site, geradas dos documentos | Núcleo | Concluída | Páginas publicadas e conferidas a cada envio |
 | E11 | Extensão do VS Code nos pacotes da versão, com instruções no site e no README | Núcleo | Concluída | Pacote montado pelo GitHub instala e executa um programa; textos prontos para o lançamento |
 | E12 | `importar` a partir da pasta do arquivo (L9, D25) | Núcleo | Concluída | Mesmo resultado de qualquer pasta, nos oito ambientes; documentos e extensão atualizados |
-| E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Na fila, v0.8 | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
+| E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Concluída | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
 | E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Na fila, v0.10 | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |
 | E15 | Enlace ERP Lab: sistema de gestão escrito em Enlace e validação completa da v0.7 | Validação | Concluída: v0.7 aprovada com ressalvas | Aplicação funcionando e parecer de liberação com evidências, sem defeito impeditivo |
 | E16 | Corrigir os achados altos e médios da validação (T15 a T17, L10, B10, B12) | Núcleo | Concluída | Um teste para cada achado; oito ambientes aprovados |

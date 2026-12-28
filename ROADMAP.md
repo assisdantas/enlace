@@ -50,9 +50,9 @@ Nesta ordem:
 - [x] Erros internos devolvidos a quem chamou, em vez de encerrar o processo
 - [x] Vários erros de escrita mostrados de uma vez
 - [x] Análise do programa para editores: nomes, tipos e onde cada um é usado
-- [ ] Saída entregue na hora a outros programas
+- [x] Saída entregue na hora a outros programas
 - [ ] Formatador de código
-- [ ] Vários parâmetros ou campos com o mesmo tipo escrito uma vez: `func soma(a, b: inteiro64)`
+- [x] Vários parâmetros ou campos com o mesmo tipo escrito uma vez: `func soma(a, b: inteiro64)`
 
 **Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de programas
 malformados não produzir nenhuma queda.

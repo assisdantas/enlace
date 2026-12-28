@@ -295,6 +295,9 @@ manga</pre>
 <span class="p">func</span> saudar(nome: texto, saudacao: texto = <span class="t">"Olá"</span>):
     imprimir(<span class="t">"{saudacao}, {nome}!"</span>)
 
+<span class="p">func</span> area(largura, altura: decimal) -&gt; decimal:
+    <span class="p">retornar</span> largura * altura
+
 <span class="p">func</span> somar(...numeros: inteiro) -&gt; inteiro:
     <span class="p">var</span> total := 0
     <span class="p">para</span> <span class="p">cada</span> n <span class="p">em</span> numeros:
@@ -305,12 +308,15 @@ manga</pre>
     imprimir(dobro(21))
     saudar(<span class="t">"Ana"</span>)
     saudar(saudacao: <span class="t">"Bom dia"</span>, nome: <span class="t">"Beto"</span>)
+    imprimir(area(2.0, 1.5))
     imprimir(somar(1, 2, 3))</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">42
 Olá, Ana!
 Bom dia, Beto!
+3
 6</pre>
 <ul>
+<li><strong>Parâmetros do mesmo tipo</strong> podem dividir a anotação: em <code>largura, altura: decimal</code>, os dois são <code>decimal</code>. Um parâmetro com valor padrão ou <code>...</code> é declarado sozinho, com o próprio tipo. Disponível a partir da v0.8.</li>
 <li><strong>Valor padrão:</strong> <code>saudacao: texto = "Olá"</code> torna o argumento opcional.</li>
 <li><strong>Argumentos com nome</strong> podem vir em qualquer ordem.</li>
 <li><strong><code>...</code> no último parâmetro</strong> aceita vários valores, que chegam como uma lista.</li>
@@ -374,6 +380,7 @@ Bom dia, Beto!
     imprimir(c == Cliente(nome: <span class="t">"Ana Maria"</span>, codigo: 1))</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Ana Maria
 verdadeiro</pre>
+<p>Campos do mesmo tipo podem dividir a anotação, como os parâmetros: <code>tipo Ponto(x, y: decimal)</code>.</p>
 <p>Como as listas, esses valores são compartilhados: duas variáveis podem se referir ao mesmo cliente.</p>
 <h3 id="métodos">Métodos<a class="elo" href="#métodos" aria-label="Link para esta seção">#</a></h3>
 <p>Um método é uma função declarada com <code>em Tipo</code>. O primeiro parâmetro recebe o valor antes do ponto; o costume é chamá-lo de <code>self</code>.</p>
@@ -488,7 +495,7 @@ por fora: linha 4: divisão por zero</pre>
 <h2 id="módulos">Módulos<a class="elo" href="#módulos" aria-label="Link para esta seção">#</a></h2>
 <p><code>importar</code> traz funções e tipos de outro arquivo, com um apelido.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: geometria.enlace</span>
-<span class="p">tipo</span> Retangulo(largura: inteiro, altura: inteiro)
+<span class="p">tipo</span> Retangulo(largura, altura: inteiro)
 
 <span class="p">func</span> area(r: Retangulo) -&gt; inteiro:
     <span class="p">retornar</span> multiplicar(r.largura, r.altura)
@@ -673,7 +680,6 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <li><strong>Erro em tarefa:</strong> um erro que uma tarefa não captura encerra o programa inteiro.</li>
 <li><strong>Memória:</strong> valores que se referem em círculo, como uma lista que contém a si mesma, só são liberados quando o programa termina. O mesmo vale para os valores já calculados de uma expressão que um erro interrompe: até algumas centenas de bytes por erro nos casos simples.</li>
 <li><strong>Contas sem resultado:</strong> <code>raiz(-1)</code>, <code>log(0)</code> e potências enormes devolvem <code>nan</code> ou <code>inf</code>, sem erro.</li>
-<li><strong>Saída para arquivo ou outro programa:</strong> o que ainda não foi entregue se perde se o programa for interrompido à força.</li>
 </ul>
 <p>O que está previsto, e em que ordem, está em <a href="../versoes/">Versões</a>.</p>
 </main>

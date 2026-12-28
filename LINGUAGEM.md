@@ -261,6 +261,9 @@ func dobro(n: inteiro) -> inteiro:
 func saudar(nome: texto, saudacao: texto = "Olá"):
     imprimir("{saudacao}, {nome}!")
 
+func area(largura, altura: decimal) -> decimal:
+    retornar largura * altura
+
 func somar(...numeros: inteiro) -> inteiro:
     var total := 0
     para cada n em numeros:
@@ -271,6 +274,7 @@ func principal():
     imprimir(dobro(21))
     saudar("Ana")
     saudar(saudacao: "Bom dia", nome: "Beto")
+    imprimir(area(2.0, 1.5))
     imprimir(somar(1, 2, 3))
 ```
 
@@ -278,9 +282,12 @@ func principal():
 42
 Olá, Ana!
 Bom dia, Beto!
+3
 6
 ```
 
+- **Parâmetros do mesmo tipo** podem dividir a anotação: em `largura, altura: decimal`, os dois são `decimal`. Um parâmetro
+  com valor padrão ou `...` é declarado sozinho, com o próprio tipo. Disponível a partir da v0.8.
 - **Valor padrão:** `saudacao: texto = "Olá"` torna o argumento opcional.
 - **Argumentos com nome** podem vir em qualquer ordem.
 - **`...` no último parâmetro** aceita vários valores, que chegam como uma lista.
@@ -382,6 +389,8 @@ func principal():
 Ana Maria
 verdadeiro
 ```
+
+Campos do mesmo tipo podem dividir a anotação, como os parâmetros: `tipo Ponto(x, y: decimal)`.
 
 Como as listas, esses valores são compartilhados: duas variáveis podem se referir ao mesmo cliente.
 
@@ -568,7 +577,7 @@ Para falhas esperadas, prefira `Resultado`: ele aparece no tipo da função, e q
 
 ```enlace
 // arquivo: geometria.enlace
-tipo Retangulo(largura: inteiro, altura: inteiro)
+tipo Retangulo(largura, altura: inteiro)
 
 func area(r: Retangulo) -> inteiro:
     retornar multiplicar(r.largura, r.altura)
@@ -827,6 +836,5 @@ O que pode surpreender:
   termina. O mesmo vale para os valores já calculados de uma expressão que um erro interrompe: até algumas centenas de
   bytes por erro nos casos simples.
 - **Contas sem resultado:** `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, sem erro.
-- **Saída para arquivo ou outro programa:** o que ainda não foi entregue se perde se o programa for interrompido à força.
 
 O que está previsto, e em que ordem, está em [Versões](ROADMAP.md).

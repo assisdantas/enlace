@@ -1,0 +1,12 @@
+
+--- erros
+8 erros de escrita -- o programa não foi executado:
+  linha 1: esperado ':'
+  linha 3: parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo
+  linha 5: parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo
+  linha 7: parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo
+  linha 9: esperado ':'
+  linha 11: esperado nome de parâmetro
+  linha 13: esperado ':'
+  linha 14: esperado ':'
+--- codigo 1

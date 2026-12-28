@@ -1,4 +1,4 @@
-tipo Ponto(x: inteiro64, y: inteiro64)
+tipo Ponto(x, y: inteiro64)
 
 func somar(self: Ponto, outro: Ponto) -> Ponto em Ponto:
     retornar Ponto(self.x + outro.x, self.y + outro.y)

@@ -15,6 +15,7 @@ static Value builtin_imprimir(Enlace *en, Value *args, int nargs) {
     }
     sb_append(en, &buf, &len, &cap, "\n");
     fwrite(buf, 1, len, en->saida);   /* de uma vez: outra instância pode usar a mesma saída */
+    fflush(en->saida);   /* quem lê a saída vê a linha na hora, e um programa interrompido não a perde */
     xfree(buf);
     return v_nulo();
 }

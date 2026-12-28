@@ -290,7 +290,7 @@ as mudanças e ajusta o [roadmap da linguagem](../../ROADMAP.md).
 | N4 | Parser que se recupera e segue após um erro | **Feito**, na v0.8 | Autocomplete, vários erros por vez |
 | N5 | `--analisar`: conteúdo pela entrada padrão, símbolos, escopos e tipos | **Feito**, na v0.8 | LSP |
 | N6 | `--descrever-linguagem` | **Feito**, na v0.8 | Autocomplete, documentação |
-| N7 | Entregar a saída sem atraso quando ela vai para um pipe | v0.8, depois da divisão do arquivo | Console do Studio e da extensão |
+| N7 | Entregar a saída sem atraso quando ela vai para um pipe | **Feito**, na v0.8 | Console do Studio e da extensão |
 | N8 | Formatador oficial, com o lexador preservando comentários | v0.8 (já previsto) | Formatação |
 | N9 | Avisos: variável não usada, código inalcançável | Depois da v0.8 | Avisos no editor |
 | N10 | `importar` relativo ao arquivo | **Feito**, na v0.7 | Projetos com subpastas |

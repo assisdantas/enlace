@@ -176,7 +176,7 @@
           "name": "keyword.operator.variadic.enlace"
         },
         {
-          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*:)",
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*(?:,\\s*[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*\\s*)*:)",
           "name": "variable.parameter.enlace"
         },
         {
@@ -334,7 +334,7 @@
               "include": "#comentario"
             },
             {
-              "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*:)",
+              "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*(?=\\s*(?:,\\s*[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*\\s*)*:)",
               "name": "variable.other.property.enlace"
             },
             {

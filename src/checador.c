@@ -217,6 +217,13 @@ static void exigir_inteiro(Enlace *en, Tipo *t, Lugar onde, const char *oque) {
         erro_tipo(en, "E4002", onde, "%s precisa ser inteiro, mas é %s", oque, tipo_nome_legivel(en, t));
 }
 
+/* os tipos dos parâmetros ou campos; em 'a, b: tipo', o tipo está escrito uma vez só */
+static void checar_tipo_existe(Enlace *en, Tipo *t);
+static void checar_tipo_do_nome(Enlace *en, Node *decl, int j) {
+    Tipo **t = decl->tipos_lista + j;
+    if (j > 0 && t[0]->onde.linha == t[-1]->onde.linha && t[0]->onde.coluna == t[-1]->onde.coluna) return;
+    checar_tipo_existe(en, *t);
+}
 /* confere os nomes de tipo escritos numa anotação */
 static void checar_tipo_existe(Enlace *en, Tipo *t) {
     if (!t) return;
@@ -686,7 +693,7 @@ static void criar_simbolos_decl(Enlace *en, Node **decls, int n, const char *cla
 static void esc_definir_parametros(Enlace *en, EscopoTipo *esc, Node *decl) {
     int simbolos = criar_simbolos_nomes(en, decl, "parametro");
     for (int j = 0; j < decl->names_len; j++) {
-        checar_tipo_existe(en, decl->tipos_lista[j]);
+        checar_tipo_do_nome(en, decl, j);
         for (int k = 0; k < j; k++)
             if (strcmp(decl->names[k], decl->names[j]) == 0) erro_tipo(en, "E3011", decl->onde, "parâmetro repetido: '%s'", decl->names[j]);
         if (decl->defaults && decl->defaults[j]) {
@@ -751,7 +758,7 @@ void checar_programa(Enlace *en, Node *programa) {
         Node *t = en->decls_tipos[i];
         en->arquivo_atual = t->arquivo;
         for (int j = 0; j < t->names_len; j++) {
-            checar_tipo_existe(en, t->tipos_lista[j]);
+            checar_tipo_do_nome(en, t, j);
             if (t->simbolo_nomes) simbolo_tipo(en, t->simbolo_nomes + j, t->tipos_lista[j]);
             for (int k = 0; k < j; k++)
                 if (strcmp(t->names[k], t->names[j]) == 0) erro_tipo(en, "E3014", t->onde, "campo repetido em '%s': '%s'", t->str, t->names[j]);
