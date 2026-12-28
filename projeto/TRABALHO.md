@@ -71,7 +71,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 
 | ID | Tarefa | Frente | Situação | Pronta quando |
 |---|---|---|---|---|
-| E1 | Lançar a v0.7 | Núcleo | Em andamento: aprovada pelo mantenedor (D32); falta publicar o rascunho | Release revisada e publicada |
+| E1 | Lançar a v0.7 | Núcleo | Concluída em 28 de dezembro de 2026 | Release revisada e publicada |
 | E2 | Plano das ferramentas | Ferramentas | Concluída | Documentos em [`projeto/ferramentas/`](ferramentas) |
 | E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Concluída | 71 testes fora do editor e 14 dentro dele; pacote montado a partir de cópia limpa |
 | E4 | `enlace --verificar`, com erros estruturados | Núcleo | Na fila, primeiro item da v0.8 | Verifica sem executar; saída em texto não muda |

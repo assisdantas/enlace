@@ -41,7 +41,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, para a v0.10 |
 | D28 | Decisões do dia a dia ficam com a coordenação técnica | Em vigor |
 | D29 | `tarefa` calcula os argumentos ao agendar | Em vigor |
-| D30 | `enlace.c` congelado até a publicação da v0.7 | Em vigor |
+| D30 | `enlace.c` congelado até a publicação da v0.7 | Cumprida |
 | D31 | Todo defeito planejado tem versão | Em vigor |
 | D32 | Lançamento da v0.7 antecipado para dezembro de 2026 | Em vigor |
 
@@ -318,7 +318,8 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 
 - **Quem decidiu:** Mantenedor, em 28 de dezembro de 2026.
 - **Motivo:** O parecer aprovou a versão com ressalvas, e nada mais faltava para publicar.
-- **Consequência:** A etiqueta `v0.7.0` monta os pacotes e um rascunho, que o mantenedor revisa e publica. O `enlace.c` é o
+- **Consequência:** A etiqueta `v0.7.0` montou os pacotes e um rascunho, que o mantenedor publicou no mesmo dia como
+  pré-lançamento. Por isso, os links de download apontam para a página da versão, e não para "a mais recente". O `enlace.c` é o
   mesmo que foi validado.
 
 ## Em aberto

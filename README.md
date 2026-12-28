@@ -156,7 +156,7 @@ Há mais programas na pasta [`examples`](examples).
 
 ### Baixar pronto
 
-Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o
+Na [página da v0.7.0](https://github.com/assisdantas/enlace/releases/tag/v0.7.0), baixe o
 pacote do seu sistema:
 
 | Sistema | Pacote terminado em |
@@ -190,7 +190,7 @@ Se preferir não liberar o aviso, compile você mesmo.
 A extensão colore o código, cuida da indentação e executa o programa aberto. É uma versão prévia, que ainda não está na
 loja do VS Code.
 
-1. Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o arquivo que começa com `enlace-vscode`.
+1. Na [página da v0.7.0](https://github.com/assisdantas/enlace/releases/tag/v0.7.0), baixe o arquivo que começa com `enlace-vscode`.
 2. No VS Code, abra Extensões, clique nos três pontos e escolha **Instalar do VSIX...**
 3. Pressione `Ctrl+Shift+P` (no macOS, `Cmd+Shift+P`), escolha **Enlace: Selecionar Interpretador** e indique o
    `enlace` que você extraiu.
