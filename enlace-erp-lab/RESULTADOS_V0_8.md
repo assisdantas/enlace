@@ -1,7 +1,7 @@
 # Resultados da validação da v0.8
 
-**Situação: candidato em validação.** Nesta máquina, nenhum teste reprovou. Falta terminar a execução com 80 repetições nas outras
-plataformas e a hora de programas malformados; o parecer sai depois delas.
+**Parecer: aprovada para publicação, com ressalvas.** Nenhum teste reprovou em nenhum dos ambientes, e uma hora de programas
+malformados não produziu nenhuma queda. As ressalvas são os defeitos já conhecidos, listados no fim.
 
 | Item | Valor |
 |---|---|
@@ -51,12 +51,49 @@ Mediana de cinco medidas, nas duas versões, uma em seguida da outra.
 - O ERP adaptado não roda na v0.7. Em relação às medidas de [DESEMPENHO.md](DESEMPENHO.md), do dia anterior, 10.000 clientes levam
   3,4 s, contra 3,7 s, e usam 61 MB, contra 50 MB; 5.000 pedidos levam 8,4 s, contra 9,5 s, e usam 156 MB, contra 128 MB.
 
-## Outras plataformas
+## Todas as plataformas
 
-Em execução. Na primeira tentativa, o Clang recusou uma linha do formatador por estilo, sem defeito de funcionamento; ela foi
-reescrita, e a validação recomeçou.
+Execução no GitHub, com os mesmos 633 testes.
+
+| Ambiente | Repetições | Aprovados | Limitações conhecidas | De outros sistemas | Reprovados |
+|---|---|---|---|---|---|
+| Linux x64 | 80 | 625 | 8 | 0 | 0 |
+| Linux ARM64 | 80 | 625 | 8 | 0 | 0 |
+| Linux x64, Clang | 80 | 625 | 8 | 0 | 0 |
+| Linux x64, tarefas com pthread | 80 | 625 | 8 | 0 | 0 |
+| Linux x64, detector de erros de memória | 3 | 625 | 8 | 0 | 0 |
+| Linux x64, detector de comportamento indefinido | 3 | 625 | 8 | 0 | 0 |
+| macOS x64 | 80 | 624 | 8 | 1 | 0 |
+| macOS ARM64 | 80 | 624 | 8 | 1 | 0 |
+| Windows x64 | 80 | 623 | 8 | 2 | 0 |
+
+Na primeira tentativa, o Clang recusou uma linha do formatador por estilo, sem defeito de funcionamento. Ela foi reescrita, e a
+validação foi refeita.
+
+## Uma hora de programas malformados
+
+Programas estragados de propósito, durante uma hora em cada ambiente, no commit `7052630`. Ele difere do candidato só na linha do
+formatador reescrita para o Clang.
+
+| Ambiente | Programas | Pontos de falta de memória | Quedas |
+|---|---|---|---|
+| Linux ARM64 | 3.658.050 | 40.802 | 0 |
+| Linux x64, detector de comportamento indefinido | 2.991.150 | 41.082 | 0 |
+| Windows x64 | 2.086.550 | 41.038 | 0 |
+| Linux x64, detector de erros de memória | 401.500 | 40.827 | 0 |
+
+São 9.137.250 programas, sem nenhuma queda.
 
 ## Defeitos encontrados
 
-Nenhum defeito novo do interpretador até aqui. Seguem abertos 13 defeitos da [auditoria](../projeto/AUDITORIA.md), todos com versão
-marcada; seis são altos: M14, N6, T9, B4, B5 e B6.
+Nenhum defeito novo do interpretador. Seguem abertos 13 defeitos da [auditoria](../projeto/AUDITORIA.md), todos com versão
+marcada. Seis são altos, e são as ressalvas deste parecer:
+
+| Defeito | Consequência | Correção |
+|---|---|---|
+| N6 | `decimal` não é exato: não serve para dinheiro. O ERP guarda os valores em centavos, com `inteiro64` | v0.9 |
+| T9 | Genéricos definidos pelo usuário não são conferidos | v0.10 |
+| M14 | Estruturas que apontam umas para as outras em círculo não são liberadas | v0.11 |
+| B4 | Erro não capturado em uma tarefa encerra o programa inteiro | v0.11 |
+| B5 | Não há como esperar, cancelar ou receber o resultado de uma tarefa | v0.11 |
+| B6 | Todo programa tem acesso irrestrito a arquivos: não execute programas em que não confia | v0.12 |

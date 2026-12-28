@@ -1,5 +1,7 @@
 # Desempenho
 
+Medidas da v0.7. A comparação com a v0.8 está em [RESULTADOS_V0_8.md](RESULTADOS_V0_8.md#desempenho-em-relação-à-v07).
+
 Medido em 27 de dezembro de 2026, com o interpretador do commit `ac43711`: Windows 11 x64, Intel i7-13650HX, 32 GB, GCC
 15.2.0 com `-O2`. São números de referência, sem meta: só um resultado errado reprova.
 
