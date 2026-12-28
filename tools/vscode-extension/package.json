@@ -2,8 +2,8 @@
   "name": "enlace-vscode",
   "publisher": "enlace-language",
   "displayName": "Enlace for Visual Studio Code",
-  "description": "Suporte à linguagem Enlace: cores, edição e execução de programas .enlace.",
-  "version": "0.1.2",
+  "description": "Suporte à linguagem Enlace: erros, sugestões, navegação, formatação e execução de programas .enlace.",
+  "version": "0.2.0",
   "preview": true,
   "license": "MPL-2.0",
   "icon": "images/icone.png",
@@ -149,7 +149,7 @@
   },
   "scripts": {
     "compilar": "tsc",
-    "testar": "npm run compilar && node --test out/test/gramatica.test.js out/test/interpretador.test.js",
+    "testar": "npm run compilar && node --test out/test/gramatica.test.js out/test/interpretador.test.js out/test/analise.test.js",
     "testar:vscode": "npm run compilar && node out/test/integracao/iniciar.js",
     "empacotar": "npm run compilar && node scripts/empacotar.mjs"
   },

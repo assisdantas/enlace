@@ -2,6 +2,7 @@
 import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import * as path from 'node:path';
+import { sabeAnalisar } from './analise.js';
 
 /** Versões com que a extensão foi testada. */
 export const VERSOES_TESTADAS = ['0.7', '0.8'];
@@ -38,7 +39,7 @@ export function classificar(caminho: string, saida: string): Situacao {
   const versao = /^Enlace (\d+\.\d+\.\d+\S*)\s*$/.exec(saida)?.[1];
   if (!versao) return { tipo: 'invalido', caminho, mensagem: `'${caminho}' não respondeu como um interpretador Enlace 0.7 ou mais novo.` };
   if (VERSOES_TESTADAS.some((v) => versao.startsWith(v + '.'))) {
-    return { tipo: 'testado', caminho, versao, mensagem: `Enlace ${versao}. A extensão ainda não mostra erros enquanto você digita; eles aparecem ao executar.` };
+    return { tipo: 'testado', caminho, versao, mensagem: sabeAnalisar(versao) ? `Enlace ${versao}` : `Enlace ${versao}. Para ver os erros enquanto digita, use a versão 0.8 ou mais nova.` };
   }
   return { tipo: 'nao_testado', caminho, versao, mensagem: `Enlace ${versao}: esta extensão foi testada com as versões ${VERSOES_TESTADAS.join(' e ')}. Executar deve funcionar.` };
 }

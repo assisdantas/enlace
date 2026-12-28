@@ -33,6 +33,21 @@ async function executar(): Promise<number | undefined> {
 }
 const grava = (arquivo: string, texto: string) => `func principal():\n    escrever_arquivo_texto("${arquivo}", "${texto}")\n`;
 
+const erros = (d: vscode.Uri) => vscode.languages.getDiagnostics(d);
+async function digitar(texto: string): Promise<void> {
+  const editor = vscode.window.activeTextEditor!, fim = editor.document.lineAt(editor.document.lineCount - 1).range.end;
+  await editor.edit((e) => e.insert(fim, texto));
+}
+const pedir = async <T>(comando: string, ...args: unknown[]): Promise<T> => vscode.commands.executeCommand<T>(`vscode.${comando}`, ...args);
+async function sugestoes(d: vscode.TextDocument, p: vscode.Position): Promise<string[]> {
+  const lista = await pedir<vscode.CompletionList>('executeCompletionItemProvider', d.uri, p);
+  // sem os que o próprio VS Code tira das palavras do arquivo
+  return lista.items.filter((i) => i.kind !== vscode.CompletionItemKind.Text).map((i) => (typeof i.label === 'string' ? i.label : i.label.label));
+}
+const MODULO = 'func dobro(n: inteiro) -> inteiro:\n    retornar n * 2\n';
+const CLIENTES = 'importar "contas.enlace" como contas\ntipo Cliente(nome: texto)\n\nfunc saudar(self: Cliente) -> texto em Cliente:\n    retornar "Olá, {self.nome}"\n\n'
+  + 'func principal():\n    var ação := Cliente("Ana")\n    imprimir("é", ação.nome, contas.dobro(2))\n';
+
 const comPasta: [string, () => Promise<void>][] = [
   ['reconhece a linguagem e não executa nada ao abrir', async () => {
     const d = await abrir('abrir.enlace', grava('nao_deveria.txt', 'x'));
@@ -45,6 +60,84 @@ const comPasta: [string, () => Promise<void>][] = [
   ['configuração da linguagem: 4 espaços', async () => {
     const d = await vscode.workspace.openTextDocument(caminho('abrir.enlace'));
     assert.equal(vscode.workspace.getConfiguration('editor', d).get('tabSize'), 4);
+  }],
+  ['mostra os erros enquanto se digita, no trecho certo, sem salvar nem executar', async () => {
+    const d = await abrir('digitando.enlace', 'func principal():\n    imprimir("é", 1)\n');
+    await espera(800);
+    assert.deepEqual(erros(d.uri), []);
+    await digitar('    imprimir("é", sald)\n');
+    await ate(() => erros(d.uri).length === 1, 'erro na tela');
+    const [erro] = erros(d.uri);
+    assert.equal(d.getText(erro.range), 'sald');
+    assert.equal(erro.code, 'E3006');
+    assert(d.isDirty);
+    assert.equal(iniciadas, 0);
+    await vscode.window.activeTextEditor!.edit((e) => e.replace(erro.range, '2'));
+    await ate(() => erros(d.uri).length === 0, 'erro corrigido sumir');
+    await d.save();
+  }],
+  ['erro em um módulo aparece no módulo, e acompanha o que ainda não foi salvo', async () => {
+    const m = await abrir('contas.enlace', MODULO);
+    const d = await abrir('clientes.enlace', CLIENTES);
+    await espera(1000);
+    assert.deepEqual([...erros(d.uri), ...erros(m.uri)], []);
+    await vscode.window.showTextDocument(m);
+    const troca = async (de: string, para: string) => {
+      const i = m.getText().indexOf(de);
+      await vscode.window.activeTextEditor!.edit((e) => e.replace(new vscode.Range(m.positionAt(i), m.positionAt(i + de.length)), para));
+    };
+    await troca('n * 2', 'z * 2');
+    await ate(() => erros(m.uri).length === 1, 'erro no módulo');
+    assert.equal(m.getText(erros(m.uri)[0].range), 'z');
+    await troca('z * 2', 'n * 2');
+    await troca('dobro', 'triplo');
+    await ate(() => erros(d.uri).length === 1 && erros(m.uri).length === 0, 'erro em quem importa');
+    assert.equal(d.getText(erros(d.uri)[0].range), 'dobro');
+    await troca('triplo', 'dobro');
+    await ate(() => erros(d.uri).length === 0, 'erro sumir de quem importa');
+    await m.save();
+  }],
+  ['sugere conforme a posição, com o programa incompleto', async () => {
+    const d = await abrir('clientes.enlace', CLIENTES);
+    const fim = () => d.lineAt(d.lineCount - 1).range.end;
+    await digitar('    ');
+    const geral = await sugestoes(d, fim());
+    for (const nome of ['ação', 'contas', 'Cliente', 'imprimir', 'enquanto', 'texto']) assert(geral.includes(nome), nome);
+    assert(!geral.includes('nome') && !geral.includes('self') && !geral.includes('dobro'), geral.join());
+    await digitar('ação.');
+    assert.deepEqual((await sugestoes(d, fim())).sort(), ['nome', 'saudar']);
+    await vscode.commands.executeCommand('undo');
+    await digitar('contas.');
+    assert.deepEqual(await sugestoes(d, fim()), ['dobro']);
+    await digitar('dobro(1)\n    imprimir("ação.');
+    assert.deepEqual(await sugestoes(d, fim()), []);
+    await vscode.commands.executeCommand('workbench.action.files.revert');
+  }],
+  ['descrição, definição, usos e estrutura', async () => {
+    const d = await abrir('clientes.enlace', CLIENTES);
+    const em = (texto: string, depois = 0) => d.positionAt(d.getText().indexOf(texto, depois) + 1);
+    const dica = await pedir<vscode.Hover[]>('executeHoverProvider', d.uri, em('dobro'));
+    assert((dica[0].contents[0] as vscode.MarkdownString).value.includes('func dobro(n: inteiro) -> inteiro'));
+    const embutida = await pedir<vscode.Hover[]>('executeHoverProvider', d.uri, em('imprimir'));
+    assert((embutida[0].contents[0] as vscode.MarkdownString).value.includes('func imprimir(...)'));
+    const [destino] = await pedir<vscode.Location[]>('executeDefinitionProvider', d.uri, em('dobro'));
+    assert.equal(destino.uri.fsPath, vscode.Uri.file(caminho('contas.enlace')).fsPath);
+    assert.deepEqual([destino.range.start.line, destino.range.start.character], [0, 5]);
+    const usos = await pedir<vscode.Location[]>('executeReferenceProvider', d.uri, em('nome'));
+    assert.deepEqual(usos.map((u) => u.range.start.line).sort(), [1, 4, 8]);
+    const mapa = await pedir<vscode.DocumentSymbol[]>('executeDocumentSymbolProvider', d.uri);
+    assert.deepEqual(mapa.map((s) => [s.name, s.range.end.line, s.children.map((c) => c.name)]), [['Cliente', 1, ['nome']], ['saudar', 4, []], ['principal', 8, []]]);
+  }],
+  ['formata sem perder comentários, e não toca em programa com erro', async () => {
+    const d = await abrir('torto.enlace', 'func principal():\n  // nota\n  imprimir( "é",1 )\n');
+    await vscode.commands.executeCommand('editor.action.formatDocument');
+    assert.equal(d.getText().replace(/\r/g, ''), 'func principal():\n    // nota\n    imprimir("é", 1)\n');
+    await digitar('  imprimir( (\n');
+    const antes = d.getText();
+    await vscode.commands.executeCommand('editor.action.formatDocument');
+    await espera(300);
+    assert.equal(d.getText(), antes);
+    await vscode.commands.executeCommand('workbench.action.files.revert');
   }],
   ['Enter e comentário', async () => {
     const d = await abrir('enter.enlace', 'func principal():');
@@ -136,6 +229,7 @@ const comPasta: [string, () => Promise<void>][] = [
     await vscode.commands.executeCommand('enlace.executarArquivo');
     await espera(500);
     assert.equal(iniciadas, numero);
+    assert.deepEqual(erros(vscode.Uri.file(caminho('tipo.enlace'))), [], 'sem interpretador, nenhum erro fica na tela');
     assert(avisos.some((a) => a.includes('não existe ou não é um programa')), JSON.stringify(avisos));
     await config.update('interpretador.caminho', original, vscode.ConfigurationTarget.Global);
     assert.equal(await executar(), 0);

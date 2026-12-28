@@ -1,8 +1,15 @@
 # Mudanças
 
-## Próxima versão
+## 0.2.0
 
-Reconhece o Enlace 0.8, além do 0.7, inclusive as cores de parâmetros e campos agrupados: `func soma(a, b: inteiro64)`.
+Com o Enlace 0.8 ou mais novo:
+
+- erros enquanto você digita, no trecho exato, também nos módulos importados e com arquivos ainda não salvos;
+- sugestões de nomes, campos, métodos, funções de módulos, funções embutidas e palavras da linguagem;
+- tipo e parâmetros ao parar o mouse, ir para a definição, lista de usos e estrutura do arquivo;
+- formatação do arquivo.
+
+Com o Enlace 0.7, continuam as cores e a execução. Também reconhece as cores de parâmetros e campos agrupados: `func soma(a, b: inteiro64)`.
 
 ## 0.1.2
 

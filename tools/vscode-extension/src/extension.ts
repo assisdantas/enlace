@@ -2,6 +2,7 @@ import { homedir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { examinar, type Situacao, temVariavelDoEditor } from './interpretador.js';
+import { ativarRecursos, recomecar } from './recursos.js';
 
 const ORIGEM = 'Enlace';
 const REABRIR = 'arquivoParaReabrir';
@@ -21,9 +22,9 @@ export function activate(contexto: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('enlace.executarArquivo', executarArquivo),
     vscode.commands.registerCommand('enlace.interromper', interromper),
     vscode.commands.registerCommand('enlace.selecionarInterpretador', selecionarInterpretador),
-    vscode.workspace.onDidGrantWorkspaceTrust(() => atualizarEstado()),
+    vscode.workspace.onDidGrantWorkspaceTrust(() => trocarInterpretador()),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('enlace.interpretador.caminho')) void atualizarEstado();
+      if (e.affectsConfiguration('enlace.interpretador.caminho')) trocarInterpretador();
     }),
     vscode.tasks.onDidStartTaskProcess((e) => { if (atual && ehAtual(e.execution)) atual.processo = e.processId; }),
     vscode.tasks.onDidEndTaskProcess((e) => { if (ehAtual(e.execution)) encerrar(e.exitCode); }),
@@ -34,6 +35,7 @@ export function activate(contexto: vscode.ExtensionContext): void {
     }),
   );
   void atualizarEstado();
+  ativarRecursos(contexto, () => (conhecida ??= situacao()));
   void reabrirArquivo();
 }
 
@@ -43,8 +45,17 @@ function ehAtual(tarefa: vscode.TaskExecution): boolean {
   return atual.tarefa ? atual.tarefa === tarefa : tarefa.task.source === ORIGEM;
 }
 
-async function situacao(): Promise<Situacao> {
-  return examinar(vscode.workspace.getConfiguration('enlace').get<string>('interpretador.caminho', ''));
+/** Para analisar a cada pausa na digitação, a versão não é perguntada de novo; ao executar, sim. */
+let conhecida: Promise<Situacao> | undefined;
+
+function situacao(): Promise<Situacao> {
+  return (conhecida = examinar(vscode.workspace.getConfiguration('enlace').get<string>('interpretador.caminho', '')));
+}
+
+function trocarInterpretador(): void {
+  conhecida = undefined;
+  void atualizarEstado();
+  recomecar();
 }
 
 async function atualizarEstado(): Promise<void> {
