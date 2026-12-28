@@ -1,0 +1,38 @@
+// B11: erro de função embutida ou dos argumentos de uma 'Funcao' informa a linha da chamada
+tipo Par(f: Funcao)
+func um(a: inteiro) -> inteiro:
+    retornar a
+func padrao() -> inteiro:
+    retornar abs(-1)
+func mostrar(f: Funcao):
+    tentar:
+        f()
+    capturar erro:
+        imprimir(erro)
+func remover_de(l: Lista<inteiro>, i: inteiro):
+    remover(l, i)
+func principal():
+    tentar:
+        remover([1],
+            7)
+    capturar erro:
+        imprimir(erro)
+    mostrar(func(): remover_de([1], 3))
+    mostrar(func(): ler_arquivo_texto("nao_existe.txt"))
+    var g: Funcao = um
+    mostrar(func(): g(1, 2))
+    mostrar(func(): g())
+    mostrar(func(): g(b: 1))
+    mostrar(func(): g(1, a: 2))
+    // o valor padrão de um parâmetro faz outra chamada antes de faltar o seguinte
+    var h: Funcao = func(a: inteiro = padrao(), b: inteiro): a + b
+    mostrar(func(): h())
+    var p := Par(tamanho)
+    mostrar(func(): p.f(1))
+    var n: Funcao = um
+    // os argumentos têm as próprias chamadas; a linha é a de fora
+    mostrar(func(): n(
+        abs(1),
+        abs(2)))
+    tarefa remover([1], 9)
+    ceder

@@ -3,7 +3,7 @@
 2
 1
 7
-arredondar(): o resultado passa do limite de inteiro64
+linha 10: arredondar(): o resultado passa do limite de inteiro64
 --- erros
 
 --- codigo 0

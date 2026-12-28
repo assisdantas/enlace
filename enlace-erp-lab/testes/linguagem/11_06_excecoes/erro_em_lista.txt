@@ -1,4 +1,4 @@
-remover(): índice fora dos limites
+linha 6: remover(): índice fora dos limites
 troca
 [1, 2, 3]
 --- erros

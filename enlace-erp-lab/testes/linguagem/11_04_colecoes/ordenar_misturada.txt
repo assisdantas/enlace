@@ -1,4 +1,4 @@
-ordenar(): a lista precisa ter só números ou só textos
+linha 9: ordenar(): a lista precisa ter só números ou só textos
 3
 --- erros
 

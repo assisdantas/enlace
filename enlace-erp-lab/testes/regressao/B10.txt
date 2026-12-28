@@ -1,5 +1,5 @@
-1: tamanho() espera uma lista ou um texto
-2: maiusculo() espera 1 argumento texto
+1: linha 9: tamanho() espera uma lista ou um texto
+2: linha 4: maiusculo() espera 1 argumento texto
 [5]
 --- erros
 

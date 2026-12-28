@@ -181,4 +181,6 @@ mudanças para quem escreve programas:
 
 - **`enlace --verificar`** confere um programa sem executá-lo. Cada erro vem com arquivo, linha e um código fixo, e
   `--formato json` entrega o resultado a outros programas.
+- **Erros de funções embutidas** e dos argumentos de uma `Funcao` também informam a linha. Quem compara o texto capturado
+  por `tentar` precisa considerar o começo `linha N:`.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.

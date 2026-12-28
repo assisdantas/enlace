@@ -6,9 +6,9 @@ linha 15: 'para cada' requer uma lista
 linha 25: o resultado passa do limite de inteiro64
 linha 26: divisão por zero
 linha 27: '-' só se aplica a números
-valor não é chamável
-tamanho() espera uma lista ou um texto
-não foi possível abrir 'não existe' pra leitura
+linha 28: valor não é chamável
+linha 29: tamanho() espera uma lista ou um texto
+linha 30: não foi possível abrir 'não existe' pra leitura
 --- erros
 
 --- codigo 0

@@ -16,9 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 74 defeitos encontrados, 54 estão corrigidos, inclusive todos os críticos, e 20 estão
-planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 14 (M17, N13, N14,
-T15 a T18, L10 a L13 e B10 a B12) vieram depois, da validação da v0.7.
+**Situação atual:** dos 75 defeitos encontrados, 55 estão corrigidos, inclusive todos os críticos, e 20 estão
+planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
+T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
 ## Conclusão
 
@@ -131,7 +131,8 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
 | B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado: v0.8 |
 | B10 | MÉDIO | Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de `tentar` | Corrigido |
-| B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Planejado: v0.8 |
+| B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Corrigido |
+| B13 | MÉDIO | Erro de execução dentro de um módulo informa a linha, mas não o arquivo | Planejado: v0.8 |
 | B12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa: em um laço, todas recebem o último valor | Corrigido |
 
 ## Avaliação por área

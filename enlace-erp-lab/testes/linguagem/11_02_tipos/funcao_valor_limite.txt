@@ -1,5 +1,5 @@
-função chamada com argumentos demais: espera 0, recebeu 1
-parâmetro 'b' não informado
+linha 5: função chamada com argumentos demais: espera 0, recebeu 1
+linha 5: parâmetro 'b' não informado
 certo
 --- erros
 

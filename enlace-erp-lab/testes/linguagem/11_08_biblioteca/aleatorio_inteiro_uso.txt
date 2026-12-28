@@ -1,5 +1,5 @@
 0 7
-aleatorio_inteiro(): max menor que min
+linha 16: aleatorio_inteiro(): max menor que min
 --- erros
 
 --- codigo 0

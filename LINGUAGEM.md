@@ -555,9 +555,8 @@ a aceitam, chamada de algo que não é função, argumento errado que só aparec
 
 **Sempre encerram o programa:** excesso de chamadas umas dentro das outras e falta de memória.
 
-Um erro que ninguém captura mostra a mensagem e encerra o programa com código 1. A mensagem traz a linha, exceto quando o
-erro vem de dentro de uma função embutida ou dos argumentos de uma `Funcao`. Para falhas esperadas,
-prefira `Resultado`: ele aparece no tipo da função, e quem chama precisa tratá-lo.
+Um erro que ninguém captura mostra a mensagem e encerra o programa com código 1. A mensagem começa pela linha.
+Quando o erro vem de uma função embutida, é a linha em que ela foi chamada. Para falhas esperadas, prefira `Resultado`: ele aparece no tipo da função, e quem chama precisa tratá-lo.
 
 ## Módulos
 

@@ -40,7 +40,8 @@ cumpre seus critérios.
 Nesta ordem:
 
 - [x] Conferir um programa sem executá-lo (`enlace --verificar`), com o código, o arquivo e a linha de cada erro
-- [ ] Linha também nos erros de execução que vêm de funções embutidas
+- [x] Linha também nos erros de execução que vêm de funções embutidas
+- [ ] Arquivo, além da linha, nos erros de execução dentro de um módulo
 - [ ] Recusar arquivos que não estão em UTF-8, `para cada` sobre texto e variável com nome de `tipo`; aceitar número
   negativo em `caso`
 - [ ] Mais de um programa Enlace rodando no mesmo processo, sem um interferir no outro

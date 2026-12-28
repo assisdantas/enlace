@@ -1,37 +1,37 @@
-tamanho: tamanho() espera uma lista ou um texto
-adicionar: adicionar() espera (lista, valor)
-remover: remover() espera (lista, indice)
-maiusculo: maiusculo() espera 1 argumento texto
-minusculo: minusculo() espera 1 argumento texto
-aparar: aparar() espera 1 argumento texto
-contem: contem() espera (texto, texto)
-substituir: substituir() espera (texto, de, para)
-dividir_texto: dividir_texto() espera (texto, separador)
-unir_texto: unir_texto() espera (lista, separador)
-abs: abs() espera 1 argumento numérico
-piso: piso() espera 1 argumento numérico
-teto: teto() espera 1 argumento numérico
-arredondar: arredondar() espera 1 argumento numérico
-decimal: decimal() espera 1 argumento numérico
-raiz: raiz() espera 1 argumento numérico
-potencia: potencia() espera 2 argumentos numéricos
-minimo: minimo() espera 2 argumentos numéricos
-maximo: maximo() espera 2 argumentos numéricos
-ordenar: ordenar() espera 1 argumento lista
-inverter: inverter() espera 1 argumento lista
-ler_arquivo_texto: ler_arquivo_texto() espera 1 argumento texto
-escrever_arquivo_texto: escrever_arquivo_texto() espera (caminho, conteudo)
-aleatorio_inteiro: aleatorio_inteiro() espera (min, max)
-seno: seno() espera 1 argumento numérico
-cosseno: cosseno() espera 1 argumento numérico
-log: log() espera 1 argumento numérico
-log10: log10() espera 1 argumento numérico
-agora_ms: agora_ms() não espera argumentos
-aleatorio: aleatorio() não espera argumentos
-de menos: parâmetro 'b' não informado
-demais: função chamada com argumentos demais: espera 2, recebeu 3
-nome inexistente: argumento nomeado 'c' não existe nesta função
-repetido: parâmetro 'a' informado duas vezes
+tamanho: linha 23: tamanho() espera uma lista ou um texto
+adicionar: linha 24: adicionar() espera (lista, valor)
+remover: linha 25: remover() espera (lista, indice)
+maiusculo: linha 26: maiusculo() espera 1 argumento texto
+minusculo: linha 27: minusculo() espera 1 argumento texto
+aparar: linha 28: aparar() espera 1 argumento texto
+contem: linha 29: contem() espera (texto, texto)
+substituir: linha 30: substituir() espera (texto, de, para)
+dividir_texto: linha 31: dividir_texto() espera (texto, separador)
+unir_texto: linha 32: unir_texto() espera (lista, separador)
+abs: linha 33: abs() espera 1 argumento numérico
+piso: linha 34: piso() espera 1 argumento numérico
+teto: linha 35: teto() espera 1 argumento numérico
+arredondar: linha 36: arredondar() espera 1 argumento numérico
+decimal: linha 37: decimal() espera 1 argumento numérico
+raiz: linha 38: raiz() espera 1 argumento numérico
+potencia: linha 39: potencia() espera 2 argumentos numéricos
+minimo: linha 40: minimo() espera 2 argumentos numéricos
+maximo: linha 41: maximo() espera 2 argumentos numéricos
+ordenar: linha 42: ordenar() espera 1 argumento lista
+inverter: linha 43: inverter() espera 1 argumento lista
+ler_arquivo_texto: linha 44: ler_arquivo_texto() espera 1 argumento texto
+escrever_arquivo_texto: linha 45: escrever_arquivo_texto() espera (caminho, conteudo)
+aleatorio_inteiro: linha 46: aleatorio_inteiro() espera (min, max)
+seno: linha 47: seno() espera 1 argumento numérico
+cosseno: linha 48: cosseno() espera 1 argumento numérico
+log: linha 49: log() espera 1 argumento numérico
+log10: linha 50: log10() espera 1 argumento numérico
+agora_ms: linha 55: agora_ms() não espera argumentos
+aleatorio: linha 56: aleatorio() não espera argumentos
+de menos: linha 57: parâmetro 'b' não informado
+demais: linha 58: função chamada com argumentos demais: espera 2, recebeu 3
+nome inexistente: linha 59: argumento nomeado 'c' não existe nesta função
+repetido: linha 60: parâmetro 'a' informado duas vezes
 operador ?: linha 15: operador '?' requer Opcional/Resultado
 3 [5, x]
 8

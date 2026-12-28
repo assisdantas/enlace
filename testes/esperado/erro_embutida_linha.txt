@@ -1,0 +1,13 @@
+linha 16: remover(): índice fora dos limites
+linha 13: remover(): índice fora dos limites
+linha 21: não foi possível abrir 'nao_existe.txt' pra leitura
+linha 23: função chamada com argumentos demais: espera 1, recebeu 2
+linha 24: parâmetro 'a' não informado
+linha 25: argumento nomeado 'b' não existe nesta função
+linha 26: parâmetro 'a' informado duas vezes
+linha 29: parâmetro 'b' não informado
+linha 31: tamanho() espera uma lista ou um texto
+linha 34: função chamada com argumentos demais: espera 1, recebeu 2
+--- erros
+erro: linha 37: remover(): índice fora dos limites
+--- codigo 1

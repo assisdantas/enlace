@@ -1,8 +1,8 @@
 ç d a [b]
-remover(): índice fora dos limites
-remover(): índice fora dos limites
-remover(): índice fora dos limites
-remover(): índice fora dos limites
+linha 8: remover(): índice fora dos limites
+linha 8: remover(): índice fora dos limites
+linha 8: remover(): índice fora dos limites
+linha 8: remover(): índice fora dos limites
 [b]
 --- erros
 
