@@ -71,7 +71,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 
 | ID | Tarefa | Frente | Situação | Pronta quando |
 |---|---|---|---|---|
-| E1 | Lançar a v0.7 | Núcleo | Bloqueada até janeiro e pela aprovação do mantenedor | Release revisada e publicada |
+| E1 | Lançar a v0.7 | Núcleo | Em andamento: aprovada pelo mantenedor (D32); falta publicar o rascunho | Release revisada e publicada |
 | E2 | Plano das ferramentas | Ferramentas | Concluída | Documentos em [`projeto/ferramentas/`](ferramentas) |
 | E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Concluída | 71 testes fora do editor e 14 dentro dele; pacote montado a partir de cópia limpa |
 | E4 | `enlace --verificar`, com erros estruturados | Núcleo | Na fila, primeiro item da v0.8 | Verifica sem executar; saída em texto não muda |
@@ -81,7 +81,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
 | E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Concluída | Os 13 testes passam no macOS; causa em [`BUILD.md`](ferramentas/BUILD.md) |
 | E10 | Referência, versões e auditoria no site, geradas dos documentos | Núcleo | Concluída | Páginas publicadas e conferidas a cada envio |
-| E11 | Extensão do VS Code nos pacotes da versão, com instruções no site e no README | Núcleo | Concluída | Pacote montado pelo GitHub instala e executa um programa; textos prontos para janeiro |
+| E11 | Extensão do VS Code nos pacotes da versão, com instruções no site e no README | Núcleo | Concluída | Pacote montado pelo GitHub instala e executa um programa; textos prontos para o lançamento |
 | E12 | `importar` a partir da pasta do arquivo (L9, D25) | Núcleo | Concluída | Mesmo resultado de qualquer pasta, nos oito ambientes; documentos e extensão atualizados |
 | E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Na fila, v0.8 | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
 | E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Na fila, v0.10 | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |

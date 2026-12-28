@@ -42,6 +42,8 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D28 | Decisões do dia a dia ficam com a coordenação técnica | Em vigor |
 | D29 | `tarefa` calcula os argumentos ao agendar | Em vigor |
 | D30 | `enlace.c` congelado até a publicação da v0.7 | Em vigor |
+| D31 | Todo defeito planejado tem versão | Em vigor |
+| D32 | Lançamento da v0.7 antecipado para dezembro de 2026 | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -97,7 +99,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 - **Quem decidiu:** Mantenedor.
 - **Motivo:** Cada versão sai quando cumpre seus critérios.
 - **Descartado:** Uma versão a cada dois meses.
-- **Consequência:** Só a v0.7 tem data: janeiro de 2027.
+- **Consequência:** Só a v0.7 teve data: janeiro de 2027, depois antecipada pela D32.
 
 ## D09 — Acentos opcionais nas palavras da linguagem
 
@@ -311,6 +313,13 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Motivo:** M15, M17, N13 e B4 estavam como "Planejado" sem aparecer em nenhuma versão do [planejamento](../ROADMAP.md).
 - **Consequência:** A auditoria mostra a versão ao lado de cada defeito aberto, e `testes/paginas.py` recusa defeito sem
   versão. A ordem das versões não muda.
+
+## D32 — Lançamento da v0.7 antecipado para dezembro de 2026
+
+- **Quem decidiu:** Mantenedor, em 28 de dezembro de 2026.
+- **Motivo:** O parecer aprovou a versão com ressalvas, e nada mais faltava para publicar.
+- **Consequência:** A etiqueta `v0.7.0` monta os pacotes e um rascunho, que o mantenedor revisa e publica. O `enlace.c` é o
+  mesmo que foi validado.
 
 ## Em aberto
 

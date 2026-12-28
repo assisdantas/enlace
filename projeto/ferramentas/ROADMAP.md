@@ -8,7 +8,7 @@ ordem, sem datas. Uma fase termina quando cumpre seus critérios. Decisões em [
 ## Dependência do núcleo
 
 ```text
-v0.7 (janeiro de 2027)  ->  Fase 1A: cores, execução, estrutura
+v0.7                    ->  Fase 1A: cores, execução, estrutura
 v0.8: N1, N2            ->  Fase 1B: diagnósticos
 v0.8: N3, N4, N5, N6    ->  Fases 2 e 3
 v0.8: N7                ->  Fase 4
