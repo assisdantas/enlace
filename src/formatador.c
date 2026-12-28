@@ -214,7 +214,7 @@ int formatar_arquivo(Enlace *en, const char *arquivo, FILE *entrada) {
         size_t n = strcspn(p, "\n");
         por(&s, p, n);
         p += n;
-        if (*p) { por(&s, "\r\n" + !crlf, 1 + (size_t)crlf); p++; }
+        if (*p) { por(&s, crlf ? "\r\n" : "\n", crlf ? 2 : 1); p++; }
     }
 
     int igual = s.len == tam && memcmp(s.buf, original, tam) == 0;
