@@ -21,6 +21,14 @@ nova execução.
 - **Pacotes para baixar:** montados na [execução 52165346581](https://github.com/assisdantas/enlace/actions/runs/52165346581).
   Os de Windows x64 e Linux x64 foram extraídos e passaram nas duas suítes, uma vez. Os de macOS e Linux ARM64 não foram
   extraídos; o interpretador que levam passou na suíte do projeto antes de ser empacotado.
+- **Pacotes do lançamento:** montados pela etiqueta `v0.7.0` na
+  [execução 52325464568](https://github.com/assisdantas/enlace/actions/runs/52325464568), depois de a suíte do projeto passar
+  nos oito ambientes. Os cinco foram extraídos e trazem o programa do sistema certo. Os de Windows x64 e Linux x64 passaram
+  nas duas suítes; os de macOS e Linux ARM64 não foram executados depois de empacotados.
+- **Medida de memória no Linux:** `memoria_recusas` reprovou uma vez no pacote do Linux. A causa era o executor de testes, que
+  somava a memória do Python à do programa, o que também podia esconder um vazamento pequeno. Com a medida corrigida, a
+  memória ficou em 5,0 MB de 300 a 4.800 voltas, e a suíte passou cinco vezes seguidas no pacote. Os números de memória do
+  Linux anteriores a esta correção não servem para comparação.
 
 ## A. Identificação
 

@@ -43,12 +43,19 @@ def executar(comando, pasta, limite, ambiente=None):
             if f(int(p._handle), ctypes.byref(c), c.cb):
                 pico = c.pico / 1048576
         else:
-            codigo = None
+            codigo = real = None
             while codigo is None:
+                # no Linux, ru_maxrss inclui a memória do Python que iniciou o programa; VmHWM é só do programa
+                if SISTEMA == "linux":
+                    try:
+                        achado = re.search(r"VmHWM:\s+(\d+)", pathlib.Path(f"/proc/{p.pid}/status").read_text())
+                        real = int(achado[1]) if achado else real
+                    except OSError:
+                        pass
                 pid, estado, uso = os.wait4(p.pid, os.WNOHANG)
                 if pid:
                     codigo = os.waitstatus_to_exitcode(estado)
-                    pico = uso.ru_maxrss / (1048576 if SISTEMA == "macos" else 1024)
+                    pico = real / 1024 if real else uso.ru_maxrss / (1048576 if SISTEMA == "macos" else 1024)
                 elif time.perf_counter() - inicio > limite:
                     p.kill(); os.wait4(p.pid, 0); codigo = "tempo"
                 else:
