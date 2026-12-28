@@ -13,7 +13,7 @@ Pastas começadas por '_' guardam módulos de apoio. O cabeçalho do programa ac
     // defeito: ID                          (exige o comportamento certo; enquanto falhar, é defeito confirmado)
     // tempo: segundos                      (padrão 30)
 """
-import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shutil, subprocess, sys, tempfile, time
+import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 LAB = pathlib.Path(__file__).resolve().parent.parent
@@ -26,11 +26,20 @@ if os.name == "nt":
             (n, ctypes.c_size_t) for n in ("pico", "atual", "a", "b", "c", "d", "pagina", "pico_pagina")]
 
 
-def executar(comando, pasta, limite, ambiente=None):
+# No Linux, o pico que o sistema informa inclui a memória do Python que iniciou o programa. Iniciado pelo time, que é
+# pequeno, o pico é só do programa.
+TIME = "/usr/bin/time" if SISTEMA == "linux" and os.access("/usr/bin/time", os.X_OK) else None
+
+
+def executar(comando, pasta, limite, ambiente=None, medir=False):
     """Devolve (código ou 'tempo', saída, erros, segundos, pico de memória em MB)."""
     inicio = time.perf_counter()
     with tempfile.TemporaryFile() as fs, tempfile.TemporaryFile() as fe:
-        p = subprocess.Popen(comando, stdin=subprocess.DEVNULL, stdout=fs, stderr=fe, cwd=pasta, env=ambiente)
+        medida = pathlib.Path(f"{pasta}.pico") if medir and TIME else None
+        if medida:
+            comando = [TIME, "-f", "%M", "-o", str(medida), *comando]
+        p = subprocess.Popen(comando, stdin=subprocess.DEVNULL, stdout=fs, stderr=fe, cwd=pasta, env=ambiente,
+                             start_new_session=bool(medida))
         pico = 0.0
         if os.name == "nt":
             try:
@@ -43,24 +52,21 @@ def executar(comando, pasta, limite, ambiente=None):
             if f(int(p._handle), ctypes.byref(c), c.cb):
                 pico = c.pico / 1048576
         else:
-            codigo = real = None
+            codigo = None
             while codigo is None:
-                # no Linux, ru_maxrss inclui a memória do Python que iniciou o programa; VmHWM é só do programa
-                if SISTEMA == "linux":
-                    try:
-                        achado = re.search(r"VmHWM:\s+(\d+)", pathlib.Path(f"/proc/{p.pid}/status").read_text())
-                        real = int(achado[1]) if achado else real
-                    except OSError:
-                        pass
                 pid, estado, uso = os.wait4(p.pid, os.WNOHANG)
                 if pid:
                     codigo = os.waitstatus_to_exitcode(estado)
-                    pico = real / 1024 if real else uso.ru_maxrss / (1048576 if SISTEMA == "macos" else 1024)
+                    pico = uso.ru_maxrss / (1048576 if SISTEMA == "macos" else 1024)
                 elif time.perf_counter() - inicio > limite:
-                    p.kill(); os.wait4(p.pid, 0); codigo = "tempo"
+                    os.killpg(p.pid, signal.SIGKILL) if medida else p.kill(); os.wait4(p.pid, 0); codigo = "tempo"
                 else:
                     time.sleep(0.002)
             p.returncode = 0
+            if medida:
+                if codigo != "tempo":
+                    pico = int(medida.read_text().split()[-1]) / 1024
+                medida.unlink(missing_ok=True)
         gasto = time.perf_counter() - inicio
         fs.seek(0); fe.seek(0)
         return codigo, fs.read(), fe.read(), gasto, pico
@@ -123,7 +129,7 @@ def testar(arq, raiz, binario, repeticoes):
         for _ in range(repeticoes):
             for sobra in list(pasta.iterdir()):   # cada repetição começa sem arquivos da anterior
                 shutil.rmtree(sobra) if sobra.is_dir() else sobra.unlink()
-            codigo, s, e, gasto, pico = executar([binario, arq.as_posix()], pasta, limite, ambiente)
+            codigo, s, e, gasto, pico = executar([binario, arq.as_posix()], pasta, limite, ambiente, "memoria" in h)
             obtido = montar(codigo, texto(s, raiz), texto(e, raiz))
             r["execucoes"] += 1; r["segundos"] = max(r["segundos"], gasto); r["pico_mb"] = max(r["pico_mb"], pico)
             if obtido != quer or (recusado and b"MARCADOR" in s):
@@ -141,7 +147,7 @@ def testar(arq, raiz, binario, repeticoes):
             # a cópia fica em outra pasta, e 'importar' parte da pasta do arquivo
             copia = re.sub(r'^importar "([^"]+)"', lambda m: f'importar "{(arq.parent / m[1]).resolve().as_posix()}"', copia, flags=re.M)
             maior.write_text(copia, encoding="utf-8")
-            codigo, _, e, _, pico8 = executar([binario, maior.as_posix()], pasta, limite * 8, ambiente)
+            codigo, _, e, _, pico8 = executar([binario, maior.as_posix()], pasta, limite * 8, ambiente, True)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
             if codigo != 0 or cresceu > float(h["memoria"]):
@@ -260,6 +266,8 @@ def main():
         sys.exit(0 if autoteste(binario) else 1)
     inicio = time.perf_counter()
     rs = rodar(LAB / "testes", binario, a.n, a.so, a.processos)
+    if SISTEMA == "linux" and not TIME:
+        print("AVISO: sem /usr/bin/time, a memória medida inclui a do Python e pode esconder um vazamento pequeno")
     cont = relatorio(rs, binario, a.n, time.perf_counter() - inicio)
     for r in rs:
         if r["situacao"] in ("reprovado", "limitação mudou", "defeito confirmado", "defeito corrigido"):

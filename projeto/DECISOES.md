@@ -318,9 +318,8 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 
 - **Quem decidiu:** Mantenedor, em 28 de dezembro de 2026.
 - **Motivo:** O parecer aprovou a versão com ressalvas, e nada mais faltava para publicar.
-- **Consequência:** A etiqueta `v0.7.0` montou os pacotes e um rascunho, que o mantenedor publicou no mesmo dia como
-  pré-lançamento. Por isso, os links de download apontam para a página da versão, e não para "a mais recente". O `enlace.c` é o
-  mesmo que foi validado.
+- **Consequência:** A etiqueta `v0.7.0` montou os pacotes e um rascunho, que o mantenedor publicou no mesmo dia. O
+  `enlace.c` é o mesmo que foi validado.
 
 ## Em aberto
 

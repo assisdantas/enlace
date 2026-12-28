@@ -27,8 +27,9 @@ nova execução.
   nas duas suítes; os de macOS e Linux ARM64 não foram executados depois de empacotados.
 - **Medida de memória no Linux:** `memoria_recusas` reprovou uma vez no pacote do Linux. A causa era o executor de testes, que
   somava a memória do Python à do programa, o que também podia esconder um vazamento pequeno. Com a medida corrigida, a
-  memória ficou em 5,0 MB de 300 a 4.800 voltas, e a suíte passou cinco vezes seguidas no pacote. Os números de memória do
-  Linux anteriores a esta correção não servem para comparação.
+  memória ficou em 5,0 MB de 300 a 4.800 voltas, e a suíte passou no pacote. Os números de memória do
+  Linux anteriores a esta correção não servem para comparação. O teste de tarefas, medido do mesmo jeito,
+  ficou em cerca de 8 MB de 300 a 19.200 voltas.
 
 ## A. Identificação
 
