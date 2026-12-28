@@ -57,18 +57,21 @@ malformados não produzir nenhuma queda.
 
 ## v0.9: Números
 
-- [ ] `decimal(P, E)` exato, com precisão, escala, arredondamento e limite definidos
-- [ ] `inteiro32` e `inteiro64` com tamanhos de verdade
-- [ ] Datas e formatação de valores
-- [ ] Converter texto em número
-- [ ] Erro, em vez de `nan` ou `inf`, em `raiz`, `log` e `potencia`
-- [ ] Comparação exata entre `inteiro` e `decimal`, também com números muito grandes
+- [x] `decimal` exato, com até 38 dígitos, e `decimal(P, E)` com precisão, escala, arredondamento e limite definidos
+- [x] `inteiro32` com o tamanho de verdade
+- [x] Datas e formatação de valores
+- [x] Converter texto em número
+- [x] Erro, em vez de `nan` ou `inf`, em `raiz`, `log` e `potencia`
+- [x] Comparação exata entre `inteiro` e `decimal`, também com números muito grandes
+- [x] Cinco regras de arredondamento, com a quantidade de casas à escolha
+- [ ] ERP Lab adaptado para `decimal` e `data`, e candidato aprovado nele
 
 **Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e testada.
 
 ## v0.10: Tipos
 
 - [ ] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
+- [ ] `decimal(P, E)` e `inteiro32` também dentro de listas e outros tipos com parâmetro
 - [ ] Interfaces: declarar um contrato e conferir quem o cumpre
 - [ ] Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados
 - [ ] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s

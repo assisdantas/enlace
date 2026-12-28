@@ -233,7 +233,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Erros** | `tentar`, `capturar`, `relancar` |
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
-| **Funções embutidas** | 31, entre texto, matemática, listas, arquivos, tempo e números aleatórios |
+| **Funções embutidas** | 43, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Contagem de referências automática |
 
 ### Limitações de hoje
@@ -241,7 +241,6 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 - O `T` de `tipo Pilha<T>(...)` ainda não é checado de verdade.
 - Ciclos indiretos de referência não são liberados da memória.
 - As tarefas se revezam em uma única thread; não há paralelismo.
-- `decimal` é ponto flutuante: não use para cálculos financeiros exatos.
 - Não há herança, interfaces, rede, banco de dados nem expressões regulares.
 - Não há permissões: um programa acessa os mesmos arquivos que você. Não execute código de
   terceiros sem ler.
@@ -322,6 +321,8 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
     declaração `privado`, e a stdlib nova (arquivo, aleatório, log10).
   - `15_recursao.enlace` — recursão de 500 níveis com expressão aninhada, e erro capturado
     através de 500 chamadas.
+  - `16_dinheiro.enlace` — decimal exato, parcelas que somam o total, datas e valores no formato
+    brasileiro.
 
 ## Contribuir
 

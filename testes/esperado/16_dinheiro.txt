@@ -1,0 +1,11 @@
+0,1 + 0,2 é 0,3? verdadeiro
+R$ 1.000,00 em 3 vezes:
+  1: 31/01/2027  R$ 333,33
+  2: 28/02/2027  R$ 333,33
+  3: 31/03/2027  R$ 333,34
+  a soma confere: verdadeiro
+Recusado: 'abc' não é um número
+Recusado: o valor precisa ser maior que zero
+--- erros
+
+--- codigo 0

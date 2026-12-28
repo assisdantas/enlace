@@ -1,0 +1,21 @@
+1.01
+0.33 0.99
+verdadeiro
+99.99
+3
+erro: linha 32: 99999 não cabe em decimal(5, 1)
+erro: linha 33: 3000000000 não cabe em inteiro32
+erro: linha 34: 2147483648 não cabe em inteiro32
+erro: linha 16: -2147483649 não cabe em inteiro32
+-2147483648
+Item(20, 3) 60
+0
+erro: linha 41: 123456789 não cabe em decimal(10, 2)
+linha 43: 2147483648 não cabe em inteiro32 3
+2147483648
+linha 49: 99.995 não cabe em decimal(4, 2) 99.99
+linha 53: 2147483648 não cabe em inteiro32 2147483647
+erro: linha 16: 2147483648 não cabe em inteiro32
+--- erros
+
+--- codigo 0

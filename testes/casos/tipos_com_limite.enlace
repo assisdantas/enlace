@@ -1,0 +1,57 @@
+tipo Item(preco: decimal(10, 2), quantidade: inteiro32)
+
+func mostra(f: Funcao):
+    tentar:
+        imprimir(f())
+    capturar erro:
+        imprimir("erro: {erro}")
+
+func dobro(x: decimal(5, 1), vezes: inteiro32 = 2) -> decimal(6, 0):
+    retornar x * decimal(vezes)
+
+func pequenos(...valores: inteiro32) -> inteiro:
+    retornar valores[0]
+
+func devolve(x: inteiro) -> inteiro32:
+    retornar x
+
+func total(self: Item) -> decimal(12, 2) em Item:
+    retornar self.preco * decimal(self.quantidade)
+
+func principal():
+    var x: decimal(4, 2) = 1.005
+    imprimir(x)
+    x = 1.0 / 3.0
+    imprimir(x, x * 3.0)
+    var y := x        // o limite não acompanha o valor
+    y = y / 7.0
+    imprimir(y == x / 7.0)
+    x = 99.994
+    imprimir(x)
+    mostra(func(): dobro(1.26))
+    mostra(func(): dobro(99999.0))
+    mostra(func(): dobro(1.0, 3000000000))
+    mostra(func(): pequenos(5, 2147483648))
+    mostra(func(): devolve(-2147483649))
+    mostra(func(): devolve(-2147483648))
+    var i := Item(19.999, 3)
+    imprimir(i, i.total())
+    i.preco = -0.004
+    imprimir(i.preco)
+    mostra(func(): Item(123456789.0, 1))
+    tentar:
+        i.quantidade = 2147483647 + 1
+    capturar erro:
+        imprimir(erro, i.quantidade)
+    var n: inteiro32 = 2147483647
+    imprimir(n + 1)   // a conta é feita em 64 bits
+    tentar:
+        x = 99.995
+    capturar erro:
+        imprimir(erro, x)
+    tentar:
+        n = n + 1
+    capturar erro:
+        imprimir(erro, n)
+    tarefa mostra(func(): devolve(2147483648))
+    ceder

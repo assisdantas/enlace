@@ -137,39 +137,46 @@ static Value builtin_unir_texto(Enlace *en, Value *args, int nargs) {
 /* ---- stdlib básica: matemática ---- */
 static Value builtin_abs(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "abs() espera 1 argumento numérico");
-    if (args[0].tipo == V_DEC) return v_dec(fabs(args[0].dval));
+    if (args[0].tipo == V_DEC) { args[0].dec.neg = 0; return args[0]; }
     if (args[0].ival == LLONG_MIN) lancar_erro_na_chamada(en, "abs(): o resultado passa do limite de inteiro64");
     return v_int(args[0].ival < 0 ? -args[0].ival : args[0].ival);
 }
-static Value inteiro_de(Enlace *en, double d, const char *nome) {
-    /* 2^63 é exato em double; o maior inteiro64, não. NaN também cai no erro. */
-    if (!(d >= -9223372036854775808.0 && d < 9223372036854775808.0))
-        lancar_erro_na_chamada(en, "%s(): o resultado passa do limite de inteiro64", nome);
-    return v_int((long long)d);
+/* x sem casas, como inteiro, ou com até 'casas' casas, como decimal */
+static Value arredondar(Enlace *en, Value *args, int nargs, const char *nome, Arredondamento modo) {
+    if (nargs < 1 || nargs > 2 || !eh_numerico(args[0]) || (nargs == 2 && args[1].tipo != V_INT))
+        lancar_erro_na_chamada(en, "%s() espera um número e, se quiser, a quantidade de casas", nome);
+    if (nargs == 2) {
+        if (args[1].ival < 0 || args[1].ival > DEC_DIGITOS) lancar_erro_na_chamada(en, "%s(): as casas vão de 0 a %d", nome, DEC_DIGITOS);
+        return v_dec(dec_arredondar(em_decimal(args[0]), (int)args[1].ival, modo));
+    }
+    long long r;
+    if (args[0].tipo == V_INT) return args[0];
+    if (!dec_para_int(dec_arredondar(args[0].dec, 0, modo), &r)) lancar_erro_na_chamada(en, "%s(): o resultado passa do limite de inteiro64", nome);
+    return v_int(r);
 }
-static Value builtin_piso(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "piso() espera 1 argumento numérico");
-    return args[0].tipo == V_INT ? args[0] : inteiro_de(en, floor(args[0].dval), "piso");
-}
-static Value builtin_teto(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "teto() espera 1 argumento numérico");
-    return args[0].tipo == V_INT ? args[0] : inteiro_de(en, ceil(args[0].dval), "teto");
-}
-static Value builtin_arredondar(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "arredondar() espera 1 argumento numérico");
-    return args[0].tipo == V_INT ? args[0] : inteiro_de(en, round(args[0].dval), "arredondar");
-}
+static Value builtin_piso(Enlace *en, Value *args, int nargs) { return arredondar(en, args, nargs, "piso", ARR_PISO); }
+static Value builtin_teto(Enlace *en, Value *args, int nargs) { return arredondar(en, args, nargs, "teto", ARR_TETO); }
+static Value builtin_truncar(Enlace *en, Value *args, int nargs) { return arredondar(en, args, nargs, "truncar", ARR_TRUNCAR); }
+static Value builtin_arredondar(Enlace *en, Value *args, int nargs) { return arredondar(en, args, nargs, "arredondar", ARR_METADE); }
+static Value builtin_arredondar_par(Enlace *en, Value *args, int nargs) { return arredondar(en, args, nargs, "arredondar_par", ARR_PAR); }
 static Value builtin_decimal(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "decimal() espera 1 argumento numérico");
-    return v_dec(to_double(args[0]));
+    return v_dec(em_decimal(args[0]));
 }
 static Value builtin_raiz(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "raiz() espera 1 argumento numérico");
-    return v_dec(sqrt(to_double(args[0])));
+    Decimal x = em_decimal(args[0]);
+    if (x.neg) lancar_erro_na_chamada(en, "raiz(): um número negativo não tem raiz quadrada");
+    return v_dec(dec_raiz(x));
 }
 static Value builtin_potencia(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) lancar_erro_na_chamada(en, "potencia() espera 2 argumentos numéricos");
-    return v_dec(pow(to_double(args[0]), to_double(args[1])));
+    Decimal base = em_decimal(args[0]), expoente = em_decimal(args[1]), r;
+    if (dec_zero(base) && expoente.neg) lancar_erro_na_chamada(en, "potencia(): divisão por zero");
+    if (base.neg && expoente.escala) lancar_erro_na_chamada(en, "potencia(): base negativa com expoente que não é inteiro");
+    if (!(expoente.escala ? dec_de_double(pow(dec_para_double(base), dec_para_double(expoente)), &r) : dec_potencia(base, expoente, &r)))
+        lancar_erro_na_chamada(en, "potencia(): o resultado passa do limite de decimal, que é de %d dígitos", DEC_DIGITOS);
+    return v_dec(r);
 }
 Value builtin_minimo(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || !eh_numerico(args[0]) || !eh_numerico(args[1])) lancar_erro_na_chamada(en, "minimo() espera 2 argumentos numéricos");
@@ -183,16 +190,17 @@ Value builtin_maximo(Enlace *en, Value *args, int nargs) {
 /* ---- stdlib básica: lista (complementa adicionar/remover) ---- */
 static int cmp_value_asc(const void *a, const void *b) {
     Value *va = *(Value *const *)a, *vb = *(Value *const *)b;
-    return va->tipo == V_STR ? strcmp(va->str, vb->str) : comparar_numeros(*va, *vb);
+    return comparar_valores(*va, *vb);
 }
 static Value builtin_ordenar(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "ordenar() espera 1 argumento lista");
-    int n = args[0].list ? args[0].list->len : 0, textos = 0, numeros = 0;
+    int n = args[0].list ? args[0].list->len : 0, textos = 0, numeros = 0, datas = 0;
     for (int i = 0; i < n; i++) {
         textos += args[0].list->itens[i]->tipo == V_STR;
         numeros += eh_numerico(*args[0].list->itens[i]);
+        datas += args[0].list->itens[i]->tipo == V_DATA;
     }
-    if (textos != n && numeros != n) lancar_erro_na_chamada(en, "ordenar(): a lista precisa ter só números ou só textos");
+    if (textos != n && numeros != n && datas != n) lancar_erro_na_chamada(en, "ordenar(): a lista precisa ter só números, só textos ou só datas");
     if (n > 1) qsort(args[0].list->itens, args[0].list->len, sizeof(Value *), cmp_value_asc);
     return v_nulo();
 }
@@ -250,39 +258,151 @@ static uint64_t sortear(Enlace *en) {
     z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
     return z ^ (z >> 31);
 }
+/* de 0 a faixa - 1, sem favorecer nenhum valor; faixa 0 = todos os 2^64 */
+static uint64_t sortear_ate(Enlace *en, uint64_t faixa) {
+    uint64_t x = sortear(en);
+    if (!faixa) return x;
+    uint64_t sobra = (0 - faixa) % faixa;   /* descarta o começo que favoreceria alguns valores */
+    while (x < sobra) x = sortear(en);
+    return x % faixa;
+}
 static Value builtin_aleatorio(Enlace *en, Value *args, int nargs) {
     (void)args;
     if (nargs != 0) lancar_erro_na_chamada(en, "aleatorio() não espera argumentos");
-    return v_dec((double)(sortear(en) >> 11) / 9007199254740992.0);   /* 53 bits / 2^53 */
+    Decimal r;
+    dec_multiplicar(dec_de_int((long long)sortear_ate(en, 1000000000000000000ULL)), (Decimal){ .baixo = 1, .escala = 18 }, &r);
+    return v_dec(r);
 }
 static Value builtin_aleatorio_inteiro(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_INT || args[1].tipo != V_INT) lancar_erro_na_chamada(en, "aleatorio_inteiro() espera (min, max)");
     long long minv = args[0].ival, maxv = args[1].ival;
     if (maxv < minv) lancar_erro_na_chamada(en, "aleatorio_inteiro(): max menor que min");
-    uint64_t faixa = (uint64_t)maxv - (uint64_t)minv + 1;   /* 0 = todos os 2^64 valores */
-    uint64_t x = sortear(en);
-    if (faixa) {
-        uint64_t sobra = (0 - faixa) % faixa;   /* descarta o começo que favoreceria alguns valores */
-        while (x < sobra) x = sortear(en);
-        x %= faixa;
+    return v_int((long long)((uint64_t)minv + sortear_ate(en, (uint64_t)maxv - (uint64_t)minv + 1)));
+}
+/* funções que só existem aproximadas: 15 dígitos significativos */
+static Value aproximada(Enlace *en, Value *args, int nargs, const char *nome, double (*f)(double), int so_positivo) {
+    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "%s() espera 1 argumento numérico", nome);
+    Decimal x = em_decimal(args[0]), r;
+    if (so_positivo && (x.neg || dec_zero(x))) lancar_erro_na_chamada(en, "%s(): só existe para número maior que zero", nome);
+    if (!dec_de_double(f(dec_para_double(x)), &r)) lancar_erro_na_chamada(en, "%s(): sem resultado para esse número", nome);
+    return v_dec(r);
+}
+static Value builtin_seno(Enlace *en, Value *args, int nargs) { return aproximada(en, args, nargs, "seno", sin, 0); }
+static Value builtin_cosseno(Enlace *en, Value *args, int nargs) { return aproximada(en, args, nargs, "cosseno", cos, 0); }
+static Value builtin_log(Enlace *en, Value *args, int nargs) { return aproximada(en, args, nargs, "log", log, 1); }
+static Value builtin_log10(Enlace *en, Value *args, int nargs) { return aproximada(en, args, nargs, "log10", log10, 1); }
+
+/* ---- texto para número, e o contrário ---- */
+static Value resultado(Enlace *en, const char *tag, Value v) {
+    Value r = {0}; r.tipo = V_TAGGED; r.str = (char *)tag; r.list = rclist_new(en);
+    rclist_push(en, r.list, v);
+    return r;
+}
+/* Erro com o começo do texto recusado, sem cortar uma letra ao meio */
+static Value recusar_texto(Enlace *en, const char *s, const char *motivo) {
+    char buf[256];
+    size_t n = strlen(s);
+    int cortou = n > 40;
+    if (cortou) for (n = 40; n && ((unsigned char)s[n] & 0xC0) == 0x80; ) n--;
+    snprintf(buf, sizeof buf, "'%.*s%s' %s", (int)n, s, cortou ? "..." : "", motivo);
+    return resultado(en, "Erro", v_str(en, buf));
+}
+static Value builtin_inteiro_de_texto(Enlace *en, Value *args, int nargs) {
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "inteiro_de_texto() espera 1 argumento texto");
+    const char *s = args[0].str, *p = *s == '-' ? s + 1 : s;
+    if (!*p || p[strspn(p, "0123456789")]) return recusar_texto(en, s, "não é um número inteiro");
+    errno = 0;
+    long long n = strtoll(s, NULL, 10);
+    if (errno == ERANGE) return recusar_texto(en, s, "não cabe em inteiro64");
+    return resultado(en, "Ok", v_int(n));
+}
+static Value builtin_decimal_de_texto(Enlace *en, Value *args, int nargs) {
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "decimal_de_texto() espera 1 argumento texto");
+    Decimal d;
+    int leu = dec_ler(args[0].str, &d);
+    if (leu < 0) return recusar_texto(en, args[0].str, "tem mais de 38 dígitos");
+    return leu ? resultado(en, "Ok", v_dec(d)) : recusar_texto(en, args[0].str, "não é um número");
+}
+/* formatar(x, casas, sinal decimal, separador de milhar) */
+static Value builtin_formatar(Enlace *en, Value *args, int nargs) {
+    if (nargs < 2 || nargs > 4 || !eh_numerico(args[0]) || args[1].tipo != V_INT || (nargs > 2 && args[2].tipo != V_STR) || (nargs > 3 && args[3].tipo != V_STR))
+        lancar_erro_na_chamada(en, "formatar() espera (número, casas, sinal decimal, separador de milhar)");
+    if (args[1].ival < 0 || args[1].ival > DEC_DIGITOS) lancar_erro_na_chamada(en, "formatar(): as casas vão de 0 a %d", DEC_DIGITOS);
+    const char *virgula = nargs > 2 ? args[2].str : ",", *milhar = nargs > 3 ? args[3].str : nargs > 2 ? "" : ".";
+    int casas = (int)args[1].ival;
+    char num[DEC_TEXTO];
+    dec_texto(dec_arredondar(em_decimal(args[0]), casas, ARR_METADE), num);
+    char *buf = xmalloc(en, 1), letra[2] = {0}; buf[0] = 0;
+    size_t len = 0, cap = 1;
+    int inteiros = (int)strcspn(num, "."), escritas = 0;
+    for (int i = 0; i < inteiros; i++) {
+        letra[0] = num[i];
+        sb_append(en, &buf, &len, &cap, letra);
+        if (num[i] != '-' && i < inteiros - 1 && (inteiros - 1 - i) % 3 == 0) sb_append(en, &buf, &len, &cap, milhar);
     }
-    return v_int((long long)((uint64_t)minv + x));
+    if (casas) sb_append(en, &buf, &len, &cap, virgula);
+    for (const char *p = num[inteiros] ? num + inteiros + 1 : ""; escritas < casas; escritas++) {
+        letra[0] = *p ? *p++ : '0';
+        sb_append(en, &buf, &len, &cap, letra);
+    }
+    Value r = v_str(en, buf);
+    xfree(buf);
+    return r;
 }
-static Value builtin_seno(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "seno() espera 1 argumento numérico");
-    return v_dec(sin(to_double(args[0])));
+
+/* ---- datas ---- */
+static Value builtin_data(Enlace *en, Value *args, int nargs) {
+    if (nargs != 3 || args[0].tipo != V_INT || args[1].tipo != V_INT || args[2].tipo != V_INT) lancar_erro_na_chamada(en, "data() espera (ano, mes, dia)");
+    long long n = data_montar(args[0].ival, args[1].ival, args[2].ival);
+    if (!n) lancar_erro_na_chamada(en, "data(): não existe o dia %lld do mês %lld de %lld", args[2].ival, args[1].ival, args[0].ival);
+    return v_data(n);
 }
-static Value builtin_cosseno(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "cosseno() espera 1 argumento numérico");
-    return v_dec(cos(to_double(args[0])));
+static Value builtin_hoje(Enlace *en, Value *args, int nargs) {
+    (void)args;
+    if (nargs != 0) lancar_erro_na_chamada(en, "hoje() não espera argumentos");
+    long long n = data_hoje();
+    if (!n) lancar_erro_na_chamada(en, "hoje(): o relógio do computador está fora dos anos 1 a 9999");
+    return v_data(n);
 }
-static Value builtin_log(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "log() espera 1 argumento numérico");
-    return v_dec(log(to_double(args[0])));
+static Value builtin_somar_dias(Enlace *en, Value *args, int nargs) {
+    if (nargs != 2 || args[0].tipo != V_DATA || args[1].tipo != V_INT) lancar_erro_na_chamada(en, "somar_dias() espera (data, dias)");
+    long long n = args[1].ival;
+    if (n < -DATA_MAX || n > DATA_MAX || !data_valida(args[0].ival + n)) lancar_erro_na_chamada(en, "somar_dias(): o resultado sai dos anos 1 a 9999");
+    return v_data(args[0].ival + n);
 }
-static Value builtin_log10(Enlace *en, Value *args, int nargs) {
-    if (nargs != 1 || !eh_numerico(args[0])) lancar_erro_na_chamada(en, "log10() espera 1 argumento numérico");
-    return v_dec(log10(to_double(args[0])));
+static Value builtin_somar_meses(Enlace *en, Value *args, int nargs) {
+    if (nargs != 2 || args[0].tipo != V_DATA || args[1].tipo != V_INT) lancar_erro_na_chamada(en, "somar_meses() espera (data, meses)");
+    long long n = data_somar_meses(args[0].ival, args[1].ival);
+    if (!n) lancar_erro_na_chamada(en, "somar_meses(): o resultado sai dos anos 1 a 9999");
+    return v_data(n);
+}
+static Value builtin_dias_entre(Enlace *en, Value *args, int nargs) {
+    if (nargs != 2 || args[0].tipo != V_DATA || args[1].tipo != V_DATA) lancar_erro_na_chamada(en, "dias_entre() espera 2 datas");
+    return v_int(args[1].ival - args[0].ival);
+}
+static Value builtin_data_de_texto(Enlace *en, Value *args, int nargs) {
+    if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "data_de_texto() espera 1 argumento texto");
+    long long n = data_ler(args[0].str);
+    return n ? resultado(en, "Ok", v_data(n)) : recusar_texto(en, args[0].str, "não é uma data que existe, no formato aaaa-mm-dd");
+}
+/* 'aaaa', 'aa', 'mm' e 'dd' dão lugar às partes da data; o resto do modelo fica como está */
+static Value builtin_formatar_data(Enlace *en, Value *args, int nargs) {
+    if (nargs != 2 || args[0].tipo != V_DATA || args[1].tipo != V_STR) lancar_erro_na_chamada(en, "formatar_data() espera (data, modelo)");
+    int ano, mes, dia;
+    data_partes(args[0].ival, &ano, &mes, &dia);
+    char *buf = xmalloc(en, 1), parte[16]; buf[0] = 0;
+    size_t len = 0, cap = 1;
+    for (const char *p = args[1].str; *p; ) {
+        if (strncmp(p, "aaaa", 4) == 0) { snprintf(parte, sizeof parte, "%04d", ano); p += 4; }
+        else if (strncmp(p, "aa", 2) == 0) { snprintf(parte, sizeof parte, "%02d", ano % 100); p += 2; }
+        else if (strncmp(p, "mm", 2) == 0) { snprintf(parte, sizeof parte, "%02d", mes); p += 2; }
+        else if (strncmp(p, "dd", 2) == 0) { snprintf(parte, sizeof parte, "%02d", dia); p += 2; }
+        else { parte[0] = *p++; parte[1] = 0; }
+        sb_append(en, &buf, &len, &cap, parte);
+    }
+    Value r = v_str(en, buf);
+    xfree(buf);
+    return r;
 }
 
 /* ---- tabela central de builtins: um único ponto de registro, usado tanto
@@ -294,9 +414,16 @@ static Tipo *bc_decimal(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return 
 static Tipo *bc_texto(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return tipo_new(en, TB_TEXTO); }
 static Tipo *bc_booleano(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return tipo_new(en, TB_BOOLEANO); }
 static Tipo *bc_lista_texto(Enlace *en, Tipo **a, int n) { (void)a; (void)n; Tipo *r = tipo_new(en, TB_LISTA); r->p1 = tipo_new(en, TB_TEXTO); return r; }
+static Tipo *bc_data(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return tipo_new(en, TB_DATA); }
+static Tipo *bc_arredondar(Enlace *en, Tipo **a, int n) { (void)a; return tipo_new(en, n > 1 ? TB_DECIMAL : TB_INT); }
+static Tipo *resultado_de(Enlace *en, TipoBase base) { Tipo *r = tipo_new(en, TB_RESULTADO); r->p1 = tipo_new(en, base); r->p2 = tipo_new(en, TB_TEXTO); return r; }
+static Tipo *bc_resultado_int(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return resultado_de(en, TB_INT); }
+static Tipo *bc_resultado_decimal(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return resultado_de(en, TB_DECIMAL); }
+static Tipo *bc_resultado_data(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return resultado_de(en, TB_DATA); }
 static Tipo *bc_remover(Enlace *en, Tipo **a, int n) { return (n > 0 && a[0] && a[0]->base == TB_LISTA) ? a[0]->p1 : tipo_new(en, TB_DESCONHECIDO); }
 static Tipo *bc_mesmo_arg0(Enlace *en, Tipo **a, int n) { return (n > 0 && a[0]) ? a[0] : tipo_new(en, TB_DESCONHECIDO); }
 
+/* os parâmetros: uma letra por argumento (ver checar_builtin), e depois de '|' os que podem faltar */
 const BuiltinDef BUILTINS[] = {
     {"imprimir", "*", bc_desconhecido, builtin_imprimir},
     {"tamanho", "m", bc_int, builtin_tamanho},
@@ -310,9 +437,11 @@ const BuiltinDef BUILTINS[] = {
     {"dividir_texto", "tt", bc_lista_texto, builtin_dividir_texto},
     {"unir_texto", "lt", bc_texto, builtin_unir_texto},
     {"abs", "n", bc_mesmo_arg0, builtin_abs},
-    {"piso", "n", bc_int, builtin_piso},
-    {"teto", "n", bc_int, builtin_teto},
-    {"arredondar", "n", bc_int, builtin_arredondar},
+    {"piso", "n|i", bc_arredondar, builtin_piso},
+    {"teto", "n|i", bc_arredondar, builtin_teto},
+    {"truncar", "n|i", bc_arredondar, builtin_truncar},
+    {"arredondar", "n|i", bc_arredondar, builtin_arredondar},
+    {"arredondar_par", "n|i", bc_arredondar, builtin_arredondar_par},
     {"decimal", "n", bc_decimal, builtin_decimal},
     {"raiz", "n", bc_decimal, builtin_raiz},
     {"potencia", "nn", bc_decimal, builtin_potencia},
@@ -329,6 +458,16 @@ const BuiltinDef BUILTINS[] = {
     {"cosseno", "n", bc_decimal, builtin_cosseno},
     {"log", "n", bc_decimal, builtin_log},
     {"log10", "n", bc_decimal, builtin_log10},
+    {"inteiro_de_texto", "t", bc_resultado_int, builtin_inteiro_de_texto},
+    {"decimal_de_texto", "t", bc_resultado_decimal, builtin_decimal_de_texto},
+    {"formatar", "ni|tt", bc_texto, builtin_formatar},
+    {"data", "iii", bc_data, builtin_data},
+    {"hoje", "", bc_data, builtin_hoje},
+    {"somar_dias", "di", bc_data, builtin_somar_dias},
+    {"somar_meses", "di", bc_data, builtin_somar_meses},
+    {"dias_entre", "dd", bc_int, builtin_dias_entre},
+    {"data_de_texto", "t", bc_resultado_data, builtin_data_de_texto},
+    {"formatar_data", "dt", bc_texto, builtin_formatar_data},
     {NULL, NULL, NULL, NULL}
 };
 const BuiltinDef *achar_builtin(const char *nome) {

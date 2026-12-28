@@ -15,7 +15,7 @@ export interface Simbolo extends Trecho {
   privado?: true; opcional?: true; variadico?: true;
 }
 export interface Analise { formato: number; arquivos: string[]; diagnosticos: Diagnostico[]; simbolos: Simbolo[]; ocorrencias: (Trecho & { simbolo: number })[] }
-export interface FuncaoEmbutida { nome: string; parametros?: string[]; tipo?: string; livre?: true }
+export interface FuncaoEmbutida { nome: string; parametros?: string[]; tipo?: string; livre?: true; opcionais?: number }
 export interface Linguagem { formato: number; palavras: string[]; tipos: string[]; construtores: string[]; funcoes: FuncaoEmbutida[] }
 export interface Aberto { caminho: string; texto: string }
 
@@ -157,4 +157,4 @@ export function assinatura(a: Analise, s: Simbolo): string {
   }
 }
 
-export const assinaturaEmbutida = (f: FuncaoEmbutida): string => `func ${f.nome}(${f.livre ? '...' : f.parametros?.join(', ') ?? ''})${f.tipo ? ` -> ${f.tipo}` : ''}`;
+export const assinaturaEmbutida = (f: FuncaoEmbutida): string => `func ${f.nome}(${f.livre ? '...' : (f.parametros ?? []).map((p, i, todos) => (i < todos.length - (f.opcionais ?? 0) ? p : `[${p}]`)).join(', ')})${f.tipo ? ` -> ${f.tipo}` : ''}`;

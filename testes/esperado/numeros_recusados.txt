@@ -1,0 +1,22 @@
+
+--- erros
+18 erro(s) de tipo -- o programa não foi executado:
+  linha 3: decimal(5, 1) não pode ser usado entre '<' e '>'; use decimal
+  linha 3: inteiro32 não pode ser usado entre '<' e '>'; use inteiro
+  linha 3: decimal(10, 2) não pode ser usado entre '<' e '>'; use decimal
+  linha 9: uma data não pode ser alterada; crie outra com data(ano, mes, dia)
+  linha 10: data não tem campo 'hora'
+  linha 10: operador '+' não se aplica entre data e inteiro
+  linha 10: '<' só compara números, textos ou datas entre si, não data e texto
+  linha 10: '==' entre data e inteiro: os tipos são diferentes
+  linha 11: 'x' declarada como decimal(10, 2), mas recebeu inteiro
+  linha 12: 'x' é decimal, mas recebeu texto
+  linha 13: função 'arredondar' espera entre 1 e 2 argumentos, recebeu 3
+  linha 14: função 'formatar' espera entre 2 e 4 argumentos, recebeu 1
+  linha 15: argumento 3 de 'formatar' espera texto, recebeu inteiro
+  linha 16: 'i' declarada como inteiro, mas recebeu decimal
+  linha 17: 'j' declarada como decimal, mas recebeu inteiro
+  linha 18: argumento 1 de 'somar_dias' espera data, recebeu texto
+  linha 19: 'n' declarada como inteiro, mas recebeu Resultado<inteiro, texto>
+  linha 20: 'combinar' não exaustivo: faltam os casos 'Ok' e/ou 'Erro' (ou um curinga '_')
+--- codigo 1

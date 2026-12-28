@@ -117,7 +117,7 @@ footer a { color: #fff; }
     <a href="https://github.com/assisdantas/enlace">GitHub</a>
   </nav>
   <h1>Referência da linguagem</h1>
-  <p class="versao">Enlace 0.8.0</p>
+  <p class="versao">Enlace 0.9.0-dev</p>
 </header>
 <div class="corpo">
 <nav class="menu" aria-label="Seções da página">
@@ -182,18 +182,68 @@ verdadeiro  falso  e  ou  nao</pre>
 <thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">Exemplos</th></tr></thead>
 <tbody>
 <tr><td><code>inteiro</code></td><td>Números inteiros de 64 bits</td><td><code>42</code>, <code>-7</code>, <code>1_000_000</code></td></tr>
-<tr><td><code>decimal</code></td><td>Números com casas decimais</td><td><code>3.14</code>, <code>10.0</code></td></tr>
+<tr><td><code>decimal</code></td><td>Números com casas decimais, exatos</td><td><code>3.14</code>, <code>10.0</code></td></tr>
+<tr><td><code>data</code></td><td>Um dia do calendário</td><td><code>data(2026, 12, 28)</code></td></tr>
 <tr><td><code>texto</code></td><td>Texto em Unicode</td><td><code>"São Paulo"</code></td></tr>
 <tr><td><code>booleano</code></td><td>Verdadeiro ou falso</td><td><code>verdadeiro</code>, <code>falso</code></td></tr>
 </tbody></table></div>
-<p><code>inteiro32</code> e <code>inteiro64</code> são aceitos e hoje significam o mesmo que <code>inteiro</code>. <code>decimal(10, 2)</code> também é aceito, mas a precisão declarada é ignorada.</p>
-<p><strong>Não use <code>decimal</code> para dinheiro.</strong> Ele é ponto flutuante, com os arredondamentos de costume:</p>
+<h3 id="decimal">Decimal<a class="elo" href="#decimal" aria-label="Link para esta seção">#</a></h3>
+<p>O <code>decimal</code> guarda o número exatamente como você o escreve, e por isso serve para dinheiro:</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
     imprimir(0.1 + 0.2 == 0.3)
-    imprimir(0.1 + 0.2)</pre>
-<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">falso
-0.3</pre>
-<p>A segunda linha parece certa porque <code>imprimir</code> mostra até 15 dígitos significativos. Até a chegada do decimal exato, guarde valores em centavos, como <code>inteiro</code>.</p>
+    imprimir(1.10 * 3.0, 7.0 / 2.0)
+    imprimir(2.0 / 3.0)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">verdadeiro
+3.3 3.5
+0.66666666666666666666666666666666666667</pre>
+<ul>
+<li><strong>Tamanho:</strong> até 38 dígitos ao todo, e até 38 casas depois do ponto.</li>
+<li><strong>Conta que não cabe em 38 dígitos</strong>, como <code>2.0 / 3.0</code>, perde só as últimas casas, arredondadas. Soma, subtração, multiplicação e divisão arredondam uma única vez, a partir do resultado exato. O resto (<code>%</code>) é sempre exato.</li>
+<li><strong>Parte inteira que não cabe</strong> em 38 dígitos é erro, que <code>tentar</code> captura. Nunca há "infinito" nem "não é um número".</li>
+<li><strong>Arredondamento:</strong> o dígito mais próximo; na metade exata, o que se afasta do zero: <code>2.5</code> vira <code>3</code> e <code>-2.5</code> vira <code>-3</code>. Para outras regras, veja <a href="#funções-de-números">as funções de números</a>.</li>
+<li><strong>Zeros no fim</strong> não fazem parte do valor: <code>1.50</code> é o mesmo que <code>1.5</code>, e aparece assim. Para mostrar duas casas, use <a href="#texto-e-número"><code>formatar</code></a>.</li>
+</ul>
+<h3 id="limite-escrito-no-tipo">Limite escrito no tipo<a class="elo" href="#limite-escrito-no-tipo" aria-label="Link para esta seção">#</a></h3>
+<p><code>decimal(P, E)</code> e <code>inteiro32</code> limitam o que uma variável, um parâmetro, um campo ou o resultado de uma função pode guardar:</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Tipo</th><th scope="col">O que aceita</th></tr></thead>
+<tbody>
+<tr><td><code>decimal(10, 2)</code></td><td>Até 10 dígitos, 2 deles depois do ponto; o que passa de 2 casas é arredondado</td></tr>
+<tr><td><code>inteiro32</code></td><td>De -2147483648 a 2147483647</td></tr>
+<tr><td><code>inteiro64</code></td><td>O mesmo que <code>inteiro</code></td></tr>
+</tbody></table></div>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Item(nome: texto, preco: decimal(10, 2), quantidade: inteiro32)
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> i := Item(<span class="t">"Café"</span>, 19.999, 3)
+    imprimir(i)
+    i.preco = 10.0 / 3.0
+    imprimir(i.preco, i.preco * 3.0)
+    <span class="p">tentar</span>:
+        i.quantidade = 3000000000
+    <span class="p">capturar</span> erro:
+        imprimir(erro)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Item(Café, 20, 3)
+3.33 9.99
+linha 9: 3000000000 não cabe em inteiro32</pre>
+<ul>
+<li><strong>O limite vale sempre que algo é guardado ali</strong>, não só na criação. Valor que não cabe é erro, e o anterior continua lá.</li>
+<li><strong>O limite não acompanha o valor.</strong> As contas usam 38 dígitos ou 64 bits, e só o que é guardado se ajusta. Em <code>var x := i.preco</code>, <code>x</code> é um <code>decimal</code> sem limite.</li>
+<li><strong>Entre <code>&lt;</code> e <code>&gt;</code></strong> ele ainda não é aceito: escreva <code>Lista&lt;decimal&gt;</code>, e não <code>Lista&lt;decimal(10, 2)&gt;</code>.</li>
+</ul>
+<h3 id="data">Data<a class="elo" href="#data" aria-label="Link para esta seção">#</a></h3>
+<p>Uma <code>data</code> é um dia, sem hora, dos anos 1 a 9999. <code>d.ano</code>, <code>d.mes</code>, <code>d.dia</code> e <code>d.dia_semana</code> são inteiros, e a semana vai de 1, segunda-feira, a 7, domingo.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> vence := data(2027, 1, 31)
+    imprimir(vence, vence.mes, vence.dia_semana)
+    imprimir(somar_dias(vence, 1), somar_meses(vence, 1))
+    imprimir(vence &lt; data(2027, 2, 1), dias_entre(vence, data(2027, 12, 25)))
+    imprimir(formatar_data(vence, <span class="t">"dd/mm/aaaa"</span>))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">2027-01-31 1 7
+2027-02-01 2027-02-28
+verdadeiro 328
+31/01/2027</pre>
+<p>Datas podem ser comparadas e ordenadas. Uma data não muda: as funções devolvem outra. Todas estão em <a href="#funções-de-data">Funções de data</a>.</p>
 <h2 id="variáveis">Variáveis<a class="elo" href="#variáveis" aria-label="Link para esta seção">#</a></h2>
 <p><code>var</code> cria uma variável. O tipo é descoberto pelo valor, ou declarado por você.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
@@ -224,7 +274,7 @@ Total: R$ 10</pre>
 <tr><td><code>\\</code></td><td>Barra invertida</td></tr>
 <tr><td><code>\{</code> e <code>\}</code></td><td>Chaves</td></tr>
 </tbody></table></div>
-<p>O <code>+</code> só junta texto com texto. Para juntar outros valores, use <code>{...}</code>. Dentro das chaves, aspas são escritas <code>\"</code>. Ainda não há como definir largura ou casas decimais.</p>
+<p>O <code>+</code> só junta texto com texto. Para juntar outros valores, use <code>{...}</code>. Dentro das chaves, aspas são escritas <code>\"</code>. Para definir as casas de um número, use <a href="#texto-e-número"><code>formatar</code></a>.</p>
 <h2 id="operadores">Operadores<a class="elo" href="#operadores" aria-label="Link para esta seção">#</a></h2>
 <p>Da menor para a maior precedência:</p>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
@@ -251,7 +301,9 @@ verdadeiro</pre>
 <ul>
 <li><strong>Divisão entre inteiros</strong> descarta a parte decimal. Para obtê-la, converta com <code>decimal(x)</code>.</li>
 <li><strong>Inteiro e decimal</strong> não se misturam em contas sem essa conversão.</li>
-<li><strong>Conta que não cabe</strong> em 64 bits é erro, assim como divisão e resto por zero. O número nunca dá a volta.</li>
+<li><strong>Conta que não cabe</strong> em 64 bits, ou em 38 dígitos no <code>decimal</code>, é erro, assim como divisão e resto por zero. O número nunca dá a volta.</li>
+<li><strong>Inteiro e decimal podem ser comparados</strong>, e a comparação é exata: <code>1 == 1.0</code>.</li>
+<li><strong>Datas</strong> só podem ser comparadas entre si: <code>&lt;</code> significa "antes de".</li>
 <li><strong><code>==</code> compara o conteúdo</strong>, inclusive de listas e de valores de um <code>tipo</code>. Só compare valores do mesmo tipo.</li>
 <li><strong>Textos</strong> são ordenados pelos bytes em UTF-8: maiúsculas vêm antes de minúsculas, e letras acentuadas, depois do <code>z</code>.</li>
 <li><strong><code>e</code> e <code>ou</code></strong> só avaliam o lado direito quando precisam.</li>
@@ -556,7 +608,7 @@ B: 2</pre>
 <tbody>
 <tr><td><code>adicionar(lista, valor)</code></td><td>Acrescenta o valor ao fim</td></tr>
 <tr><td><code>remover(lista, posicao)</code></td><td>Retira o item da posição e o devolve</td></tr>
-<tr><td><code>ordenar(lista)</code></td><td>Coloca em ordem crescente; só números ou só textos</td></tr>
+<tr><td><code>ordenar(lista)</code></td><td>Coloca em ordem crescente; só números, só textos ou só datas</td></tr>
 <tr><td><code>inverter(lista)</code></td><td>Inverte a ordem</td></tr>
 </tbody></table></div>
 <h3 id="funções-de-texto">Funções de texto<a class="elo" href="#funções-de-texto" aria-label="Link para esta seção">#</a></h3>
@@ -584,11 +636,13 @@ bonono verdadeiro</pre>
 <thead><tr><th scope="col">Função</th><th scope="col">O que faz</th><th scope="col">Devolve</th></tr></thead>
 <tbody>
 <tr><td><code>abs(x)</code></td><td>Valor sem sinal</td><td>O tipo de <code>x</code></td></tr>
-<tr><td><code>piso(x)</code>, <code>teto(x)</code></td><td>Inteiro logo abaixo, logo acima</td><td><code>inteiro</code></td></tr>
-<tr><td><code>arredondar(x)</code></td><td>Inteiro mais próximo; metade se afasta do zero</td><td><code>inteiro</code></td></tr>
+<tr><td><code>arredondar(x)</code></td><td>O mais próximo; na metade, o que se afasta do zero</td><td><code>inteiro</code></td></tr>
+<tr><td><code>arredondar_par(x)</code></td><td>O mais próximo; na metade, o que termina em dígito par</td><td><code>inteiro</code></td></tr>
+<tr><td><code>piso(x)</code>, <code>teto(x)</code></td><td>O de baixo, o de cima</td><td><code>inteiro</code></td></tr>
+<tr><td><code>truncar(x)</code></td><td>Descarta as casas</td><td><code>inteiro</code></td></tr>
 <tr><td><code>decimal(x)</code></td><td>Converte um número em decimal</td><td><code>decimal</code></td></tr>
-<tr><td><code>raiz(x)</code></td><td>Raiz quadrada</td><td><code>decimal</code></td></tr>
-<tr><td><code>potencia(base, expoente)</code></td><td>Potência</td><td><code>decimal</code></td></tr>
+<tr><td><code>raiz(x)</code></td><td>Raiz quadrada, com até 38 dígitos</td><td><code>decimal</code></td></tr>
+<tr><td><code>potencia(base, expoente)</code></td><td>Potência; exata, se couber, quando o expoente é inteiro</td><td><code>decimal</code></td></tr>
 <tr><td><code>minimo(a, b)</code>, <code>maximo(a, b)</code></td><td>O menor, o maior</td><td>O tipo do escolhido</td></tr>
 <tr><td><code>seno(x)</code>, <code>cosseno(x)</code></td><td>Ângulo em radianos</td><td><code>decimal</code></td></tr>
 <tr><td><code>log(x)</code>, <code>log10(x)</code></td><td>Logaritmo natural e na base 10</td><td><code>decimal</code></td></tr>
@@ -597,10 +651,56 @@ bonono verdadeiro</pre>
 </tbody></table></div>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
     imprimir(arredondar(2.5), piso(-1.5), teto(1.2))
-    imprimir(raiz(9.0), potencia(2, 10), maximo(3, 8))</pre>
+    imprimir(arredondar(2.345, 2), arredondar_par(2.345, 2), truncar(2.349, 2))
+    imprimir(raiz(9.0), potencia(1.1, 2), maximo(3, 8))</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">3 -2 2
-3 1024 8</pre>
-<p>Os números aleatórios não servem para senhas nem para segurança. Ainda não há função para converter texto em número.</p>
+2.35 2.34 2.34
+3 1.21 8</pre>
+<p>As cinco funções de arredondamento aceitam a quantidade de casas, de 0 a 38, como segundo argumento, e então devolvem <code>decimal</code>. A diferença entre elas:</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col"></th><th scope="col"><code>2.5</code></th><th scope="col"><code>3.5</code></th><th scope="col"><code>-2.5</code></th><th scope="col"><code>2.4</code></th><th scope="col"><code>-2.6</code></th></tr></thead>
+<tbody>
+<tr><td><code>arredondar</code></td><td>3</td><td>4</td><td>-3</td><td>2</td><td>-3</td></tr>
+<tr><td><code>arredondar_par</code></td><td>2</td><td>4</td><td>-2</td><td>2</td><td>-3</td></tr>
+<tr><td><code>piso</code></td><td>2</td><td>3</td><td>-3</td><td>2</td><td>-3</td></tr>
+<tr><td><code>teto</code></td><td>3</td><td>4</td><td>-2</td><td>3</td><td>-2</td></tr>
+<tr><td><code>truncar</code></td><td>2</td><td>3</td><td>-2</td><td>2</td><td>-2</td></tr>
+</tbody></table></div>
+<p><code>seno</code>, <code>cosseno</code>, <code>log</code>, <code>log10</code> e <code>potencia</code> com expoente que não é inteiro dão um valor aproximado, com 15 dígitos. Contas sem resultado, como <code>raiz(-1)</code> e <code>log(0)</code>, são erros que <code>tentar</code> captura.</p>
+<p>Os números aleatórios não servem para senhas nem para segurança.</p>
+<h3 id="texto-e-número">Texto e número<a class="elo" href="#texto-e-número" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th><th scope="col">Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>inteiro_de_texto(s)</code></td><td>Lê um inteiro, como <code>"-12"</code></td><td><code>Resultado&lt;inteiro, texto&gt;</code></td></tr>
+<tr><td><code>decimal_de_texto(s)</code></td><td>Lê um número, como <code>"12.50"</code> ou <code>"12"</code></td><td><code>Resultado&lt;decimal, texto&gt;</code></td></tr>
+<tr><td><code>formatar(x, casas)</code></td><td>Escreve com vírgula, pontos de milhar e exatamente essas casas</td><td><code>texto</code></td></tr>
+<tr><td><code>formatar(x, casas, decimal, milhar)</code></td><td>O mesmo, com os sinais que você escolher; sem o último, não separa o milhar</td><td><code>texto</code></td></tr>
+</tbody></table></div>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dobro(escrito: texto) -&gt; Resultado&lt;decimal, texto&gt;:
+    <span class="p">var</span> n := decimal_de_texto(escrito)?
+    <span class="p">retornar</span> Ok(n * 2.0)
+
+<span class="p">func</span> principal():
+    imprimir(dobro(<span class="t">"12.50"</span>), dobro(<span class="t">"doze"</span>))
+    imprimir(formatar(1234567.891, 2), formatar(5, 2))
+    imprimir(formatar(1234.5, 2, <span class="t">"."</span>), formatar(1234567, 0, <span class="t">","</span>, <span class="t">" "</span>))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Ok(25) Erro('doze' não é um número)
+1.234.567,89 5,00
+1234.50 1 234 567</pre>
+<p>A leitura aceita só a forma usada no código: um <code>-</code> opcional, dígitos e um ponto. Espaços, <code>+</code> e vírgula são recusados, porque <code>1.234</code> seria ambíguo. Para ler <code>12,50</code>, troque a vírgula antes: <code>substituir(s, ",", ".")</code>.</p>
+<h3 id="funções-de-data">Funções de data<a class="elo" href="#funções-de-data" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th><th scope="col">Devolve</th></tr></thead>
+<tbody>
+<tr><td><code>data(ano, mes, dia)</code></td><td>Cria a data; se ela não existe, é erro</td><td><code>data</code></td></tr>
+<tr><td><code>hoje()</code></td><td>A data de hoje, no fuso do computador</td><td><code>data</code></td></tr>
+<tr><td><code>somar_dias(d, n)</code></td><td><code>n</code> dias depois; antes, se negativo</td><td><code>data</code></td></tr>
+<tr><td><code>somar_meses(d, n)</code></td><td>O mesmo dia, <code>n</code> meses depois; se o mês é mais curto, o último dia dele</td><td><code>data</code></td></tr>
+<tr><td><code>dias_entre(a, b)</code></td><td>Quantos dias de <code>a</code> até <code>b</code>; negativo se <code>b</code> vem antes</td><td><code>inteiro</code></td></tr>
+<tr><td><code>data_de_texto(s)</code></td><td>Lê uma data escrita como <code>"2026-12-28"</code></td><td><code>Resultado&lt;data, texto&gt;</code></td></tr>
+<tr><td><code>formatar_data(d, modelo)</code></td><td>Troca <code>aaaa</code>, <code>aa</code>, <code>mm</code> e <code>dd</code> do modelo pelas partes da data</td><td><code>texto</code></td></tr>
+</tbody></table></div>
 <h3 id="funções-de-arquivo">Funções de arquivo<a class="elo" href="#funções-de-arquivo" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Função</th><th scope="col">O que faz</th></tr></thead>
@@ -648,7 +748,7 @@ Esse arquivo não existe.</pre>
   linha 2: esperado ')'
   linha 7: esperado ':'</pre>
 <h3 id="conferir-sem-executar">Conferir sem executar<a class="elo" href="#conferir-sem-executar" aria-label="Link para esta seção">#</a></h3>
-<p>A partir da v0.8, ainda não publicada, <code>--verificar</code> confere o programa e <strong>nunca o executa</strong>:</p>
+<p>A partir da v0.8, <code>--verificar</code> confere o programa e <strong>nunca o executa</strong>:</p>
 <pre class="bash" tabindex="0" role="region" aria-label="Texto">./enlace --verificar vendas.enlace</pre>
 <p>Cada erro vem com o arquivo, a linha e um código fixo, inclusive quando está em um módulo importado:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">vendas.enlace:6: E3006: variável não definida: 'sald'
@@ -669,9 +769,8 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <h2 id="limitações">Limitações<a class="elo" href="#limitações" aria-label="Link para esta seção">#</a></h2>
 <p>O que ainda não existe:</p>
 <ul>
-<li>decimal exato, com precisão e arredondamento definidos;</li>
 <li>conferência completa dos tipos com parâmetro, interfaces e herança;</li>
-<li>conversão de texto em número e formatação de números;</li>
+<li>hora e fuso junto com a data;</li>
 <li>argumentos da linha de comando e leitura do teclado;</li>
 <li>instrução para sair de um laço ou pular um item;</li>
 <li>rede, banco de dados e expressões regulares;</li>
@@ -683,7 +782,7 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <ul>
 <li><strong>Erro em tarefa:</strong> um erro que uma tarefa não captura encerra o programa inteiro.</li>
 <li><strong>Memória:</strong> valores que se referem em círculo, como uma lista que contém a si mesma, só são liberados quando o programa termina. O mesmo vale para os valores já calculados de uma expressão que um erro interrompe: até algumas centenas de bytes por erro nos casos simples.</li>
-<li><strong>Contas sem resultado:</strong> <code>raiz(-1)</code>, <code>log(0)</code> e potências enormes devolvem <code>nan</code> ou <code>inf</code>, sem erro.</li>
+<li><strong>Números escritos sem ponto são inteiros:</strong> <code>var preco: decimal = 10</code> é recusado. Escreva <code>10.0</code>, ou converta com <code>decimal(x)</code>.</li>
 </ul>
 <p>O que está previsto, e em que ordem, está em <a href="../versoes/">Versões</a>.</p>
 </main>

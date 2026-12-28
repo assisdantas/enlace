@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { sabeAnalisar } from './analise.js';
 
 /** Versões com que a extensão foi testada. */
-export const VERSOES_TESTADAS = ['0.7', '0.8'];
+export const VERSOES_TESTADAS = ['0.7', '0.8', '0.9'];
 
 export type Situacao =
   | { tipo: 'ausente'; mensagem: string }
@@ -41,7 +41,7 @@ export function classificar(caminho: string, saida: string): Situacao {
   if (VERSOES_TESTADAS.some((v) => versao.startsWith(v + '.'))) {
     return { tipo: 'testado', caminho, versao, mensagem: sabeAnalisar(versao) ? `Enlace ${versao}` : `Enlace ${versao}. Para ver os erros enquanto digita, use a versão 0.8 ou mais nova.` };
   }
-  return { tipo: 'nao_testado', caminho, versao, mensagem: `Enlace ${versao}: esta extensão foi testada com as versões ${VERSOES_TESTADAS.join(' e ')}. Executar deve funcionar.` };
+  return { tipo: 'nao_testado', caminho, versao, mensagem: `Enlace ${versao}: esta extensão foi testada com as versões ${VERSOES_TESTADAS.join(', ').replace(/, (?=[^,]*$)/, ' e ')}. Executar deve funcionar.` };
 }
 
 /** Situação do interpretador configurado ou, sem configuração, do que estiver no PATH. */

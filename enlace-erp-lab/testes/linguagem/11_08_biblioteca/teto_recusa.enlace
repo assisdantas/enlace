@@ -3,5 +3,5 @@
 func principal():
     imprimir("MARCADOR")
     teto()
-    teto(1, 1)
+    teto(1, 1, 1)
     teto("1")

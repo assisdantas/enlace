@@ -1,0 +1,18 @@
+2024-01-31 2024 1 31 3
+2024-02-29 2025-02-28 2023-02-28 2024-03-01 2023-12-31
+366 -366
+verdadeiro verdadeiro falso
+[1999-12-31, 2024-01-31, 2025-05-01] Conta(Ana, 2024-01-31) verdadeiro
+31/01/2024 dia 31 do 01 de 24 
+Ok(2024-02-29) Erro('2023-02-29' não é uma data que existe, no formato aaaa-mm-dd) Erro('29/02/2024' não é uma data que existe, no formato aaaa-mm-dd) Erro('2024-2-9' não é uma data que existe, no formato aaaa-mm-dd)
+erro: linha 23: data(): não existe o dia 29 do mês 2 de 2023
+erro: linha 24: data(): não existe o dia 29 do mês 2 de 1900
+erro: linha 25: data(): não existe o dia 1 do mês 1 de 0
+erro: linha 26: somar_dias(): o resultado sai dos anos 1 a 9999
+erro: linha 27: somar_dias(): o resultado sai dos anos 1 a 9999
+erro: linha 28: somar_meses(): o resultado sai dos anos 1 a 9999
+erro: linha 29: somar_meses(): o resultado sai dos anos 1 a 9999
+1 9999-12-31 verdadeiro
+--- erros
+
+--- codigo 0

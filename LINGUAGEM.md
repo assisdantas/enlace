@@ -79,28 +79,95 @@ verdadeiro  falso  e  ou  nao
 | Tipo | Guarda | Exemplos |
 |---|---|---|
 | `inteiro` | Números inteiros de 64 bits | `42`, `-7`, `1_000_000` |
-| `decimal` | Números com casas decimais | `3.14`, `10.0` |
+| `decimal` | Números com casas decimais, exatos | `3.14`, `10.0` |
+| `data` | Um dia do calendário | `data(2026, 12, 28)` |
 | `texto` | Texto em Unicode | `"São Paulo"` |
 | `booleano` | Verdadeiro ou falso | `verdadeiro`, `falso` |
 
-`inteiro32` e `inteiro64` são aceitos e hoje significam o mesmo que `inteiro`. `decimal(10, 2)` também é
-aceito, mas a precisão declarada é ignorada.
+### Decimal
 
-**Não use `decimal` para dinheiro.** Ele é ponto flutuante, com os arredondamentos de costume:
+O `decimal` guarda o número exatamente como você o escreve, e por isso serve para dinheiro:
 
 ```enlace
 func principal():
     imprimir(0.1 + 0.2 == 0.3)
-    imprimir(0.1 + 0.2)
+    imprimir(1.10 * 3.0, 7.0 / 2.0)
+    imprimir(2.0 / 3.0)
 ```
 
 ```saida
-falso
-0.3
+verdadeiro
+3.3 3.5
+0.66666666666666666666666666666666666667
 ```
 
-A segunda linha parece certa porque `imprimir` mostra até 15 dígitos significativos. Até a chegada do decimal
-exato, guarde valores em centavos, como `inteiro`.
+- **Tamanho:** até 38 dígitos ao todo, e até 38 casas depois do ponto.
+- **Conta que não cabe em 38 dígitos**, como `2.0 / 3.0`, perde só as últimas casas, arredondadas. Soma, subtração, multiplicação e
+  divisão arredondam uma única vez, a partir do resultado exato. O resto (`%`) é sempre exato.
+- **Parte inteira que não cabe** em 38 dígitos é erro, que `tentar` captura. Nunca há "infinito" nem "não é um número".
+- **Arredondamento:** o dígito mais próximo; na metade exata, o que se afasta do zero: `2.5` vira `3` e `-2.5` vira `-3`. Para outras
+  regras, veja [as funções de números](#funções-de-números).
+- **Zeros no fim** não fazem parte do valor: `1.50` é o mesmo que `1.5`, e aparece assim. Para mostrar duas casas, use
+  [`formatar`](#texto-e-número).
+
+### Limite escrito no tipo
+
+`decimal(P, E)` e `inteiro32` limitam o que uma variável, um parâmetro, um campo ou o resultado de uma função pode guardar:
+
+| Tipo | O que aceita |
+|---|---|
+| `decimal(10, 2)` | Até 10 dígitos, 2 deles depois do ponto; o que passa de 2 casas é arredondado |
+| `inteiro32` | De -2147483648 a 2147483647 |
+| `inteiro64` | O mesmo que `inteiro` |
+
+```enlace
+tipo Item(nome: texto, preco: decimal(10, 2), quantidade: inteiro32)
+
+func principal():
+    var i := Item("Café", 19.999, 3)
+    imprimir(i)
+    i.preco = 10.0 / 3.0
+    imprimir(i.preco, i.preco * 3.0)
+    tentar:
+        i.quantidade = 3000000000
+    capturar erro:
+        imprimir(erro)
+```
+
+```saida
+Item(Café, 20, 3)
+3.33 9.99
+linha 9: 3000000000 não cabe em inteiro32
+```
+
+- **O limite vale sempre que algo é guardado ali**, não só na criação. Valor que não cabe é erro, e o anterior continua lá.
+- **O limite não acompanha o valor.** As contas usam 38 dígitos ou 64 bits, e só o que é guardado se ajusta. Em
+  `var x := i.preco`, `x` é um `decimal` sem limite.
+- **Entre `<` e `>`** ele ainda não é aceito: escreva `Lista<decimal>`, e não `Lista<decimal(10, 2)>`.
+
+### Data
+
+Uma `data` é um dia, sem hora, dos anos 1 a 9999. `d.ano`, `d.mes`, `d.dia` e `d.dia_semana` são inteiros, e a semana vai de 1,
+segunda-feira, a 7, domingo.
+
+```enlace
+func principal():
+    var vence := data(2027, 1, 31)
+    imprimir(vence, vence.mes, vence.dia_semana)
+    imprimir(somar_dias(vence, 1), somar_meses(vence, 1))
+    imprimir(vence < data(2027, 2, 1), dias_entre(vence, data(2027, 12, 25)))
+    imprimir(formatar_data(vence, "dd/mm/aaaa"))
+```
+
+```saida
+2027-01-31 1 7
+2027-02-01 2027-02-28
+verdadeiro 328
+31/01/2027
+```
+
+Datas podem ser comparadas e ordenadas. Uma data não muda: as funções devolvem outra. Todas estão em
+[Funções de data](#funções-de-data).
 
 ## Variáveis
 
@@ -153,7 +220,7 @@ Total: R$ 10
 | `\{` e `\}` | Chaves |
 
 O `+` só junta texto com texto. Para juntar outros valores, use `{...}`. Dentro das chaves, aspas são escritas
-`\"`. Ainda não há como definir largura ou casas decimais.
+`\"`. Para definir as casas de um número, use [`formatar`](#texto-e-número).
 
 ## Operadores
 
@@ -187,7 +254,9 @@ verdadeiro
 
 - **Divisão entre inteiros** descarta a parte decimal. Para obtê-la, converta com `decimal(x)`.
 - **Inteiro e decimal** não se misturam em contas sem essa conversão.
-- **Conta que não cabe** em 64 bits é erro, assim como divisão e resto por zero. O número nunca dá a volta.
+- **Conta que não cabe** em 64 bits, ou em 38 dígitos no `decimal`, é erro, assim como divisão e resto por zero. O número nunca dá a volta.
+- **Inteiro e decimal podem ser comparados**, e a comparação é exata: `1 == 1.0`.
+- **Datas** só podem ser comparadas entre si: `<` significa "antes de".
 - **`==` compara o conteúdo**, inclusive de listas e de valores de um `tipo`. Só compare valores do mesmo tipo.
 - **Textos** são ordenados pelos bytes em UTF-8: maiúsculas vêm antes de minúsculas, e letras acentuadas,
   depois do `z`.
@@ -659,7 +728,7 @@ Todas alteram a própria lista.
 |---|---|
 | `adicionar(lista, valor)` | Acrescenta o valor ao fim |
 | `remover(lista, posicao)` | Retira o item da posição e o devolve |
-| `ordenar(lista)` | Coloca em ordem crescente; só números ou só textos |
+| `ordenar(lista)` | Coloca em ordem crescente; só números, só textos ou só datas |
 | `inverter(lista)` | Inverte a ordem |
 
 ### Funções de texto
@@ -694,11 +763,13 @@ bonono verdadeiro
 | Função | O que faz | Devolve |
 |---|---|---|
 | `abs(x)` | Valor sem sinal | O tipo de `x` |
-| `piso(x)`, `teto(x)` | Inteiro logo abaixo, logo acima | `inteiro` |
-| `arredondar(x)` | Inteiro mais próximo; metade se afasta do zero | `inteiro` |
+| `arredondar(x)` | O mais próximo; na metade, o que se afasta do zero | `inteiro` |
+| `arredondar_par(x)` | O mais próximo; na metade, o que termina em dígito par | `inteiro` |
+| `piso(x)`, `teto(x)` | O de baixo, o de cima | `inteiro` |
+| `truncar(x)` | Descarta as casas | `inteiro` |
 | `decimal(x)` | Converte um número em decimal | `decimal` |
-| `raiz(x)` | Raiz quadrada | `decimal` |
-| `potencia(base, expoente)` | Potência | `decimal` |
+| `raiz(x)` | Raiz quadrada, com até 38 dígitos | `decimal` |
+| `potencia(base, expoente)` | Potência; exata, se couber, quando o expoente é inteiro | `decimal` |
 | `minimo(a, b)`, `maximo(a, b)` | O menor, o maior | O tipo do escolhido |
 | `seno(x)`, `cosseno(x)` | Ângulo em radianos | `decimal` |
 | `log(x)`, `log10(x)` | Logaritmo natural e na base 10 | `decimal` |
@@ -708,15 +779,72 @@ bonono verdadeiro
 ```enlace
 func principal():
     imprimir(arredondar(2.5), piso(-1.5), teto(1.2))
-    imprimir(raiz(9.0), potencia(2, 10), maximo(3, 8))
+    imprimir(arredondar(2.345, 2), arredondar_par(2.345, 2), truncar(2.349, 2))
+    imprimir(raiz(9.0), potencia(1.1, 2), maximo(3, 8))
 ```
 
 ```saida
 3 -2 2
-3 1024 8
+2.35 2.34 2.34
+3 1.21 8
 ```
 
-Os números aleatórios não servem para senhas nem para segurança. Ainda não há função para converter texto em número.
+As cinco funções de arredondamento aceitam a quantidade de casas, de 0 a 38, como segundo argumento, e então devolvem `decimal`.
+A diferença entre elas:
+
+| | `2.5` | `3.5` | `-2.5` | `2.4` | `-2.6` |
+|---|---|---|---|---|---|
+| `arredondar` | 3 | 4 | -3 | 2 | -3 |
+| `arredondar_par` | 2 | 4 | -2 | 2 | -3 |
+| `piso` | 2 | 3 | -3 | 2 | -3 |
+| `teto` | 3 | 4 | -2 | 3 | -2 |
+| `truncar` | 2 | 3 | -2 | 2 | -2 |
+
+`seno`, `cosseno`, `log`, `log10` e `potencia` com expoente que não é inteiro dão um valor aproximado, com 15 dígitos. Contas sem
+resultado, como `raiz(-1)` e `log(0)`, são erros que `tentar` captura.
+
+Os números aleatórios não servem para senhas nem para segurança.
+
+### Texto e número
+
+| Função | O que faz | Devolve |
+|---|---|---|
+| `inteiro_de_texto(s)` | Lê um inteiro, como `"-12"` | `Resultado<inteiro, texto>` |
+| `decimal_de_texto(s)` | Lê um número, como `"12.50"` ou `"12"` | `Resultado<decimal, texto>` |
+| `formatar(x, casas)` | Escreve com vírgula, pontos de milhar e exatamente essas casas | `texto` |
+| `formatar(x, casas, decimal, milhar)` | O mesmo, com os sinais que você escolher; sem o último, não separa o milhar | `texto` |
+
+```enlace
+func dobro(escrito: texto) -> Resultado<decimal, texto>:
+    var n := decimal_de_texto(escrito)?
+    retornar Ok(n * 2.0)
+
+func principal():
+    imprimir(dobro("12.50"), dobro("doze"))
+    imprimir(formatar(1234567.891, 2), formatar(5, 2))
+    imprimir(formatar(1234.5, 2, "."), formatar(1234567, 0, ",", " "))
+```
+
+```saida
+Ok(25) Erro('doze' não é um número)
+1.234.567,89 5,00
+1234.50 1 234 567
+```
+
+A leitura aceita só a forma usada no código: um `-` opcional, dígitos e um ponto. Espaços, `+` e vírgula são recusados, porque
+`1.234` seria ambíguo. Para ler `12,50`, troque a vírgula antes: `substituir(s, ",", ".")`.
+
+### Funções de data
+
+| Função | O que faz | Devolve |
+|---|---|---|
+| `data(ano, mes, dia)` | Cria a data; se ela não existe, é erro | `data` |
+| `hoje()` | A data de hoje, no fuso do computador | `data` |
+| `somar_dias(d, n)` | `n` dias depois; antes, se negativo | `data` |
+| `somar_meses(d, n)` | O mesmo dia, `n` meses depois; se o mês é mais curto, o último dia dele | `data` |
+| `dias_entre(a, b)` | Quantos dias de `a` até `b`; negativo se `b` vem antes | `inteiro` |
+| `data_de_texto(s)` | Lê uma data escrita como `"2026-12-28"` | `Resultado<data, texto>` |
+| `formatar_data(d, modelo)` | Troca `aaaa`, `aa`, `mm` e `dd` do modelo pelas partes da data | `texto` |
 
 ### Funções de arquivo
 
@@ -788,7 +916,7 @@ tipos não são conferidos:
 
 ### Conferir sem executar
 
-A partir da v0.8, ainda não publicada, `--verificar` confere o programa e **nunca o executa**:
+A partir da v0.8, `--verificar` confere o programa e **nunca o executa**:
 
 ```bash
 ./enlace --verificar vendas.enlace
@@ -832,9 +960,8 @@ arquivos estão fora do formato, e termina com o código 1 se houver algum.
 
 O que ainda não existe:
 
-- decimal exato, com precisão e arredondamento definidos;
 - conferência completa dos tipos com parâmetro, interfaces e herança;
-- conversão de texto em número e formatação de números;
+- hora e fuso junto com a data;
 - argumentos da linha de comando e leitura do teclado;
 - instrução para sair de um laço ou pular um item;
 - rede, banco de dados e expressões regulares;
@@ -848,6 +975,6 @@ O que pode surpreender:
 - **Memória:** valores que se referem em círculo, como uma lista que contém a si mesma, só são liberados quando o programa
   termina. O mesmo vale para os valores já calculados de uma expressão que um erro interrompe: até algumas centenas de
   bytes por erro nos casos simples.
-- **Contas sem resultado:** `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, sem erro.
+- **Números escritos sem ponto são inteiros:** `var preco: decimal = 10` é recusado. Escreva `10.0`, ou converta com `decimal(x)`.
 
 O que está previsto, e em que ordem, está em [Versões](ROADMAP.md).

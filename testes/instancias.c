@@ -29,6 +29,8 @@ static void *contar_calloc(size_t n, size_t t) { return contar_novo(calloc(n, t)
 #include "../src/base.c"
 #include "../src/analise.c"
 #include "../src/formatador.c"
+#include "../src/datas.c"
+#include "../src/decimal.c"
 #include "../src/lexador.c"
 #include "../src/parser.c"
 #include "../src/modulos.c"

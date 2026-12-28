@@ -127,20 +127,24 @@ int env_atribuir(Enlace *en, Env *e, const char *nome, Value v) {
 
 /* ---------------- comparação e texto ---------------- */
 
-/* <0, 0 ou >0. Dois inteiros são comparados como inteiros: em double, acima de 2^53, vizinhos
-   diferentes viram o mesmo número */
+/* <0, 0 ou >0 */
 int comparar_numeros(Value a, Value b) {
     if (a.tipo == V_INT && b.tipo == V_INT) return (a.ival > b.ival) - (a.ival < b.ival);
-    double x = to_double(a), y = to_double(b);
-    return (x > y) - (x < y);
+    return dec_comparar(em_decimal(a), em_decimal(b));
+}
+/* os dois números, os dois textos ou as duas datas */
+int comparar_valores(Value a, Value b) {
+    if (a.tipo == V_STR) return strcmp(a.str, b.str);
+    if (a.tipo == V_DATA) return (a.ival > b.ival) - (a.ival < b.ival);
+    return comparar_numeros(a, b);
 }
 int valores_iguais(Enlace *en, Value a, Value b) {
     checar_pilha(en);
-    if (eh_numerico(a) && eh_numerico(b))
-        return a.tipo == V_INT && b.tipo == V_INT ? a.ival == b.ival : to_double(a) == to_double(b);
+    if (eh_numerico(a) && eh_numerico(b)) return comparar_numeros(a, b) == 0;
     if (a.tipo != b.tipo) return 0;
     switch (a.tipo) {
         case V_BOOL: return a.bval == b.bval;
+        case V_DATA: return a.ival == b.ival;
         case V_STR: return strcmp(a.str, b.str) == 0;
         case V_NULO: return 1;
         case V_FUNC: return a.func_decl == b.func_decl && a.closure == b.closure;
@@ -166,7 +170,8 @@ void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *c
     checar_pilha(en);
     switch (v.tipo) {
         case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(en, buf, len, cap, tmp); return;
-        case V_DEC: snprintf(tmp, sizeof tmp, "%.15g", v.dval); sb_append(en, buf, len, cap, tmp); return;
+        case V_DEC: dec_texto(v.dec, tmp); sb_append(en, buf, len, cap, tmp); return;
+        case V_DATA: data_texto(v.ival, tmp); sb_append(en, buf, len, cap, tmp); return;
         case V_BOOL: sb_append(en, buf, len, cap, v.bval ? "verdadeiro" : "falso"); return;
         case V_STR: sb_append(en, buf, len, cap, v.str); return;
         case V_NULO: sb_append(en, buf, len, cap, "nulo"); return;

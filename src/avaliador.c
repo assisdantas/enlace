@@ -89,6 +89,23 @@ int eh_tag_construtora(const char *nome) {
            strcmp(nome, "Ok") == 0 || strcmp(nome, "Erro") == 0;
 }
 
+/* o valor como o tipo escrito na anotação o guarda: decimal(P, E) arredonda para E casas, e um valor
+   que não cabe é erro. Sem limite escrito, o valor fica como está. */
+static __attribute__((noinline)) void aplicar_limite(Enlace *en, const Tipo *t, Value *v, const Node *n) {
+    char antes[DEC_TEXTO];
+    if (t->base == TB_INT && v->tipo == V_INT && (v->ival < INT32_MIN || v->ival > INT32_MAX))
+        lancar_erro(en, n, "%lld não cabe em inteiro32", v->ival);
+    if (t->base == TB_DECIMAL && v->tipo == V_DEC) {
+        dec_texto(v->dec, antes);
+        if (!dec_ajustar(&v->dec, t->precisao, t->escala))
+            lancar_erro(en, n, "%s não cabe em decimal(%d, %d)", antes, t->precisao, t->escala);
+    }
+}
+/* por ponteiro: um Value passado por cópia engorda o quadro de quem chama, que é recursivo */
+static inline void no_limite(Enlace *en, const Tipo *t, Value *v, const Node *n) {
+    if (t && t->precisao) aplicar_limite(en, t, v, n);
+}
+
 /* Liga 'args'/'arg_nomes' (paralelos — arg_nomes[j] é o nome usado em 'f(nome: valor)', ou
    NULL se posicional) aos parâmetros de 'decl'. Argumentos posicionais preenchem os
    parâmetros fixos na ordem; nomeados preenchem por nome (em qualquer posição); o que sobra
@@ -128,6 +145,7 @@ Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **ar
             if (preenchido[pos_fixo]) lancar_erro_na_chamada(en, "parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
             resolved[pos_fixo] = args[j]; preenchido[pos_fixo] = 1; pos_fixo++;
         } else if (decl->variadico) {
+            no_limite(en, decl->tipos_lista[n_fixos], &args[j], no_chamada);
             rclist_push(en, extra, args[j]);
         } else lancar_erro_na_chamada(en, "função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
     }
@@ -137,6 +155,7 @@ Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **ar
             if (decl->defaults && decl->defaults[i]) resolved[i] = avaliar(en, decl->defaults[i], local);
             else lancar_erro_na_chamada(en, "parâmetro '%s' não informado", decl->names[i]);
         }
+        no_limite(en, decl->tipos_lista[i], &resolved[i], no_chamada);
         env_definir(en, local, decl->names[i], resolved[i]);
     }
     if (decl->variadico) {
@@ -196,16 +215,22 @@ static long long indice(Enlace *en, Value v, const Node *n) {
 static _Noreturn void erro_limite(Enlace *en, const Node *n) {
     lancar_erro(en, n, "o resultado passa do limite de inteiro64");
 }
+/* fora do quadro de avaliar(), que é pago em cada nível de uma expressão */
+static __attribute__((noinline)) Value conta_decimal(Enlace *en, char op, Decimal x, Decimal y, const Node *n) {
+    Decimal r;
+    int cabe = 1;
+    if ((op == '/' || op == '%') && dec_zero(y)) lancar_erro(en, n, "divisão por zero");
+    if (op == '%') r = dec_resto(x, y);
+    else cabe = op == '*' ? dec_multiplicar(x, y, &r) : op == '/' ? dec_dividir(x, y, &r) : dec_somar(x, y, op == '-', &r);
+    if (!cabe) lancar_erro(en, n, "o resultado passa do limite de decimal, que é de %d dígitos", DEC_DIGITOS);
+    return v_dec(r);
+}
 static Value aritmetica(Enlace *en, char op, Value a, Value b, const Node *n) {
     if (!eh_numerico(a) || !eh_numerico(b)) {
         value_release(en, a); value_release(en, b);
         lancar_erro(en, n, "'%c' só se aplica a números", op);
     }
-    if (a.tipo == V_DEC || b.tipo == V_DEC) {
-        double x = to_double(a), y = to_double(b);
-        if ((op == '/' || op == '%') && y == 0) lancar_erro(en, n, "divisão por zero");
-        return v_dec(op == '+' ? x + y : op == '-' ? x - y : op == '*' ? x * y : op == '/' ? x / y : fmod(x, y));
-    }
+    if (a.tipo == V_DEC || b.tipo == V_DEC) return conta_decimal(en, op, em_decimal(a), em_decimal(b), n);
     long long x = a.ival, y = b.ival, res = 0;
     int passou = 0;
     switch (op) {
@@ -229,7 +254,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
     checar_pilha(en);
     switch (n->tipo) {
         case ND_LIT_INT: return v_int(n->ival);
-        case ND_LIT_DEC: return v_dec(n->dval);
+        case ND_LIT_DEC: return v_dec(n->dec);
         case ND_LIT_BOOL: return v_bool(n->bval);
         case ND_LIT_STR_PART: return v_str(en, n->str);
         case ND_STR_INTERP: {
@@ -265,11 +290,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
             else if (strcmp(op, "!=") == 0) r = v_bool(!valores_iguais(en, a, b));
             else if (op[0] == '<' || op[0] == '>') {
                 int c;
-                if (eh_numerico(a) && eh_numerico(b)) c = comparar_numeros(a, b);
-                else if (a.tipo == V_STR && b.tipo == V_STR) c = strcmp(a.str, b.str);
+                if ((eh_numerico(a) && eh_numerico(b)) || (a.tipo == b.tipo && (a.tipo == V_STR || a.tipo == V_DATA))) c = comparar_valores(a, b);
                 else {
                     value_release(en, a); value_release(en, b);
-                    lancar_erro(en, n, "'%s' só compara números entre si ou textos entre si", op);
+                    lancar_erro(en, n, "'%s' só compara números, textos ou datas entre si", op);
                 }
                 r = v_bool(op[0] == '<' ? (op[1] ? c <= 0 : c < 0) : (op[1] ? c >= 0 : c > 0));
             }
@@ -291,7 +315,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
         case ND_UNARY: {
             Value a = avaliar(en, n->a, env);
             if (n->str[0] != '-') return v_bool(!condicao(en, a, n));
-            return a.tipo == V_DEC ? v_dec(-a.dval) : aritmetica(en, '-', v_int(0), a, n);
+            return aritmetica(en, '-', v_int(0), a, n);
         }
         case ND_LIST_LIT: {
             Value v = {0}; v.tipo = V_LIST; v.list = rclist_new(en);
@@ -318,7 +342,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                 Node *tdecl = achar_tipo_decl(en, nome);
                 if (tdecl) {
                     Value v = {0}; v.tipo = V_STRUCT; v.str = tdecl->str;
-                    v.field_names = tdecl->names;
+                    v.field_names = tdecl->names; v.func_decl = tdecl;
                     if (tdecl->names_len) v.list = rclist_new(en);
                     int cap = tdecl->names_len ? tdecl->names_len : 1;
                     Value *campos = alloca(cap * sizeof(Value));
@@ -337,6 +361,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         if (idx >= tdecl->names_len) erro_fatal_em(en, n, "'%s' recebeu argumentos demais", nome);
                         if (preenchido[idx]) erro_fatal_em(en, n, "campo '%s' de '%s' informado duas vezes", tdecl->names[idx], nome);
                         campos[idx] = val; preenchido[idx] = 1;
+                        no_limite(en, tdecl->tipos_lista[idx], &campos[idx], n);
                     }
                     for (int i = 0; i < tdecl->names_len; i++) {
                         if (!preenchido[i]) erro_fatal_em(en, n, "'%s' faltam campo(s)", nome);
@@ -409,6 +434,14 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         return r;
                     }
             }
+            if (alvo.tipo == V_DATA) {
+                int ano, mes, dia;
+                data_partes(alvo.ival, &ano, &mes, &dia);
+                if (strcmp(n->str, "ano") == 0) return v_int(ano);
+                if (strcmp(n->str, "mes") == 0) return v_int(mes);
+                if (strcmp(n->str, "dia") == 0) return v_int(dia);
+                if (strcmp(n->str, "dia_semana") == 0) return v_int(data_dia_semana(alvo.ival));
+            }
             value_release(en, alvo);
             lancar_erro(en, n, "campo '%s' não encontrado", n->str);
         }
@@ -477,10 +510,16 @@ static void executar_bloco(Enlace *en, Node **stmts, int len, Env *env) {
 static void executar(Enlace *en, Node *n, Env *env) {
     checar_pilha(en);
     switch (n->tipo) {
-        case ND_VAR_DECL: env_definir(en, env, n->str, avaliar(en, n->a, env)); return;
+        case ND_VAR_DECL: {
+            Value v = avaliar(en, n->a, env);
+            no_limite(en, n->tipo1, &v, n);
+            env_definir(en, env, n->str, v);
+            return;
+        }
         case ND_ASSIGN: {
             Value v = avaliar(en, n->b, env);
             if (n->a->tipo == ND_IDENT) {
+                no_limite(en, n->tipo1, &v, n);   /* o checador deixou aqui o tipo declarado da variável */
                 if (!env_atribuir(en, env, n->a->str, v)) erro_fatal_em(en, n, "variável não definida: %s", n->a->str);
             } else if (n->a->tipo == ND_FIELD) {
                 Value alvo = avaliar(en, n->a->a, env);
@@ -488,6 +527,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 int achou = 0;
                 for (int i = 0; i < n_campos; i++)
                     if (strcmp(alvo.field_names[i], n->a->str) == 0) {
+                        no_limite(en, alvo.func_decl->tipos_lista[i], &v, n);
                         Value velho = *alvo.list->itens[i];
                         *alvo.list->itens[i] = v;
                         value_release(en, velho);
@@ -540,8 +580,11 @@ static void executar(Enlace *en, Node *n, Env *env) {
             lancar_erro(en, n, "'combinar' não exaustivo");
         }
         case ND_RETURN: {
-            en->tarefa_atual->valor_retorno[en->tarefa_atual->profundidade - 1] = n->a ? avaliar(en, n->a, env) : v_nulo();
-            longjmp(en->tarefa_atual->pilha_retorno[en->tarefa_atual->profundidade - 1], 1);
+            Tarefa *t = en->tarefa_atual;
+            Value v = n->a ? avaliar(en, n->a, env) : v_nulo();
+            no_limite(en, n->tipo1, &v, n);
+            t->valor_retorno[t->profundidade - 1] = v;
+            longjmp(t->pilha_retorno[t->profundidade - 1], 1);
         }
         case ND_WHILE:
             while (condicao(en, avaliar(en, n->a, env), n)) {

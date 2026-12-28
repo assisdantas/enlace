@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 62 estão corrigidos, inclusive todos os críticos, e 13 estão
+**Situação atual:** dos 75 defeitos encontrados, 66 estão corrigidos, inclusive todos os críticos, e 9 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -66,15 +66,15 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | N3 | CRÍTICO | Soma, subtração e multiplicação que passam do limite dão a volta sem aviso | Corrigido |
 | N4 | ALTO | Literal inteiro grande demais é trocado pelo valor máximo | Corrigido |
 | N5 | ALTO | Inteiros grandes são comparados como ponto flutuante: 9007199254740993 é "igual" a 9007199254740992 | Corrigido |
-| N6 | ALTO | `decimal` é ponto flutuante binário; precisão e escala são ignoradas | Planejado: v0.9 |
+| N6 | ALTO | `decimal` é ponto flutuante binário; precisão e escala são ignoradas | Corrigido |
 | N7 | ALTO | `decimal` sem precisão não é reconhecido como tipo | Corrigido |
 | N8 | ALTO | `1234567890.45` é impresso como `1.23457e+09` | Corrigido |
 | N9 | MÉDIO | `%` entre decimais sempre acusa divisão por zero | Corrigido |
 | N10 | MÉDIO | Divisão decimal por zero devolve `inf` | Corrigido |
 | N11 | MÉDIO | No Windows, `aleatorio_inteiro` nunca passa de 32.768 valores | Corrigido |
-| N12 | MÉDIO | `inteiro32` tem 64 bits | Planejado: v0.9 |
-| N13 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53 | Planejado: v0.9 |
-| N14 | MÉDIO | `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, em vez de erro | Planejado: v0.9 |
+| N12 | MÉDIO | `inteiro32` tem 64 bits | Corrigido |
+| N13 | BAIXO | Comparar `inteiro` com `decimal` perde exatidão acima de 2^53 | Corrigido |
+| N14 | MÉDIO | `raiz(-1)`, `log(0)` e potências enormes devolvem `nan` ou `inf`, em vez de erro | Corrigido |
 
 ### Sistema de tipos
 

@@ -9,9 +9,9 @@ substituir: linha 30: substituir() espera (texto, de, para)
 dividir_texto: linha 31: dividir_texto() espera (texto, separador)
 unir_texto: linha 32: unir_texto() espera (lista, separador)
 abs: linha 33: abs() espera 1 argumento numérico
-piso: linha 34: piso() espera 1 argumento numérico
-teto: linha 35: teto() espera 1 argumento numérico
-arredondar: linha 36: arredondar() espera 1 argumento numérico
+piso: linha 34: piso() espera um número e, se quiser, a quantidade de casas
+teto: linha 35: teto() espera um número e, se quiser, a quantidade de casas
+arredondar: linha 36: arredondar() espera um número e, se quiser, a quantidade de casas
 decimal: linha 37: decimal() espera 1 argumento numérico
 raiz: linha 38: raiz() espera 1 argumento numérico
 potencia: linha 39: potencia() espera 2 argumentos numéricos

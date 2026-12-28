@@ -1,6 +1,9 @@
-// recurso: inteiro32 guarda 64 bits
-// esperado: referência: hoje é o mesmo que inteiro
-// limitacao: N12
+// recurso: limites de inteiro32
+// esperado: referência: de -2147483648 a 2147483647, conferido ao guardar
 func principal():
-    var x: inteiro32 = 3000000000
-    imprimir(x)
+    var x: inteiro32 = 2147483647
+    imprimir(x, x + 1)
+    tentar:
+        x = x + 1
+    capturar falha:
+        imprimir(falha, x)

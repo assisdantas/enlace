@@ -41,5 +41,5 @@ Três diferenciais decidem as prioridades:
 ## Não prometido ainda
 
 - Sintaxe estável: só a partir da v1.0.
-- Uso em produção e cálculo financeiro exato: `decimal` ainda é ponto flutuante.
+- Uso em produção: o cálculo já é exato, mas a linguagem ainda muda entre versões.
 - Execução segura de programas de terceiros: não há permissões antes da v0.12.

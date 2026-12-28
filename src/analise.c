@@ -106,6 +106,7 @@ static const char *nome_do_parametro(char letra) {
         case 'i': return "inteiro";
         case 'n': return "número";
         case 't': return "texto";
+        case 'd': return "data";
         case 'l': return "Lista";
         case 'm': return "Lista ou texto";
         default: return "qualquer";
@@ -115,18 +116,19 @@ void descrever_linguagem(Enlace *en) {
     FILE *f = en->saida;
     fprintf(f, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"palavras\":[");
     for (int i = 0; palavra_chave(i); i++) fprintf(f, "%s\"%s\"", i ? "," : "", palavra_chave(i));
-    fprintf(f, "],\"tipos\":[\"inteiro\",\"inteiro32\",\"inteiro64\",\"decimal\",\"texto\",\"booleano\",\"Lista\",\"Opcional\",\"Resultado\",\"Funcao\"],"
+    fprintf(f, "],\"tipos\":[\"inteiro\",\"inteiro32\",\"inteiro64\",\"decimal\",\"texto\",\"booleano\",\"data\",\"Lista\",\"Opcional\",\"Resultado\",\"Funcao\"],"
                "\"construtores\":[\"Algo\",\"Nada\",\"Ok\",\"Erro\"],\"funcoes\":[");
     for (const BuiltinDef *b = BUILTINS; b->nome; b++) {
         fprintf(f, "%s{\"nome\":\"%s\"", b == BUILTINS ? "" : ",", b->nome);
         if (b->params[0] == '*') fprintf(f, ",\"livre\":true");   /* qualquer quantidade, de qualquer tipo */
         else {
             fprintf(f, ",\"parametros\":[");
-            for (const char *p = b->params; *p; p++) fprintf(f, "%s\"%s\"", p == b->params ? "" : ",", nome_do_parametro(*p));
+            for (const char *p = b->params; *p; p++) if (*p != '|') fprintf(f, "%s\"%s\"", p == b->params ? "" : ",", nome_do_parametro(*p));
             fputc(']', f);
+            if (strchr(b->params, '|')) fprintf(f, ",\"opcionais\":%d", (int)strlen(strchr(b->params, '|') + 1));
         }
         Tipo *args[8] = {0};
-        Tipo *r = b->checar(en, args, b->params[0] == '*' ? 0 : (int)strlen(b->params));
+        Tipo *r = b->checar(en, args, b->params[0] == '*' ? 0 : (int)strcspn(b->params, "|"));
         if (r && r->base != TB_DESCONHECIDO) { fprintf(f, ",\"tipo\":"); imprimir_json(en, tipo_nome_legivel(en, r)); }
         fputc('}', f);
     }

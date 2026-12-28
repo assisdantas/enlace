@@ -1,0 +1,30 @@
+tipo Conta(dono: texto, vence: data)
+
+func mostra(f: Funcao):
+    tentar:
+        imprimir(f())
+    capturar erro:
+        imprimir("erro: {erro}")
+
+func prazo(d: data, meses: inteiro = 1) -> data:
+    retornar somar_meses(d, meses)
+
+func principal():
+    var d := data(2024, 1, 31)
+    imprimir(d, d.ano, d.mes, d.dia, d.dia_semana)
+    imprimir(prazo(d), prazo(d, 13), prazo(d, -11), somar_dias(d, 30), somar_dias(d, -31))
+    imprimir(dias_entre(d, data(2025, 1, 31)), dias_entre(data(2025, 1, 31), d))
+    imprimir(d < data(2024, 2, 1), d == data(2024, 1, 31), d != data(2024, 1, 31))
+    var l := [data(2025, 5, 1), d, data(1999, 12, 31)]
+    ordenar(l)
+    imprimir(l, Conta("Ana", d), Conta("Ana", d) == Conta("Ana", data(2024, 1, 31)))
+    imprimir(formatar_data(d, "dd/mm/aaaa"), formatar_data(d, "dia dd do mm de aa"), formatar_data(d, ""))
+    imprimir(data_de_texto("2024-02-29"), data_de_texto("2023-02-29"), data_de_texto("29/02/2024"), data_de_texto("2024-2-9"))
+    mostra(func(): data(2023, 2, 29))
+    mostra(func(): data(1900, 2, 29))
+    mostra(func(): data(0, 1, 1))
+    mostra(func(): somar_dias(data(9999, 12, 31), 1))
+    mostra(func(): somar_dias(d, 9223372036854775807))
+    mostra(func(): somar_meses(data(1, 1, 1), -1))
+    mostra(func(): somar_meses(d, -9223372036854775808))
+    imprimir(data(1, 1, 1).dia_semana, data(9999, 12, 31), hoje() > data(2025, 1, 1))

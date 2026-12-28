@@ -1,6 +1,5 @@
 // recurso: decimal que passa do maior valor
-// esperado: hoje vira infinito em silêncio
-// limitacao: P3
+// esperado: referência: passar de 38 dígitos é erro
 func principal():
     var x := 10.0
     tentar:

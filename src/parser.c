@@ -188,21 +188,31 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
         return r;
     }
     if (strcmp(nome, "decimal") == 0) {
+        Tipo *r = tipo_new(en, TB_DECIMAL);
+        r->onde = escrito->onde;
+        xfree(nome);
         if (checa(p, T_ABRE_P)) {
             avanca(p);
-            espera(en, p, T_INT, "precisão do decimal");
+            long long precisao = strtoll(espera(en, p, T_INT, "precisão do decimal")->texto, NULL, 10);
             espera(en, p, T_VIRGULA, "','");
-            espera(en, p, T_INT, "escala do decimal");
+            long long escala = strtoll(espera(en, p, T_INT, "escala do decimal")->texto, NULL, 10);
             espera(en, p, T_FECHA_P, "')'");
+            if (precisao < 1 || precisao > DEC_DIGITOS || escala > precisao)
+                erro_fonte(en, "E2008", r->onde, "decimal(P, E) precisa de P entre 1 e %d, e de E entre 0 e P", DEC_DIGITOS);
+            r->precisao = (int)precisao; r->escala = (int)escala;
         }
-        xfree(nome);
-        return tipo_new(en, TB_DECIMAL);
+        return r;
     }
     if (strcmp(nome, "inteiro") == 0 || strcmp(nome, "inteiro32") == 0 || strcmp(nome, "inteiro64") == 0) {
-        xfree(nome); return tipo_new(en, TB_INT);
+        Tipo *r = tipo_new(en, TB_INT);
+        r->onde = escrito->onde;
+        if (nome[7] == '3') r->precisao = 32;
+        xfree(nome);
+        return r;
     }
     if (strcmp(nome, "texto") == 0) { xfree(nome); return tipo_new(en, TB_TEXTO); }
     if (strcmp(nome, "booleano") == 0) { xfree(nome); return tipo_new(en, TB_BOOLEANO); }
+    if (strcmp(nome, "data") == 0) { xfree(nome); return tipo_new(en, TB_DATA); }
     if (eh_generic_param_ativo(en, nome)) { xfree(nome); return tipo_new(en, TB_DESCONHECIDO); }
     /* tipo nomeado (struct definida pelo usuário) */
     Tipo *r = tipo_new(en, TB_NOMEADO);
@@ -213,7 +223,7 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
 static Tipo *copiar_tipo(Enlace *en, const Tipo *t) {
     if (!t) return NULL;
     Tipo *r = tipo_new(en, t->base);
-    r->onde = t->onde;
+    r->onde = t->onde; r->precisao = t->precisao; r->escala = t->escala;
     r->nome = t->nome ? xstrdup(en, t->nome) : NULL;
     r->p1 = copiar_tipo(en, t->p1); r->p2 = copiar_tipo(en, t->p2);
     return r;
@@ -795,8 +805,7 @@ static Node *parse_primaria(Enlace *en, Parser *p) {
     }
     if (checa(p, T_DEC)) {
         avanca(p);
-        Node *n = node_new(en, ND_LIT_DEC, t->onde); n->dval = strtod(t->texto, NULL);
-        if (isinf(n->dval)) erro_fonte(en, "E1010", t->onde, "número grande demais: %s", t->texto);
+        Node *n = node_new(en, ND_LIT_DEC, t->onde); if (dec_ler(t->texto, &n->dec) != 1) erro_fonte(en, "E1010", t->onde, "número com mais de %d dígitos: %s", DEC_DIGITOS, t->texto);
         return n;
     }
     if (checa(p, T_STR)) { avanca(p); return parse_texto_interpolado(en, t->texto, t->onde); }

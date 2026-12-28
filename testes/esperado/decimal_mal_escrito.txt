@@ -1,0 +1,9 @@
+
+--- erros
+5 erros de escrita -- o programa não foi executado:
+  linha 2: decimal(P, E) precisa de P entre 1 e 38, e de E entre 0 e P
+  linha 3: decimal(P, E) precisa de P entre 1 e 38, e de E entre 0 e P
+  linha 4: decimal(P, E) precisa de P entre 1 e 38, e de E entre 0 e P
+  linha 5: número com mais de 38 dígitos: 0.123456789012345678901234567890123456789
+  linha 6: número com mais de 38 dígitos: 123456789012345678901234567890123456789.0
+--- codigo 1

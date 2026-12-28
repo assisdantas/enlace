@@ -233,7 +233,7 @@ erro de escrita, a saída fica vazia, os erros vão para a saída de erros e o c
 ### 5.4 `enlace --descrever-linguagem`
 
 JSON com `versao`, `palavras`, `tipos`, `construtores` e `funcoes` embutidas (`nome`, `parametros`, e `tipo` do que devolve; `livre` se
-aceita qualquer quantidade).
+aceita qualquer quantidade; `opcionais`, quantos dos últimos parâmetros podem faltar).
 Alimenta autocomplete, documentação e o teste da gramática. A fonte é o próprio núcleo.
 
 ### 5.5 Compatibilidade de versões

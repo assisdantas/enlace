@@ -95,7 +95,7 @@ test('formata, e não devolve nada se há erro de escrita', async () => {
 test('descreve a linguagem', async () => {
   const l = await n.descreverLinguagem(REAL);
   assert(l.palavras.includes('senão') && l.tipos.includes('texto'));
-  assert.deepEqual(l.funcoes.filter((f) => ['imprimir', 'contem'].includes(f.nome)).map(n.assinaturaEmbutida), ['func imprimir(...)', 'func contem(texto, texto) -> booleano']);
+  assert.deepEqual(l.funcoes.filter((f) => ['imprimir', 'contem', 'arredondar'].includes(f.nome)).map(n.assinaturaEmbutida), ['func imprimir(...)', 'func contem(texto, texto) -> booleano', 'func arredondar(número, [inteiro]) -> inteiro']);
 });
 
 test('interpretador que não responde como esperado', async () => {

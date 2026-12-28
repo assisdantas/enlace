@@ -1,5 +1,5 @@
 [1, 2, 3] [, B, a, b, ç] [] [1, 1.5, 2]
-linha 17: ordenar(): a lista precisa ter só números ou só textos
+linha 17: ordenar(): a lista precisa ter só números, só textos ou só datas
 --- erros
 
 --- codigo 0

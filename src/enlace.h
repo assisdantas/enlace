@@ -19,7 +19,7 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
-#define ENLACE_VERSAO "0.8.0"
+#define ENLACE_VERSAO "0.9.0-dev"
 
 #include <errno.h>
 #include <limits.h>
@@ -210,15 +210,28 @@ typedef enum {
     ND_CALL, ND_FIELD, ND_INDEX, ND_PROPAGATE, ND_LIST_LIT, ND_FUNC_LIT, ND_SLICE
 } NodeType;
 
+/* ---------------- números e datas (decimal.c, datas.c) ---------------- */
+
+#define DEC_DIGITOS 38   /* no total e, à parte, depois do ponto */
+#define DEC_TEXTO 48
+/* baixo + alto * 2^64, dividido por 10^escala. Sempre sem zeros à direita; o zero não tem sinal. */
+typedef struct { uint64_t baixo, alto; int escala, neg; } Decimal;
+/* ARR_METADE: a metade se afasta do zero. ARR_PAR: a metade vai para o dígito par. */
+typedef enum { ARR_METADE, ARR_PAR, ARR_PISO, ARR_TETO, ARR_TRUNCAR } Arredondamento;
+
+#define DATA_MAX 3652059   /* 9999-12-31 */
+#define DATA_TEXTO 40      /* cabem 10 letras; o resto evita um aviso do compilador */
+
 /* --- tipos estáticos (usados pelo checador, ver checador.c) --- */
 typedef enum {
     TB_DESCONHECIDO, TB_INT, TB_DECIMAL, TB_TEXTO, TB_BOOLEANO,
-    TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO
+    TB_DATA, TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO
 } TipoBase;
 
 typedef struct Tipo {
     TipoBase base;
     struct Tipo *p1, *p2;   /* parâmetros genéricos: elemento da Lista, T de Opcional, T/E de Resultado */
+    int precisao, escala;   /* limite escrito na anotação: decimal(P, E), ou 32 em inteiro32. 0 = sem limite */
     char *nome;              /* nome do tipo 'tipo Nome(...)' quando base == TB_NOMEADO */
     Lugar onde;              /* em uma anotação, onde o nome está escrito */
 } Tipo;
@@ -229,7 +242,7 @@ typedef struct Node {
     int arquivo;           /* posição em 'arquivos_fonte' */
     char *str;             /* nome / operador / campo / texto literal */
     long long ival;
-    double dval;
+    Decimal dec;
     int bval;
     struct Node *a, *b;     /* filhos nomeados (cond/alvo, valor/índice, etc.) */
     struct Node **list; int list_len; /* corpo de bloco, argumentos, itens, padrões, casos */
@@ -253,7 +266,7 @@ typedef struct Node {
 
 /* ---------------- valores ---------------- */
 
-typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_STR, V_LIST, V_TAGGED, V_STRUCT, V_FUNC, V_BUILTIN } ValueType;
+typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_DATA, V_STR, V_LIST, V_TAGGED, V_STRUCT, V_FUNC, V_BUILTIN } ValueType;
 
 /* ---- reference counting das partes de Value que vivem no heap ----
    Strings (V_STR/tag/nome) usam um cabeçalho oculto logo antes do buffer de texto, então
@@ -275,14 +288,16 @@ typedef struct RcList {
 
 typedef struct Value {
     ValueType tipo;
-    long long ival;
-    double dval;
     int bval;
+    union {
+        long long ival;        /* V_INT; V_DATA: número do dia */
+        Decimal dec;
+    };
     char *str;                 /* V_STR: com StrHdr oculto antes do buffer. V_TAGGED (tag) e V_STRUCT
                                   (nome): emprestado da árvore, nunca retido nem liberado */
     RcList *list;               /* V_LIST itens, V_TAGGED payload, V_STRUCT valores de campo */
     char **field_names;        /* V_STRUCT — emprestado do Node do 'tipo', nunca liberado por Value */
-    Node *func_decl;           /* V_FUNC */
+    Node *func_decl;           /* V_FUNC; V_STRUCT: a declaração do tipo */
     struct Env *closure;       /* V_FUNC */
     struct Value (*builtin)(Enlace *en, struct Value *args, int nargs);
 } Value;
@@ -406,6 +421,34 @@ char *nome_qualificado(Enlace *en, const char *apelido, const char *nome);
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);
 void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *apelido, Lugar onde);
 
+/* decimal.c: as que devolvem int dão 0 se o resultado não cabe */
+Decimal dec_de_int(long long i);
+int dec_para_int(Decimal d, long long *out);
+int dec_zero(Decimal d);
+int dec_comparar(Decimal a, Decimal b);
+int dec_somar(Decimal a, Decimal b, int menos, Decimal *out);
+int dec_multiplicar(Decimal a, Decimal b, Decimal *out);
+int dec_dividir(Decimal a, Decimal b, Decimal *out);
+Decimal dec_resto(Decimal a, Decimal b);
+Decimal dec_arredondar(Decimal d, int casas, Arredondamento modo);
+int dec_ajustar(Decimal *d, int precisao, int escala);
+Decimal dec_raiz(Decimal d);
+int dec_potencia(Decimal base, Decimal expoente, Decimal *out);
+int dec_ler(const char *s, Decimal *out);
+int dec_texto(Decimal d, char *out);
+double dec_para_double(Decimal d);
+int dec_de_double(double x, Decimal *out);
+
+/* datas.c */
+long long data_montar(long long ano, long long mes, long long dia);
+void data_partes(long long n, int *ano, int *mes, int *dia);
+int data_dia_semana(long long n);
+int data_valida(long long n);
+long long data_somar_meses(long long n, long long meses);
+long long data_ler(const char *s);
+void data_texto(long long n, char *out);
+long long data_hoje(void);
+
 /* valores.c */
 /* Convenção de posse (igual a toda API refcontada C-style): funções de LEITURA (env_obter,
    acesso a campo/índice de lista, extração de payload de Opcional/Resultado) retêm antes de
@@ -425,6 +468,7 @@ void env_definir(Enlace *en, Env *e, const char *nome, Value v);
 int env_obter(Env *e, const char *nome, Value *out);
 int env_atribuir(Enlace *en, Env *e, const char *nome, Value v);
 int comparar_numeros(Value a, Value b);
+int comparar_valores(Value a, Value b);
 int valores_iguais(Enlace *en, Value a, Value b);
 void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s);
 void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap);
@@ -482,7 +526,8 @@ static inline char *rcstr_retain(char *s) { if (s) STR_HDR(s)->rc++; return s; }
 static inline void rcstr_release(char *s) { if (!s) return; StrHdr *h = STR_HDR(s); if (--h->rc <= 0) xfree(h); }
 static inline Value v_nulo(void) { Value v = {0}; v.tipo = V_NULO; return v; }
 static inline Value v_int(long long i) { Value v = {0}; v.tipo = V_INT; v.ival = i; return v; }
-static inline Value v_dec(double d) { Value v = {0}; v.tipo = V_DEC; v.dval = d; return v; }
+static inline Value v_dec(Decimal d) { Value v = {0}; v.tipo = V_DEC; v.dec = d; return v; }
+static inline Value v_data(long long n) { Value v = {0}; v.tipo = V_DATA; v.ival = n; return v; }
 static inline Value v_bool(int b) { Value v = {0}; v.tipo = V_BOOL; v.bval = b; return v; }
 static inline RcList *rclist_retain(RcList *l) { if (l) l->rc++; return l; }
 static inline void env_retain(Env *e) { if (e) e->rc++; }
@@ -510,7 +555,7 @@ static inline void checar_pilha(Enlace *en) {
     if (AQUI_NA_PILHA < en->tarefa_atual->limite_pilha)
         erro_fatal(en, "pilha de chamadas excedida (recursão profunda demais)");
 }
-static inline double to_double(Value v) { return v.tipo == V_DEC ? v.dval : (double)v.ival; }
+static inline Decimal em_decimal(Value v) { return v.tipo == V_DEC ? v.dec : dec_de_int(v.ival); }
 static inline int eh_numerico(Value v) { return v.tipo == V_INT || v.tipo == V_DEC; }
 
 #endif

@@ -202,3 +202,18 @@ mudanças para quem escreve programas:
 - **Arquivo nos erros de módulos:** todo erro que nasce em um arquivo importado diz o arquivo antes da linha.
 - **Teste contínuo com programas malformados**, aos milhares, e com falta de memória em cada ponto dos programas da suíte.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.
+
+## v0.9: números, em desenvolvimento
+
+- **`decimal` exato:** `0.1 + 0.2 == 0.3`. Guarda até 38 dígitos, e o que passa disso é arredondado ou, na parte inteira, é erro. Os
+  resultados mostram todos os dígitos: `1.0 / 3.0` aparece com 38 casas, onde antes eram 15.
+- **`decimal(P, E)` e `inteiro32` valem de verdade:** arredondam ou recusam ao guardar em variável, parâmetro, campo ou resultado.
+  Entre `<` e `>` são recusados por enquanto; o programa que os usava ali precisa trocar por `decimal` ou `inteiro`.
+- **Arredondamento à escolha:** `arredondar`, `piso` e `teto` aceitam a quantidade de casas, e chegaram `arredondar_par` e `truncar`.
+- **Tipo `data`**, com `hoje`, `somar_dias`, `somar_meses`, `dias_entre`, `data_de_texto` e `formatar_data`.
+- **Texto e número:** `inteiro_de_texto`, `decimal_de_texto` e `formatar`, que escreve `1.234,50`.
+- **Contas sem resultado** são erros: `raiz(-1)`, `log(0)`, potências enormes. `nan` e `inf` deixaram de existir.
+- **`raiz`** e **`potencia`** com expoente inteiro também são exatas, até 38 dígitos.
+- **Inteiro com decimal** são comparados sem perda.
+- **Número com mais de 38 dígitos** no código é recusado.
+- **`testes/numeros.py`** confere contas e datas sorteadas com as do Python.

@@ -22,7 +22,7 @@
   linha 37: a condição de 'se' precisa ser booleano, mas é inteiro
   linha 39: a condição de 'enquanto' precisa ser booleano, mas é texto
   linha 41: '==' entre inteiro e texto: os tipos são diferentes
-  linha 41: '<' só compara números entre si ou textos entre si, não texto e inteiro
+  linha 41: '<' só compara números, textos ou datas entre si, não texto e inteiro
   linha 41: o valor negado precisa ser booleano, mas é inteiro
   linha 41: cada lado de 'e'/'ou' precisa ser booleano, mas é inteiro
   linha 42: argumento 1 de 'raiz' espera número, recebeu texto

@@ -1,4 +1,6 @@
-falso verdadeiro verdadeiro
+linha 9: raiz(): um número negativo não tem raiz quadrada
+linha 10: log(): só existe para número maior que zero
+linha 11: potencia(): o resultado passa do limite de decimal, que é de 38 dígitos
 --- erros
 
 --- codigo 0

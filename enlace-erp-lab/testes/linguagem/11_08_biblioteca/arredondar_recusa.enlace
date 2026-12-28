@@ -3,5 +3,5 @@
 func principal():
     imprimir("MARCADOR")
     arredondar()
-    arredondar(1, 1)
+    arredondar(1, 1, 1)
     arredondar("1")

@@ -414,6 +414,54 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   mudar de lugar. Continua valendo que as ferramentas selecionam e nunca deduzem tipos.
 - **Rever:** Quando o Enlace Studio, ou outro editor, precisar do mesmo.
 
+## D42 — Decimal com 38 dígitos, e um só arredondamento
+
+- **Quem decidiu:** Coordenação técnica, dentro da D06.
+- **Regra:** Um `decimal` é um inteiro de até 38 dígitos com 0 a 38 casas. O resultado exato que não cabe perde casas, arredondado uma
+  única vez; se a parte inteira não cabe, é erro que se captura.
+- **Por que 38:** É o limite do Oracle e do SQL Server, comuns em sistemas de gestão, então nenhum valor deles se perde. Cabe em 128 bits, sem
+  reservar memória para cada número.
+- **Arredondamento:** Na metade, afasta-se do zero, como `arredondar` já fazia e como fazem os bancos de dados. Quem precisa de outra
+  regra a escolhe pelo nome da função: `arredondar_par`, `piso`, `teto` ou `truncar`.
+- **Zeros no fim** não fazem parte do valor. Se fizessem, dois números iguais teriam textos diferentes. A quantidade de casas é
+  assunto de `formatar`.
+- **Descartado:** Ponto flutuante como segundo tipo, porque a escolha errada entre os dois é silenciosa; tamanho ilimitado,
+  porque uma divisão não tem fim e um laço de multiplicações consumiria a memória; `__int128`, que não existe em 32 bits.
+- **Custo medido:** Em 300 mil repetições no Windows, soma e multiplicação ficaram cerca de 0,03 µs mais lentas por conta; a divisão, 0,2 µs.
+
+## D43 — `decimal(P, E)` e `inteiro32` limitam o lugar, não o valor
+
+- **Quem decidiu:** Coordenação técnica.
+- **Regra:** O limite é aplicado ao guardar em variável, parâmetro, campo ou resultado. As contas usam sempre o tamanho inteiro. Casas a
+  mais são arredondadas; valor que não cabe é erro, e o anterior continua lá.
+- **Motivo:** É como uma coluna de banco de dados se comporta. Levar a precisão dentro do valor obrigaria a definir a de cada conta, com
+  regras que ninguém lembra, e misturar `inteiro32` com `inteiro` exigiria conversões.
+- **Por enquanto:** Entre `<` e `>` é recusado antes de executar. Aceitar e ignorar foi o defeito N6. Volta com os tipos com parâmetro, na v0.10.
+
+## D44 — Data como tipo próprio, sem hora
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Vencimento e emissão são dias, e um dia não depende de fuso. Um tipo próprio impede comparar data com texto ou número.
+- **Regra:** Aparece e é lida como `aaaa-mm-dd`; `formatar_data` escreve de outro modo. Somar meses cai no último dia quando o mês é
+  mais curto. A semana começa na segunda-feira, dia 1, como na norma ISO 8601.
+- **Descartado:** Guardar em texto, que aceita dias que não existem; `data + 1`, que não diz se são dias ou meses; data com hora, que exige
+  regras de fuso e fica para quando houver necessidade real.
+
+## D45 — Ler número de um texto devolve `Resultado` e não aceita vírgula
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Texto que vem de fora falha com frequência, e o motivo interessa. `1.234` é mil e duzentos no Brasil e um e pouco no código:
+  adivinhar erraria em silêncio. Quem sabe a origem troca a vírgula antes.
+- **`formatar`**, ao contrário, escreve no formato brasileiro, porque o que ele produz é para pessoas.
+
+## D46 — Versão em desenvolvimento fica em um ramo até ser publicada
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** O site é publicado a cada envio à `main`. A v0.9 muda como os números funcionam, e a referência no ar precisa descrever a
+  versão que as pessoas baixam.
+- **Regra:** A v0.9 vive em `v0.9-numeros`, com os documentos já atualizados. Os testes no GitHub são disparados à mão para o ramo, e ele
+  entra na `main` com a publicação.
+
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.

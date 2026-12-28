@@ -1,0 +1,21 @@
+tipo Pilha<T>(itens: Lista<T>)
+
+func f(a: Lista<inteiro32>, b: Pilha<decimal(10, 2)>) -> Resultado<decimal(5, 1), texto>:
+    retornar Ok(1.0)
+
+func principal():
+    imprimir("NÃO EXECUTAR")
+    var d := hoje()
+    d.ano = 2030
+    imprimir(d.hora, d + 1, d < "2024-01-01", d == 1)
+    var x: decimal(10, 2) = 1
+    x = "a"
+    arredondar(1.5, 2, 3)
+    formatar(1.5)
+    formatar(1.5, 2, 3)
+    var i: inteiro = arredondar(1.5, 1)
+    var j: decimal = arredondar(1.5)
+    somar_dias("2024-01-01", 1)
+    var n: inteiro = inteiro_de_texto("1")
+    combinar decimal_de_texto("1"):
+        caso Ok(v): imprimir(v)

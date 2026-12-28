@@ -170,13 +170,22 @@ static int tipos_compativeis(Tipo *esperado, Tipo *real) {
     return 1;
 }
 
+/* o tipo do valor lido de uma variável ou campo: o limite escrito na anotação vale para o que é guardado
+   ali, e não acompanha o valor */
+static Tipo *sem_limite(Enlace *en, Tipo *t) { return t && t->precisao ? tipo_new(en, t->base) : t; }
+
 /* acrescenta a 'out' o tipo como se escreve no código; o que não se sabe, ou está fundo demais, vira "..." */
 static void escrever_tipo(char *out, Tipo *t, int nivel) {
+    char com_limite[24];
     const char *nome = "...";
     Tipo *p1 = NULL, *p2 = NULL;
     if (t && nivel < 5) switch (t->base) {
-        case TB_INT: nome = "inteiro"; break;
-        case TB_DECIMAL: nome = "decimal"; break;
+        case TB_INT: nome = t->precisao ? "inteiro32" : "inteiro"; break;
+        case TB_DECIMAL:
+            nome = "decimal";
+            if (t->precisao) { snprintf(com_limite, sizeof com_limite, "decimal(%d, %d)", t->precisao % 100, t->escala % 100); nome = com_limite; }
+            break;
+        case TB_DATA: nome = "data"; break;
         case TB_TEXTO: nome = "texto"; break;
         case TB_BOOLEANO: nome = "booleano"; break;
         case TB_LISTA: nome = "Lista"; p1 = t->p1; break;
@@ -235,8 +244,13 @@ static void checar_tipo_existe(Enlace *en, Tipo *t) {
         if (!generico) erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", t->nome,
                                   voce_quis_dizer(en, parecido_decl(en->decls_tipos, en->n_decls_tipos, t->nome)));
     }
-    checar_tipo_existe(en, t->p1);
-    checar_tipo_existe(en, t->p2);
+    Tipo *dentro[] = {t->p1, t->p2};
+    for (int i = 0; i < 2; i++) {
+        checar_tipo_existe(en, dentro[i]);
+        if (dentro[i] && dentro[i]->precisao)
+            erro_tipo(en, "E4028", dentro[i]->onde, "%s não pode ser usado entre '<' e '>'; use %s", tipo_nome_legivel(en, dentro[i]),
+                      dentro[i]->base == TB_INT ? "inteiro" : "decimal");
+    }
 }
 
 /* Confere os argumentos de uma chamada contra os parâmetros de 'decl' (função, método ou
@@ -295,19 +309,22 @@ static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *
     for (int i = 0; i < nargs; i++)
         if (n->names && n->names[i]) erro_tipo(en, "E5007", n->list[i]->onde, "'%s' não aceita argumento nomeado", b->nome);
     if (b->params[0] == '*') return b->checar(en, args, nargs);
-    int esperados = (int)strlen(b->params);
-    if (nargs != esperados) {
-        erro_tipo(en, "E5008", n->onde, "função '%s' espera %d argumento(s), recebeu %d", b->nome, esperados, nargs);
+    const char *opcionais = strchr(b->params, '|');
+    int esperados = (int)strcspn(b->params, "|"), maximo = opcionais ? esperados + (int)strlen(opcionais + 1) : esperados;
+    if (nargs < esperados || nargs > maximo) {
+        if (opcionais) erro_tipo(en, "E5016", n->onde, "função '%s' espera entre %d e %d argumentos, recebeu %d", b->nome, esperados, maximo, nargs);
+        else erro_tipo(en, "E5008", n->onde, "função '%s' espera %d argumento(s), recebeu %d", b->nome, esperados, nargs);
         return b->checar(en, args, nargs);
     }
     for (int i = 0; i < nargs; i++) {
         if (!tipo_conhecido(args[i])) continue;
         TipoBase t = args[i]->base;
         const char *quer = NULL;
-        switch (b->params[i]) {
+        switch (b->params[i < esperados ? i : i + 1]) {
             case 'i': if (t != TB_INT) quer = "inteiro"; break;
             case 'n': if (!tipo_eh_numerico(args[i])) quer = "número"; break;
             case 't': if (t != TB_TEXTO) quer = "texto"; break;
+            case 'd': if (t != TB_DATA) quer = "data"; break;
             case 'l': if (t != TB_LISTA) quer = "lista"; break;
             case 'm': if (t != TB_LISTA && t != TB_TEXTO) quer = "lista ou texto"; break;
         }
@@ -384,7 +401,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
     return tipo_new(en, TB_DESCONHECIDO);
 }
 
-static Tipo *checar_expr(Enlace *en, Node *n, EscopoTipo *esc) {
+static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
     checar_aninhamento(en, n->onde);
     switch (n->tipo) {
         case ND_LIT_INT: return tipo_new(en, TB_INT);
@@ -420,8 +437,8 @@ static Tipo *checar_expr(Enlace *en, Node *n, EscopoTipo *esc) {
             }
             if (op[0] == '<' || op[0] == '>') {
                 int serve = !tipo_conhecido(a) || !tipo_conhecido(b)
-                          || (tipo_eh_numerico(a) && tipo_eh_numerico(b)) || (a->base == TB_TEXTO && b->base == TB_TEXTO);
-                if (!serve) erro_tipo(en, "E4005", n->onde, "'%s' só compara números entre si ou textos entre si, não %s e %s", op, tipo_nome_legivel(en, a), tipo_nome_legivel(en, b));
+                          || (tipo_eh_numerico(a) && tipo_eh_numerico(b)) || (a->base == b->base && (a->base == TB_TEXTO || a->base == TB_DATA));
+                if (!serve) erro_tipo(en, "E4005", n->onde, "'%s' só compara números, textos ou datas entre si, não %s e %s", op, tipo_nome_legivel(en, a), tipo_nome_legivel(en, b));
                 return tipo_new(en, TB_BOOLEANO);
             }
             /* + - * / % : aritmética só entre mesmo tipo numérico, ou '+' entre texto */
@@ -476,6 +493,10 @@ static Tipo *checar_expr(Enlace *en, Node *n, EscopoTipo *esc) {
                     erro_tipo(en, "E3007", n->onde, "tipo '%s' não tem campo '%s'%s", alvo->nome, n->str,
                               voce_quis_dizer(en, parecido_em(tdecl->names, tdecl->names_len, n->str)));
                 }
+            } else if (alvo && alvo->base == TB_DATA &&
+                       (strcmp(n->str, "ano") == 0 || strcmp(n->str, "mes") == 0 || strcmp(n->str, "dia") == 0 || strcmp(n->str, "dia_semana") == 0)) {
+                n->bval = 1;   /* parte de uma data, que não pode receber valor */
+                return tipo_new(en, TB_INT);
             } else if (tipo_conhecido(alvo)) erro_tipo(en, "E3008", n->onde, "%s não tem campo '%s'", tipo_nome_legivel(en, alvo), n->str);
             return tipo_new(en, TB_DESCONHECIDO);
         }
@@ -510,6 +531,8 @@ static Tipo *checar_expr(Enlace *en, Node *n, EscopoTipo *esc) {
         default: return tipo_new(en, TB_DESCONHECIDO);
     }
 }
+
+static Tipo *checar_expr(Enlace *en, Node *n, EscopoTipo *esc) { return sem_limite(en, checar_expr_com_limite(en, n, esc)); }
 
 /* 1 se o padrão casa com qualquer valor */
 static int padrao_aceita_tudo(Node *pat) { return pat->tipo == ND_PAT_WILDCARD || pat->tipo == ND_PAT_BIND; }
@@ -593,8 +616,11 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         }
         case ND_ASSIGN: {
             Tipo *alvo = checar_expr(en, n->a, esc), *valor = checar_expr(en, n->b, esc);
+            if (n->a->tipo == ND_IDENT) n->tipo1 = esc_buscar(esc, n->a->str);   /* o avaliador aplica o limite */
             if (n->a->tipo != ND_IDENT && n->a->tipo != ND_FIELD && n->a->tipo != ND_INDEX)
                 erro_tipo(en, "E4020", n->onde, "só é possível atribuir a uma variável, um campo ou um item de lista");
+            else if (n->a->tipo == ND_FIELD && n->a->bval)
+                erro_tipo(en, "E4029", n->onde, "uma data não pode ser alterada; crie outra com data(ano, mes, dia)");
             else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(en, n->a->str) || achar_builtin(n->a->str)))
                 erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", n->a->str);
             else if (!tipos_compativeis(alvo, valor))
@@ -625,6 +651,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         }
         case ND_RETURN: {
             Tipo *rt = n->a ? checar_expr(en, n->a, esc) : tipo_new(en, TB_DESCONHECIDO);
+            n->tipo1 = retorno_esperado;   /* o avaliador aplica o limite */
             if (retorno_esperado && n->a && !tipos_compativeis(retorno_esperado, rt))
                 erro_tipo(en, "E4022", n->onde, "'retornar' devolve %s, mas a função declara -> %s", tipo_nome_legivel(en, rt), tipo_nome_legivel(en, retorno_esperado));
             if (retorno_esperado && !n->a)

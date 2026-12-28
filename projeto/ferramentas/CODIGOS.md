@@ -15,7 +15,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E1007` | `'{}' vazio no texto (use \{ para uma chave literal)` |
 | `E1008` | `só uma expressão é aceita entre '{' e '}'` |
 | `E1009` | `número grande demais para inteiro64: …` |
-| `E1010` | `número grande demais: …` |
+| `E1010` | `número com mais de … dígitos: …` |
 | `E1011` | `o arquivo precisa ser salvo em UTF-8` |
 | `E2001` | `código aninhado demais` |
 | `E2002` | `esperado …` |
@@ -24,6 +24,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2005` | `expressão inesperada` |
 | `E2006` | `chamada com mais de … argumentos` |
 | `E2007` | `parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo` |
+| `E2008` | `decimal(P, E) precisa de P entre 1 e …, e de E entre 0 e P` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |
@@ -46,7 +47,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4002` | `… precisa ser inteiro, mas é …` |
 | `E4003` | `a lista guarda …, mas recebeu …` |
 | `E4004` | `'…' entre … e …: os tipos são diferentes` |
-| `E4005` | `'…' só compara números entre si ou textos entre si, não … e …` |
+| `E4005` | `'…' só compara números, textos ou datas entre si, não … e …` |
 | `E4006` | `'…' entre … e … sem conversão explícita — use decimal(x) ou trate um dos dois` |
 | `E4007` | `operador '…' não se aplica entre … e …` |
 | `E4008` | `'-' não se aplica a …` |
@@ -69,6 +70,8 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4025` | `valor padrão de '…' deveria ser …, mas é …` |
 | `E4026` | `função '…' declara -> …, mas pode terminar sem 'retornar'` |
 | `E4027` | `'para cada' percorre uma lista, mas recebeu …` |
+| `E4028` | `… não pode ser usado entre '<' e '>'; use …` |
+| `E4029` | `uma data não pode ser alterada; crie outra com data(ano, mes, dia)` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu …` |
 | `E5003` | `falta '…' na chamada de '…'` |
@@ -84,6 +87,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E5013` | `caso '…' recebeu … nome(s) entre parênteses` |
 | `E5014` | `'principal' não recebe parâmetros` |
 | `E5015` | `método '…' precisa receber a instância como primeiro parâmetro` |
+| `E5016` | `função '…' espera entre … e … argumentos, recebeu …` |
 | `E6001` | `importação cíclica envolvendo '…'` |
 | `E6002` | `não foi possível abrir '…'` |
 | `E6003` | `falha ao ler '…'` |

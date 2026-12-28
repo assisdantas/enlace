@@ -1,0 +1,31 @@
+Ok(2.5) Erro('x' não é um número)
+Ok(12)
+Ok(-12)
+Ok(7)
+Erro('' não é um número inteiro)
+Erro('-' não é um número inteiro)
+Erro('+1' não é um número inteiro)
+Erro('1.0' não é um número inteiro)
+Erro(' 1' não é um número inteiro)
+Ok(9223372036854775807)
+Ok(-9223372036854775808)
+Erro('9223372036854775808' não cabe em inteiro64)
+Ok(12)
+Ok(-0.5)
+Ok(0.1)
+Erro('1,5' não é um número)
+Erro('.5' não é um número)
+Erro('5.' não é um número)
+Erro('1.2.3' não é um número)
+Erro('1e5' não é um número)
+Erro('nan' não é um número)
+Ok(0.00000000000000000000000000000000000001)
+Erro('0.00000000000000000000000000000000000000...' tem mais de 38 dígitos)
+Erro('ação muito comprida que não é númer...' não é um número)
+43
+1.234.567,90 -1.234,50 1 0,00 12,00
+1234.50 1 234 567 1.000,00 1,00000000000000000000000000000000000000
+erro: linha 24: formatar(): as casas vão de 0 a 38
+--- erros
+
+--- codigo 0

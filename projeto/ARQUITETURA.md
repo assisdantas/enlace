@@ -39,6 +39,8 @@ arquivo .enlace
 | `analise.c` | `criar_simbolo`, `usar_simbolo` | Nomes do programa e descrição da linguagem, para editores |
 | `formatador.c` | `formatar_arquivo` | Reescreve os espaços do programa, sem tocar nos tokens |
 | `valores.c` | `value_retain`, `value_release` | Contagem de referências, escopos (`Env`), comparação e texto de `Value` |
+| `decimal.c` | `dec_somar`, `dec_dividir`, `dec_arredondar` | Contas com o decimal exato, em 256 bits |
+| `datas.c` | `data_montar`, `data_partes` | Calendário |
 | `avaliador.c` | `avaliar`, `executar`, `chamar_funcao` | Execução da árvore e erros |
 | `biblioteca.c` | tabela `BUILTINS` | Funções embutidas, usadas pelo checador e pela execução |
 | `tarefas.c` | `escalonador_rodar`, `trocar_para` | Troca de contexto cooperativa |
@@ -54,6 +56,9 @@ e chamadas o tempo todo ficam inteiras ali, para que a divisão não custe veloc
   recebida. Todo código novo segue essa regra.
 - **Erro não vaza recurso.** O que está em uso durante a execução de um bloco fica registrado na
   tarefa, para ser liberado quando um erro salta para o `capturar`.
+- **Limite aplicado ao guardar.** O checador deixa no nó de cada atribuição e de cada `retornar` o tipo escrito na anotação, e o
+  avaliador ajusta o valor a ele em `no_limite`. Campos e parâmetros usam a própria declaração. O valor em si não leva limite nenhum.
+- **Nenhuma conta em ponto flutuante**, fora de `seno`, `cosseno`, `log`, `log10` e potência com expoente que não é inteiro.
 - **Nenhuma variável global que mude.** O estado da instância fica em `Enlace`, que toda função recebe como `en`; o de
   uma chamada, na `Tarefa`.
 - **Uma só fonte da linguagem.** Nenhuma ferramenta reimplementa as regras do interpretador.

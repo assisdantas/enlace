@@ -1,0 +1,24 @@
+func dobro(t: texto) -> Resultado<decimal, texto>:
+    var n := decimal_de_texto(t)?
+    retornar Ok(n * 2.0)
+
+func mostra(f: Funcao):
+    tentar:
+        imprimir(f())
+    capturar erro:
+        imprimir("erro: {erro}")
+
+func principal():
+    imprimir(dobro("1.25"), dobro("x"))
+    para cada t em ["12", "-12", "007", "", "-", "+1", "1.0", " 1", "9223372036854775807", "-9223372036854775808", "9223372036854775808"]:
+        imprimir(inteiro_de_texto(t))
+    para cada t em ["12", "-0.50", "00.10", "1,5", ".5", "5.", "1.2.3", "1e5", "nan", "0.00000000000000000000000000000000000001"]:
+        imprimir(decimal_de_texto(t))
+    imprimir(decimal_de_texto("0.000000000000000000000000000000000000001"))
+    imprimir(decimal_de_texto("ação muito comprida que não é número, com ç"))
+    combinar inteiro_de_texto("42"):
+        caso Ok(n): imprimir(n + 1)
+        caso Erro(motivo): imprimir(motivo)
+    imprimir(formatar(1234567.895, 2), formatar(-1234.5, 2), formatar(0.5, 0), formatar(-0.001, 2), formatar(12, 2))
+    imprimir(formatar(1234.5, 2, "."), formatar(1234567, 0, ",", " "), formatar(999.999, 2), formatar(1, 38))
+    mostra(func(): formatar(1.0, -1))

@@ -77,6 +77,8 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 #include "../src/base.c"
 #include "../src/analise.c"
 #include "../src/formatador.c"
+#include "../src/datas.c"
+#include "../src/decimal.c"
 #include "../src/lexador.c"
 #include "../src/parser.c"
 #include "../src/modulos.c"

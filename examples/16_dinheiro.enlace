@@ -1,0 +1,36 @@
+// Dinheiro sem centavo perdido: decimal exato, parcelas, datas e valores no formato brasileiro.
+
+tipo Parcela(numero: inteiro, vence: data, valor: decimal(12, 2))
+
+// divide o total em parcelas iguais; a diferença do arredondamento fica na última
+func parcelar(total: decimal(12, 2), vezes: inteiro, primeira: data) -> Lista<Parcela>:
+    var parcelas: Lista<Parcela> = []
+    var valor: decimal(12, 2) = total / decimal(vezes)
+    var falta := total
+    var n := 1
+    enquanto n < vezes:
+        adicionar(parcelas, Parcela(n, somar_meses(primeira, n - 1), valor))
+        falta = falta - valor
+        n = n + 1
+    adicionar(parcelas, Parcela(vezes, somar_meses(primeira, vezes - 1), falta))
+    retornar parcelas
+
+func ler_valor(escrito: texto) -> Resultado<decimal, texto>:
+    var numero := decimal_de_texto(substituir(escrito, ",", "."))?
+    se numero <= 0.0:
+        retornar Erro("o valor precisa ser maior que zero")
+    retornar Ok(numero)
+
+func principal():
+    imprimir("0,1 + 0,2 é 0,3?", 0.1 + 0.2 == 0.3)
+    para cada escrito em ["1000,00", "abc", "0"]:
+        combinar ler_valor(escrito):
+            caso Ok(total):
+                imprimir("R$ {formatar(total, 2)} em 3 vezes:")
+                var soma := 0.0
+                para cada p em parcelar(total, 3, data(2027, 1, 31)):
+                    imprimir("  {p.numero}: {formatar_data(p.vence, \"dd/mm/aaaa\")}  R$ {formatar(p.valor, 2)}")
+                    soma = soma + p.valor
+                imprimir("  a soma confere:", soma == total)
+            caso Erro(motivo):
+                imprimir("Recusado:", motivo)

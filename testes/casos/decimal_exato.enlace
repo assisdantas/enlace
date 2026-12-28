@@ -1,0 +1,36 @@
+func mostra(f: Funcao):
+    tentar:
+        imprimir(f())
+    capturar erro:
+        imprimir("erro: {erro}")
+
+func principal():
+    imprimir(0.1 + 0.2 == 0.3, 0.1 + 0.2, 1.1 * 1.1, 1.0 - 0.9)
+    imprimir(1.50, 10.0, 0.000, -0.0, 100000000000000000000.0)
+    imprimir(1.0 / 3.0, 2.0 / 3.0, -2.0 / 3.0)
+    imprimir(1.0 / 8.0, 7.5 % 2.0, -7.5 % 2.0, 7.5 % -2.0)
+    var maior := 99999999999999999999999999999999999999.0
+    mostra(func(): maior)
+    mostra(func(): maior + 1.0)
+    mostra(func(): -maior - 1.0)
+    mostra(func(): maior * maior)
+    mostra(func(): maior / 0.1)
+    mostra(func(): maior + 0.4)
+    mostra(func(): maior + 0.5)
+    // o que passa de 38 dígitos depois do ponto é arredondado uma vez só
+    mostra(func(): 0.00000000000000000000000000000000000001 / 2.0)
+    mostra(func(): 0.00000000000000000000000000000000000001 / 3.0)
+    // inteiro e decimal são comparados sem perda
+    imprimir(9007199254740993 == 9007199254740992.0, 9007199254740993 > 9007199254740992.0, 1 == 1.00)
+    imprimir(9223372036854775807 < 9223372036854775807.1, decimal(-9223372036854775808))
+    var l: Lista<decimal> = [0.3, -1.25, 0.1 + 0.2, 0.30000000000000000001]
+    ordenar(l)
+    imprimir(l)
+    combinar 0.1 + 0.2:
+        caso 0.3: imprimir("três décimos")
+        caso _: imprimir("outro")
+    // juros compostos: 24 meses a 1,99%
+    var saldo := 1000.0
+    para cada mes em [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]:
+        saldo = saldo * 1.0199
+    imprimir(saldo, arredondar(saldo, 2), arredondar(1000.0 * potencia(1.0199, 24), 2))
