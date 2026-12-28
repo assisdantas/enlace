@@ -5,6 +5,10 @@
 /* Linha de comando. */
 
 #include "enlace.h"
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 #ifdef _WIN32
 /* troca os argumentos, que chegam na página de código do sistema, pelos originais em UTF-8 */
@@ -27,7 +31,9 @@ static void argumentos_utf8(int argc, char **argv) {
 static int uso(const char *programa, int codigo) {
     fprintf(stderr, "uso: %s <arquivo.enlace>\n"
                     "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
-                    "     %s --versao\n", programa, programa, programa);
+                    "     %s --analisar [--biblioteca] [--abertos] <arquivo.enlace>\n"
+                    "     %s --descrever-linguagem\n"
+                    "     %s --versao\n", programa, programa, programa, programa, programa);
     return codigo;
 }
 
@@ -42,17 +48,23 @@ int main(int argc, char **argv) {
     Modo modo = EXECUTAR;
     const char *arquivo = argc == 2 ? argv[1] : NULL;
     int biblioteca = 0;   /* conferir um módulo, que não precisa de 'principal' */
+    FILE *abertos = NULL;
     if (argc == 2 && (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0)) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
-    if (argc >= 2 && strcmp(argv[1], "--verificar") == 0) {
-        modo = VERIFICAR_TEXTO;
+    if (argc == 2 && strcmp(argv[1], "--descrever-linguagem") == 0) return enlace_rodar(NULL, DESCREVER, 0, NULL, stdout, stderr);
+    if (argc >= 2 && (strcmp(argv[1], "--verificar") == 0 || strcmp(argv[1], "--analisar") == 0)) {
+        modo = argv[1][2] == 'v' ? VERIFICAR_TEXTO : ANALISAR;
         arquivo = NULL;
         for (int i = 2; i < argc; i++) {
             if (strcmp(argv[i], "--biblioteca") == 0) biblioteca = 1;
-            else if (strcmp(argv[i], "--formato") == 0 && i + 1 < argc && strcmp(argv[i + 1], "json") == 0) { modo = VERIFICAR_JSON; i++; }
+            else if (modo == ANALISAR && strcmp(argv[i], "--abertos") == 0) abertos = stdin;
+            else if (modo != ANALISAR && strcmp(argv[i], "--formato") == 0 && i + 1 < argc && strcmp(argv[i + 1], "json") == 0) { modo = VERIFICAR_JSON; i++; }
             else if (strncmp(argv[i], "--", 2) == 0 || arquivo) return uso(argv[0], 2);
             else arquivo = argv[i];
         }
     }
     if (!arquivo) return uso(argv[0], modo == EXECUTAR ? 1 : 2);
-    return enlace_rodar(arquivo, modo, biblioteca, stdout, stderr);
+#ifdef _WIN32
+    if (abertos) _setmode(_fileno(stdin), _O_BINARY);   /* o tamanho informado conta cada byte */
+#endif
+    return enlace_rodar(arquivo, modo, biblioteca, abertos, stdout, stderr);
 }

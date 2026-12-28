@@ -802,6 +802,10 @@ O programa termina com o código 0 se não há erros, 1 se há e 2 se o arquivo 
 primeira letra e o primeiro número do código dizem o assunto: `E1` escrita do código, `E2` sintaxe, `E3` nomes, `E4` tipos,
 `E5` chamadas e `E6` módulos. São mostrados até 256 erros.
 
+Para quem faz um editor, `--analisar` acrescenta os nomes do programa e onde cada um é usado, e `--descrever-linguagem` lista palavras e
+funções embutidas. O formato está em
+[ARCHITECTURE.md](projeto/ferramentas/ARCHITECTURE.md).
+
 ## Limitações
 
 O que ainda não existe:

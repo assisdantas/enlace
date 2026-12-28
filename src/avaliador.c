@@ -53,14 +53,14 @@ static _Noreturn void lancar_valor(Enlace *en, Value v) {
 static _Noreturn void lancar_erro(Enlace *en, const Node *n, const char *fmt, ...) {
     char corpo[512], buf[2048];
     va_list ap; va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
-    escrever_lugar(en, buf, sizeof buf, n->arquivo, n->linha, corpo);
+    escrever_lugar(en, buf, sizeof buf, n->arquivo, n->onde.linha, corpo);
     lancar_valor(en, v_str(en, buf));
 }
 /* erro que encerra o programa */
 static _Noreturn void erro_fatal_em(Enlace *en, const Node *n, const char *fmt, ...) {
     char corpo[512], buf[2048];
     va_list ap; va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
-    escrever_lugar(en, buf, sizeof buf, n->arquivo, n->linha, corpo);
+    escrever_lugar(en, buf, sizeof buf, n->arquivo, n->onde.linha, corpo);
     erro_fatal(en, "%s", buf);
 }
 

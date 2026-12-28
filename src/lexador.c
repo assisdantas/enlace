@@ -6,14 +6,14 @@
 
 #include "enlace.h"
 
-static void tokens_push(Enlace *en, Tokens *t, TipoToken tipo, const char *texto, int linha) {
+static void tokens_push(Enlace *en, Tokens *t, TipoToken tipo, const char *texto, Lugar onde) {
     if (t->len >= t->cap) {
         t->cap = t->cap ? t->cap * 2 : 64;
         t->itens = xrealloc(en, t->itens, t->cap * sizeof(Token));
     }
     t->itens[t->len].tipo = tipo;
     t->itens[t->len].texto = texto ? xstrdup(en, texto) : NULL;
-    t->itens[t->len].linha = linha;
+    t->itens[t->len].onde = onde;
     t->len++;
 }
 
@@ -34,6 +34,8 @@ static const Keyword KEYWORDS[] = {
     {NULL, 0}
 };
 
+const char *palavra_chave(int i) { return KEYWORDS[i].palavra; }
+
 static int indent_largura(const char *s, int n) {
     int w = 0;
     for (int i = 0; i < n; i++) w += (s[i] == '\t') ? 4 : 1;
@@ -41,21 +43,22 @@ static int indent_largura(const char *s, int n) {
 }
 
 /* token de número, sem os separadores '_' */
-static void tokens_push_numero(Enlace *en, Tokens *t, TipoToken tipo, const char *ini, size_t n, int linha) {
+static void tokens_push_numero(Enlace *en, Tokens *t, TipoToken tipo, const char *ini, size_t n, Lugar onde) {
     char *txt = xmalloc(en, n + 1); size_t k = 0;
     for (size_t i = 0; i < n; i++) if (ini[i] != '_') txt[k++] = ini[i];
     txt[k] = 0;
-    tokens_push(en, t, tipo, txt, linha);
+    tokens_push(en, t, tipo, txt, onde);
     xfree(txt);
 }
 
 /* Um arquivo salvo em outra codificação (comum no Windows) teria os textos estragados na saída. */
 void conferir_utf8(Enlace *en, const char *fonte) {
     int linha = 1;
+    const char *inicio = fonte;   /* da linha */
     for (const unsigned char *s = (const unsigned char *)fonte; *s; ) {
         int n = tamanho_utf8(s);
-        if (n == 0) erro_fonte(en, "E1011", linha, "o arquivo precisa ser salvo em UTF-8");
-        if (*s == '\n') linha++;
+        if (n == 0) erro_fonte(en, "E1011", (Lugar){linha, (int)((const char *)s - inicio), (int)((const char *)s - inicio) + 1}, "o arquivo precisa ser salvo em UTF-8");
+        if (*s == '\n') { linha++; inicio = (const char *)s + 1; }
         s += n;
     }
 }
@@ -82,11 +85,15 @@ static int comeca_instrucao(const char *s) {
     return 0;
 }
 
-Tokens lexar(Enlace *en, const char *fonte, int linha) {
+/* 'linha' e 'coluna' são as do começo de 'fonte'. 'interpolado': é uma expressão dentro de um texto, sem
+   indentação, e a quebra de linha só separa. */
+Tokens lexar(Enlace *en, const char *fonte, int linha, int coluna, int interpolado) {
     Tokens toks = {0};
     int pilha[256]; int topo = 0; pilha[0] = 0;
-    int profundidade_parenteses = 0;   /* () e [] abertos e ainda não fechados */
-    const char *p = fonte;
+    int profundidade_parenteses = interpolado;   /* () e [] abertos e ainda não fechados */
+    const char *p = fonte, *comeco = fonte;   /* da linha */
+#define AQUI(ini) ((Lugar){linha, (int)((ini) - comeco) + coluna, (int)(p - comeco) + coluna})
+#define NOVA_LINHA(depois) (linha++, comeco = (depois), coluna = 0)
 
     while (*p) {
         /* só faz processamento de indentação no início de uma linha lógica
@@ -105,23 +112,23 @@ Tokens lexar(Enlace *en, const char *fonte, int linha) {
             }
             if (so_comentario_ou_vazio) {
                 p = fim_linha;
-                if (*p == '\n') { p++; linha++; }
+                if (*p == '\n') { p++; NOVA_LINHA(p); }
                 continue;
             }
 
             int indent = indent_largura(inicio_linha, (int)(conteudo - inicio_linha));
             if (indent > pilha[topo]) {
-                if (topo + 1 >= 256) erro_fonte(en, "E1001", linha, "indentação profunda demais");
+                if (topo + 1 >= 256) erro_fonte(en, "E1001", AQUI(inicio_linha), "indentação profunda demais");
                 pilha[++topo] = indent;
-                tokens_push(en, &toks, T_INDENT, NULL, linha);
+                tokens_push(en, &toks, T_INDENT, NULL, AQUI(p));
             }
             int nivel = topo;
             while (indent < pilha[nivel]) nivel--;
             if (indent != pilha[nivel]) {
-                anotar_erro(en, "E1002", linha, "indentação inconsistente");
+                anotar_erro(en, "E1002", AQUI(inicio_linha), "indentação inconsistente");
                 nivel++;   /* continua como se a linha fosse do bloco mais próximo */
             }
-            for (; topo > nivel; topo--) tokens_push(en, &toks, T_DEDENT, NULL, linha);
+            for (; topo > nivel; topo--) tokens_push(en, &toks, T_DEDENT, NULL, AQUI(p));
             p = conteudo;
         } else {
             /* dentro de () ou []: início de linha de continuação — só pula espaços */
@@ -140,26 +147,27 @@ Tokens lexar(Enlace *en, const char *fonte, int linha) {
                 if (*p == '.' && isdigit((unsigned char)p[1])) {
                     p++;
                     while (isdigit((unsigned char)*p) || *p == '_') p++;
-                    tokens_push_numero(en, &toks, T_DEC, ini, p - ini, linha);
+                    tokens_push_numero(en, &toks, T_DEC, ini, p - ini, AQUI(ini));
                 } else {
-                    tokens_push_numero(en, &toks, T_INT, ini, p - ini, linha);
+                    tokens_push_numero(en, &toks, T_INT, ini, p - ini, AQUI(ini));
                 }
                 continue;
             }
             if (*p == '"') {
                 p++;
                 const char *ini = p;
-                int linha_ini = linha;
+                Lugar onde = AQUI(p - 1);
                 while (*p && *p != '"') {
                     if (*p == '\\' && p[1]) p++;
-                    if (*p == '\n') linha++;
+                    if (*p == '\n') NOVA_LINHA(p + 1);
                     p++;
                 }
-                if (!*p) erro_fonte(en, "E1003", linha_ini, "texto sem aspas de fechamento");
+                if (!*p) erro_fonte(en, "E1003", onde, "texto sem aspas de fechamento");
                 char *txt = xstrndup(en, ini, p - ini);
-                tokens_push(en, &toks, T_STR, txt, linha_ini);
-                xfree(txt);
                 p++;
+                if (linha == onde.linha) onde.fim = AQUI(p).fim;
+                tokens_push(en, &toks, T_STR, txt, onde);
+                xfree(txt);
                 continue;
             }
             if (isalpha((unsigned char)*p) || *p == '_' || (unsigned char)*p >= 0x80) {
@@ -170,7 +178,7 @@ Tokens lexar(Enlace *en, const char *fonte, int linha) {
                 for (const Keyword *k = KEYWORDS; k->palavra; k++) {
                     if (strcmp(k->palavra, txt) == 0) { kw = k->tipo; break; }
                 }
-                tokens_push(en, &toks, kw, kw == T_IDENT ? txt : NULL, linha);
+                tokens_push(en, &toks, kw, kw == T_IDENT ? txt : NULL, AQUI(ini));
                 xfree(txt);
                 continue;
             }
@@ -192,24 +200,27 @@ Tokens lexar(Enlace *en, const char *fonte, int linha) {
                     if (ops[i].t == T_FECHA_P || ops[i].t == T_FECHA_C) {
                         if (profundidade_parenteses > 0) profundidade_parenteses--;
                     }
-                    tokens_push(en, &toks, ops[i].t, NULL, linha);
-                    p += l; achou = 1; break;
+                    p += l;
+                    tokens_push(en, &toks, ops[i].t, NULL, AQUI(p - l));
+                    achou = 1; break;
                 }
             }
-            if (!achou) { anotar_erro(en, "E1004", linha, "caractere inesperado '%c'", *p); p++; }
+            if (!achou) { p++; anotar_erro(en, "E1004", AQUI(p - 1), "caractere inesperado '%c'", p[-1]); }
         }
 
         if (profundidade_parenteses > 0 && *p == '\n' && comeca_instrucao(p + 1)) profundidade_parenteses = 0;
         if (profundidade_parenteses > 0 && *p == '\n') {
             /* dentro de () ou []: quebra de linha é só um separador visual —
                não fecha a linha lógica, não emite NEWLINE nem indenta de novo */
-            p++; linha++;
+            p++; NOVA_LINHA(p);
             continue;
         }
-        tokens_push(en, &toks, T_NEWLINE, NULL, linha);
-        if (*p == '\n') { p++; linha++; }
+        tokens_push(en, &toks, T_NEWLINE, NULL, AQUI(p));
+        if (*p == '\n') { p++; NOVA_LINHA(p); }
     }
-    while (topo > 0) { topo--; tokens_push(en, &toks, T_DEDENT, NULL, linha); }
-    tokens_push(en, &toks, T_EOF, NULL, linha);
+    while (topo > 0) { topo--; tokens_push(en, &toks, T_DEDENT, NULL, AQUI(p)); }
+    tokens_push(en, &toks, T_EOF, NULL, AQUI(p));
     return toks;
+#undef AQUI
+#undef NOVA_LINHA
 }

@@ -22,11 +22,12 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca) {
     pilha_importacao_push(en, arquivo);
     normalizar_caminho(en->pilha_importacao[0]);
     en->arquivo_atual = registrar_arquivo(en, en->pilha_importacao[0]);
-    char *fonte = ler_arquivo(en, arquivo, 0);
+    char *fonte = ler_arquivo(en, achar_aberto(en, en->pilha_importacao[0]) ? en->pilha_importacao[0] : arquivo, (Lugar){0});
     conferir_utf8(en, fonte);
-    Tokens toks = lexar(en, fonte, 1);
+    Tokens toks = lexar(en, fonte, 1, 0, 0);
     Node *programa = parse(en, toks);
-    if (en->n_diagnosticos > 0) terminar_leitura(en);
+    en->ha_erro_de_escrita = en->n_diagnosticos > 0;
+    if (en->ha_erro_de_escrita && en->modo != ANALISAR) terminar_leitura(en);   /* o editor quer os nomes assim mesmo */
     en->n_pilha_importacao--;
 
     en->globais = env_new(en, NULL);
@@ -51,10 +52,10 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca) {
             en->decls_tipos[en->n_decls_tipos++] = d;
         }
     }
-    if (!principal && !biblioteca) {
+    if (!principal && !biblioteca && !en->ha_erro_de_escrita) {
         const char *falta = "função 'principal' não encontrada";
         if (en->modo == EXECUTAR) erro_fatal(en, "%s", falta);
-        diagnosticar(en, "E6005", 1, falta);
+        diagnosticar(en, "E6005", (Lugar){1, 0, 0}, falta);
     }
 
     checar_programa(en, programa);
@@ -64,7 +65,7 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca) {
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
             char buf[2048];
-            escrever_lugar(en, buf, sizeof buf, d->arquivo, d->linha, d->mensagem);
+            escrever_lugar(en, buf, sizeof buf, d->arquivo, d->onde.linha, d->mensagem);
             fprintf(en->erros, "  %s\n", buf);
         }
         return 1;
@@ -94,14 +95,19 @@ static void fechar(Enlace *en) {
 }
 
 /* Executa ou confere um arquivo numa instância nova e devolve o código de saída. Erros vão para
-   'erros'; nenhum encerra o processo. 'biblioteca': o arquivo é um módulo, sem 'principal'. */
-int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *saida, FILE *erros) {
+   'erros'; nenhum encerra o processo. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
+   arquivos abertos em um editor (ver ler_abertos), ou NULL. */
+int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, FILE *saida, FILE *erros) {
     Enlace *en = calloc(1, sizeof *en);
     if (!en) { fprintf(erros, "erro: sem memória\n"); return modo == EXECUTAR ? 1 : 2; }
     en->modo = modo; en->saida = saida; en->erros = erros;
     en->blocos.ant = en->blocos.prox = &en->blocos;
     en->base_pilha_analise = AQUI_NA_PILHA;
-    if (setjmp(en->fim) == 0) en->codigo = rodar(en, arquivo, biblioteca);
+    if (setjmp(en->fim) == 0) {
+        if (abertos) ler_abertos(en, abertos);
+        if (modo == DESCREVER) descrever_linguagem(en);
+        else en->codigo = rodar(en, arquivo, biblioteca);
+    }
     int codigo = en->codigo;
     fechar(en);
     return codigo;

@@ -36,6 +36,7 @@ arquivo .enlace
 | `parser.c` | `parse` | Árvore (`Node`), com escapes e interpolação de textos |
 | `modulos.c` | `mesclar_importado` | Junção dos módulos importados |
 | `checador.c` | `checar_programa` | Nomes, tipos, argumentos, exaustividade; escopos em `EscopoTipo` |
+| `analise.c` | `criar_simbolo`, `usar_simbolo` | Nomes do programa e descrição da linguagem, para editores |
 | `valores.c` | `value_retain`, `value_release` | Contagem de referências, escopos (`Env`), comparação e texto de `Value` |
 | `avaliador.c` | `avaliar`, `executar`, `chamar_funcao` | Execução da árvore e erros |
 | `biblioteca.c` | tabela `BUILTINS` | Funções embutidas, usadas pelo checador e pela execução |
@@ -160,7 +161,6 @@ detectores de erro de memória.
 | Limite | Consequência | Versão |
 |---|---|---|
 | Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
-| Erros sem a coluna | Editores não conseguem apontar o trecho | v0.8 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
 | Ciclos indiretos não são liberados | Memória cresce em alguns programas | v0.11 |
 | Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |
@@ -174,5 +174,5 @@ interpretador. O servidor seleciona e apresenta; nunca decide se um programa est
 enlace (C)  --análise em JSON-->  servidor de linguagem  -->  VS Code e Studio
 ```
 
-Essa parte está em construção. A análise em JSON depende da v0.8. O desenho completo está em
+Essa parte está em construção. A análise em JSON já existe (`--analisar`). O desenho completo está em
 [`ferramentas/ARCHITECTURE.md`](ferramentas/ARCHITECTURE.md).

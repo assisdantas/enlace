@@ -6,11 +6,11 @@
 
 #include "enlace.h"
 
-Node *node_new(Enlace *en, NodeType tipo, int linha) {
+Node *node_new(Enlace *en, NodeType tipo, Lugar onde) {
     Node *n = xmalloc(en, sizeof(Node));
     memset(n, 0, sizeof(Node));
     n->tipo = tipo;
-    n->linha = linha;
+    n->onde = onde;
     n->arquivo = en->arquivo_atual;
     return n;
 }
@@ -19,10 +19,12 @@ void list_add(Enlace *en, Node ***list, int *len, Node *item) {
     (*list)[*len] = item;
     (*len)++;
 }
-static void names_add(Enlace *en, char ***names, int *len, char *nome) {
-    *names = xrealloc(en, *names, (*len + 1) * sizeof(char *));
-    (*names)[*len] = nome;
-    (*len)++;
+/* acrescenta um parâmetro ou campo */
+static void names_add(Enlace *en, Node *n, const Token *nome) {
+    n->names = xrealloc(en, n->names, (n->names_len + 1) * sizeof(char *));
+    n->names_onde = xrealloc(en, n->names_onde, (n->names_len + 1) * sizeof(Lugar));
+    n->names[n->names_len] = xstrdup(en, nome->texto);
+    n->names_onde[n->names_len++] = nome->onde;
 }
 
 /* ---------------- parser ---------------- */
@@ -51,10 +53,18 @@ static Token *espera(Enlace *en, Parser *p, TipoToken t, const char *desc) {
     if (!checa(p, t)) {
         /* o que falta no fim de uma linha é dela, mesmo que a leitura só perceba mais abaixo */
         int fim = checa(p, T_NEWLINE) || checa(p, T_EOF) || checa(p, T_DEDENT);
-        int linha = fim && p->pos > 0 ? p->t[p->pos - 1].linha : pk(p)->linha;
-        erro_fonte(en, "E2002", linha, "esperado %s", desc);
+        Lugar onde = pk(p)->onde;
+        if (fim && p->pos > 0) { onde = p->t[p->pos - 1].onde; onde.coluna = onde.fim > 0 ? onde.fim - 1 : 0; }
+        erro_fonte(en, "E2002", onde, "esperado %s", desc);
     }
     return avanca(p);
+}
+/* a linha seguinte à do corpo que acabou de ser lido; o que há em branco depois dele ainda é dele */
+static int fim_do_corpo(Parser *p) {
+    int linha = p->t[p->pos - 1].onde.linha, i = p->pos;
+    if (p->t[p->pos - 1].tipo != T_DEDENT) return linha + 1;
+    while (p->t[i].tipo == T_DEDENT) i++;
+    return p->t[i].tipo == T_EOF ? linha + 1 : linha;
 }
 static void pula_newlines(Parser *p) { while (checa(p, T_NEWLINE)) avanca(p); }
 
@@ -151,12 +161,15 @@ static int eh_generic_param_ativo(Enlace *en, const char *nome) {
 }
 
 static Tipo *parse_tipo(Enlace *en, Parser *p) {
-    checar_aninhamento(en, pk(p)->linha);
-    char *nome = xstrdup(en, espera(en, p, T_IDENT, "nome de tipo")->texto);
+    checar_aninhamento(en, pk(p)->onde);
+    Token *escrito = espera(en, p, T_IDENT, "nome de tipo");
+    char *nome = xstrdup(en, escrito->texto);
     if (strcmp(nome, "Função") == 0) { xfree(nome); nome = xstrdup(en, "Funcao"); }
     if (checa(p, T_PONTO) && eh_alias_importado(en, nome)) {   /* 'apelido.Tipo' */
         avanca(p);
-        char *q = nome_qualificado(en, nome, espera(en, p, T_IDENT, "nome de tipo")->texto);
+        usar_apelido(en, nome, escrito->onde);
+        escrito = espera(en, p, T_IDENT, "nome de tipo");
+        char *q = nome_qualificado(en, nome, escrito->texto);
         xfree(nome); nome = q;
     }
 
@@ -171,7 +184,7 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
                        : strcmp(nome, "Resultado") == 0 ? TB_RESULTADO
                        : TB_NOMEADO;
         Tipo *r = tipo_new(en, base);
-        r->p1 = p1; r->p2 = p2; r->nome = nome;
+        r->p1 = p1; r->p2 = p2; r->nome = nome; r->onde = escrito->onde;
         return r;
     }
     if (strcmp(nome, "decimal") == 0) {
@@ -193,28 +206,28 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
     if (eh_generic_param_ativo(en, nome)) { xfree(nome); return tipo_new(en, TB_DESCONHECIDO); }
     /* tipo nomeado (struct definida pelo usuário) */
     Tipo *r = tipo_new(en, TB_NOMEADO);
-    r->nome = nome;
+    r->nome = nome; r->onde = escrito->onde;
     return r;
 }
 
 static Node *parse_padrao(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
-    checar_aninhamento(en, linha);
+    Lugar onde = pk(p)->onde;
+    checar_aninhamento(en, onde);
     if (checa(p, T_INT) || checa(p, T_DEC) || checa(p, T_STR) || checa(p, T_VERDADEIRO) || checa(p, T_FALSO)) {
-        Node *n = node_new(en, ND_PAT_LITERAL, linha);
+        Node *n = node_new(en, ND_PAT_LITERAL, onde);
         n->a = parse_primaria(en, p);
         return n;
     }
     if (checa(p, T_MENOS) && (p->t[p->pos + 1].tipo == T_INT || p->t[p->pos + 1].tipo == T_DEC)) {
-        Node *n = node_new(en, ND_PAT_LITERAL, linha);
+        Node *n = node_new(en, ND_PAT_LITERAL, onde);
         n->a = parse_unaria(en, p);
         return n;
     }
     Token *id = espera(en, p, T_IDENT, "identificador de padrão");
-    if (strcmp(id->texto, "_") == 0) return node_new(en, ND_PAT_WILDCARD, linha);
+    if (strcmp(id->texto, "_") == 0) return node_new(en, ND_PAT_WILDCARD, onde);
     if (checa(p, T_ABRE_P)) {
         avanca(p);
-        Node *n = node_new(en, ND_PAT_CTOR, linha);
+        Node *n = node_new(en, ND_PAT_CTOR, onde);
         n->str = xstrdup(en, id->texto);
         if (!checa(p, T_FECHA_P)) {
             list_add(en, &n->list, &n->list_len, parse_padrao(en, p));
@@ -226,23 +239,23 @@ static Node *parse_padrao(Enlace *en, Parser *p) {
     /* 'Nada'/'Algo'/'Ok'/'Erro' sem parênteses é o construtor, com qualquer conteúdo (bval) —
        não uma variável nova com esse nome, que casaria com tudo */
     int construtor = eh_tag_construtora(id->texto);
-    Node *n = node_new(en, construtor ? ND_PAT_CTOR : ND_PAT_BIND, linha);
+    Node *n = node_new(en, construtor ? ND_PAT_CTOR : ND_PAT_BIND, onde);
     n->str = xstrdup(en, id->texto);
     n->bval = construtor;
     return n;
 }
 
 /* Se o módulo não puder ser lido, o apelido vale assim mesmo: 'apelido.Tipo' não é outro erro. */
-static Node *ler_modulo(Enlace *en, const Token *caminho, const char *apelido) {
+static Node *ler_modulo(Enlace *en, const Token *caminho, const Token *apelido) {
     Retomada r;
     marcar_retomada(en, &r);
     if (setjmp(r.ponto) != 0) {
         retomar(en, &r);
-        registrar_apelido(en, apelido);
+        registrar_apelido(en, apelido, -1);
         return NULL;
     }
-    Node *modulo = node_new(en, ND_PROGRAM, caminho->linha);
-    mesclar_importado(en, modulo, caminho->texto, apelido, caminho->linha);
+    Node *modulo = node_new(en, ND_PROGRAM, caminho->onde);
+    mesclar_importado(en, modulo, caminho->texto, apelido, caminho->onde);
     en->retomada = r.anterior;
     return modulo;
 }
@@ -252,7 +265,7 @@ static Node *parse_importar(Enlace *en, Parser *p) {
     espera(en, p, T_COMO, "'como'");
     Token *apelido_tok = espera(en, p, T_IDENT, "apelido do módulo");
     espera(en, p, T_NEWLINE, "quebra de linha");
-    return ler_modulo(en, caminho_tok, apelido_tok->texto);
+    return ler_modulo(en, caminho_tok, apelido_tok);
 }
 /* uma declaração, com 'apelido.nome' já resolvido */
 static Node *parse_declaracao(Enlace *en, Parser *p) {
@@ -262,7 +275,7 @@ static Node *parse_declaracao(Enlace *en, Parser *p) {
 }
 
 static Node *parse_programa(Enlace *en, Parser *p) {
-    Node *prog = node_new(en, ND_PROGRAM, 1);
+    Node *prog = node_new(en, ND_PROGRAM, (Lugar){1, 0, 0});
     pula_newlines(p);
     while (!checa(p, T_EOF)) {
         int importa = checa(p, T_IMPORTAR);
@@ -283,7 +296,7 @@ static void parse_parametros(Enlace *en, Parser *p, Node *n) {
     for (;;) {
         int este_variadico = 0;
         if (checa(p, T_RETICENCIAS)) { avanca(p); este_variadico = 1; }
-        names_add(en, &n->names, &n->names_len, xstrdup(en, espera(en, p, T_IDENT, "nome de parâmetro")->texto));
+        names_add(en, n, espera(en, p, T_IDENT, "nome de parâmetro"));
         espera(en, p, T_DOISPONTOS, "':'");
         list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)parse_tipo(en, p));
         Node *def = NULL;
@@ -292,7 +305,7 @@ static void parse_parametros(Enlace *en, Parser *p, Node *n) {
         n->defaults[n->names_len - 1] = def;
         if (este_variadico) {
             n->variadico = 1;
-            if (checa(p, T_VIRGULA)) erro_fonte(en, "E2003", pk(p)->linha, "parâmetro '...' variádico precisa ser o último");
+            if (checa(p, T_VIRGULA)) erro_fonte(en, "E2003", pk(p)->onde, "parâmetro '...' variádico precisa ser o último");
             break;
         }
         if (!checa(p, T_VIRGULA)) break;
@@ -301,20 +314,21 @@ static void parse_parametros(Enlace *en, Parser *p, Node *n) {
 }
 
 static Node *parse_funcao(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
     avanca(p); /* func */
-    Node *n = node_new(en, ND_FUNC_DECL, linha);
-    n->str = xstrdup(en, espera(en, p, T_IDENT, "nome da função")->texto);
+    Token *nome = espera(en, p, T_IDENT, "nome da função");
+    Node *n = node_new(en, ND_FUNC_DECL, nome->onde);
+    n->str = xstrdup(en, nome->texto);
     espera(en, p, T_ABRE_P, "'('");
     parse_parametros(en, p, n);
     espera(en, p, T_FECHA_P, "')'");
     if (checa(p, T_SETA)) { avanca(p); n->tipo1 = parse_tipo(en, p); }
     /* 'em TipoNome' marca a função como MÉTODO de TipoNome — primeiro parâmetro é a
        instância (self), chamado como 'instancia.nome(resto)' em vez de por nome livre */
-    if (checa(p, T_EM)) { avanca(p); n->dono = xstrdup(en, espera(en, p, T_IDENT, "nome do escopo")->texto); }
+    if (checa(p, T_EM)) { avanca(p); Token *t = espera(en, p, T_IDENT, "nome do escopo"); n->dono = xstrdup(en, t->texto); n->onde_nome = t->onde; }
     espera(en, p, T_DOISPONTOS, "':'");
     espera(en, p, T_NEWLINE, "quebra de linha");
     n->list = parse_bloco(en, p, &n->list_len);
+    n->fim = fim_do_corpo(p);
     return n;
 }
 
@@ -332,27 +346,28 @@ static Node *parse_funcao(Enlace *en, Parser *p) {
    classe) — só falta closure sobre variável local, que é exatamente o que esta forma reduzida
    cobre. */
 static Node *parse_func_lit(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p); /* func */
-    Node *n = node_new(en, ND_FUNC_LIT, linha);
+    Node *n = node_new(en, ND_FUNC_LIT, onde);
     espera(en, p, T_ABRE_P, "'('");
     parse_parametros(en, p, n);
     espera(en, p, T_FECHA_P, "')'");
     if (checa(p, T_SETA)) { avanca(p); n->tipo1 = parse_tipo(en, p); }
     espera(en, p, T_DOISPONTOS, "':'");
     Node *corpo = parse_expressao(en, p);
-    Node *ret = node_new(en, ND_RETURN, corpo->linha);
+    Node *ret = node_new(en, ND_RETURN, corpo->onde);
     ret->a = corpo;
     list_add(en, &n->list, &n->list_len, ret);
+    n->fim = p->t[p->pos - 1].onde.linha + 1;
     return n;
 }
 
 static Node *parse_tipo_decl(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
     avanca(p); /* tipo */
     if (checa(p, T_ESCOPO)) avanca(p);
-    Node *n = node_new(en, ND_TIPO_DECL, linha);
-    n->str = xstrdup(en, espera(en, p, T_IDENT, "nome do tipo")->texto);
+    Token *nome = espera(en, p, T_IDENT, "nome do tipo");
+    Node *n = node_new(en, ND_TIPO_DECL, nome->onde);
+    n->str = xstrdup(en, nome->texto);
     int n_generics_deste_tipo = 0;
     if (checa(p, T_MENOR)) {
         /* parâmetros genéricos ('tipo Pilha<T>(...)'): 'T'/'U' ficam ativos enquanto os
@@ -370,12 +385,12 @@ static Node *parse_tipo_decl(Enlace *en, Parser *p) {
         espera(en, p, T_MAIOR, "'>' fechando parâmetros genéricos");
     }
     espera(en, p, T_ABRE_P, "'('");
-    names_add(en, &n->names, &n->names_len, xstrdup(en, espera(en, p, T_IDENT, "campo")->texto));
+    names_add(en, n, espera(en, p, T_IDENT, "campo"));
     espera(en, p, T_DOISPONTOS, "':'");
     list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)parse_tipo(en, p));
     while (checa(p, T_VIRGULA)) {
         avanca(p);
-        names_add(en, &n->names, &n->names_len, xstrdup(en, espera(en, p, T_IDENT, "campo")->texto));
+        names_add(en, n, espera(en, p, T_IDENT, "campo"));
         espera(en, p, T_DOISPONTOS, "':'");
         list_add(en, (Node ***)&n->tipos_lista, &n->tipos_lista_len, (Node *)parse_tipo(en, p));
     }
@@ -395,13 +410,13 @@ static Node *parse_declaracao_topo(Enlace *en, Parser *p) {
     Node *n;
     if (checa(p, T_FUNC)) n = parse_funcao(en, p);
     else if (checa(p, T_TIPO)) n = parse_tipo_decl(en, p);
-    else { erro_fonte(en, "E2004", pk(p)->linha, "declaração de topo inesperada"); }
+    else { erro_fonte(en, "E2004", pk(p)->onde, "declaração de topo inesperada"); }
     n->bval = privado;
     return n;
 }
 
 static Node **parse_corpo(Enlace *en, Parser *p, int *out_len) {
-    checar_aninhamento(en, pk(p)->linha);
+    checar_aninhamento(en, pk(p)->onde);
     if (checa(p, T_NEWLINE)) {
         avanca(p);
         return parse_bloco(en, p, out_len);
@@ -413,7 +428,7 @@ static Node **parse_corpo(Enlace *en, Parser *p, int *out_len) {
 }
 
 static Node **parse_bloco(Enlace *en, Parser *p, int *out_len) {
-    checar_aninhamento(en, pk(p)->linha);
+    checar_aninhamento(en, pk(p)->onde);
     espera(en, p, T_INDENT, "aumento de indentação");
     Node **lst = NULL; int len = 0;
     while (!checa(p, T_DEDENT)) {
@@ -426,10 +441,10 @@ static Node **parse_bloco(Enlace *en, Parser *p, int *out_len) {
 }
 
 static Node *parse_var_decl(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
     avanca(p); /* var */
-    Node *n = node_new(en, ND_VAR_DECL, linha);
-    n->str = xstrdup(en, espera(en, p, T_IDENT, "nome de variável")->texto);
+    Token *nome = espera(en, p, T_IDENT, "nome de variável");
+    Node *n = node_new(en, ND_VAR_DECL, nome->onde);
+    n->str = xstrdup(en, nome->texto);
     if (checa(p, T_DOISPONTOS)) { avanca(p); n->tipo1 = parse_tipo(en, p); }
     if (checa(p, T_DEFINE)) avanca(p); else espera(en, p, T_ATRIB, "'=' ou ':='");
     n->a = parse_expressao(en, p);
@@ -438,20 +453,22 @@ static Node *parse_var_decl(Enlace *en, Parser *p) {
 }
 
 static Node *parse_se(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p); /* se */
-    Node *n = node_new(en, ND_IF, linha);
+    Node *n = node_new(en, ND_IF, onde);
     n->a = parse_expressao(en, p);
     espera(en, p, T_DOISPONTOS, "':'");
     Node **entao; int entao_len;
     entao = parse_corpo(en, p, &entao_len);
     n->list = entao; n->list_len = entao_len;
+    n->fim = fim_do_corpo(p);
     if (checa(p, T_SENAOSE)) {
         n->b = parse_se_continuacao(en, p); /* declarado abaixo */
     } else if (checa(p, T_SENAO)) {
         avanca(p); espera(en, p, T_DOISPONTOS, "':'");
-        Node *bloco = node_new(en, ND_BLOCK, linha);
+        Node *bloco = node_new(en, ND_BLOCK, onde);
         bloco->list = parse_corpo(en, p, &bloco->list_len);
+        bloco->fim = fim_do_corpo(p);
         n->b = bloco;
     }
     return n;
@@ -462,47 +479,53 @@ static Node *parse_se(Enlace *en, Parser *p) {
    chamadas de função abaixo, não só diretamente no bloco. 'nome' é ligado ao valor lançado
    (hoje sempre um 'texto' com a mensagem) dentro do bloco 'capturar'. */
 static Node *parse_tentar(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p); /* tentar */
-    Node *n = node_new(en, ND_TRY, linha);
+    Node *n = node_new(en, ND_TRY, onde);
     espera(en, p, T_DOISPONTOS, "':'");
     n->list = parse_corpo(en, p, &n->list_len);
+    n->fim = fim_do_corpo(p);
     espera(en, p, T_CAPTURAR, "'capturar'");
-    n->str = xstrdup(en, espera(en, p, T_IDENT, "nome da variável de erro")->texto);
+    Token *nome = espera(en, p, T_IDENT, "nome da variável de erro");
+    n->str = xstrdup(en, nome->texto); n->onde_nome = nome->onde;
     espera(en, p, T_DOISPONTOS, "':'");
-    Node *bloco = node_new(en, ND_BLOCK, linha);
+    Node *bloco = node_new(en, ND_BLOCK, onde);
     bloco->list = parse_corpo(en, p, &bloco->list_len);
+    bloco->fim = fim_do_corpo(p);
     n->b = bloco;
     return n;
 }
 
 static Node *parse_se_continuacao(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
-    checar_aninhamento(en, linha);
+    Lugar onde = pk(p)->onde;
+    checar_aninhamento(en, onde);
     avanca(p); /* senaose */
-    Node *n = node_new(en, ND_IF, linha);
+    Node *n = node_new(en, ND_IF, onde);
     n->a = parse_expressao(en, p);
     espera(en, p, T_DOISPONTOS, "':'");
     n->list = parse_corpo(en, p, &n->list_len);
+    n->fim = fim_do_corpo(p);
     if (checa(p, T_SENAOSE)) {
         n->b = parse_se_continuacao(en, p);
     } else if (checa(p, T_SENAO)) {
         avanca(p); espera(en, p, T_DOISPONTOS, "':'");
-        Node *bloco = node_new(en, ND_BLOCK, linha);
+        Node *bloco = node_new(en, ND_BLOCK, onde);
         bloco->list = parse_corpo(en, p, &bloco->list_len);
+        bloco->fim = fim_do_corpo(p);
         n->b = bloco;
     }
     return n;
 }
 
 static Node *parse_clausula_caso(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p); /* caso */
-    Node *n = node_new(en, ND_MATCH_CASE, linha);
+    Node *n = node_new(en, ND_MATCH_CASE, onde);
     n->a = parse_padrao(en, p);
     if (checa(p, T_SE)) { avanca(p); n->b = parse_expressao(en, p); }
     espera(en, p, T_DOISPONTOS, "':'");
     n->list = parse_corpo(en, p, &n->list_len);
+    n->fim = fim_do_corpo(p);
     return n;
 }
 
@@ -515,9 +538,9 @@ static void parse_casos(Enlace *en, Parser *p, Node *n) {
     espera(en, p, T_DEDENT, "fim do 'combinar'");
 }
 static Node *parse_combinar(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p); /* combinar */
-    Node *n = node_new(en, ND_MATCH, linha);
+    Node *n = node_new(en, ND_MATCH, onde);
     n->a = parse_expressao(en, p);
     espera(en, p, T_DOISPONTOS, "':'");
     espera(en, p, T_NEWLINE, "quebra de linha");
@@ -526,34 +549,37 @@ static Node *parse_combinar(Enlace *en, Parser *p) {
 }
 
 static Node *parse_retornar(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p);
-    Node *n = node_new(en, ND_RETURN, linha);
+    Node *n = node_new(en, ND_RETURN, onde);
     if (!checa(p, T_NEWLINE)) n->a = parse_expressao(en, p);
     espera(en, p, T_NEWLINE, "quebra de linha");
     return n;
 }
 
 static Node *parse_enquanto(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p);
-    Node *n = node_new(en, ND_WHILE, linha);
+    Node *n = node_new(en, ND_WHILE, onde);
     n->a = parse_expressao(en, p);
     espera(en, p, T_DOISPONTOS, "':'");
     n->list = parse_corpo(en, p, &n->list_len);
+    n->fim = fim_do_corpo(p);
     return n;
 }
 
 static Node *parse_para_cada(Enlace *en, Parser *p) {
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     avanca(p); /* para */
     espera(en, p, T_CADA, "'cada'");
-    Node *n = node_new(en, ND_FOREACH, linha);
-    n->str = xstrdup(en, espera(en, p, T_IDENT, "variável do laço")->texto);
+    Node *n = node_new(en, ND_FOREACH, onde);
+    Token *nome = espera(en, p, T_IDENT, "variável do laço");
+    n->str = xstrdup(en, nome->texto); n->onde_nome = nome->onde;
     espera(en, p, T_EM, "'em'");
     n->a = parse_expressao(en, p);
     espera(en, p, T_DOISPONTOS, "':'");
     n->list = parse_corpo(en, p, &n->list_len);
+    n->fim = fim_do_corpo(p);
     return n;
 }
 
@@ -566,61 +592,61 @@ static Node *parse_instrucao(Enlace *en, Parser *p) {
     if (checa(p, T_PARA)) return parse_para_cada(en, p);
     if (checa(p, T_TENTAR)) return parse_tentar(en, p);
     if (checa(p, T_CEDER)) {
-        int linha = pk(p)->linha;
+        Lugar onde = pk(p)->onde;
         avanca(p);
         espera(en, p, T_NEWLINE, "quebra de linha");
-        return node_new(en, ND_CEDER, linha);
+        return node_new(en, ND_CEDER, onde);
     }
     if (checa(p, T_RELANCAR)) {
-        int linha = pk(p)->linha;
+        Lugar onde = pk(p)->onde;
         avanca(p);
         espera(en, p, T_NEWLINE, "quebra de linha");
-        return node_new(en, ND_RELANCAR, linha);
+        return node_new(en, ND_RELANCAR, onde);
     }
     if (checa(p, T_TAREFA)) {
-        int linha = pk(p)->linha;
+        Lugar onde = pk(p)->onde;
         avanca(p);
-        Node *n = node_new(en, ND_TASK, linha);
+        Node *n = node_new(en, ND_TASK, onde);
         n->a = parse_expressao(en, p);
         espera(en, p, T_NEWLINE, "quebra de linha");
         return n;
     }
-    int linha = pk(p)->linha;
+    Lugar onde = pk(p)->onde;
     Node *expr = parse_expressao(en, p);
     if (checa(p, T_ATRIB)) {
         avanca(p);
-        Node *n = node_new(en, ND_ASSIGN, linha);
+        Node *n = node_new(en, ND_ASSIGN, onde);
         n->a = expr;
         n->b = parse_expressao(en, p);
         espera(en, p, T_NEWLINE, "quebra de linha");
         return n;
     }
     espera(en, p, T_NEWLINE, "quebra de linha");
-    Node *n = node_new(en, ND_EXPR_STMT, linha);
+    Node *n = node_new(en, ND_EXPR_STMT, onde);
     n->a = expr;
     return n;
 }
 
 /* ---------------- expressões ---------------- */
 
-static Node *parse_expressao(Enlace *en, Parser *p) { checar_aninhamento(en, pk(p)->linha); return parse_ou(en, p); }
+static Node *parse_expressao(Enlace *en, Parser *p) { checar_aninhamento(en, pk(p)->onde); return parse_ou(en, p); }
 
 static Node *parse_ou(Enlace *en, Parser *p) {
     Node *esq = parse_e(en, p);
-    while (checa(p, T_OU)) { int l = pk(p)->linha; avanca(p);
+    while (checa(p, T_OU)) { Lugar l = pk(p)->onde; avanca(p);
         Node *n = node_new(en, ND_BINARY, l); n->str = xstrdup(en, "ou"); n->a = esq; n->b = parse_e(en, p); esq = n; }
     return esq;
 }
 static Node *parse_e(Enlace *en, Parser *p) {
     Node *esq = parse_igualdade(en, p);
-    while (checa(p, T_E)) { int l = pk(p)->linha; avanca(p);
+    while (checa(p, T_E)) { Lugar l = pk(p)->onde; avanca(p);
         Node *n = node_new(en, ND_BINARY, l); n->str = xstrdup(en, "e"); n->a = esq; n->b = parse_igualdade(en, p); esq = n; }
     return esq;
 }
 static Node *parse_igualdade(Enlace *en, Parser *p) {
     Node *esq = parse_relacional(en, p);
     while (checa(p, T_IGUAL) || checa(p, T_DIFERENTE)) {
-        int l = pk(p)->linha; TipoToken op = avanca(p)->tipo;
+        Lugar l = pk(p)->onde; TipoToken op = avanca(p)->tipo;
         Node *n = node_new(en, ND_BINARY, l); n->str = xstrdup(en, op == T_IGUAL ? "==" : "!=");
         n->a = esq; n->b = parse_relacional(en, p); esq = n;
     }
@@ -629,7 +655,7 @@ static Node *parse_igualdade(Enlace *en, Parser *p) {
 static Node *parse_relacional(Enlace *en, Parser *p) {
     Node *esq = parse_aditiva(en, p);
     while (checa(p, T_MENOR) || checa(p, T_MAIOR) || checa(p, T_LE) || checa(p, T_GE)) {
-        int l = pk(p)->linha; TipoToken op = avanca(p)->tipo;
+        Lugar l = pk(p)->onde; TipoToken op = avanca(p)->tipo;
         const char *s = op == T_MENOR ? "<" : op == T_MAIOR ? ">" : op == T_LE ? "<=" : ">=";
         Node *n = node_new(en, ND_BINARY, l); n->str = xstrdup(en, s); n->a = esq; n->b = parse_aditiva(en, p); esq = n;
     }
@@ -638,7 +664,7 @@ static Node *parse_relacional(Enlace *en, Parser *p) {
 static Node *parse_aditiva(Enlace *en, Parser *p) {
     Node *esq = parse_mult(en, p);
     while (checa(p, T_MAIS) || checa(p, T_MENOS)) {
-        int l = pk(p)->linha; TipoToken op = avanca(p)->tipo;
+        Lugar l = pk(p)->onde; TipoToken op = avanca(p)->tipo;
         Node *n = node_new(en, ND_BINARY, l); n->str = xstrdup(en, op == T_MAIS ? "+" : "-");
         n->a = esq; n->b = parse_mult(en, p); esq = n;
     }
@@ -647,23 +673,23 @@ static Node *parse_aditiva(Enlace *en, Parser *p) {
 static Node *parse_mult(Enlace *en, Parser *p) {
     Node *esq = parse_unaria(en, p);
     while (checa(p, T_VEZES) || checa(p, T_DIV) || checa(p, T_MOD)) {
-        int l = pk(p)->linha; TipoToken op = avanca(p)->tipo;
+        Lugar l = pk(p)->onde; TipoToken op = avanca(p)->tipo;
         const char *s = op == T_VEZES ? "*" : op == T_DIV ? "/" : "%";
         Node *n = node_new(en, ND_BINARY, l); n->str = xstrdup(en, s); n->a = esq; n->b = parse_unaria(en, p); esq = n;
     }
     return esq;
 }
 static Node *parse_unaria(Enlace *en, Parser *p) {
-    checar_aninhamento(en, pk(p)->linha);
+    checar_aninhamento(en, pk(p)->onde);
     /* o menor inteiro64 não cabe como "menos o maior": o número sozinho já passaria do limite */
     if (checa(p, T_MENOS) && p->t[p->pos + 1].tipo == T_INT && strcmp(p->t[p->pos + 1].texto, "9223372036854775808") == 0) {
-        Node *n = node_new(en, ND_LIT_INT, avanca(p)->linha);
+        Node *n = node_new(en, ND_LIT_INT, avanca(p)->onde);
         avanca(p);
         n->ival = LLONG_MIN;
         return n;
     }
     if (checa(p, T_NAO) || checa(p, T_NEGACAO) || checa(p, T_MENOS)) {
-        int l = pk(p)->linha; TipoToken op = avanca(p)->tipo;
+        Lugar l = pk(p)->onde; TipoToken op = avanca(p)->tipo;
         Node *n = node_new(en, ND_UNARY, l);
         n->str = xstrdup(en, op == T_MENOS ? "-" : "nao");
         n->a = parse_unaria(en, p);
@@ -672,20 +698,23 @@ static Node *parse_unaria(Enlace *en, Parser *p) {
     return parse_postfixa(en, p);
 }
 
-static Node *parse_texto_interpolado(Enlace *en, const char *bruto, int linha) {
-    Node *n = node_new(en, ND_STR_INTERP, linha);
+static Node *parse_texto_interpolado(Enlace *en, const char *bruto, Lugar onde) {
+    Node *n = node_new(en, ND_STR_INTERP, onde);
+    size_t comeco = 0;                        /* da linha, em 'bruto' */
+    int linha = onde.linha, coluna = onde.coluna + 1;   /* depois das aspas */
+#define TRECHO(ini, fim) ((Lugar){linha, (int)((ini) - comeco) + coluna, (int)((fim) - comeco) + coluna})
     size_t len = strlen(bruto);
     char *lit = xmalloc(en, len + 1); size_t lit_len = 0;   /* trecho literal, já sem escapes */
     for (size_t i = 0; ; i++) {
         if ((i >= len || bruto[i] == '{') && lit_len > 0) {
-            Node *parte = node_new(en, ND_LIT_STR_PART, linha);
+            Node *parte = node_new(en, ND_LIT_STR_PART, TRECHO(i, i));
             parte->str = xstrndup(en, lit, lit_len);
             list_add(en, &n->list, &n->list_len, parte);
             lit_len = 0;
         }
         if (i >= len) break;
         char c = bruto[i];
-        if (c == '\n') linha++;
+        if (c == '\n') { linha++; comeco = i + 1; coluna = 0; }
         if (c == '\\') {
             c = bruto[++i];
             switch (c) {
@@ -693,7 +722,7 @@ static Node *parse_texto_interpolado(Enlace *en, const char *bruto, int linha) {
                 case 't': c = '\t'; break;
                 case 'r': c = '\r'; break;
                 case '"': case '\\': case '{': case '}': break;
-                default: erro_fonte(en, "E1005", linha, "'\\%c' não é um escape conhecido (use \\\\ para uma barra invertida)", c ? c : ' ');
+                default: erro_fonte(en, "E1005", TRECHO(i - 1, i + 1), "'\\%c' não é um escape conhecido (use \\\\ para uma barra invertida)", c ? c : ' ');
             }
         } else if (c == '{') {
             size_t fim = i + 1;
@@ -701,21 +730,30 @@ static Node *parse_texto_interpolado(Enlace *en, const char *bruto, int linha) {
                 if (bruto[fim] == '{') prof++;
                 else if (bruto[fim] == '}' && --prof == 0) break;
             }
-            if (fim >= len) erro_fonte(en, "E1006", linha, "falta '}' no texto (use \\{ para uma chave literal)");
+            if (fim >= len) erro_fonte(en, "E1006", TRECHO(i, i + 1), "falta '}' no texto (use \\{ para uma chave literal)");
             char *sub = xmalloc(en, fim - i); size_t k = 0;
+            int texto_aberto = 0;
             for (size_t j = i + 1; j < fim; j++) {
-                if (bruto[j] == '\\' && bruto[j + 1] == '"') continue;       /* aspas dentro da expressão */
-                if (k == 0 && (bruto[j] == ' ' || bruto[j] == '\t')) continue; /* não é indentação */
+                if (bruto[j] == '\\' && bruto[j + 1] == '"') {   /* aspas dentro da expressão */
+                    if (k > 0 && sub[k - 1] == '\\') continue;   /* e dentro de um texto dela */
+                    /* um espaço, do lado de fora do texto, no lugar da barra: as colunas não mudam */
+                    sub[k++] = texto_aberto ? '"' : ' ';
+                    sub[k++] = texto_aberto ? ' ' : '"';
+                    texto_aberto = !texto_aberto;
+                    j++;
+                    continue;
+                }
                 sub[k++] = bruto[j];
             }
             sub[k] = 0;
-            Tokens toks = lexar(en, sub, linha);
+            Tokens toks = lexar(en, sub, linha, TRECHO(i + 1, i + 1).coluna, 1);
             Parser sub_p = { toks.itens, toks.len, 0 };
-            if (checa(&sub_p, T_EOF)) erro_fonte(en, "E1007", linha, "'{}' vazio no texto (use \\{ para uma chave literal)");
+            pula_newlines(&sub_p);
+            if (checa(&sub_p, T_EOF)) erro_fonte(en, "E1007", TRECHO(i, fim + 1), "'{}' vazio no texto (use \\{ para uma chave literal)");
             list_add(en, &n->list, &n->list_len, parse_expressao(en, &sub_p));
             pula_newlines(&sub_p);
-            if (!checa(&sub_p, T_EOF)) erro_fonte(en, "E1008", linha, "só uma expressão é aceita entre '{' e '}'");
-            for (size_t j = i; j < fim; j++) if (bruto[j] == '\n') linha++;
+            if (!checa(&sub_p, T_EOF)) erro_fonte(en, "E1008", TRECHO(i, i + 1), "só uma expressão é aceita entre '{' e '}'");
+            for (size_t j = i; j < fim; j++) if (bruto[j] == '\n') { linha++; comeco = j + 1; coluna = 0; }
             xfree(sub);
             i = fim;
             continue;
@@ -724,25 +762,26 @@ static Node *parse_texto_interpolado(Enlace *en, const char *bruto, int linha) {
     }
     xfree(lit);
     return n;
+#undef TRECHO
 }
 
 static Node *parse_primaria(Enlace *en, Parser *p) {
     Token *t = pk(p);
     if (checa(p, T_INT)) {
         avanca(p);
-        Node *n = node_new(en, ND_LIT_INT, t->linha); errno = 0; n->ival = strtoll(t->texto, NULL, 10);
-        if (errno == ERANGE) erro_fonte(en, "E1009", t->linha, "número grande demais para inteiro64: %s", t->texto);
+        Node *n = node_new(en, ND_LIT_INT, t->onde); errno = 0; n->ival = strtoll(t->texto, NULL, 10);
+        if (errno == ERANGE) erro_fonte(en, "E1009", t->onde, "número grande demais para inteiro64: %s", t->texto);
         return n;
     }
     if (checa(p, T_DEC)) {
         avanca(p);
-        Node *n = node_new(en, ND_LIT_DEC, t->linha); n->dval = strtod(t->texto, NULL);
-        if (isinf(n->dval)) erro_fonte(en, "E1010", t->linha, "número grande demais: %s", t->texto);
+        Node *n = node_new(en, ND_LIT_DEC, t->onde); n->dval = strtod(t->texto, NULL);
+        if (isinf(n->dval)) erro_fonte(en, "E1010", t->onde, "número grande demais: %s", t->texto);
         return n;
     }
-    if (checa(p, T_STR)) { avanca(p); return parse_texto_interpolado(en, t->texto, t->linha); }
-    if (checa(p, T_VERDADEIRO)) { avanca(p); Node *n = node_new(en, ND_LIT_BOOL, t->linha); n->bval = 1; return n; }
-    if (checa(p, T_FALSO)) { avanca(p); Node *n = node_new(en, ND_LIT_BOOL, t->linha); n->bval = 0; return n; }
+    if (checa(p, T_STR)) { avanca(p); return parse_texto_interpolado(en, t->texto, t->onde); }
+    if (checa(p, T_VERDADEIRO)) { avanca(p); Node *n = node_new(en, ND_LIT_BOOL, t->onde); n->bval = 1; return n; }
+    if (checa(p, T_FALSO)) { avanca(p); Node *n = node_new(en, ND_LIT_BOOL, t->onde); n->bval = 0; return n; }
     if (checa(p, T_ABRE_P)) {
         avanca(p);
         Node *e = parse_expressao(en, p);
@@ -751,7 +790,7 @@ static Node *parse_primaria(Enlace *en, Parser *p) {
     }
     if (checa(p, T_ABRE_C)) {
         avanca(p);
-        Node *n = node_new(en, ND_LIST_LIT, t->linha);
+        Node *n = node_new(en, ND_LIST_LIT, t->onde);
         if (!checa(p, T_FECHA_C)) {
             list_add(en, &n->list, &n->list_len, parse_expressao(en, p));
             while (checa(p, T_VIRGULA)) { avanca(p); list_add(en, &n->list, &n->list_len, parse_expressao(en, p)); }
@@ -761,20 +800,21 @@ static Node *parse_primaria(Enlace *en, Parser *p) {
     }
     if (checa(p, T_IDENT)) {
         avanca(p);
-        Node *n = node_new(en, ND_IDENT, t->linha);
+        Node *n = node_new(en, ND_IDENT, t->onde);
         n->str = xstrdup(en, t->texto);
         return n;
     }
     if (checa(p, T_FUNC)) return parse_func_lit(en, p);
-    erro_fonte(en, "E2005", t->linha, "expressão inesperada");
+    erro_fonte(en, "E2005", t->onde, "expressão inesperada");
 }
 
 /* um argumento de chamada: 'nome: expr' (nomeado) ou 'expr' (posicional). 'n->names[i]'
    fica paralelo a 'n->list[i]' — NULL quando o argumento é posicional. */
 #define MAX_ARGUMENTOS 1000   /* os argumentos ficam na pilha (alloca): têm que caber em TAREFA_FOLGA_PILHA */
 static void parse_argumento_chamada(Enlace *en, Parser *p, Node *n) {
-    if (n->list_len >= MAX_ARGUMENTOS) erro_fonte(en, "E2006", pk(p)->linha, "chamada com mais de %d argumentos", MAX_ARGUMENTOS);
+    if (n->list_len >= MAX_ARGUMENTOS) erro_fonte(en, "E2006", pk(p)->onde, "chamada com mais de %d argumentos", MAX_ARGUMENTOS);
     char *nome = NULL;
+    Lugar onde = pk(p)->onde;
     if (checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_DOISPONTOS) {
         nome = xstrdup(en, pk(p)->texto);
         avanca(p); avanca(p); /* nome ':' */
@@ -782,14 +822,16 @@ static void parse_argumento_chamada(Enlace *en, Parser *p, Node *n) {
     list_add(en, &n->list, &n->list_len, parse_expressao(en, p));
     n->names = xrealloc(en, n->names, n->list_len * sizeof(char *));
     n->names[n->list_len - 1] = nome;
+    n->names_onde = xrealloc(en, n->names_onde, n->list_len * sizeof(Lugar));
+    n->names_onde[n->list_len - 1] = onde;
 }
 
 static Node *parse_postfixa(Enlace *en, Parser *p) {
     Node *expr = parse_primaria(en, p);
     for (;;) {
         if (checa(p, T_ABRE_P)) {
-            int l = pk(p)->linha; avanca(p);
-            Node *n = node_new(en, ND_CALL, l);
+            Lugar l = pk(p)->onde; avanca(p);
+            Node *n = node_new(en, ND_CALL, expr->tipo == ND_IDENT || expr->tipo == ND_FIELD ? expr->onde : l);
             n->a = expr;
             if (!checa(p, T_FECHA_P)) {
                 parse_argumento_chamada(en, p, n);
@@ -798,16 +840,16 @@ static Node *parse_postfixa(Enlace *en, Parser *p) {
             espera(en, p, T_FECHA_P, "')'");
             expr = n;
         } else if (checa(p, T_PONTO)) {
-            int l = pk(p)->linha; avanca(p);
-            const char *campo = espera(en, p, T_IDENT, "nome de campo")->texto;
-            Node *n = node_new(en, ND_FIELD, l);   /* 'apelido.nome' é resolvido em parse_programa */
+            avanca(p);
+            Token *campo = espera(en, p, T_IDENT, "nome de campo");
+            Node *n = node_new(en, ND_FIELD, campo->onde);   /* 'apelido.nome' é resolvido em parse_programa */
             n->a = expr;
-            n->str = xstrdup(en, campo);
+            n->str = xstrdup(en, campo->texto);
             expr = n;
         } else if (checa(p, T_ABRE_C)) {
             /* índice único 'lista[i]' ou slice 'lista[ini:fim]' (qualquer um dos dois lados
                do ':' pode faltar: 'lista[:fim]', 'lista[ini:]', 'lista[:]') */
-            int l = pk(p)->linha; avanca(p);
+            Lugar l = pk(p)->onde; avanca(p);
             Node *ini = NULL, *fim = NULL;
             int eh_slice = 0;
             if (!checa(p, T_DOISPONTOS)) ini = parse_expressao(en, p);
@@ -830,7 +872,7 @@ static Node *parse_postfixa(Enlace *en, Parser *p) {
                 expr = n;
             }
         } else if (checa(p, T_INTERR)) {
-            int l = pk(p)->linha; avanca(p);
+            Lugar l = pk(p)->onde; avanca(p);
             Node *n = node_new(en, ND_PROPAGATE, l);
             n->a = expr;
             expr = n;

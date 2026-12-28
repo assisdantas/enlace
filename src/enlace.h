@@ -64,15 +64,33 @@
 
 typedef struct Enlace Enlace;   /* uma instância do interpretador, definida abaixo */
 
-/* o que fazer com o programa: executar, ou só conferir (--verificar) */
-typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON } Modo;
+/* o que fazer com o programa: executar, só conferir (--verificar) ou conferir e listar os nomes (--analisar);
+   DESCREVER não usa programa nenhum */
+typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON, ANALISAR, DESCREVER } Modo;
 
 /* Todo bloco de memória de uma instância fica numa lista, para ser devolvido quando ela termina: um
    erro fatal abandona a leitura ou a execução no meio, e ciclos de referência nunca são soltos. */
 typedef struct Bloco { _Alignas(max_align_t) struct Bloco *ant; struct Bloco *prox; } Bloco;
 
+/* Um trecho de uma linha do programa. Linhas contam de 1; colunas, de 0, em bytes; 'fim' fica depois do último. */
+typedef struct { int linha, coluna, fim; } Lugar;
+
 #define MAX_DIAGNOSTICOS 256
-typedef struct { const char *codigo; int arquivo, linha; char *mensagem; } Diagnostico;
+typedef struct { const char *codigo; int arquivo; Lugar onde; char *mensagem; } Diagnostico;
+
+/* um nome declarado no programa, para --analisar (analise.c) */
+typedef struct {
+    const char *classe;        /* funcao, metodo, tipo, campo, parametro, variavel ou modulo */
+    char *nome, *tipo;         /* tipo da variável, ou o que a função devolve; NULL = não se sabe */
+    int arquivo; Lugar onde;
+    int simbolo_do_tipo;       /* o 'tipo' declarado no programa, se 'tipo' for o nome de um */
+    int dono;                  /* de campo e método, o tipo; de parâmetro, a função */
+    int ate;                   /* linha a partir da qual a variável não existe mais; 0 = vale no arquivo todo */
+    int modulo;                /* arquivo que o apelido representa, ou -1 */
+    int privado, opcional, variadico;
+} Simbolo;
+typedef struct { int simbolo, arquivo; Lugar onde; } Ocorrencia;
+typedef struct { const char *caminho, *texto; size_t tam; } Aberto;
 
 #define TAM_NOME_TIPO 240
 
@@ -97,9 +115,16 @@ struct Enlace {
     /* apelidos dos arquivos em leitura; os do arquivo atual vão de 'inicio_aliases' em diante, e os
        anteriores são de quem o importa, que ele não enxerga */
     char **aliases_importados; int n_aliases_importados, cap_aliases_importados;
+    int *simbolos_aliases; int cap_simbolos_aliases;   /* paralelo a aliases_importados */
     int inicio_aliases;
     char **pilha_importacao; int n_pilha_importacao, cap_pilha_importacao;
     char **sombras; int n_sombras, cap_sombras;   /* variáveis locais que escondem uma função na renomeação */
+
+    /* análise para editores */
+    Simbolo *simbolos; int n_simbolos, cap_simbolos;
+    Ocorrencia *ocorrencias; int n_ocorrencias, cap_ocorrencias;
+    Aberto *abertos; int n_abertos, cap_abertos;
+    int ha_erro_de_escrita;            /* o checador só resolve os nomes, sem acusar nada */
 
     /* declarações */
     struct Node **decls_tipos; int n_decls_tipos, cap_decls_tipos;
@@ -164,7 +189,7 @@ typedef enum {
 typedef struct {
     TipoToken tipo;
     char *texto;   /* valor textual (identificador, número, string) */
-    int linha;
+    Lugar onde;    /* de um texto de várias linhas, só a primeira */
 } Token;
 
 typedef struct {
@@ -195,11 +220,13 @@ typedef struct Tipo {
     TipoBase base;
     struct Tipo *p1, *p2;   /* parâmetros genéricos: elemento da Lista, T de Opcional, T/E de Resultado */
     char *nome;              /* nome do tipo 'tipo Nome(...)' quando base == TB_NOMEADO */
+    Lugar onde;              /* em uma anotação, onde o nome está escrito */
 } Tipo;
 
 typedef struct Node {
     NodeType tipo;
-    int linha, arquivo;    /* arquivo: posição em 'arquivos_fonte' */
+    Lugar onde;            /* o nome, o sinal ou a palavra que melhor aponta o nó */
+    int arquivo;           /* posição em 'arquivos_fonte' */
     char *str;             /* nome / operador / campo / texto literal */
     long long ival;
     double dval;
@@ -208,6 +235,10 @@ typedef struct Node {
     struct Node **list; int list_len; /* corpo de bloco, argumentos, itens, padrões, casos */
     char **names; int names_len;      /* nomes de parâmetros / campos de tipo; em ND_CALL,
                                           nome do argumento nomeado (ou NULL) paralelo a 'list' */
+    Lugar *names_onde;                /* onde cada um está escrito */
+    Lugar onde_nome;                  /* o tipo depois de 'em', ou a variável do 'para cada' e do 'capturar' */
+    int fim;                          /* primeira linha depois do corpo */
+    int simbolo, simbolo_nomes;       /* desta declaração e do primeiro de 'names' (ver criar_simbolo) */
     Tipo *tipo1;                       /* tipo anotado de var/campo, ou retorno de função */
     Tipo **tipos_lista; int tipos_lista_len; /* tipos de parâmetros de função / campos de struct */
     struct Node **defaults;             /* valor default por parâmetro (NULL = sem default),
@@ -341,26 +372,26 @@ char *xstrdup(Enlace *en, const char *s);
 char *xstrndup(Enlace *en, const char *s, size_t n);
 _Noreturn void erro_fatal(Enlace *en, const char *fmt, ...);
 int registrar_arquivo(Enlace *en, const char *caminho);
-void diagnosticar(Enlace *en, const char *codigo, int linha, const char *mensagem);
+void diagnosticar(Enlace *en, const char *codigo, Lugar onde, const char *mensagem);
 int tamanho_utf8(const unsigned char *s);
 void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem);
 _Noreturn void terminar_verificacao(Enlace *en);
 _Noreturn void terminar_leitura(Enlace *en);
-void anotar_erro(Enlace *en, const char *codigo, int linha, const char *fmt, ...);
-_Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...);
-_Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho);
-void checar_aninhamento(Enlace *en, int linha);
+void anotar_erro(Enlace *en, const char *codigo, Lugar onde, const char *fmt, ...);
+_Noreturn void erro_fonte(Enlace *en, const char *codigo, Lugar onde, const char *fmt, ...);
+_Noreturn void erro_arquivo(Enlace *en, const char *codigo, Lugar onde, const char *fmt, const char *caminho);
+void checar_aninhamento(Enlace *en, Lugar onde);
 int fechar_arquivo(Enlace *en);
 char *ler_tudo(Enlace *en, FILE *f, size_t *n);
 FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso);
-char *ler_arquivo(Enlace *en, const char *caminho, int linha);
+char *ler_arquivo(Enlace *en, const char *caminho, Lugar onde);
 
 /* lexador.c */
 void conferir_utf8(Enlace *en, const char *fonte);
-Tokens lexar(Enlace *en, const char *fonte, int linha);
+Tokens lexar(Enlace *en, const char *fonte, int linha, int coluna, int interpolado);
 
 /* parser.c */
-Node *node_new(Enlace *en, NodeType tipo, int linha);
+Node *node_new(Enlace *en, NodeType tipo, Lugar onde);
 void list_add(Enlace *en, Node ***list, int *len, Node *item);
 Tipo *tipo_new(Enlace *en, TipoBase base);
 Node *parse(Enlace *en, Tokens toks);
@@ -368,11 +399,12 @@ Node *parse(Enlace *en, Tokens toks);
 /* modulos.c */
 void pilha_importacao_push(Enlace *en, const char *caminho);
 void normalizar_caminho(char *c);
-void registrar_apelido(Enlace *en, const char *apelido);
+void registrar_apelido(Enlace *en, const Token *apelido, int arquivo);
+void usar_apelido(Enlace *en, const char *nome, Lugar onde);
 int eh_alias_importado(Enlace *en, const char *nome);
 char *nome_qualificado(Enlace *en, const char *apelido, const char *nome);
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);
-void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const char *apelido, int linha);
+void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *apelido, Lugar onde);
 
 /* valores.c */
 /* Convenção de posse (igual a toda API refcontada C-style): funções de LEITURA (env_obter,
@@ -402,6 +434,17 @@ char *valor_para_texto(Enlace *en, Value v);
 Env *abrir_escopo(Enlace *en, Env *pai);
 void soltar_vivos(Enlace *en, int marca);
 _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...);
+/* analise.c */
+int criar_simbolo(Enlace *en, const char *classe, const char *nome, Lugar onde, int dono);
+void usar_simbolo(Enlace *en, int simbolo, Lugar onde);
+void imprimir_simbolos(Enlace *en);
+void ler_abertos(Enlace *en, FILE *f);
+const Aberto *achar_aberto(Enlace *en, const char *caminho);
+void descrever_linguagem(Enlace *en);
+void imprimir_json(Enlace *en, const char *texto);
+const char *palavra_chave(int i);
+const char *tipo_nome_legivel(Enlace *en, Tipo *t);
+
 Node *achar_tipo_decl(Enlace *en, const char *nome);
 Node *achar_metodo(Enlace *en, const char *tipo_nome, const char *metodo_nome);
 int eh_tag_construtora(const char *nome);
@@ -429,7 +472,7 @@ void escalonador_rodar(Enlace *en, Tarefa *principal);
 
 /* instancia.c */
 _Noreturn void encerrar(Enlace *en, int codigo_saida);
-int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *saida, FILE *erros);
+int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, FILE *saida, FILE *erros);
 
 /* ---------------- pequenas e chamadas o tempo todo ---------------- */
 

@@ -49,6 +49,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D35 | Interpretador em `src/`, um arquivo por fase | Em vigor |
 | D36 | Gerador próprio de programas malformados | Em vigor |
 | D37 | Vários erros de escrita, retomando na instrução seguinte | Em vigor |
+| D38 | Nomes do programa para editores, em uma lista só | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -374,6 +375,16 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   Um `(` esquecido termina na primeira linha que começa por uma palavra que nunca aparece dentro de parênteses, como `var` ou `se`.
 - **Descartado:** Adivinhar o sinal que falta e seguir como se estivesse lá: um palpite errado inventa erros.
 - **Conferido:** Apagando um sinal por vez de programas válidos, 271 de 273 mostram exatamente um erro.
+
+## D38 — Nomes do programa para editores, em uma lista só
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** `--analisar` informa cada nome declarado e cada uso, com posição e tipo. Cada variável diz até que linha vale, e isso
+  basta para saber o que sugerir em um ponto.
+- **Descartado:** Uma árvore de blocos e o tipo de cada expressão, previstos no desenho inicial. O editor teria de recalcular o
+  alcance de cada nome, e nada do que está planejado para ele precisa dos dois.
+- **Consequência:** Quem resolve os nomes continua sendo só o checador. O contrato está em
+  [ARCHITECTURE.md](ferramentas/ARCHITECTURE.md), e campo novo não o quebra.
 
 ## Em aberto
 

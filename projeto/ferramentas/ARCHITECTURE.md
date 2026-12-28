@@ -148,7 +148,7 @@ por teste contra `enlace --descrever-linguagem`.
 
 ## 5. Contratos propostos
 
-Só o `--verificar` existe, a partir da v0.8. Os outros nomes são **propostas**.
+Os três existem a partir da v0.8.
 
 ### 5.1 `enlace --verificar <arquivo>`
 
@@ -157,11 +157,11 @@ Analisa e nunca executa. Texto no stderr, como hoje. Com `--formato json`, um do
 ```json
 {"formato": 1, "versao": "0.8.0", "arquivos": ["vendas.enlace", "impostos.enlace"],
  "diagnosticos": [{"codigo": "E3006", "severidade": "erro", "arquivo": 0, "linha": 6,
-                   "mensagem": "variável não definida: 'sald'"}]}
+                   "inicio": [6, 13], "fim": [6, 17], "mensagem": "variável não definida: 'sald'"}]}
 ```
 
 `arquivo` é a posição em `arquivos`, cujos caminhos partem da pasta de execução. Os diagnósticos vêm por arquivo e linha, sem
-repetição, e são no máximo 256. As colunas (`inicio` e `fim`, como em 5.2) entram com a N3. Um arquivo principal que não pode
+repetição, e são no máximo 256. `inicio` e `fim` apontam o nome ou o sinal com problema, sempre em uma linha só. Um arquivo principal que não pode
 ser lido é código 2, com a mensagem no stderr e nada no stdout. Os códigos estão em [CODIGOS.md](CODIGOS.md).
 
 | Código | Significado |
@@ -172,51 +172,62 @@ ser lido é código 2, com a mensagem no stderr e nada no stdout. Os códigos es
 
 Arquivo sem `principal` é aceito quando `--biblioteca` for informado.
 
-### 5.2 `enlace --analisar`
+### 5.2 `enlace --analisar [--biblioteca] [--abertos] <arquivo>`
 
-Inclui os diagnósticos e o que o editor precisa. Lê o conteúdo pela entrada padrão, com os arquivos
-abertos e ainda não salvos:
+O documento de `--verificar --formato json`, com os nomes do programa. Nunca executa. Com erro de escrita, mostra só os erros de
+escrita, mas ainda informa os nomes de tudo o que conseguiu ler: é assim que há sugestões enquanto alguém digita.
+
+Com `--abertos`, a entrada padrão traz os arquivos abertos e ainda não salvos, que valem no lugar dos que estão no disco. Para cada
+um: o tamanho em bytes, um espaço, o caminho e uma quebra de linha; depois o conteúdo e outra quebra de linha.
 
 ```text
-principal 214 C:/projeto/vendas.enlace
+214 C:/projeto/vendas.enlace
 <214 bytes>
-aberto 97 C:/projeto/lib/impostos.enlace
+97 C:/projeto/lib/impostos.enlace
 <97 bytes>
 ```
 
-Esse formato dispensa um leitor de JSON no núcleo. O que não vier na entrada é lido do disco.
+O caminho precisa ser o que `arquivos` mostra: o do arquivo principal como foi pedido, e os importados a partir dele, sempre com `/`.
+Esse formato dispensa um leitor de JSON no núcleo.
 
 ```json
 {
-  "formato": 1,
-  "versao": "0.8.0",
+  "formato": 1, "versao": "0.8.0",
   "arquivos": ["C:/projeto/vendas.enlace", "C:/projeto/lib/impostos.enlace"],
-  "diagnosticos": [{
-    "codigo": "E3006", "severidade": "erro", "arquivo": 0,
-    "inicio": [6, 13], "fim": [6, 17],
-    "mensagem": "variável não definida: 'sald'",
-    "sugestoes": [{ "titulo": "Trocar por 'saldo'", "texto": "saldo" }]
-  }],
-  "simbolos": [{ "id": 7, "nome": "saldo", "classe": "variavel", "tipo": "inteiro", "arquivo": 0,
-                 "inicio": [3, 8], "fim": [3, 13], "escopo": 2 }],
-  "ocorrencias": [{ "simbolo": 7, "arquivo": 0, "inicio": [4, 4], "fim": [4, 9] }],
-  "escopos": [{ "id": 2, "pai": 1, "arquivo": 0, "inicio": [2, 0], "fim": [9, 0] }],
-  "expressoes": [{ "arquivo": 0, "inicio": [5, 13], "fim": [5, 20], "tipo": "Cliente" }]
+  "diagnosticos": [],
+  "simbolos": [{"id": 7, "classe": "variavel", "nome": "saldo", "arquivo": 0, "inicio": [3, 8], "fim": [3, 13],
+                "tipo": "inteiro", "ate": 9}],
+  "ocorrencias": [{"simbolo": 7, "arquivo": 0, "inicio": [4, 4], "fim": [4, 9]}]
 }
 ```
 
+| Campo do símbolo | Significado |
+|---|---|
+| `classe` | `funcao`, `metodo`, `tipo`, `campo`, `parametro`, `variavel` ou `modulo` (o apelido de `importar`) |
+| `tipo` | Tipo da variável, do campo ou do parâmetro, ou o que a função devolve; ausente se não se sabe |
+| `simboloDoTipo` | O `tipo` do programa que `tipo` nomeia: os campos e métodos dele são os que têm esse `dono` |
+| `dono` | De campo e método, o tipo; de parâmetro, a função, que também o usa como argumento com nome |
+| `ate` | A variável vale da declaração até antes desta linha; ausente se vale no arquivo todo |
+| `modulo` | O arquivo que o apelido representa, ou ausente se ele não pôde ser lido |
+| `privado`, `opcional`, `variadico` | Presentes, com `true`, quando se aplicam |
+
 Regras do contrato:
 
-- **Posição é linha (a partir de 1) e coluna em bytes UTF-8 (a partir de 0).** Não é um deslocamento
-  no arquivo, porque `ler_arquivo` remove a marca BOM e os `\r` antes do lexador (`enlace.c:2569`). O
+- **Posição é linha (a partir de 1) e coluna em bytes UTF-8 (a partir de 0).** A marca BOM e o `\r` do fim da linha não contam. O
   servidor converte para UTF-16, a codificação padrão do LSP.
 - `codigo` é estável; a mensagem pode mudar. É também a chave para traduções futuras.
 - Campo novo não muda `formato`; remover ou mudar o sentido de um campo muda.
 - Os nomes mostrados são os que o usuário escreveu, nunca `apelido::nome`.
+- Um arquivo importado por dois caminhos aparece uma vez só.
+- Funções embutidas não são símbolos: vêm de `--descrever-linguagem`.
+
+Os casos do contrato ficam em `testes/analise/`; `testes/analise.py` confere, em todos os programas do repositório, que cada trecho
+informado contém mesmo aquele nome.
 
 ### 5.3 `enlace --descrever-linguagem`
 
-JSON com versão, palavras-chave, tipos e funções embutidas (nome, parâmetros, retorno, documentação).
+JSON com `versao`, `palavras`, `tipos`, `construtores` e `funcoes` embutidas (`nome`, `parametros`, e `tipo` do que devolve; `livre` se
+aceita qualquer quantidade).
 Alimenta autocomplete, documentação e o teste da gramática. A fonte é o próprio núcleo.
 
 ### 5.4 Compatibilidade de versões
@@ -275,10 +286,10 @@ as mudanças e ajusta o [roadmap da linguagem](../../ROADMAP.md).
 | N0 | Abrir caminhos com acento no Windows | **Feito** (`0456a3a`) | Projetos com nomes acentuados |
 | N1 | `--verificar`, `--biblioteca` e códigos de saída 0, 1 e 2 | **Feito**, na v0.8 | Diagnósticos |
 | N2 | Diagnóstico como estrutura: código, severidade, arquivo, linha | **Feito**, na v0.8 | Diagnósticos |
-| N3 | Início e fim em `Token` e `Node`, arquivo de origem e nome original | v0.8, depois da divisão do arquivo | Quase todo o LSP |
-| N4 | Parser que se recupera e segue após um erro | v0.8, depois da divisão do arquivo | Autocomplete, vários erros por vez |
-| N5 | `--analisar`: conteúdo pela entrada padrão, símbolos, escopos e tipos | v0.8, depois da divisão do arquivo | LSP |
-| N6 | `--descrever-linguagem` | v0.8, depois da divisão do arquivo | Autocomplete, documentação |
+| N3 | Início e fim em `Token` e `Node`, arquivo de origem e nome original | **Feito**, na v0.8 | Quase todo o LSP |
+| N4 | Parser que se recupera e segue após um erro | **Feito**, na v0.8 | Autocomplete, vários erros por vez |
+| N5 | `--analisar`: conteúdo pela entrada padrão, símbolos, escopos e tipos | **Feito**, na v0.8 | LSP |
+| N6 | `--descrever-linguagem` | **Feito**, na v0.8 | Autocomplete, documentação |
 | N7 | Entregar a saída sem atraso quando ela vai para um pipe | v0.8, depois da divisão do arquivo | Console do Studio e da extensão |
 | N8 | Formatador oficial, com o lexador preservando comentários | v0.8 (já previsto) | Formatação |
 | N9 | Avisos: variável não usada, código inalcançável | Depois da v0.8 | Avisos no editor |

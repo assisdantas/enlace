@@ -289,10 +289,10 @@ static Tarefa *tarefa_criar(Enlace *en, Node *chamada, Env *env) {
     env_retain(env); /* a tarefa pode rodar bem depois de quem a criou já ter saído de escopo */
     return t;
 }
-static Node *ident_oculto(Enlace *en, int i, int linha) {
+static Node *ident_oculto(Enlace *en, int i, Lugar onde) {
     char nome[24];
     snprintf(nome, sizeof nome, "tarefa:%d", i);   /* ':' não existe em nome de variável */
-    Node *n = node_new(en, ND_IDENT, linha);
+    Node *n = node_new(en, ND_IDENT, onde);
     n->str = xstrdup(en, nome);
     return n;
 }
@@ -306,12 +306,12 @@ void agendar_tarefa(Enlace *en, Node *n, Env *env) {
     int metodo = c->a->tipo == ND_FIELD;
     if (!n->b) {
         en->arquivo_atual = c->arquivo;   /* os nós novos ficam no lugar da chamada */
-        Node *d = node_new(en, ND_CALL, c->linha);
+        Node *d = node_new(en, ND_CALL, c->onde);
         d->names = c->names;
-        for (int i = 0; i < c->list_len; i++) list_add(en, &d->list, &d->list_len, ident_oculto(en, i, c->linha));
-        Node *alvo = construtor ? c->a : ident_oculto(en, -1, c->linha);
+        for (int i = 0; i < c->list_len; i++) list_add(en, &d->list, &d->list_len, ident_oculto(en, i, c->onde));
+        Node *alvo = construtor ? c->a : ident_oculto(en, -1, c->onde);
         if (metodo) {
-            d->a = node_new(en, ND_FIELD, c->a->linha);
+            d->a = node_new(en, ND_FIELD, c->a->onde);
             d->a->str = c->a->str;
             d->a->a = alvo;
         } else d->a = alvo;

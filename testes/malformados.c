@@ -75,6 +75,7 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 #define free contar_free
 /* tudo menos main.c, num arquivo só, para trocar as funções de memória */
 #include "../src/base.c"
+#include "../src/analise.c"
 #include "../src/lexador.c"
 #include "../src/parser.c"
 #include "../src/modulos.c"
@@ -101,7 +102,7 @@ static long falhas;
 static int rodar_programa(const char *arquivo, Modo modo) {
     rewind(saida); rewind(erros);
     pedidos = bytes_pedidos = 0;
-    int codigo = enlace_rodar(arquivo, modo, modo != EXECUTAR, saida, erros);
+    int codigo = enlace_rodar(arquivo, modo, modo != EXECUTAR, NULL, saida, erros);
     long n = ftell(erros);
     if (n > (long)sizeof texto_erros - 1) n = (long)sizeof texto_erros - 1;
     rewind(erros);
@@ -267,6 +268,8 @@ int main(int argc, char **argv) {
             int conferido = rodar_programa("atual.enlace", VERIFICAR_JSON);
             int acabou = strstr(texto_erros, "erro: sem memória\n") != NULL;
             if (atomic_load(&blocos_vivos) != 0 || !(conferido == 0 || conferido == 1 || (acabou && conferido == 2))) falhou("ao conferir", "atual.enlace", conferido);
+            int analisado = rodar_programa("atual.enlace", ANALISAR);
+            if (atomic_load(&blocos_vivos) != 0 || (analisado != conferido && !acabou && !strstr(texto_erros, "sem memória"))) falhou("ao analisar", "atual.enlace", analisado);
             int codigo = rodar_programa("atual.enlace", EXECUTAR);
             if (atomic_load(&blocos_vivos) != 0 || (codigo != 0 && codigo != 1)) falhou("ao executar", "atual.enlace", codigo);
             int recusado_antes = strstr(texto_erros, "o programa não foi executado") != NULL;

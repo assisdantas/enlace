@@ -1,0 +1,10 @@
+tipo Conta(saldo: decimal, dono: texto)
+privado tipo Oculto(v: inteiro)
+func abrir(dono: texto, inicial: decimal = 0.0) -> Conta:
+    retornar Conta(saldo: inicial, dono: dono)
+func sacar(self: Conta, valor: decimal) -> Resultado<decimal, texto> em Conta:
+    retornar Ok(self.saldo - valor)
+privado func ajuda() -> Oculto:
+    retornar Oculto(1)
+func tudo(...vs: inteiro):
+    imprimir(ajuda().v, vs)

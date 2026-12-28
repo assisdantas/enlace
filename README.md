@@ -337,6 +337,7 @@ testes/rodar.sh          # uma vez
 testes/rodar.sh -n 80    # 80 vezes cada programa
 testes/comando.sh        # opções da linha de comando
 python testes/verificar.py   # --verificar aponta os mesmos erros da execução
+python testes/analise.py     # o que os editores recebem do programa
 ```
 
 No Windows, use o Git Bash. Um teste novo é um programa em `testes/casos`, com a saída gravada por

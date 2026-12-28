@@ -27,6 +27,7 @@ static void *contar_calloc(size_t n, size_t t) { return contar_novo(calloc(n, t)
 #define free contar_free
 /* tudo menos main.c, num arquivo só, para trocar as funções de memória */
 #include "../src/base.c"
+#include "../src/analise.c"
 #include "../src/lexador.c"
 #include "../src/parser.c"
 #include "../src/modulos.c"
@@ -71,7 +72,7 @@ static void conferir_programa(const char *programa, int id) {
     snprintf(caminho, sizeof caminho, "testes/esperado/%s.txt", nome); FILE *f = fopen(caminho, "rb");
     if (!obtido || !esperado || !saida || !erros || !f) { fprintf(stderr, "não foi possível preparar '%s'\n", nome); exit(2); }
     esperado[juntar(esperado, 0, f)] = 0;
-    int codigo = enlace_rodar(programa, EXECUTAR, 0, saida, erros);
+    int codigo = enlace_rodar(programa, EXECUTAR, 0, NULL, saida, erros);
     size_t len = juntar(obtido, 0, saida);
     len += (size_t)sprintf(obtido + len, "\n--- erros\n");
     len = juntar(obtido, len, erros);

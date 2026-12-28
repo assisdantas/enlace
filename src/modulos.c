@@ -83,9 +83,17 @@ static char *caminho_importado(Enlace *en, const char *de, const char *caminho) 
     return r;
 }
 
-void registrar_apelido(Enlace *en, const char *apelido) {
+/* 'arquivo': o que o apelido representa, ou -1 se não pôde ser lido */
+void registrar_apelido(Enlace *en, const Token *apelido, int arquivo) {
     CRESCER(en->aliases_importados, en->n_aliases_importados, en->cap_aliases_importados);
-    en->aliases_importados[en->n_aliases_importados++] = xstrdup(en, apelido);
+    CRESCER(en->simbolos_aliases, en->n_aliases_importados, en->cap_simbolos_aliases);
+    int s = en->simbolos_aliases[en->n_aliases_importados] = criar_simbolo(en, "modulo", apelido->texto, apelido->onde, 0);
+    if (s) en->simbolos[s - 1].modulo = arquivo;
+    en->aliases_importados[en->n_aliases_importados++] = xstrdup(en, apelido->texto);
+}
+void usar_apelido(Enlace *en, const char *nome, Lugar onde) {
+    for (int i = en->inicio_aliases; i < en->n_aliases_importados; i++)
+        if (strcmp(en->aliases_importados[i], nome) == 0) { usar_simbolo(en, en->simbolos_aliases[i], onde); return; }
 }
 int eh_alias_importado(Enlace *en, const char *nome) {
     for (int i = en->inicio_aliases; i < en->n_aliases_importados; i++) if (strcmp(en->aliases_importados[i], nome) == 0) return 1;
@@ -135,7 +143,7 @@ static void renomear_lista(Enlace *en, Node **itens, int len, const Renomeacao *
 /* mesma troca no código, respeitando o escopo das variáveis locais */
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
     if (!n) return;
-    checar_aninhamento(en, n->linha);
+    checar_aninhamento(en, n->onde);
     int marca = en->n_sombras;
     renomear_tipo(en, n->tipo1, r);
     for (int i = 0; i < n->tipos_lista_len; i++) renomear_tipo(en, n->tipos_lista[i], r);
@@ -148,6 +156,7 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
                função e de tipo que já existe: o apelido não é um valor em tempo de execução.
                Uma variável local com o nome do apelido o esconde. */
             if (r->apelidos && n->a->tipo == ND_IDENT && eh_alias_importado(en, n->a->str) && !eh_sombra(en, n->a->str)) {
+                usar_apelido(en, n->a->str, n->a->onde);
                 char *q = nome_qualificado(en, n->a->str, n->str);
                 xfree(n->str);
                 n->str = q;
@@ -199,25 +208,27 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
     en->n_sombras = marca;
 }
 
-void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const char *apelido, int linha) {
+void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *tok_apelido, Lugar onde) {
+    const char *apelido = tok_apelido->texto;
     const char *de = en->pilha_importacao[en->n_pilha_importacao - 1];
     char *caminho = caminho_importado(en, de, pedido);
     for (int i = 0; i < en->n_pilha_importacao; i++)
-        if (strcmp(en->pilha_importacao[i], caminho) == 0) erro_arquivo(en, "E6001", linha, "importação cíclica envolvendo '%s'", caminho);
-    char *fonte = ler_arquivo(en, caminho, linha);
+        if (strcmp(en->pilha_importacao[i], caminho) == 0) erro_arquivo(en, "E6001", onde, "importação cíclica envolvendo '%s'", caminho);
+    char *fonte = ler_arquivo(en, caminho, onde);
     pilha_importacao_push(en, caminho);
     int arquivo_de_quem_importa = en->arquivo_atual;
-    en->arquivo_atual = registrar_arquivo(en, caminho);
+    int arquivo = en->arquivo_atual = registrar_arquivo(en, caminho);
     xfree(caminho);
     conferir_utf8(en, fonte);
-    Tokens toks = lexar(en, fonte, 1);
+    Tokens toks = lexar(en, fonte, 1, 0, 0);
     xfree(fonte);
     int inicio_de_quem_importa = en->inicio_aliases;
     en->inicio_aliases = en->n_aliases_importados;
     Node *sub = parse(en, toks);
     while (en->n_aliases_importados > en->inicio_aliases) xfree(en->aliases_importados[--en->n_aliases_importados]);
     en->inicio_aliases = inicio_de_quem_importa;
-    registrar_apelido(en, apelido);
+    en->arquivo_atual = arquivo_de_quem_importa;
+    registrar_apelido(en, tok_apelido, arquivo);
     en->n_pilha_importacao--;
 
     /* métodos ficam de fora: são acessados pela instância, nunca por nome livre. Os nomes são
@@ -238,7 +249,6 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const char *a
         else trocar_nome(en, &d->str, &r);
         list_add(en, &prog->list, &prog->list_len, d);
     }
-    en->arquivo_atual = arquivo_de_quem_importa;
     for (int i = 0; i < r.n; i++) { xfree(r.de[i]); xfree(r.para[i]); }
     xfree(r.de); xfree(r.para);
 }

@@ -71,14 +71,14 @@ int registrar_arquivo(Enlace *en, const char *caminho) {
     en->arquivos_fonte[en->n_arquivos_fonte] = xstrdup(en, caminho);
     return en->n_arquivos_fonte++;
 }
-void diagnosticar(Enlace *en, const char *codigo, int linha, const char *mensagem) {
+void diagnosticar(Enlace *en, const char *codigo, Lugar onde, const char *mensagem) {
     if (en->n_diagnosticos >= MAX_DIAGNOSTICOS) return;
     if (en->modo != EXECUTAR)   /* um módulo importado duas vezes é conferido duas vezes */
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
-            if (d->arquivo == en->arquivo_atual && d->linha == linha && strcmp(d->mensagem, mensagem) == 0) return;
+            if (d->arquivo == en->arquivo_atual && d->onde.linha == onde.linha && strcmp(d->mensagem, mensagem) == 0) return;
         }
-    en->diagnosticos[en->n_diagnosticos++] = (Diagnostico){ codigo, en->arquivo_atual, linha, xstrdup(en, mensagem) };
+    en->diagnosticos[en->n_diagnosticos++] = (Diagnostico){ codigo, en->arquivo_atual, onde, xstrdup(en, mensagem) };
 }
 
 /* tamanho do caractere UTF-8 que começa em 's', ou 0 se os bytes não formam um */
@@ -89,7 +89,7 @@ int tamanho_utf8(const unsigned char *s) {
     if ((s[0] == 0xF0 && s[1] < 0x90) || (s[0] == 0xF4 && s[1] > 0x8F)) return 0;
     return n;
 }
-static void imprimir_json(Enlace *en, const char *texto) {
+void imprimir_json(Enlace *en, const char *texto) {
     fputc('"', en->saida);
     for (const unsigned char *s = (const unsigned char *)texto; *s; ) {
         int n = tamanho_utf8(s);
@@ -111,7 +111,7 @@ static void ordenar_diagnosticos(Enlace *en) {
         int j = i;
         for (; j > 0; j--) {
             Diagnostico *a = &en->diagnosticos[j - 1];
-            if (a->arquivo < d.arquivo || (a->arquivo == d.arquivo && a->linha <= d.linha)) break;
+            if (a->arquivo < d.arquivo || (a->arquivo == d.arquivo && (a->onde.linha < d.onde.linha || (a->onde.linha == d.onde.linha && a->onde.coluna <= d.onde.coluna)))) break;
             en->diagnosticos[j] = *a;
         }
         en->diagnosticos[j] = d;
@@ -120,21 +120,24 @@ static void ordenar_diagnosticos(Enlace *en) {
 /* mostra o que a conferência achou, por arquivo e linha, e encerra */
 _Noreturn void terminar_verificacao(Enlace *en) {
     ordenar_diagnosticos(en);
-    if (en->modo == VERIFICAR_JSON) {
+    if (en->modo != VERIFICAR_TEXTO) {
         fprintf(en->saida, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"arquivos\":[");
         for (int i = 0; i < en->n_arquivos_fonte; i++) { if (i) fputc(',', en->saida); imprimir_json(en, en->arquivos_fonte[i]); }
         fprintf(en->saida, "],\"diagnosticos\":[");
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
-            fprintf(en->saida, "%s{\"codigo\":\"%s\",\"severidade\":\"erro\",\"arquivo\":%d,\"linha\":%d,\"mensagem\":", i ? "," : "", d->codigo, d->arquivo, d->linha);
+            fprintf(en->saida, "%s{\"codigo\":\"%s\",\"severidade\":\"erro\",\"arquivo\":%d,\"linha\":%d,\"inicio\":[%d,%d],\"fim\":[%d,%d],\"mensagem\":", i ? "," : "",
+                    d->codigo, d->arquivo, d->onde.linha, d->onde.linha, d->onde.coluna, d->onde.linha, d->onde.fim);
             imprimir_json(en, d->mensagem);
             fputc('}', en->saida);
         }
-        fprintf(en->saida, "]}\n");
+        fputc(']', en->saida);
+        if (en->modo == ANALISAR) imprimir_simbolos(en);
+        fprintf(en->saida, "}\n");
     } else {
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
-            fprintf(en->erros, "%s:%d: %s: %s\n", en->arquivos_fonte[d->arquivo], d->linha, d->codigo, d->mensagem);
+            fprintf(en->erros, "%s:%d: %s: %s\n", en->arquivos_fonte[d->arquivo], d->onde.linha, d->codigo, d->mensagem);
         }
         if (en->n_diagnosticos) fprintf(en->erros, "%d erro(s) encontrado(s).\n", en->n_diagnosticos);
         else fprintf(en->saida, "Nenhum erro encontrado.\n");
@@ -150,43 +153,43 @@ _Noreturn void terminar_leitura(Enlace *en) {
     for (int i = 0; i < n; i++) {
         Diagnostico *d = &en->diagnosticos[i];
         char buf[4096];
-        escrever_lugar(en, buf, sizeof buf, d->arquivo, d->linha, d->mensagem);
+        escrever_lugar(en, buf, sizeof buf, d->arquivo, d->onde.linha, d->mensagem);
         fprintf(en->erros, "%s%s\n", n > 1 ? "  " : "erro: ", buf);
     }
     encerrar(en, 1);
 }
 /* Guarda um erro de escrita. Só o primeiro de cada linha: os outros costumam ser consequência dele. */
-static void anotar(Enlace *en, const char *codigo, int linha, const char *fmt, va_list ap) {
+static void anotar(Enlace *en, const char *codigo, Lugar onde, const char *fmt, va_list ap) {
     char corpo[2048];
     vsnprintf(corpo, sizeof corpo, fmt, ap);
     for (int i = 0; i < en->n_diagnosticos; i++)
-        if (en->diagnosticos[i].arquivo == en->arquivo_atual && en->diagnosticos[i].linha == linha) return;
-    diagnosticar(en, codigo, linha, corpo);
+        if (en->diagnosticos[i].arquivo == en->arquivo_atual && en->diagnosticos[i].onde.linha == onde.linha) return;
+    diagnosticar(en, codigo, onde, corpo);
 }
 /* erro de escrita que não atrapalha a leitura do que vem depois */
-void anotar_erro(Enlace *en, const char *codigo, int linha, const char *fmt, ...) {
+void anotar_erro(Enlace *en, const char *codigo, Lugar onde, const char *fmt, ...) {
     va_list ap;
-    va_start(ap, fmt); anotar(en, codigo, linha, fmt, ap); va_end(ap);
+    va_start(ap, fmt); anotar(en, codigo, onde, fmt, ap); va_end(ap);
 }
 /* erro de escrita: a leitura continua no ponto de retomada mais próximo (ver Retomada, em parser.c) */
-_Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...) {
+_Noreturn void erro_fonte(Enlace *en, const char *codigo, Lugar onde, const char *fmt, ...) {
     va_list ap;
-    va_start(ap, fmt); anotar(en, codigo, linha, fmt, ap); va_end(ap);
+    va_start(ap, fmt); anotar(en, codigo, onde, fmt, ap); va_end(ap);
     if (en->retomada && en->n_diagnosticos < MAX_DIAGNOSTICOS) longjmp(*en->retomada, 1);
     terminar_leitura(en);
 }
-/* um arquivo que não dá para usar. 'linha' é a do 'importar', ou 0 no arquivo principal */
-_Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho) {
-    if (linha > 0) erro_fonte(en, codigo, linha, fmt, caminho);
+/* um arquivo que não dá para usar. 'onde' é o 'importar', ou linha 0 no arquivo principal */
+_Noreturn void erro_arquivo(Enlace *en, const char *codigo, Lugar onde, const char *fmt, const char *caminho) {
+    if (onde.linha > 0) erro_fonte(en, codigo, onde, fmt, caminho);
     fprintf(en->erros, "erro: "); fprintf(en->erros, fmt, caminho); fprintf(en->erros, "\n");
     encerrar(en, en->modo == EXECUTAR ? 1 : 2);
 }
 
-void checar_aninhamento(Enlace *en, int linha) {
+void checar_aninhamento(Enlace *en, Lugar onde) {
     uintptr_t aqui = AQUI_NA_PILHA;
     if (aqui < en->base_pilha_analise && en->base_pilha_analise - aqui > PILHA_ANALISE) {
         en->retomada = NULL;   /* cada bloco de dentro teria o mesmo erro */
-        erro_fonte(en, "E2001", linha, "código aninhado demais");
+        erro_fonte(en, "E2001", onde, "código aninhado demais");
     }
 }
 
@@ -228,15 +231,20 @@ FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso) {
 #endif
     return en->arquivo_aberto;
 }
-/* arquivo de código-fonte; 'linha' é a do 'importar' que o pediu, ou 0 no arquivo principal */
-char *ler_arquivo(Enlace *en, const char *caminho, int linha) {
-    FILE *f = abrir_arquivo(en, caminho, "rb");
-    if (!f) erro_arquivo(en, "E6002", linha, "não foi possível abrir '%s'", caminho);
+/* arquivo de código-fonte; 'onde' é o 'importar' que o pediu, ou linha 0 no arquivo principal */
+char *ler_arquivo(Enlace *en, const char *caminho, Lugar onde) {
     size_t n = 0;
-    char *buf = ler_tudo(en, f, &n);
-    fechar_arquivo(en);
-    if (!buf) erro_arquivo(en, "E6003", linha, "falha ao ler '%s'", caminho);
-    if (memchr(buf, 0, n)) erro_arquivo(en, "E6004", linha, "'%s' não é um arquivo de texto", caminho);
+    char *buf;
+    const Aberto *aberto = achar_aberto(en, caminho);
+    if (aberto) { n = aberto->tam; buf = xstrndup(en, aberto->texto, n); }
+    else {
+        FILE *f = abrir_arquivo(en, caminho, "rb");
+        if (!f) erro_arquivo(en, "E6002", onde, "não foi possível abrir '%s'", caminho);
+        buf = ler_tudo(en, f, &n);
+        fechar_arquivo(en);
+    }
+    if (!buf) erro_arquivo(en, "E6003", onde, "falha ao ler '%s'", caminho);
+    if (memchr(buf, 0, n)) erro_arquivo(en, "E6004", onde, "'%s' não é um arquivo de texto", caminho);
     /* marca invisível (BOM) que alguns editores do Windows põem no começo de arquivos UTF-8 */
     if (n >= 3 && memcmp(buf, "\xEF\xBB\xBF", 3) == 0) memmove(buf, buf + 3, n - 2);
     /* CRLF -> LF: arquivo salvo por editor do Windows vale igual. Só código-fonte passa por

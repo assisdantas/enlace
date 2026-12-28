@@ -1,0 +1,18 @@
+importar "base.enlace" como b
+func dono_de(c: b.Conta) -> texto:
+    retornar c.dono
+func principal():
+    var conta := b.abrir("Ana", inicial: 10.5)
+    imprimir("olá {conta.saldo} e {dono_de(conta)}")
+    combinar conta.sacar(1.0):
+        caso Ok(novo): imprimir(novo)
+        caso Erro(motivo):
+            imprimir(motivo)
+    para cada i em [1, 2]:
+        var f := func(x: inteiro) -> inteiro: x + i
+        imprimir(f(i))
+    tentar:
+        imprimir(1 / 0)
+    capturar falha:
+        imprimir(falha)
+    imprimir(conta.)
