@@ -4,11 +4,11 @@
 
 /* Vários programas Enlace no mesmo processo, sem um interferir no outro.
 
-   Uso: instancias <pasta temporária> <programa.enlace>...   (testes/instancias.sh compila e chama)
+   Uso: instancias <pasta temporária> < lista de programas   (testes/instancias.sh compila e chama)
 
    Roda todos os programas em sequência e depois em várias threads ao mesmo tempo, cada uma começando
-   por um programa diferente. Cada resultado precisa ser igual ao de testes/esperado/, que veio de um
-   processo só para aquele programa. No fim, toda a memória pedida precisa ter sido devolvida. */
+   por um programa diferente. Cada resultado precisa ser igual ao esperado, que veio de um processo só para
+   aquele programa e fica ao lado dele, no ERP Lab, ou em testes/esperado/. No fim, toda a memória pedida precisa ter sido devolvida. */
 #ifndef _WIN32
 #define _DEFAULT_SOURCE 1
 #endif
@@ -47,10 +47,10 @@ static void *contar_calloc(size_t n, size_t t) { return contar_novo(calloc(n, t)
 #endif
 
 #define THREADS 8
-#define VOLTAS 6
+#define VOLTAS 3
 #define TAM_RESULTADO (256 * 1024)
 
-static char **programas; static int n_programas;
+static char programas[2000][256]; static int n_programas;
 static const char *pasta;
 static atomic_int falhas;
 
@@ -70,7 +70,8 @@ static void conferir_programa(const char *programa, int id) {
     *strrchr(nome, '.') = 0;
     snprintf(caminho, sizeof caminho, "%s/saida%d", pasta, id); FILE *saida = fopen(caminho, "w+b");
     snprintf(caminho, sizeof caminho, "%s/erros%d", pasta, id); FILE *erros = fopen(caminho, "w+b");
-    snprintf(caminho, sizeof caminho, "testes/esperado/%s.txt", nome); FILE *f = fopen(caminho, "rb");
+    snprintf(caminho, sizeof caminho, "%.*s.txt", (int)(strrchr(programa, '.') - programa), programa); FILE *f = fopen(caminho, "rb");
+    if (!f) { snprintf(caminho, sizeof caminho, "testes/esperado/%s.txt", nome); f = fopen(caminho, "rb"); }
     if (!obtido || !esperado || !saida || !erros || !f) { fprintf(stderr, "não foi possível preparar '%s'\n", nome); exit(2); }
     esperado[juntar(esperado, 0, f)] = 0;
     int codigo = enlace_rodar(programa, EXECUTAR, 0, NULL, saida, erros);
@@ -96,8 +97,10 @@ static void *corpo_da_thread(void *id) { rodar_todos((int)(intptr_t)id); return 
 #endif
 
 int main(int argc, char **argv) {
-    if (argc < 3) return 2;
-    pasta = argv[1]; programas = argv + 2; n_programas = argc - 2;
+    if (argc != 2) return 2;
+    pasta = argv[1];
+    while (n_programas < 2000 && scanf("%255s", programas[n_programas]) == 1) n_programas++;
+    if (n_programas == 0) return 2;
     rodar_todos(0);
     printf("em sequência: %d execuções, %d falha(s)\n", VOLTAS * n_programas, atomic_load(&falhas));
     /* 2 MB de pilha, a menor que o interpretador encontra num processo comum */

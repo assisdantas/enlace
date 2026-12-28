@@ -1,0 +1,33 @@
+// recurso: grupos com genéricos, variádico, valor padrão, closures, tarefas e Resultado
+// esperado: 1+2+3+4 = 10, vezes 2 = 20; cada lista do grupo é uma lista própria; 7/2 = 3
+tipo Par<T>(a, b: T)
+tipo Cesto(verdes, maduras: Lista<texto>)
+func somar(a, b: inteiro, vezes: inteiro = 1, ...resto: inteiro) -> inteiro:
+    var t := a + b
+    para cada r em resto:
+        t = t + r
+    retornar t * vezes
+func dividir(a, b: inteiro) -> Resultado<inteiro, texto>:
+    se b == 0:
+        retornar Erro("zero")
+    retornar Ok(a / b)
+func guardar(destino, origem: Lista<inteiro>):
+    para cada i em origem:
+        adicionar(destino, i)
+        ceder
+func principal():
+    imprimir(somar(1, 2), somar(1, 2, 2, 3, 4), somar(b: 1, a: 2, vezes: 3))
+    var c := Cesto([], [])
+    adicionar(c.verdes, "banana")
+    imprimir(c, Par("x", "y").b, Par(1, 2).a)
+    combinar dividir(7, 2):
+        caso Ok(v): imprimir(v)
+        caso Erro(m): imprimir(m)
+    var soma2 := func(x, y: inteiro): somar(x, y, 2)
+    imprimir(soma2(3, 4))
+    var d: Lista<inteiro> = []
+    tarefa guardar(d, [1, 2])
+    tarefa guardar(d, [10, 20])
+    enquanto tamanho(d) < 4:
+        ceder
+    imprimir(d)

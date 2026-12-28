@@ -5,8 +5,8 @@ importar "comum/textos.enlace" como textos
 importar "comum/datas.enlace" como datas
 importar "comum/indice.enlace" como indice
 
-tipo Item(produto: inteiro, quantidade: inteiro, preco: inteiro)
-tipo Pedido(numero: inteiro, cliente: inteiro, data: inteiro, situacao: texto, itens: Lista<Item>, desconto: inteiro, total: inteiro)
+tipo Item(produto, quantidade, preco: inteiro)
+tipo Pedido(numero, cliente, data: inteiro, situacao: texto, itens: Lista<Item>, desconto, total: inteiro)
 tipo Pedidos(lista: Lista<Pedido>, por_numero: indice.Indice, ultimo: inteiro)
 
 func novo() -> Pedidos:
@@ -40,7 +40,7 @@ privado func somar_itens(itens: Lista<Item>) -> Resultado<inteiro, texto>:
     retornar Ok(total)
 
 // Porcentagem de um valor, sem os centavos quebrados e sem estourar em valores grandes.
-privado func porcentagem(valor: inteiro, taxa: inteiro) -> inteiro:
+privado func porcentagem(valor, taxa: inteiro) -> inteiro:
     retornar valor / 100 * taxa + valor % 100 * taxa / 100
 
 privado func incluir(self: Pedidos, p: Pedido, desconto_maximo: inteiro) -> Resultado<Pedido, texto> em Pedidos:
@@ -66,7 +66,7 @@ privado func incluir(self: Pedidos, p: Pedido, desconto_maximo: inteiro) -> Resu
             retornar Ok(p)
 
 // Cada item é [produto, quantidade, preço unitário]. O número é o seguinte ao maior já usado.
-func criar(self: Pedidos, cliente: inteiro, data: inteiro, itens: Lista<Lista<inteiro>>, desconto: inteiro, desconto_maximo: inteiro) -> Resultado<Pedido, texto> em Pedidos:
+func criar(self: Pedidos, cliente, data: inteiro, itens: Lista<Lista<inteiro>>, desconto, desconto_maximo: inteiro) -> Resultado<Pedido, texto> em Pedidos:
     var lista: Lista<Item> = []
     para cada i em itens:
         adicionar(lista, Item(i[0], i[1], i[2]))
@@ -102,7 +102,7 @@ func campos_itens(self: Pedido) -> Lista<Lista<texto>> em Pedido:
         adicionar(linhas, ["{self.numero}", "{i.produto}", "{i.quantidade}", "{i.preco}"])
     retornar linhas
 
-privado func numero_de(t: texto, nome: texto) -> Resultado<inteiro, texto>:
+privado func numero_de(t, nome: texto) -> Resultado<inteiro, texto>:
     combinar textos.inteiro_de(t):
         caso Algo(n): retornar Ok(n)
         caso Nada: retornar Erro("PED-013: {nome} não numérico: '{t}'")

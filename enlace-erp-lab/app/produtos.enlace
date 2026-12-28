@@ -4,9 +4,9 @@ importar "comum/textos.enlace" como textos
 importar "comum/datas.enlace" como datas
 importar "comum/indice.enlace" como indice
 
-tipo Produto(codigo: inteiro, descricao: texto, unidade: texto, preco: inteiro, saldo: inteiro, minimo: inteiro, ativo: booleano)
+tipo Produto(codigo: inteiro, descricao, unidade: texto, preco, saldo, minimo: inteiro, ativo: booleano)
 // Quantidade positiva na entrada e negativa na saída; saldo é o do produto depois do movimento.
-tipo Movimento(data: inteiro, produto: inteiro, quantidade: inteiro, saldo: inteiro, motivo: texto)
+tipo Movimento(data, produto, quantidade, saldo: inteiro, motivo: texto)
 tipo Produtos(lista: Lista<Produto>, movimentos: Lista<Movimento>, por_codigo: indice.Indice)
 
 func novo() -> Produtos:
@@ -29,7 +29,7 @@ func exigir_ativo(self: Produtos, codigo: inteiro) -> Resultado<Produto, texto> 
         retornar Erro("PRO-008: o produto {codigo} está inativo")
     retornar Ok(p)
 
-privado func incluir(self: Produtos, codigo: inteiro, descricao: texto, unidade: texto, preco: inteiro, minimo: inteiro, ativo: booleano) -> Resultado<Produto, texto> em Produtos:
+privado func incluir(self: Produtos, codigo: inteiro, descricao, unidade: texto, preco, minimo: inteiro, ativo: booleano) -> Resultado<Produto, texto> em Produtos:
     se codigo <= 0:
         retornar Erro("PRO-001: o código do produto precisa ser positivo")
     var descricao := aparar(descricao)
@@ -51,10 +51,10 @@ privado func incluir(self: Produtos, codigo: inteiro, descricao: texto, unidade:
             retornar Ok(p)
 
 // O produto começa com saldo zero: todo estoque entra por movimentação.
-func cadastrar(self: Produtos, codigo: inteiro, descricao: texto, unidade: texto, preco: inteiro, minimo: inteiro = 0) -> Resultado<Produto, texto> em Produtos:
+func cadastrar(self: Produtos, codigo: inteiro, descricao, unidade: texto, preco: inteiro, minimo: inteiro = 0) -> Resultado<Produto, texto> em Produtos:
     retornar self.incluir(codigo, descricao, unidade, preco, minimo, verdadeiro)
 
-func alterar_preco(self: Produtos, codigo: inteiro, preco: inteiro) -> Resultado<Produto, texto> em Produtos:
+func alterar_preco(self: Produtos, codigo, preco: inteiro) -> Resultado<Produto, texto> em Produtos:
     var p := self.exigir_ativo(codigo)?
     se preco <= 0:
         retornar Erro("PRO-004: o preço precisa ser positivo")
@@ -106,14 +106,14 @@ func movimentar(self: Produtos, data: inteiro, pares: Lista<Lista<inteiro>>, mot
         i = i + 1
     retornar Ok(i)
 
-func entrada(self: Produtos, data: inteiro, codigo: inteiro, quantidade: inteiro, motivo: texto = "entrada") -> Resultado<inteiro, texto> em Produtos:
+func entrada(self: Produtos, data, codigo, quantidade: inteiro, motivo: texto = "entrada") -> Resultado<inteiro, texto> em Produtos:
     se quantidade <= 0:
         retornar Erro("EST-005: a quantidade precisa ser positiva")
     var p := self.exigir_ativo(codigo)?
     self.movimentar(data, [[codigo, quantidade]], motivo)?
     retornar Ok(p.saldo)
 
-func saida(self: Produtos, data: inteiro, codigo: inteiro, quantidade: inteiro, motivo: texto = "saída") -> Resultado<inteiro, texto> em Produtos:
+func saida(self: Produtos, data, codigo, quantidade: inteiro, motivo: texto = "saída") -> Resultado<inteiro, texto> em Produtos:
     se quantidade <= 0:
         retornar Erro("EST-005: a quantidade precisa ser positiva")
     var p := self.exigir_ativo(codigo)?
@@ -134,7 +134,7 @@ func campos(self: Produto) -> Lista<texto> em Produto:
 func campos(self: Movimento) -> Lista<texto> em Movimento:
     retornar ["{self.data}", "{self.produto}", "{self.quantidade}", "{self.saldo}", self.motivo]
 
-privado func numero(t: texto, nome: texto) -> Resultado<inteiro, texto>:
+privado func numero(t, nome: texto) -> Resultado<inteiro, texto>:
     combinar textos.inteiro_de(t):
         caso Algo(n): retornar Ok(n)
         caso Nada: retornar Erro("PRO-009: {nome} não numérico: '{t}'")

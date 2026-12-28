@@ -1,0 +1,9 @@
+
+--- erros
+5 erros de escrita -- o programa não foi executado:
+  linha 3: esperado ')'
+  linha 6: esperado nome de variável
+  linha 7: esperado ')'
+  linha 8: esperado ':'
+  linha 12: expressão inesperada
+--- codigo 1

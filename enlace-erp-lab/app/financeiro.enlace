@@ -5,10 +5,10 @@ importar "comum/datas.enlace" como datas
 importar "comum/indice.enlace" como indice
 
 // O comprovante identifica o pagamento e impede que ele seja baixado duas vezes na mesma conta.
-tipo Pagamento(data: inteiro, valor: inteiro, comprovante: texto)
-tipo Conta(id: inteiro, pedido: inteiro, cliente: inteiro, original: inteiro, recebido: inteiro, vencimento: inteiro, cancelada: booleano, pagamentos: Lista<Pagamento>)
-tipo Financeiro(lista: Lista<Conta>, por_id: indice.Indice, por_pedido: indice.Indice, ultimo: inteiro)
-tipo Resumo(contas: inteiro, original: inteiro, recebido: inteiro, pendente: inteiro, vencido: inteiro)
+tipo Pagamento(data, valor: inteiro, comprovante: texto)
+tipo Conta(id, pedido, cliente, original, recebido, vencimento: inteiro, cancelada: booleano, pagamentos: Lista<Pagamento>)
+tipo Financeiro(lista: Lista<Conta>, por_id, por_pedido: indice.Indice, ultimo: inteiro)
+tipo Resumo(contas, original, recebido, pendente, vencido: inteiro)
 
 func novo() -> Financeiro:
     retornar Financeiro([], indice.novo(), indice.novo(), 0)
@@ -49,7 +49,7 @@ func do_pedido(self: Financeiro, pedido: inteiro) -> Opcional<Conta> em Financei
     retornar Nada
 
 // Confere se a conta pode ser gerada, sem alterar nada.
-func conferir_nova(self: Financeiro, pedido: inteiro, valor: inteiro, vencimento: inteiro) -> Resultado<inteiro, texto> em Financeiro:
+func conferir_nova(self: Financeiro, pedido, valor, vencimento: inteiro) -> Resultado<inteiro, texto> em Financeiro:
     se valor <= 0:
         retornar Erro("FIN-002: o valor da conta precisa ser positivo")
     se nao datas.valida(vencimento):
@@ -64,13 +64,13 @@ privado func incluir(self: Financeiro, c: Conta) em Financeiro:
     adicionar(self.lista, c)
     self.ultimo = maximo(self.ultimo, c.id)
 
-func gerar(self: Financeiro, pedido: inteiro, cliente: inteiro, valor: inteiro, vencimento: inteiro) -> Resultado<Conta, texto> em Financeiro:
+func gerar(self: Financeiro, pedido, cliente, valor, vencimento: inteiro) -> Resultado<Conta, texto> em Financeiro:
     var id := self.conferir_nova(pedido, valor, vencimento)?
     var c := Conta(id, pedido, cliente, valor, 0, vencimento, falso, [])
     self.incluir(c)
     retornar Ok(c)
 
-func receber(self: Financeiro, id: inteiro, data: inteiro, valor: inteiro, comprovante: texto) -> Resultado<Conta, texto> em Financeiro:
+func receber(self: Financeiro, id, data, valor: inteiro, comprovante: texto) -> Resultado<Conta, texto> em Financeiro:
     var c := self.exigir(id)?
     var comprovante := aparar(comprovante)
     se c.cancelada:
@@ -148,7 +148,7 @@ func campos_pagamentos(self: Conta) -> Lista<Lista<texto>> em Conta:
         adicionar(linhas, ["{self.id}", "{p.data}", "{p.valor}", p.comprovante])
     retornar linhas
 
-privado func numero(t: texto, nome: texto) -> Resultado<inteiro, texto>:
+privado func numero(t, nome: texto) -> Resultado<inteiro, texto>:
     combinar textos.inteiro_de(t):
         caso Algo(n): retornar Ok(n)
         caso Nada: retornar Erro("FIN-015: {nome} não numérico: '{t}'")

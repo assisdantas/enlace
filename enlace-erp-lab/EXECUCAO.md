@@ -28,6 +28,9 @@ bash enlace-erp-lab/ferramentas/validar.sh --so integracao         # só uma par
 CC=clang bash enlace-erp-lab/ferramentas/validar.sh                # outro compilador
 ```
 
+Antes dos testes, `ferramentas/conferir_comandos.py` usa o ERP para conferir `--verificar`, `--analisar`, `--formatar` e a saída
+entregue na hora.
+
 O relatório fica em `enlace-erp-lab/relatorio/`, em Markdown e JSON. Ele separa:
 
 | Situação | Significado |

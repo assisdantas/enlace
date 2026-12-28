@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 3: parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo
+--- codigo 1

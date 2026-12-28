@@ -1,0 +1,6 @@
+// recurso: grupo de parâmetros sem tipo
+// esperado: recusado: o tipo continua obrigatório
+func f(a, b):
+    retornar
+func principal():
+    imprimir("MARCADOR")

@@ -14,5 +14,5 @@ func novo() -> Indice:
 func candidatos(self: Indice, chave: inteiro) -> Lista<inteiro> em Indice:
     retornar self.grupos[abs(chave % 1009)]
 
-func incluir(self: Indice, chave: inteiro, posicao: inteiro) em Indice:
+func incluir(self: Indice, chave, posicao: inteiro) em Indice:
     adicionar(self.grupos[abs(chave % 1009)], posicao)

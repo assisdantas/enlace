@@ -1,0 +1,10 @@
+
+--- erros
+6 erro(s) de tipo -- o programa não foi executado:
+  linha 6: tipo não existe: 'Sumido'
+  linha 10: 'a' de 'soma' espera inteiro, recebeu texto
+  linha 10: 'b' de 'soma' espera inteiro, recebeu texto
+  linha 10: 'c' de 'soma' espera inteiro, recebeu texto
+  linha 11: 'y' de 'Ponto' espera inteiro, recebeu texto
+  linha 12: função 'soma' espera 3 argumento(s), recebeu 2
+--- codigo 1

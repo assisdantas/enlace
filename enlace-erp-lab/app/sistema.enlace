@@ -12,7 +12,7 @@ importar "persistencia.enlace" como arq
 importar "comum/datas.enlace" como datas
 importar "comum/textos.enlace" como textos
 
-tipo Sistema(clientes: cli.Clientes, produtos: pro.Produtos, pedidos: ped.Pedidos, financeiro: fin.Financeiro, desconto_maximo: inteiro, prazo: inteiro, gravacao: inteiro)
+tipo Sistema(clientes: cli.Clientes, produtos: pro.Produtos, pedidos: ped.Pedidos, financeiro: fin.Financeiro, desconto_maximo, prazo, gravacao: inteiro)
 
 // Desconto máximo em porcentagem do pedido; prazo em dias, da finalização ao vencimento.
 func novo(desconto_maximo: inteiro = 10, prazo: inteiro = 30) -> Sistema:
@@ -25,7 +25,7 @@ privado func cliente_ativo(self: Sistema, codigo: inteiro) -> Resultado<cli.Clie
     retornar Ok(c)
 
 // Itens como [produto, quantidade]. O preço é o do produto no momento do pedido.
-func criar_pedido(self: Sistema, cliente: inteiro, data: inteiro, itens: Lista<Lista<inteiro>>, desconto: inteiro = 0) -> Resultado<ped.Pedido, texto> em Sistema:
+func criar_pedido(self: Sistema, cliente, data: inteiro, itens: Lista<Lista<inteiro>>, desconto: inteiro = 0) -> Resultado<ped.Pedido, texto> em Sistema:
     self.cliente_ativo(cliente)?
     var completos: Lista<Lista<inteiro>> = []
     para cada i em itens:
@@ -41,7 +41,7 @@ privado func conferir_data(p: ped.Pedido, hoje: inteiro) -> Resultado<inteiro, t
     retornar Ok(hoje)
 
 // Baixa o estoque e gera a conta a receber. Devolve o número da conta.
-func finalizar(self: Sistema, numero: inteiro, hoje: inteiro) -> Resultado<inteiro, texto> em Sistema:
+func finalizar(self: Sistema, numero, hoje: inteiro) -> Resultado<inteiro, texto> em Sistema:
     var p := self.pedidos.exigir_aberto(numero)?
     conferir_data(p, hoje)?
     self.cliente_ativo(p.cliente)?
@@ -56,7 +56,7 @@ func finalizar(self: Sistema, numero: inteiro, hoje: inteiro) -> Resultado<intei
     retornar Ok(c.id)
 
 // Um pedido finalizado devolve o estoque e cancela a conta, desde que nada tenha sido recebido.
-func cancelar(self: Sistema, numero: inteiro, hoje: inteiro) -> Resultado<ped.Pedido, texto> em Sistema:
+func cancelar(self: Sistema, numero, hoje: inteiro) -> Resultado<ped.Pedido, texto> em Sistema:
     var p := self.pedidos.exigir(numero)?
     conferir_data(p, hoje)?
     se p.situacao == "cancelado":
@@ -68,10 +68,10 @@ func cancelar(self: Sistema, numero: inteiro, hoje: inteiro) -> Resultado<ped.Pe
     p.situacao = "cancelado"
     retornar Ok(p)
 
-func receber(self: Sistema, conta: inteiro, data: inteiro, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
+func receber(self: Sistema, conta, data, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
     retornar self.financeiro.receber(conta, data, valor, comprovante)
 
-func receber_pedido(self: Sistema, numero: inteiro, data: inteiro, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
+func receber_pedido(self: Sistema, numero, data, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
     var p := self.pedidos.exigir(numero)?
     se p.situacao != "finalizado":
         retornar Erro("SIS-005: o pedido {numero} está {p.situacao}; só um pedido finalizado recebe pagamento")
@@ -137,7 +137,7 @@ func relatorio_pedidos(self: Sistema) -> Lista<texto> em Sistema:
     retornar rel.tabela("Pedidos por situação", ["Situação", ">Pedidos", ">Total"], linhas, "Pedidos: {tamanho(self.pedidos.lista)}")
 
 // Pedidos finalizados com data entre as duas informadas, inclusive.
-func relatorio_faturamento(self: Sistema, inicio: inteiro, fim: inteiro) -> Lista<texto> em Sistema:
+func relatorio_faturamento(self: Sistema, inicio, fim: inteiro) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
     var valores: Lista<inteiro> = []
     para cada p em self.pedidos.na_situacao("finalizado"):
@@ -259,7 +259,7 @@ privado func seguintes(registros: Lista<Lista<texto>>, inicio: inteiro, chave: t
         fim = fim + 1
     retornar registros[inicio:fim]
 
-privado func carregar_cadastros(self: Sistema, clientes: arq.Arquivo, produtos: arq.Arquivo, movimentos: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
+privado func carregar_cadastros(self: Sistema, clientes, produtos, movimentos: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
     var i := 0
     para cada r em clientes.registros:
         combinar self.clientes.restaurar(r):
@@ -288,7 +288,7 @@ privado func conferir_pedido(self: Sistema, p: ped.Pedido) -> Resultado<inteiro,
         self.produtos.exigir(i.produto)?
     retornar Ok(p.numero)
 
-privado func carregar_pedidos(self: Sistema, pedidos: arq.Arquivo, itens: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
+privado func carregar_pedidos(self: Sistema, pedidos, itens: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
     var i := 0
     var usados := 0
     para cada r em pedidos.registros:
@@ -313,7 +313,7 @@ privado func conferir_conta(self: Sistema, c: fin.Conta) -> Resultado<inteiro, t
         retornar Erro("SIS-009: a conta {c.id} não concorda com o pedido {p.numero}")
     retornar Ok(c.id)
 
-privado func carregar_contas(self: Sistema, contas: arq.Arquivo, pagamentos: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
+privado func carregar_contas(self: Sistema, contas, pagamentos: arq.Arquivo) -> Resultado<inteiro, texto> em Sistema:
     var i := 0
     var usados := 0
     para cada r em contas.registros:

@@ -1,0 +1,6 @@
+// recurso: valor padrão em nome agrupado
+// esperado: recusado: não se sabe se o valor valeria para os dois
+func f(a, b: inteiro = 1):
+    retornar
+func principal():
+    imprimir("MARCADOR")

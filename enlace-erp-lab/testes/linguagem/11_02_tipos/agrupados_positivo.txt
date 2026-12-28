@@ -1,0 +1,6 @@
+7 6
+Caixa(2, 3, b, verde, falso)
+5
+--- erros
+
+--- codigo 0

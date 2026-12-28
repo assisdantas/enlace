@@ -1,0 +1,5 @@
+verdadeiro
+verdadeiro
+--- erros
+erro: <LAB>/app/relatorios.enlace, linha 16: índice fora dos limites
+--- codigo 1

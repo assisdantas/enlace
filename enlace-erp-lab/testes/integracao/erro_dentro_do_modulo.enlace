@@ -1,0 +1,12 @@
+// recurso: erro de execução dentro de um módulo do ERP
+// esperado: a mensagem diz o arquivo e a linha do módulo, e não os do programa; capturado, o ERP continua funcionando
+importar "_mod/base.enlace" como b
+importar "../../app/relatorios.enlace" como rel
+func principal():
+    var s := b.montar()
+    tentar:
+        imprimir(rel.tabela("t", ["a"], [["x", "y"]], "r"))
+    capturar falha:
+        imprimir(contem(falha, "app/relatorios.enlace, linha 16: "))
+    imprimir(tamanho(s.relatorio_clientes()) > 3)
+    rel.tabela("t", ["a"], [["x", "y"]], "r")

@@ -3,7 +3,7 @@
 importar "../app/sistema.enlace" como sis
 
 // Todo pedido compra 1 unidade de cada um de 'itens' produtos, a partir do produto 1. O produto k custa k centavos.
-func montar(clientes: inteiro, produtos: inteiro, pedidos: inteiro, itens: inteiro) -> Resultado<sis.Sistema, texto>:
+func montar(clientes, produtos, pedidos, itens: inteiro) -> Resultado<sis.Sistema, texto>:
     var s := sis.novo()
     var i := 1
     enquanto i <= clientes:
@@ -32,7 +32,7 @@ func montar(clientes: inteiro, produtos: inteiro, pedidos: inteiro, itens: intei
 func ler_de_volta(pasta: texto) -> Resultado<sis.Sistema, texto>:
     retornar sis.carregar(pasta)
 
-func conferir(clientes: inteiro, produtos: inteiro, pedidos: inteiro, itens: inteiro):
+func conferir(clientes, produtos, pedidos, itens: inteiro):
     combinar montar(clientes, produtos, pedidos, itens):
         caso Erro(m): imprimir(m)
         caso Ok(s):

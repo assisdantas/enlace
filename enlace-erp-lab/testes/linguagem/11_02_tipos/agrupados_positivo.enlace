@@ -1,0 +1,14 @@
+// recurso: parâmetros e campos do mesmo tipo com o tipo escrito uma vez
+// esperado: cada nome recebe o tipo do grupo; 2*3+1 = 7, 9-4 = 5
+tipo Caixa(largura, altura: inteiro, nome, cor: texto, cheia: booleano)
+func area(x, y: inteiro, folga: inteiro = 0) -> inteiro:
+    retornar x * y + folga
+func trocar(self: Caixa, nome, cor: texto) em Caixa:
+    self.nome = nome
+    self.cor = cor
+func principal():
+    var c := Caixa(2, 3, "a", "azul", falso)
+    imprimir(area(c.largura, c.altura, 1), area(2, 3))
+    c.trocar("b", cor: "verde")
+    imprimir(c)
+    imprimir((func(m, n: inteiro) -> inteiro: m - n)(9, 4))

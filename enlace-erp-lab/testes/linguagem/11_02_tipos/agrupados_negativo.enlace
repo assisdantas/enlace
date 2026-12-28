@@ -1,0 +1,12 @@
+// recurso: argumento de outro tipo em nome agrupado
+// esperado: todos os nomes do grupo são conferidos, e o tipo inexistente aparece uma vez só
+tipo Ponto(x, y: inteiro)
+func soma(a, b, c: inteiro) -> inteiro:
+    retornar a + b + c
+func f(p, q: Sumido):
+    retornar
+func principal():
+    imprimir("MARCADOR")
+    imprimir(soma("1", 2, 3), soma(1, "2", 3), soma(1, 2, "3"))
+    imprimir(Ponto(1, "2"))
+    imprimir(soma(1, 2))

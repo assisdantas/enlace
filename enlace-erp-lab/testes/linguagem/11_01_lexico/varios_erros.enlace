@@ -1,0 +1,12 @@
+// recurso: vários erros de escrita no mesmo arquivo
+// esperado: um por linha, todos de uma vez, sem os que seriam consequência deles
+func a(x: inteiro:
+    retornar x
+func b():
+    var 1x := 2
+    imprimir("ok"
+    se verdadeiro
+        imprimir(1)
+func principal():
+    imprimir("MARCADOR")
+    var y = = 3

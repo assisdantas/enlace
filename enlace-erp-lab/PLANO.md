@@ -483,3 +483,17 @@ corrigido, ganhou uma situação no autoteste, e os dois passaram com 80 repeti�
 `ceder` que deixava as tarefas andarem. A repetição é do próprio programa.
 
 **O M15 continua medido** por dois testes de memória, um para valores em construção e outro para argumentos de funções.
+
+## 10. Adaptação à v0.8
+
+| Recurso da v0.8 | Como é exercitado |
+|---|---|
+| Parâmetros e campos agrupados | O ERP inteiro passou a usá-los: 91 tipos repetidos a menos. Mais quatro testes de tipos e dois negativos |
+| Arquivo nos erros de um módulo | `integracao/erro_dentro_do_modulo`: um erro em `relatorios.enlace`, capturado e não capturado |
+| Vários erros de escrita | `linguagem/11_01_lexico/varios_erros` |
+| Vários programas no mesmo processo | `testes/instancias.sh` passou a rodar também os testes do ERP Lab que não usam o disco, em 8 threads |
+| `--verificar`, `--analisar` e `--formatar` | `ferramentas/conferir_comandos.py`, com o ERP: declarações e usos conferidos com o texto, módulo ainda não salvo, programa pela metade e ERP bagunçado que volta ao original |
+| Saída na hora | O mesmo script lê a primeira linha de um relatório enquanto o programa ainda roda |
+
+Os valores esperados dos testes novos foram escritos antes da primeira execução, como na seção 4. O resultado está em
+[RESULTADOS_V0_8.md](RESULTADOS_V0_8.md).

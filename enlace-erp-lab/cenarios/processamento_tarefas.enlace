@@ -4,7 +4,7 @@
 
 importar "../app/sistema.enlace" como sis
 
-tipo Painel(ativas: inteiro, finalizados: inteiro, recusados: inteiro, faturado: inteiro, avisos: Lista<texto>, diario: Lista<texto>)
+tipo Painel(ativas, finalizados, recusados, faturado: inteiro, avisos, diario: Lista<texto>)
 
 func anotar(self: Painel, t: texto) em Painel:
     adicionar(self.diario, t)

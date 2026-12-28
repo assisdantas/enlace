@@ -3,13 +3,13 @@
 importar "comum/textos.enlace" como textos
 importar "comum/indice.enlace" como indice
 
-tipo Cliente(codigo: inteiro, nome: texto, documento: texto, email: texto, telefone: texto, cidade: texto, estado: texto, ativo: booleano)
-tipo Clientes(lista: Lista<Cliente>, por_codigo: indice.Indice, por_documento: indice.Indice)
+tipo Cliente(codigo: inteiro, nome, documento, email, telefone, cidade, estado: texto, ativo: booleano)
+tipo Clientes(lista: Lista<Cliente>, por_codigo, por_documento: indice.Indice)
 
 func novo() -> Clientes:
     retornar Clientes([], indice.novo(), indice.novo())
 
-privado func sem_letras(t: texto, troca: texto) -> texto:
+privado func sem_letras(t, troca: texto) -> texto:
     para cada l em ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]:
         t = substituir(t, l, troca)
     retornar t
@@ -85,7 +85,7 @@ func exigir(self: Clientes, codigo: inteiro) -> Resultado<Cliente, texto> em Cli
         caso Algo(c): retornar Ok(c)
         caso Nada: retornar Erro("CLI-009: cliente {codigo} não encontrado")
 
-privado func incluir(self: Clientes, codigo: inteiro, nome: texto, documento: texto, email: texto, telefone: texto, cidade: texto, estado: texto, ativo: booleano) -> Resultado<Cliente, texto> em Clientes:
+privado func incluir(self: Clientes, codigo: inteiro, nome, documento, email, telefone, cidade, estado: texto, ativo: booleano) -> Resultado<Cliente, texto> em Clientes:
     se codigo <= 0:
         retornar Erro("CLI-001: o código do cliente precisa ser positivo")
     var nome := aparar(nome)
@@ -117,7 +117,7 @@ privado func incluir(self: Clientes, codigo: inteiro, nome: texto, documento: te
                     self.por_documento.incluir(chave_documento(documento), posicao)
                     retornar Ok(c)
 
-func cadastrar(self: Clientes, codigo: inteiro, nome: texto, documento: texto, cidade: texto, estado: texto, email: texto = "", telefone: texto = "") -> Resultado<Cliente, texto> em Clientes:
+func cadastrar(self: Clientes, codigo: inteiro, nome, documento, cidade, estado: texto, email: texto = "", telefone: texto = "") -> Resultado<Cliente, texto> em Clientes:
     retornar self.incluir(codigo, nome, documento, email, telefone, cidade, estado, verdadeiro)
 
 // Clientes cujo nome contém o trecho, sem diferenciar maiúsculas.

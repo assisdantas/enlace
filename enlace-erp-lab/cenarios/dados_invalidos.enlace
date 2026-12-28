@@ -13,7 +13,7 @@ func montar() -> sis.Sistema:
     retornar s
 
 // Troca um trecho de um arquivo, tenta ler e devolve o arquivo ao que era.
-func estragar(nome: texto, de: texto, para_: texto):
+func estragar(nome, de, para_: texto):
     var original := ler_arquivo_texto(nome)
     escrever_arquivo_texto(nome, substituir(original, de, para_))
     combinar sis.carregar("."):

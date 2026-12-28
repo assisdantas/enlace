@@ -1,6 +1,6 @@
 // Datas como inteiros AAAAMMDD: a ordem dos números é a ordem dos dias.
 
-func dias_no_mes(ano: inteiro, mes: inteiro) -> inteiro:
+func dias_no_mes(ano, mes: inteiro) -> inteiro:
     se mes == 2:
         se ano % 4 == 0 e (ano % 100 != 0 ou ano % 400 == 0):
             retornar 29
@@ -17,7 +17,7 @@ func valida(data: inteiro) -> booleano:
     retornar mes >= 1 e mes <= 12 e dia >= 1 e dia <= dias_no_mes(data / 10000, mes)
 
 // Recebe uma data válida e uma quantidade de dias a partir de zero.
-func somar_dias(data: inteiro, dias: inteiro) -> inteiro:
+func somar_dias(data, dias: inteiro) -> inteiro:
     var ano := data / 10000
     var mes := data / 100 % 100
     var dia := data % 100 + dias

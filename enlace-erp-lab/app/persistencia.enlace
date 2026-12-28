@@ -45,7 +45,7 @@ func ler_texto(caminho: texto) -> Resultado<texto, texto>:
         retornar Erro("ARQ-001: {falha}")
 
 // Grava e lê de volta: um arquivo incompleto é percebido na hora.
-func gravar_texto(caminho: texto, conteudo: texto) -> Resultado<inteiro, texto>:
+func gravar_texto(caminho, conteudo: texto) -> Resultado<inteiro, texto>:
     tentar:
         escrever_arquivo_texto(caminho, conteudo)
     capturar falha:
@@ -58,7 +58,7 @@ func gravar_texto(caminho: texto, conteudo: texto) -> Resultado<inteiro, texto>:
 // Um arquivo conferido na forma: cabeçalho, quantidade de campos e rodapé.
 tipo Arquivo(caminho: texto, gravacao: inteiro, registros: Lista<Lista<texto>>)
 
-func interpretar(caminho: texto, texto_lido: texto, conteudo: texto, colunas: inteiro) -> Resultado<Arquivo, texto>:
+func interpretar(caminho, texto_lido, conteudo: texto, colunas: inteiro) -> Resultado<Arquivo, texto>:
     se aparar(texto_lido) == "":
         retornar Erro("ARQ-004: '{caminho}' está vazio")
     // Um editor do Windows pode ter trocado as quebras de linha; dentro dos campos elas são '\r' e '\n' escritos.
@@ -91,7 +91,7 @@ func interpretar(caminho: texto, texto_lido: texto, conteudo: texto, colunas: in
                 i = i + 1
             retornar Ok(Arquivo(caminho, gravacao, registros))
 
-func ler(caminho: texto, conteudo: texto, colunas: inteiro) -> Resultado<Arquivo, texto>:
+func ler(caminho, conteudo: texto, colunas: inteiro) -> Resultado<Arquivo, texto>:
     retornar interpretar(caminho, ler_texto(caminho)?, conteudo, colunas)
 
 // Acrescenta arquivo e linha ao erro de um registro.
