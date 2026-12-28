@@ -76,6 +76,7 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 /* tudo menos main.c, num arquivo só, para trocar as funções de memória */
 #include "../src/base.c"
 #include "../src/analise.c"
+#include "../src/formatador.c"
 #include "../src/lexador.c"
 #include "../src/parser.c"
 #include "../src/modulos.c"
@@ -270,6 +271,8 @@ int main(int argc, char **argv) {
             if (atomic_load(&blocos_vivos) != 0 || !(conferido == 0 || conferido == 1 || (acabou && conferido == 2))) falhou("ao conferir", "atual.enlace", conferido);
             int analisado = rodar_programa("atual.enlace", ANALISAR);
             if (atomic_load(&blocos_vivos) != 0 || (analisado != conferido && !acabou && !strstr(texto_erros, "sem memória"))) falhou("ao analisar", "atual.enlace", analisado);
+            int formatado = rodar_programa("atual.enlace", CONFERIR_FORMATO);
+            if (atomic_load(&blocos_vivos) != 0 || strstr(texto_erros, "avise o projeto") || (conferido == 0 && formatado > 1 && !strstr(texto_erros, "sem memória"))) falhou("ao formatar", "atual.enlace", formatado);
             int codigo = rodar_programa("atual.enlace", EXECUTAR);
             if (atomic_load(&blocos_vivos) != 0 || (codigo != 0 && codigo != 1)) falhou("ao executar", "atual.enlace", codigo);
             int recusado_antes = strstr(texto_erros, "o programa não foi executado") != NULL;

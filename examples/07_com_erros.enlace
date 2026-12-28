@@ -7,7 +7,7 @@ func dividir(a: inteiro64, b: inteiro64) -> Resultado<inteiro64, texto>:
 
 func principal():
     var x: inteiro64 = 10
-    var y: decimal(18,2) = 3.5
+    var y: decimal(18, 2) = 3.5
     var z := x + y                       // erro: inteiro + decimal sem conversão
 
     var c = Cliente(1, "Padaria")

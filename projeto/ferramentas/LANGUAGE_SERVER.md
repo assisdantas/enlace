@@ -58,7 +58,7 @@ máximo de saída. Se o `enlace` cair, o servidor registra, avisa uma vez e tent
 | Code actions: corrigir nome | – | `sugestoes` de N2 | 3 |
 | Code actions: importar módulo | – | N5 e varredura do projeto | 3 |
 | Code lens | Só "Executar" sobre `principal` | N5 | 3 |
-| Formatação | Não existe formatador | N8 | Quando N8 existir |
+| Formatação | `enlace --formatar --entrada` | N8 | Quando N8 existir |
 
 Limites da linguagem que o editor precisa respeitar, sem inventar resposta:
 

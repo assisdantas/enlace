@@ -275,6 +275,7 @@ static Node *parse_padrao(Enlace *en, Parser *p) {
 
 /* Se o módulo não puder ser lido, o apelido vale assim mesmo: 'apelido.Tipo' não é outro erro. */
 static Node *ler_modulo(Enlace *en, const Token *caminho, const Token *apelido) {
+    if (en->modo == FORMATAR || en->modo == CONFERIR_FORMATO) { registrar_apelido(en, apelido, -1); return NULL; }   /* só importa este arquivo */
     Retomada r;
     marcar_retomada(en, &r);
     if (setjmp(r.ponto) != 0) {

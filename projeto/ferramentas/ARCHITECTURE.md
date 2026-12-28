@@ -76,7 +76,7 @@ Pontos que afetam as ferramentas, todos **medidos** na 0.7.0. O `--verificar` re
 | Posição no `Token` e no `Node` | Só `linha` (`enlace.c:126`, `enlace.c:334`) | Sem sublinhado preciso, hover ou renomeação |
 | Arquivo de origem no `Node` | Não existe | Sem navegação entre módulos |
 | Nomes importados | O parser troca `nome` por `apelido.nome` na própria árvore (`enlace.c:645`) | O nome original se perde; renomear exige guardá-lo |
-| Comentários | Descartados pelo lexador | Sem formatador nem documentação de símbolos |
+| Comentários | Descartados pelo lexador; só o formatador os vê | Sem documentação de símbolos |
 | Texto interpolado | Reanalisado de uma cópia sem escapes e sem espaços iniciais (`enlace.c:1100`) | Coluna precisa de mapa de volta ao original |
 | Tolerância a código incompleto | Nenhuma: todo erro de sintaxe chama `erro_fatal` | Sem autocomplete em `cliente.`, o caso mais comum |
 | Tipos das expressões | Calculados por `checar_expr` e descartados (`enlace.c:2903`) | Hover precisa registrá-los |
@@ -224,13 +224,19 @@ Regras do contrato:
 Os casos do contrato ficam em `testes/analise/`; `testes/analise.py` confere, em todos os programas do repositório, que cada trecho
 informado contém mesmo aquele nome.
 
-### 5.3 `enlace --descrever-linguagem`
+### 5.3 `enlace --formatar`
+
+Para editores, `enlace --formatar --entrada` recebe o programa pela entrada padrão e devolve o formatado pela saída, em UTF-8. Com
+erro de escrita, a saída fica vazia, os erros vão para a saída de erros e o código é 1: o editor não deve mudar nada.
+`enlace --formatar --conferir <arquivos>` não grava e termina com 1 se algum arquivo estiver fora do formato.
+
+### 5.4 `enlace --descrever-linguagem`
 
 JSON com `versao`, `palavras`, `tipos`, `construtores` e `funcoes` embutidas (`nome`, `parametros`, e `tipo` do que devolve; `livre` se
 aceita qualquer quantidade).
 Alimenta autocomplete, documentação e o teste da gramática. A fonte é o próprio núcleo.
 
-### 5.4 Compatibilidade de versões
+### 5.5 Compatibilidade de versões
 
 | Interpretador | O que as ferramentas oferecem |
 |---|---|
@@ -291,7 +297,7 @@ as mudanças e ajusta o [roadmap da linguagem](../../ROADMAP.md).
 | N5 | `--analisar`: conteúdo pela entrada padrão, símbolos, escopos e tipos | **Feito**, na v0.8 | LSP |
 | N6 | `--descrever-linguagem` | **Feito**, na v0.8 | Autocomplete, documentação |
 | N7 | Entregar a saída sem atraso quando ela vai para um pipe | **Feito**, na v0.8 | Console do Studio e da extensão |
-| N8 | Formatador oficial, com o lexador preservando comentários | v0.8 (já previsto) | Formatação |
+| N8 | Formatador oficial, com o lexador preservando comentários | **Feito**, na v0.8 | Formatação |
 | N9 | Avisos: variável não usada, código inalcançável | Depois da v0.8 | Avisos no editor |
 | N10 | `importar` relativo ao arquivo | **Feito**, na v0.7 | Projetos com subpastas |
 | N11 | Ganchos de depuração | Depois da v0.8 | [DAP](DEBUGGER.md) |

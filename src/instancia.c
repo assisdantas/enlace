@@ -15,13 +15,14 @@ _Noreturn void encerrar(Enlace *en, int codigo_saida) {
 }
 
 /* do arquivo ao código de saída */
-static int rodar(Enlace *en, const char *arquivo, int biblioteca) {
+static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada) {
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
     pilha_importacao_push(en, arquivo);
     normalizar_caminho(en->pilha_importacao[0]);
     en->arquivo_atual = registrar_arquivo(en, en->pilha_importacao[0]);
+    if (en->modo == FORMATAR || en->modo == CONFERIR_FORMATO) return formatar_arquivo(en, arquivo, entrada);
     char *fonte = ler_arquivo(en, achar_aberto(en, en->pilha_importacao[0]) ? en->pilha_importacao[0] : arquivo, (Lugar){0});
     conferir_utf8(en, fonte);
     Tokens toks = lexar(en, fonte, 1, 0, 0);
@@ -96,7 +97,7 @@ static void fechar(Enlace *en) {
 
 /* Executa ou confere um arquivo numa instância nova e devolve o código de saída. Erros vão para
    'erros'; nenhum encerra o processo. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
-   arquivos abertos em um editor (ver ler_abertos), ou NULL. */
+   arquivos abertos em um editor (ver ler_abertos), ou NULL; ao formatar, o próprio programa. */
 int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, FILE *saida, FILE *erros) {
     Enlace *en = calloc(1, sizeof *en);
     if (!en) { fprintf(erros, "erro: sem memória\n"); return modo == EXECUTAR ? 1 : 2; }
@@ -104,9 +105,9 @@ int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, 
     en->blocos.ant = en->blocos.prox = &en->blocos;
     en->base_pilha_analise = AQUI_NA_PILHA;
     if (setjmp(en->fim) == 0) {
-        if (abertos) ler_abertos(en, abertos);
+        if (abertos && modo == ANALISAR) ler_abertos(en, abertos);
         if (modo == DESCREVER) descrever_linguagem(en);
-        else en->codigo = rodar(en, arquivo, biblioteca);
+        else en->codigo = rodar(en, arquivo, biblioteca, abertos);
     }
     int codigo = en->codigo;
     fechar(en);

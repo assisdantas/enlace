@@ -89,3 +89,5 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E6003` | `falha ao ler '…'` |
 | `E6004` | `'…' não é um arquivo de texto` |
 | `E6005` | `função 'principal' não encontrada` |
+| `E6006` | `não foi possível abrir '…' para gravar` |
+| `E6007` | `falha ao gravar '…'` |

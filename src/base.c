@@ -120,7 +120,7 @@ static void ordenar_diagnosticos(Enlace *en) {
 /* mostra o que a conferência achou, por arquivo e linha, e encerra */
 _Noreturn void terminar_verificacao(Enlace *en) {
     ordenar_diagnosticos(en);
-    if (en->modo != VERIFICAR_TEXTO) {
+    if (en->modo == VERIFICAR_JSON || en->modo == ANALISAR) {
         fprintf(en->saida, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"arquivos\":[");
         for (int i = 0; i < en->n_arquivos_fonte; i++) { if (i) fputc(',', en->saida); imprimir_json(en, en->arquivos_fonte[i]); }
         fprintf(en->saida, "],\"diagnosticos\":[");

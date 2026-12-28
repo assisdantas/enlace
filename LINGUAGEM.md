@@ -815,6 +815,19 @@ Para quem faz um editor, `--analisar` acrescenta os nomes do programa e onde cad
 funções embutidas. O formato está em
 [ARCHITECTURE.md](projeto/ferramentas/ARCHITECTURE.md).
 
+### Arrumar o código
+
+A partir da v0.8, `--formatar` arruma recuos, espaços e linhas em branco, e grava o arquivo. O programa continua o mesmo, com todos os
+comentários:
+
+```bash
+./enlace --formatar vendas.enlace
+```
+
+São quatro espaços por nível, um espaço em volta dos operadores e no máximo uma linha em branco seguida. As quebras de linha ficam
+onde você as colocou. Um arquivo com erro de escrita não é alterado. Com `--formatar --conferir`, nada é gravado: o Enlace só diz quais
+arquivos estão fora do formato, e termina com o código 1 se houver algum.
+
 ## Limitações
 
 O que ainda não existe:

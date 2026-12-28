@@ -192,6 +192,7 @@ mudanças para quem escreve programas:
 - **Chamadas de função de 2 a 3 vezes mais rápidas no Windows.** A mesma correção eliminou a causa de um defeito intermitente
   de memória que antes era só contornado.
 - **Interpretador dividido em partes**, na pasta `src/`. O comando para compilar mudou: `gcc -std=c11 -O2 -o enlace src/*.c -lm`.
+- **`--formatar`:** arruma recuos, espaços e linhas em branco de um programa, sem mudar o que ele faz nem perder comentários.
 - **Parâmetros e campos agrupados:** `func soma(a, b: inteiro64)` e `tipo Ponto(x, y: decimal)`, com o tipo escrito uma vez.
 - **Saída na hora:** cada `imprimir` chega a quem lê a saída enquanto o programa ainda roda, e não se perde se ele for interrompido.
 - **`--analisar` e `--descrever-linguagem`**, para editores: cada nome do programa, onde é declarado e usado, e o tipo; funciona com o

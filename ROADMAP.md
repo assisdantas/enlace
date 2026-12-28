@@ -51,7 +51,7 @@ Nesta ordem:
 - [x] Vários erros de escrita mostrados de uma vez
 - [x] Análise do programa para editores: nomes, tipos e onde cada um é usado
 - [x] Saída entregue na hora a outros programas
-- [ ] Formatador de código
+- [x] Formatador de código
 - [x] Vários parâmetros ou campos com o mesmo tipo escrito uma vez: `func soma(a, b: inteiro64)`
 
 **Pronta quando:** duas instâncias rodarem no mesmo processo sem interferência, e uma hora de programas

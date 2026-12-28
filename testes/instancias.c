@@ -28,6 +28,7 @@ static void *contar_calloc(size_t n, size_t t) { return contar_novo(calloc(n, t)
 /* tudo menos main.c, num arquivo só, para trocar as funções de memória */
 #include "../src/base.c"
 #include "../src/analise.c"
+#include "../src/formatador.c"
 #include "../src/lexador.c"
 #include "../src/parser.c"
 #include "../src/modulos.c"

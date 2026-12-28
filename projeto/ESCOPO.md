@@ -25,7 +25,7 @@ Três diferenciais decidem as prioridades:
 | Segurança | Checagem antes de executar | Permissões e limites de execução |
 | Biblioteca | Texto, matemática, listas, arquivos de texto | Mapas, datas, JSON, rede e bancos de dados |
 | Integração | – | API em C, com exemplos em Python, Delphi e Lazarus |
-| Ferramentas | – | Verificador, formatador, extensão do VS Code, Enlace Studio e depurador |
+| Ferramentas | Verificador, análise para editores, formatador e extensão do VS Code | Erros e sugestões no editor, Enlace Studio e depurador |
 | Sistemas | Windows x64; Linux e macOS em x64 e ARM64 | – |
 
 "Ainda falta" é compromisso de direção, não de data.

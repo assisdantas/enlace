@@ -31,9 +31,30 @@ static void argumentos_utf8(int argc, char **argv) {
 static int uso(const char *programa, int codigo) {
     fprintf(stderr, "uso: %s <arquivo.enlace>\n"
                     "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
+                    "     %s --formatar [--conferir] <arquivos>\n"
+                    "     %s --formatar --entrada\n"
                     "     %s --analisar [--biblioteca] [--abertos] <arquivo.enlace>\n"
                     "     %s --descrever-linguagem\n"
-                    "     %s --versao\n", programa, programa, programa, programa, programa);
+                    "     %s --versao\n", programa, programa, programa, programa, programa, programa, programa);
+    return codigo;
+}
+
+/* --formatar: vale para vários arquivos, e um com erro não impede os outros */
+static int formatar(int argc, char **argv) {
+    if (argc == 3 && strcmp(argv[2], "--entrada") == 0) {
+#ifdef _WIN32
+        _setmode(_fileno(stdin), _O_BINARY);
+        _setmode(_fileno(stdout), _O_BINARY);
+#endif
+        return enlace_rodar("entrada", FORMATAR, 1, stdin, stdout, stderr);
+    }
+    int conferir = argc > 2 && strcmp(argv[2], "--conferir") == 0, primeiro = conferir ? 3 : 2, codigo = 0;
+    if (primeiro >= argc) return uso(argv[0], 2);
+    for (int i = primeiro; i < argc; i++) if (strncmp(argv[i], "--", 2) == 0) return uso(argv[0], 2);
+    for (int i = primeiro; i < argc; i++) {
+        int c = enlace_rodar(argv[i], conferir ? CONFERIR_FORMATO : FORMATAR, 1, NULL, stdout, stderr);
+        if (c > codigo) codigo = c;
+    }
     return codigo;
 }
 
@@ -51,6 +72,7 @@ int main(int argc, char **argv) {
     FILE *abertos = NULL;
     if (argc == 2 && (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0)) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
     if (argc == 2 && strcmp(argv[1], "--descrever-linguagem") == 0) return enlace_rodar(NULL, DESCREVER, 0, NULL, stdout, stderr);
+    if (argc >= 2 && strcmp(argv[1], "--formatar") == 0) return formatar(argc, argv);
     if (argc >= 2 && (strcmp(argv[1], "--verificar") == 0 || strcmp(argv[1], "--analisar") == 0)) {
         modo = argv[1][2] == 'v' ? VERIFICAR_TEXTO : ANALISAR;
         arquivo = NULL;

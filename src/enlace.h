@@ -65,8 +65,8 @@
 typedef struct Enlace Enlace;   /* uma instância do interpretador, definida abaixo */
 
 /* o que fazer com o programa: executar, só conferir (--verificar) ou conferir e listar os nomes (--analisar);
-   DESCREVER não usa programa nenhum */
-typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON, ANALISAR, DESCREVER } Modo;
+   DESCREVER não usa programa nenhum; CONFERIR_FORMATO só diz se FORMATAR mudaria o arquivo */
+typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON, ANALISAR, DESCREVER, FORMATAR, CONFERIR_FORMATO } Modo;
 
 /* Todo bloco de memória de uma instância fica numa lista, para ser devolvido quando ela termina: um
    erro fatal abandona a leitura ou a execução no meio, e ciclos de referência nunca são soltos. */
@@ -434,6 +434,8 @@ char *valor_para_texto(Enlace *en, Value v);
 Env *abrir_escopo(Enlace *en, Env *pai);
 void soltar_vivos(Enlace *en, int marca);
 _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...);
+/* formatador.c */
+int formatar_arquivo(Enlace *en, const char *arquivo, FILE *entrada);
 /* analise.c */
 int criar_simbolo(Enlace *en, const char *classe, const char *nome, Lugar onde, int dono);
 void usar_simbolo(Enlace *en, int simbolo, Lugar onde);

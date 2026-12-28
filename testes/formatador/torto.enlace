@@ -1,0 +1,60 @@
+
+
+// comentário do começo   
+importar "x.enlace"   como   m
+
+
+
+tipo   Par < T > ( a , b : T )   // tipo com parâmetro
+tipo Conta(saldo:decimal,itens:Lista< Opcional<m.Item> >)
+privado   função  soma( a,b :inteiro64, d:texto="x" , ...c: inteiro )->inteiro64 :
+  // no corpo
+  var x:Lista<inteiro64> =[ 1,2 , -3 ]
+  var y := a<b e nao(a>b) ou !x [0]==- a*2   // sinal colado ao valor
+  retornar x[ 1 : tamanho(x)-1 ] [0]+x[a :]. campo ( ) ?
+
+    // ainda é do corpo
+  // também
+
+// já é de fora
+func depositar(self:Conta,v:decimal)->Resultado<decimal,texto>em Conta:
+      retornar Ok(v)
+func principal():
+	se a : imprimir(1)
+	senaose b:
+			imprimir("a  {x+1}
+   b"  ,  2)
+	// antes do senão
+	senão:
+			var f:=func( n:inteiro , g:Funcao )->inteiro:n+g( n )
+			f( nome : 1,outro:x [1:2] )
+	chamar(
+	1,   // um
+
+	  [ 2,
+  3 ],func(k: inteiro): k,
+			// último
+			y
+		)
+	chamar([
+	Par(1,2)
+	])
+	var a:=(func(x: inteiro):x) (2)
+	combinar x:
+	  caso   Algo( v )se v>- 1: ceder
+	  caso -1 : relançar
+	  caso _:
+	    tarefa   soma( 1 )
+	enquanto (a+b)*2>= 3   :
+	    a   =   a%2
+	tentar :
+	    ceder
+	capturar   e1 :
+	    imprimir( e1 )
+	    // fim do bloco
+	// fim da função
+
+
+// fim do arquivo
+
+

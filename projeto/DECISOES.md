@@ -51,6 +51,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D37 | Vários erros de escrita, retomando na instrução seguinte | Em vigor |
 | D38 | Nomes do programa para editores, em uma lista só | Em vigor |
 | D39 | Cada `imprimir` é entregue na hora | Em vigor |
+| D40 | Formatador com uma forma só, que mexe apenas nos espaços | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -393,6 +394,15 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Motivo:** Outro programa precisa ver a saída durante a execução, e um programa interrompido não pode perder o que já mostrou.
 - **Descartado:** Entregar na hora só fora de arquivos. Economiza cerca de 2 µs por linha gravada, em troca de uma regra a mais e de
   perder o fim de um registro justamente quando algo dá errado.
+
+## D40 — Formatador com uma forma só, que mexe apenas nos espaços
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Uma forma única acaba com a discussão de estilo. Mexer só entre os tokens permite conferir, antes de gravar, que o
+  programa continua o mesmo: a saída precisa ter os mesmos tokens e comentários.
+- **Regra:** Quatro espaços por nível, um espaço em volta dos operadores e no máximo uma linha em branco seguida. Quem escreve
+  escolhe onde quebrar a linha. O espaço antes de um comentário no fim da linha fica como está, para não desfazer alinhamentos.
+- **Descartado:** Opções de estilo; quebrar ou juntar linhas; escolher entre `func` e `função`; formatar programa com erro de escrita.
 
 ## Em aberto
 
