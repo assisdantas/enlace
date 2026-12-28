@@ -76,6 +76,8 @@ def texto(b, raiz):
     s = b.decode("utf-8", "backslashreplace").replace("\r\n", "\n")
     for r in {str(raiz), str(raiz).replace("\\", "/")}:
         s = s.replace(r, "<TESTES>")
+    for r in {str(LAB), str(LAB).replace("\\", "/")}:
+        s = s.replace(r, "<LAB>")
     return s.rstrip("\n")
 
 

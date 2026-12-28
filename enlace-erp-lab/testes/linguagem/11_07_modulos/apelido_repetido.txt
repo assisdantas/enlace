@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 1: função 'a.nome' repete o nome usado na linha 1
+  <TESTES>/linguagem/11_07_modulos/_mod/bases.enlace, linha 1: função 'a.nome' repete o nome usado na linha 1
 --- codigo 1

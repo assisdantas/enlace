@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 60 estão corrigidos, inclusive todos os críticos, e 15 estão
+**Situação atual:** dos 75 defeitos encontrados, 61 estão corrigidos, inclusive todos os críticos, e 14 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -132,7 +132,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado: v0.8 |
 | B10 | MÉDIO | Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de `tentar` | Corrigido |
 | B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Corrigido |
-| B13 | MÉDIO | Erro de execução dentro de um módulo informa a linha, mas não o arquivo | Planejado: v0.8 |
+| B13 | MÉDIO | Erro de execução dentro de um módulo informa a linha, mas não o arquivo | Corrigido |
 | B12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa: em um laço, todas recebem o último valor | Corrigido |
 
 ## Avaliação por área

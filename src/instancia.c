@@ -60,7 +60,12 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca) {
     if (en->modo != EXECUTAR) terminar_verificacao(en);
     if (en->n_diagnosticos > 0) {
         fprintf(en->erros, "%d erro(s) de tipo -- o programa não foi executado:\n", en->n_diagnosticos);
-        for (int i = 0; i < en->n_diagnosticos; i++) fprintf(en->erros, "  linha %d: %s\n", en->diagnosticos[i].linha, en->diagnosticos[i].mensagem);
+        for (int i = 0; i < en->n_diagnosticos; i++) {
+            Diagnostico *d = &en->diagnosticos[i];
+            char buf[2048];
+            escrever_lugar(en, buf, sizeof buf, d->arquivo, d->linha, d->mensagem);
+            fprintf(en->erros, "  %s\n", buf);
+        }
         return 1;
     }
 

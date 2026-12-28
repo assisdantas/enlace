@@ -48,7 +48,7 @@ def comparar(arquivo):
     codigo, doc = em_json(nome, nome)
     if not doc:
         return
-    achados = sorted(f"linha {d['linha']}: {d['mensagem']}" for d in doc['diagnosticos'])
+    achados = sorted((f"{doc['arquivos'][d['arquivo']]}, " if d['arquivo'] else '') + f"linha {d['linha']}: {d['mensagem']}" for d in doc['diagnosticos'])
     textos = [t.decode('utf-8', 'replace') for t in rodar('--verificar', nome)[2].splitlines()]
     conferir(nome, len(textos) == (len(achados) + 1 if achados else 0), 'a saída em texto tem outra quantidade de erros')
     if not achados:   # aprovado: a execução não pode ter sido recusada antes de começar
@@ -61,7 +61,7 @@ def comparar(arquivo):
     # com erro, o programa não chega a executar; por isso é seguro rodá-lo aqui
     codigo, saida, erros = rodar(nome)
     erros = erros.decode('utf-8', 'replace')
-    executados = sorted(set(re.findall(r'^(?:  |erro: )(linha \d+: .*(?:\n(?!  linha |erro: ).+)*)$', erros, re.M)))
+    executados = sorted(set(re.findall(r'^(?:  |erro: )((?:\S.*, )?linha \d+: .*(?:\n(?!  (?:\S.*, )?linha \d|erro: ).+)*)$', erros, re.M)))
     conferir(nome, codigo == 1 and not saida and executados == sorted(set(achados)),
              f'erros diferentes\n--- execução\n{erros}\n--- verificar\n' + '\n'.join(achados))
 

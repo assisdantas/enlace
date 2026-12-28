@@ -1,0 +1,12 @@
+// B13: erros que nascem dentro de um módulo
+func dividir(a: inteiro, b: inteiro) -> inteiro:
+    retornar a / b
+
+func fora() -> inteiro:
+    retornar remover([1], 9)
+
+func depois(b: inteiro):
+    imprimir(dividir(1, b))
+
+func agendar():
+    tarefa depois(0)

@@ -1,0 +1,17 @@
+// B13: o erro de um módulo diz o arquivo; o do principal, só a linha
+importar "modulos/falhas.enlace" como f
+func principal():
+    tentar:
+        imprimir(f.dividir(1, 0))
+    capturar erro:
+        imprimir(erro)
+    tentar:
+        imprimir(f.fora())
+    capturar erro:
+        imprimir(erro)
+    tentar:
+        imprimir(1 / 0)
+    capturar erro:
+        imprimir(erro)
+    f.agendar()
+    ceder

@@ -1,4 +1,4 @@
-linha 2: índice fora dos limites
+<TESTES>/linguagem/11_07_modulos/_mod/falha.enlace, linha 2: índice fora dos limites
 --- erros
 
 --- codigo 0

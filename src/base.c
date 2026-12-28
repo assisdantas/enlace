@@ -101,6 +101,10 @@ static void imprimir_json(Enlace *en, const char *texto) {
     }
     fputc('"', en->saida);
 }
+/* "linha 3: mensagem", com o nome do arquivo antes se não for o principal, que é sempre o 0 */
+void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem) {
+    snprintf(buf, tam, "%s%slinha %d: %s", arquivo ? en->arquivos_fonte[arquivo] : "", arquivo ? ", " : "", linha, mensagem);
+}
 /* mostra o que a conferência achou, por arquivo e linha, e encerra */
 _Noreturn void terminar_verificacao(Enlace *en) {
     for (int i = 1; i < en->n_diagnosticos; i++) {   /* ordenação estável; são poucos */
@@ -139,7 +143,11 @@ _Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char 
     char corpo[2048];
     va_list ap;
     va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
-    if (en->modo == EXECUTAR) erro_fatal(en, "linha %d: %s", linha, corpo);
+    if (en->modo == EXECUTAR) {
+        char buf[4096];
+        escrever_lugar(en, buf, sizeof buf, en->arquivo_atual, linha, corpo);
+        erro_fatal(en, "%s", buf);
+    }
     diagnosticar(en, codigo, linha, corpo);
     terminar_verificacao(en);
 }

@@ -21,8 +21,8 @@ ARQ-010: './pedidos.txt', linha 2: PED-016: o pedido 1 registra total 2001, mas 
 ARQ-010: './pedidos.txt', linha 3: PED-015: o pedido 2 deveria ter 1 item(ns), mas há 0
 ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original 2000, recebido 1, saldo 1999, situação aberta; os pagamentos somam 0
 SIS-012: './pagamentos.txt' é da gravação 2, e './clientes.txt', da 1
-Erro(ARQ-001: linha 43: não foi possível abrir 'pasta que não existe/clientes.txt' pra leitura)
-Erro(ARQ-002: linha 50: não foi possível abrir 'pasta que não existe/clientes.txt' pra escrita)
+Erro(ARQ-001: <LAB>/app/persistencia.enlace, linha 43: não foi possível abrir 'pasta que não existe/clientes.txt' pra leitura)
+Erro(ARQ-002: <LAB>/app/persistencia.enlace, linha 50: não foi possível abrir 'pasta que não existe/clientes.txt' pra escrita)
 arquivos intactos: verdadeiro
 --- erros
 

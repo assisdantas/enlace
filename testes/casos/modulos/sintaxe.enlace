@@ -1,0 +1,4 @@
+func ok():
+    imprimir(1)
+func ruim(:
+    imprimir(2)

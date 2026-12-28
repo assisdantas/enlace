@@ -1,7 +1,7 @@
 
 --- erros
 8 erro(s) de tipo -- o programa não foi executado:
-  linha 3: 'V' é o nome de um tipo; escolha outro nome para a variável
+  testes/casos/modulos/tipo_variavel.enlace, linha 3: 'V' é o nome de um tipo; escolha outro nome para a variável
   linha 4: 'Q' é o nome de um tipo; escolha outro nome para a variável
   linha 7: 'para cada' percorre uma lista, mas recebeu texto
   linha 9: 'para cada' percorre uma lista, mas recebeu inteiro

@@ -1,0 +1,3 @@
+importar "modulos/sintaxe.enlace" como s
+func principal():
+    imprimir(1)

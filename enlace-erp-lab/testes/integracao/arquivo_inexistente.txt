@@ -1,4 +1,4 @@
-ARQ-001: linha 43: não foi possível abrir './clientes.txt' pra leitura
+ARQ-001: <LAB>/app/persistencia.enlace, linha 43: não foi possível abrir './clientes.txt' pra leitura
 ARQ-004: './contas.txt' está vazio
 --- erros
 

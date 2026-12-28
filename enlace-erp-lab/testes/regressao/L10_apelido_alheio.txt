@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 2: variável não definida: 'c'
+  <TESTES>/regressao/_mod/ap_usa_alheio.enlace, linha 2: variável não definida: 'c'
 --- codigo 1

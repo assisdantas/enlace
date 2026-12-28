@@ -3,7 +3,7 @@ slice [:2]: [10, 20]
 slice [3:]: [40, 50]
 média dos 3 primeiros: 20
 media_dos_primeiros: propagando erro
-principal capturou depois do relançar: linha 5: divisão por zero
+principal capturou depois do relançar: examples/lib_privado.enlace, linha 5: divisão por zero
 gerado por 14_fase7.enlace
 dado aleatório entre 1 e 6: verdadeiro
 log10(1000) = 3

@@ -192,5 +192,6 @@ mudanças para quem escreve programas:
 - **Chamadas de função de 2 a 3 vezes mais rápidas no Windows.** A mesma correção eliminou a causa de um defeito intermitente
   de memória que antes era só contornado.
 - **Interpretador dividido em partes**, na pasta `src/`. O comando para compilar mudou: `gcc -std=c11 -O2 -o enlace src/*.c -lm`.
+- **Arquivo nos erros de módulos:** todo erro que nasce em um arquivo importado diz o arquivo antes da linha.
 - **Teste contínuo com programas malformados**, aos milhares, e com falta de memória em cada ponto dos programas da suíte.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.

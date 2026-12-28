@@ -1,0 +1,4 @@
+
+--- erros
+erro: testes/casos/modulos/sintaxe.enlace, linha 3: esperado nome de parâmetro
+--- codigo 1

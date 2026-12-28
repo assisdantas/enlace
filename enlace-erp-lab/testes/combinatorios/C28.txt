@@ -1,5 +1,5 @@
 item 5
-linha 3: índice fora dos limites
+<TESTES>/combinatorios/_mod/falha_interp.enlace, linha 3: índice fora dos limites
 --- erros
 
 --- codigo 0

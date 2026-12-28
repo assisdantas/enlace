@@ -297,7 +297,7 @@ typedef struct Tarefa {
     jmp_buf *pilha_retorno;
     Value *valor_retorno;
     int profundidade;
-    int linha_chamada;           /* linha da última chamada iniciada, para os erros que ela mesma lança */
+    const Node *no_chamada;      /* a última chamada iniciada, para os erros que ela mesma lança */
     jmp_buf *pilha_excecao;
     Value *valor_excecao;
     int pilha_excecao_topo;
@@ -342,6 +342,7 @@ _Noreturn void erro_fatal(Enlace *en, const char *fmt, ...);
 int registrar_arquivo(Enlace *en, const char *caminho);
 void diagnosticar(Enlace *en, const char *codigo, int linha, const char *mensagem);
 int tamanho_utf8(const unsigned char *s);
+void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem);
 _Noreturn void terminar_verificacao(Enlace *en);
 _Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...);
 _Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho);

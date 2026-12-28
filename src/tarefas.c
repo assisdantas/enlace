@@ -305,6 +305,7 @@ void agendar_tarefa(Enlace *en, Node *n, Env *env) {
     int construtor = c->a->tipo == ND_IDENT && (eh_tag_construtora(c->a->str) || achar_tipo_decl(en, c->a->str));
     int metodo = c->a->tipo == ND_FIELD;
     if (!n->b) {
+        en->arquivo_atual = c->arquivo;   /* os nós novos ficam no lugar da chamada */
         Node *d = node_new(en, ND_CALL, c->linha);
         d->names = c->names;
         for (int i = 0; i < c->list_len; i++) list_add(en, &d->list, &d->list_len, ident_oculto(en, i, c->linha));

@@ -557,7 +557,10 @@ a aceitam, chamada de algo que não é função, argumento errado que só aparec
 **Sempre encerram o programa:** excesso de chamadas umas dentro das outras e falta de memória.
 
 Um erro que ninguém captura mostra a mensagem e encerra o programa com código 1. A mensagem começa pela linha.
-Quando o erro vem de uma função embutida, é a linha em que ela foi chamada. Para falhas esperadas, prefira `Resultado`: ele aparece no tipo da função, e quem chama precisa tratá-lo.
+Quando o erro vem de uma função embutida, é a linha em que ela foi chamada. Quando acontece dentro de um módulo, o arquivo vem antes:
+`impostos.enlace, linha 2: divisão por zero`.
+
+Para falhas esperadas, prefira `Resultado`: ele aparece no tipo da função, e quem chama precisa tratá-lo.
 
 ## Módulos
 
@@ -733,7 +736,7 @@ Um programa acessa os mesmos arquivos que você. Leia programas de terceiros ant
 
 ## O que é conferido antes de executar
 
-O Enlace mostra todos os erros de tipo de uma vez, com o número da linha:
+O Enlace mostra todos os erros de tipo de uma vez, com o número da linha e, se o erro está em um módulo, o arquivo:
 
 ```enlace
 tipo Conta(saldo: inteiro)
