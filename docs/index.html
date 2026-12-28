@@ -38,6 +38,7 @@ h2 { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 800; letter-spacing: -.
 h3 { font-size: 1.35rem; font-weight: 700; }
 code { font-family: var(--codigo); font-size: .92em; }
 .pular { position: absolute; left: -99rem; }
+.oculto { position: absolute; left: -99rem; }
 .pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
 
 /* abertura */
@@ -89,6 +90,25 @@ pre { font: 400 .98rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; }
 .exemplo div p { margin-bottom: 1.4rem; }
 .exemplo .saida { font-weight: 600; white-space: pre-wrap; }
 
+.novidades { background: var(--nevoa); }
+.novidades ul { list-style: none; padding: 0; }
+.novidades li { padding: .8rem 0; border-top: 2px solid var(--azulejo); }
+.novidades .folha { padding: 1.4rem 1.5rem; display: grid; gap: 1.4rem; }
+.novidades .folha pre[hidden] { display: none; }
+.novidades .botao { justify-self: start; }
+.velocidade { margin-top: clamp(3rem, 6vw, 5rem); }
+.velocidade h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.velocidade table { display: block; margin-top: 1.8rem; max-width: 60rem; }
+.velocidade thead tr, .velocidade tbody { display: block; }
+.velocidade thead td { display: none; }
+.velocidade thead th { display: inline-flex; align-items: center; gap: .5rem; margin-right: 1.6rem; font-weight: 500; }
+.velocidade thead .barra { width: 1.2rem; }
+.velocidade tbody tr { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 2px 1.5rem; align-items: center; margin-top: 1.3rem; }
+.velocidade tbody th { grid-row: span 2; text-align: left; font-weight: 500; line-height: 1.3; }
+.velocidade tbody td { grid-column: 2; display: flex; align-items: center; gap: .6rem; padding: 0 5.5rem 0 0; font-size: 1rem; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.barra { height: 1rem; flex: none; background: var(--azulejo); border-radius: 0 4px 4px 0; print-color-adjust: exact; }
+.barra.antiga { background: #7482ab; }
+
 .usos { background: var(--elo); }
 .usos .duas { margin-top: 2.5rem; }
 .usos .duas + p, .versoes + p { margin-top: 2.5rem; }
@@ -104,7 +124,7 @@ kbd { font: inherit; font-weight: 700; }
 .versoes { list-style: none; padding: 0; margin-top: 3rem; }
 .versoes li { display: grid; grid-template-columns: 5rem 11rem minmax(0, 1fr); gap: 0 1.5rem; padding: .4rem 0 0 4.4rem; min-height: 3.2rem; align-content: start; position: relative; }
 .versoes li::before { content: ""; position: absolute; left: 0; top: 0; width: 3.2rem; height: 3.2rem; border: .55rem solid var(--azulejo); border-radius: 50%; background: #fff; z-index: 1; }
-.versoes li:first-child::before { border-color: var(--elo); }
+.versoes .atual::before { border-color: var(--elo); }
 .versoes li:not(:last-child)::after { content: ""; position: absolute; left: 1.325rem; top: 3rem; bottom: 0; width: .55rem; background: var(--azulejo); }
 .versoes strong { font-size: 1.35rem; line-height: 1.2; }
 
@@ -122,6 +142,9 @@ footer a { color: #fff; }
   .chamada { padding: 3rem 0 1rem; }
   .painel { height: 62vw; }
   .duas, .exemplo { grid-template-columns: minmax(0, 1fr); }
+  .velocidade tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .velocidade tbody th { grid-row: auto; }
+  .velocidade tbody td { grid-column: 1; }
   .versoes li { grid-template-columns: auto 1fr; padding-bottom: 1.8rem; }
   .versoes li span:last-child { grid-column: 1 / -1; }
   pre { font-size: .875rem; }
@@ -137,6 +160,7 @@ footer a { color: #fff; }
   <div class="apresentacao">
     <nav class="topo" aria-label="Principal">
       <a class="marca" href="#">Enlace</a>
+      <a href="#novidades">Novidades</a>
       <a href="#exemplos">Exemplos</a>
       <a href="versoes/">Versões</a>
       <a href="referencia/">Referência</a>
@@ -150,7 +174,7 @@ footer a { color: #fff; }
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
       </div>
     </div>
-    <p class="estado">Versão 0.7, protótipo público. A sintaxe ainda pode mudar.</p>
+    <p class="estado">Versão 0.8, protótipo público. A sintaxe ainda pode mudar.</p>
   </div>
   <div class="painel" aria-hidden="true"></div>
 </header>
@@ -177,13 +201,66 @@ func principal():
   </div>
 </section>
 
+<section class="novidades" id="novidades">
+  <h2>O que há de novo na 0.8</h2>
+  <div class="duas">
+    <div class="folha">
+      <pre id="torto" tabindex="0" aria-label="Programa antes de formatar">func total(preco,quantidade:inteiro64)->inteiro64:
+  // sem desconto
+  retornar preco*quantidade
+
+func principal():
+  imprimir( "Total:",total( 15,4 ) )</pre>
+      <pre id="arrumado" tabindex="0" aria-label="Programa formatado">func total(preco, quantidade: inteiro64) -> inteiro64:
+    // sem desconto
+    retornar preco * quantidade
+
+func principal():
+    imprimir("Total:", total(15, 4))</pre>
+      <button class="botao" id="formatar" type="button" hidden>Formatar</button>
+    </div>
+    <ul>
+      <li><strong>Formatador.</strong> <code>enlace --formatar</code> arruma recuos e espaços, sem mudar o programa nem perder comentários.</li>
+      <li><strong>Erros enquanto você digita.</strong> A <a href="#vscode">extensão do VS Code</a> agora mostra os erros, sugere nomes, leva à definição e formata.</li>
+      <li><strong>Menos repetição.</strong> Parâmetros e campos do mesmo tipo podem dividir a declaração: <code>preco, quantidade: inteiro64</code>.</li>
+      <li><strong>Todos os erros de escrita de uma vez,</strong> com o arquivo certo quando o problema está em um módulo.</li>
+      <li><strong>Saída na hora.</strong> Outros programas recebem cada <code>imprimir</code> enquanto o seu ainda roda.</li>
+    </ul>
+  </div>
+  <div class="velocidade">
+    <h3>Funções duas vezes mais rápidas no Windows</h3>
+    <p class="intro">Tempo para rodar o mesmo programa nas duas versões. Quanto menor, melhor.</p>
+    <table>
+      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.7</th><th scope="col"><span class="barra"></span>Versão 0.8</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 milhão de chamadas de função</th>
+          <td><span class="barra antiga" style="width:100.0%"></span><span class="oculto">Versão 0.7: </span>1.099 ms</td>
+          <td><span class="barra" style="width:49.1%"></span><span class="oculto">Versão 0.8: </span>540 ms</td></tr>
+        <tr><th scope="row">300 mil <code>Resultado</code> com <code>?</code></th>
+          <td><span class="barra antiga" style="width:69.3%"></span><span class="oculto">Versão 0.7: </span>762 ms</td>
+          <td><span class="barra" style="width:34.7%"></span><span class="oculto">Versão 0.8: </span>381 ms</td></tr>
+        <tr><th scope="row">300 mil chamadas de método e de função guardada</th>
+          <td><span class="barra antiga" style="width:50.1%"></span><span class="oculto">Versão 0.7: </span>551 ms</td>
+          <td><span class="barra" style="width:20.2%"></span><span class="oculto">Versão 0.8: </span>222 ms</td></tr>
+        <tr><th scope="row">200 mil erros capturados</th>
+          <td><span class="barra antiga" style="width:30.8%"></span><span class="oculto">Versão 0.7: </span>338 ms</td>
+          <td><span class="barra" style="width:16.7%"></span><span class="oculto">Versão 0.8: </span>183 ms</td></tr>
+        <tr><th scope="row">Fibonacci recursivo de 25</th>
+          <td><span class="barra antiga" style="width:23.2%"></span><span class="oculto">Versão 0.7: </span>255 ms</td>
+          <td><span class="barra" style="width:8.9%"></span><span class="oculto">Versão 0.8: </span>98 ms</td></tr>
+      </tbody>
+    </table>
+    <p class="nota">O ganho está nas chamadas de função e vem de uma correção que só afeta o Windows. No Linux, esses programas ficaram de 4% a 11% mais lentos. Conferir programas enormes e ordenar listas enormes ficou mais lento nos dois sistemas. Medianas de cinco execuções em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_8.md#desempenho-em-relação-à-v07">Veja todas as medidas</a>.</p>
+  </div>
+</section>
+
 <section id="exemplos">
   <h2>Leia em voz alta</h2>
   <p class="intro">Um bom teste para uma linguagem em português: o código faz sentido quando alguém o lê para você.</p>
   <div class="abas" role="tablist" aria-label="Exemplos" hidden></div>
 
   <article class="exemplo" data-aba="Tratar falhas">
-    <pre class="codigo" tabindex="0">tipo Fatura(numero: inteiro64, valor: inteiro64, vencida: booleano)
+    <pre class="codigo" tabindex="0">tipo Fatura(numero, valor: inteiro64, vencida: booleano)
 
 func total_vencido(faturas: Lista&lt;Fatura&gt;) -> Resultado&lt;inteiro64, texto&gt;:
     var total := 0
@@ -208,7 +285,7 @@ func principal():
   </article>
 
   <article class="exemplo" data-aba="Métodos e funções">
-    <pre class="codigo" tabindex="0">tipo Ponto(x: inteiro64, y: inteiro64)
+    <pre class="codigo" tabindex="0">tipo Ponto(x, y: inteiro64)
 
 func somar(self: Ponto, outro: Ponto) -> Ponto em Ponto:
     retornar Ponto(self.x + outro.x, self.y + outro.y)
@@ -297,10 +374,10 @@ B: 2</pre>
 
 <section id="versoes">
   <h2>Primeiro confiável, depois maior</h2>
-  <p class="intro">A 0.7 é a primeira versão. As outras seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
+  <p class="intro">A 0.8 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
   <ol class="versoes">
     <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública</span></li>
-    <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
+    <li class="atual"><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
     <li><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento definido</span></li>
     <li><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
     <li><strong>0.11</strong><span>Memória</span><span>Limites configuráveis e módulos isolados</span></li>
@@ -313,10 +390,10 @@ B: 2</pre>
 <section class="instalar" id="instalar">
   <h2>Baixe, extraia e rode</h2>
   <p class="intro">Há pacotes para Windows, Linux e macOS. Extraia o do seu sistema, abra um terminal na pasta e rode <code>./enlace examples/01_ola.enlace</code> (no Windows, <code>.\enlace.exe examples\01_ola.enlace</code>).</p>
-  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.7</a></p>
+  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.8</a></p>
   <p class="nota">Os programas ainda não têm assinatura digital, então o Windows ou o macOS pode mostrar um aviso na primeira vez. <a href="https://github.com/assisdantas/enlace#baixar-pronto">Veja como proceder</a>, ou compile você mesmo.</p>
-  <h2 class="compilar">Use no VS Code</h2>
-  <p class="intro">A extensão colore o código, cuida da indentação e executa o programa aberto. É uma versão prévia: ainda não mostra os erros enquanto você digita.</p>
+  <h2 class="compilar" id="vscode">Use no VS Code</h2>
+  <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. É uma versão prévia, e pede o Enlace 0.8 para tudo isso.</p>
   <ol class="passos">
     <li>Na <a href="https://github.com/assisdantas/enlace/releases/latest">página da versão</a>, baixe o arquivo que começa com <code>enlace-vscode</code>.</li>
     <li>No VS Code, abra Extensões, clique nos três pontos e escolha <strong>Instalar do VSIX...</strong></li>
@@ -374,6 +451,16 @@ let erro = true;
 corrigir.hidden = false;
 corrigir.onclick = () => mostrar(erro = !erro);
 mostrar(true);
+
+// Formatador (as duas formas são conferidas com o interpretador)
+const torto = document.getElementById('torto'), arrumado = document.getElementById('arrumado'), formatar = document.getElementById('formatar');
+for (const p of [torto, arrumado]) p.innerHTML = colorir(p.textContent);
+arrumado.hidden = true;
+formatar.hidden = false;
+formatar.onclick = () => {
+  torto.hidden = !torto.hidden; arrumado.hidden = !arrumado.hidden;
+  formatar.textContent = torto.hidden ? 'Voltar ao original' : 'Formatar';
+};
 
 // Abas dos exemplos (sem JavaScript, todos ficam visíveis)
 const lista = document.querySelector('.abas'), paineis = [...document.querySelectorAll('.exemplo')];

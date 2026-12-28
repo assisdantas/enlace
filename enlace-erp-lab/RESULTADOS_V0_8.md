@@ -29,7 +29,7 @@ UTF-8 e variável com nome de `tipo`.
 
 ## Desempenho em relação à v0.7
 
-Mediana de cinco medidas, nas duas versões, uma em seguida da outra.
+No Windows, na máquina local. Mediana de cinco medidas, nas duas versões, uma em seguida da outra.
 
 | Programa | v0.7 (ms) | v0.8 (ms) | v0.7 (MB) | v0.8 (MB) |
 |---|---|---|---|---|
@@ -44,12 +44,27 @@ Mediana de cinco medidas, nas duas versões, uma em seguida da outra.
 | `D18_excecoes` | 338 | 183 | 7,1 | 7,1 |
 | `D19_resultado` | 762 | 381 | 11,8 | 12,9 |
 
-- **Chamadas de função, métodos, exceções e `Resultado`** levam cerca de metade do tempo, ou menos.
+- **Chamadas de função, métodos, exceções e `Resultado`** levam cerca de metade do tempo, ou menos. O ganho vem de uma correção que só
+  afeta o Windows.
 - **A checagem de programas muito grandes** ficou cerca de 50% mais lenta, e a memória subiu até 37%. A v0.8 guarda a posição de cada
   trecho do código e a lista da memória de cada programa.
 - `D01`, `D03`, `D14` e `D20` ficaram iguais.
 - O ERP adaptado não roda na v0.7. Em relação às medidas de [DESEMPENHO.md](DESEMPENHO.md), do dia anterior, 10.000 clientes levam
   3,4 s, contra 3,7 s, e usam 61 MB, contra 50 MB; 5.000 pedidos levam 8,4 s, contra 9,5 s, e usam 156 MB, contra 128 MB.
+
+No Linux x64, em uma máquina do GitHub, com o mesmo método:
+
+| Programa | v0.7 (ms) | v0.8 (ms) | Diferença |
+|---|---|---|---|
+| `D02_checagem` | 378 | 417 | +10% |
+| `D08_ordenar` | 245 | 279 | +14% |
+| `D11_recursao` | 77 | 81 | +5% |
+| `D13_chamadas` | 429 | 447 | +4% |
+| `D17_closures_e_metodos` | 161 | 174 | +8% |
+| `D18_excecoes` | 120 | 133 | +11% |
+| `D19_resultado` | 291 | 302 | +4% |
+
+Ali não havia o custo que foi corrigido no Windows, e aparece só o do controle de memória por programa.
 
 ## Todas as plataformas
 

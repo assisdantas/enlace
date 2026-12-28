@@ -11,9 +11,9 @@ func principal():
 ```
 
 Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
-português. O interpretador é um único arquivo C11, sem dependências além da biblioteca padrão.
+português. O interpretador é escrito em C11, sem dependências além da biblioteca padrão.
 
-> **Estado atual: protótipo público, versão 0.7.** A sintaxe ainda pode mudar.
+> **Estado atual: protótipo público, versão 0.8.** A sintaxe ainda pode mudar.
 > Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
 
 ## Propósito
@@ -187,8 +187,8 @@ Se preferir não liberar o aviso, compile você mesmo.
 
 ### Usar no VS Code
 
-A extensão colore o código, cuida da indentação e executa o programa aberto. É uma versão prévia, que ainda não está na
-loja do VS Code.
+A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa.
+É uma versão prévia, que ainda não está na loja do VS Code.
 
 1. Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o arquivo que começa com `enlace-vscode`.
 2. No VS Code, abra Extensões, clique nos três pontos e escolha **Instalar do VSIX...**
@@ -226,6 +226,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | Área | Recursos |
 |---|---|
 | **Tipos** | Checagem estática com inferência, `tipo` com campos e métodos, `Lista`, `Opcional`, `Resultado` |
+| **Ferramentas** | `--verificar`, `--formatar` e extensão do VS Code com erros, sugestões e navegação |
 | **Funções** | Closures, funções anônimas, argumentos nomeados, valores padrão, argumentos variáveis |
 | **Controle de fluxo** | `se`, `enquanto`, `para cada`, `combinar` com guardas, propagação de erro com `?` |
 | **Listas** | Alteração no lugar, ordenação, fatias (`lista[1:3]`) |
@@ -254,7 +255,7 @@ A lista completa está na [referência da linguagem](https://assisdantas.github.
 - Aprender e ensinar lógica de programação em português.
 - Escrever pequenos scripts de texto, listas e arquivos.
 - Prototipar regras de negócio, como a das faturas acima.
-- Estudar como um interpretador funciona, do lexador ao escalonador, em um só arquivo.
+- Estudar como um interpretador funciona, do lexador ao escalonador.
 
 **Onde queremos chegar**
 
@@ -270,8 +271,8 @@ As próximas versões não têm data: saem quando cumprem seus critérios.
 
 | Versão | Entrega principal |
 |---|---|
-| **v0.7** (atual) | Primeira versão pública, com os defeitos críticos da [auditoria](https://assisdantas.github.io/enlace/auditoria/) corrigidos |
-| **v0.8** | Base interna: fuzzing contínuo e interpretador sem estado global |
+| **v0.7** | Primeira versão pública, com os defeitos críticos da [auditoria](https://assisdantas.github.io/enlace/auditoria/) corrigidos |
+| **v0.8** (atual) | Formatador, erros e sugestões no editor, e interpretador pronto para viver dentro de outros programas |
 | **v0.9** | Decimal exato |
 | **v0.10** | Genéricos reais e interfaces |
 | **v0.11** | Memória: ciclos, limites e módulos isolados |

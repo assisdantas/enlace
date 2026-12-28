@@ -87,6 +87,10 @@ def conferir_exemplos(enlace):
         pares += re.findall(r'<pre id="programa"[^>]*>(.*?)</pre>.*?<pre id="resultado"[^>]*>(.*?)</pre>', site, re.S)
         if len(pares) != site.count('<pre class="codigo"') + 1:
             falhas.append('docs/index.html: exemplo sem a saída correspondente')
+        torto, arrumado = (limpar(re.search(rf'<pre id="{i}"[^>]*>(.*?)</pre>', site, re.S)[1]) for i in ('torto', 'arrumado'))
+        r = subprocess.run([enlace, '--formatar', '--entrada'], input=torto.encode(), capture_output=True)
+        if r.stdout.decode().strip() != arrumado:
+            falhas.append(f'docs/index.html: o exemplo do formatador não é o que ele produz:\n{r.stdout.decode()}')
         for i, (programa, saida) in enumerate(pares, 1):
             executar(enlace, temp, f'docs/index.html, exemplo {i}', limpar(programa), limpar(saida))
             total += 1
@@ -110,8 +114,8 @@ def conferir_versoes():
     if [t[:2] for t in tabela] != titulos:
         falhas.append('ROADMAP.md: a tabela e os títulos das versões não batem')
     lista = ler('docs/index.html').split('<ol class="versoes">')[1].split('</ol>')[0]
-    inicio = re.findall(r'<li><strong>([\d.]+)</strong><span>(.*?)</span><span>(.*?)</span></li>', lista)
-    if inicio != tabela[:len(inicio)] or len(inicio) != lista.count('<li>') or inicio[-1][0] != '1.0':
+    inicio = re.findall(r'<li(?: class="atual")?><strong>([\d.]+)</strong><span>(.*?)</span><span>(.*?)</span></li>', lista)
+    if inicio != tabela[:len(inicio)] or len(inicio) != lista.count('<li') or inicio[-1][0] != '1.0':
         falhas.append(f'docs/index.html: a lista de versões não bate com a tabela de ROADMAP.md\n--- site\n{inicio}\n--- ROADMAP.md\n{tabela}')
 
 

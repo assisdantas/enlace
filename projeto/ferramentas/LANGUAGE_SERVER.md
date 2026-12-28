@@ -1,6 +1,6 @@
 # Enlace Language Server
 
-**Situação:** desenho aprovado; implementação só depois da v0.8 e da revisão do contrato. Decisões e contrato em [ARCHITECTURE.md](ARCHITECTURE.md).
+**Situação:** desenho aprovado; adiado até haver um segundo editor ([D41](../DECISOES.md)). Enquanto isso, a extensão do VS Code chama o interpretador diretamente. Decisões e contrato em [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Forma
 

@@ -177,7 +177,7 @@ mudanças para quem escreve programas:
 - **Licença**: de GPL 3.0 para Mozilla Public License 2.0, para que o Enlace possa ser usado dentro de
   sistemas fechados.
 
-## v0.8, em desenvolvimento
+## v0.8: base para editores e para outros programas
 
 - **`enlace --verificar`** confere um programa sem executá-lo. Cada erro vem com arquivo, linha e um código fixo, e
   `--formato json` entrega o resultado a outros programas.
@@ -189,7 +189,8 @@ mudanças para quem escreve programas:
 - **Número negativo em `caso`**: `caso -1:`.
 - **Vários programas no mesmo processo**, em sequência ou em threads diferentes, sem um interferir no outro. O erro de um não
   encerra os outros, e toda a memória é devolvida no fim. Por enquanto é interno: a biblioteca para outros sistemas vem na v0.12.
-- **Chamadas de função de 2 a 3 vezes mais rápidas no Windows.** A mesma correção eliminou a causa de um defeito intermitente
+- **Extensão do VS Code** com erros enquanto se digita, sugestões, navegação e formatação.
+- **Chamadas de função de 2 a 3 vezes mais rápidas no Windows.** No Linux, a v0.8 ficou de 4% a 14% mais lenta que a v0.7. A mesma correção eliminou a causa de um defeito intermitente
   de memória que antes era só contornado.
 - **Interpretador dividido em partes**, na pasta `src/`. O comando para compilar mudou: `gcc -std=c11 -O2 -o enlace src/*.c -lm`.
 - **`--formatar`:** arruma recuos, espaços e linhas em branco de um programa, sem mudar o que ele faz nem perder comentários.

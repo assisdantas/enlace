@@ -4,7 +4,7 @@ O Enlace quer ser uma linguagem moderna, em português, para regras de negócio,
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
 viver dentro de sistemas que já existem.
 
-A v0.7 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
+A v0.8 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
 cumpre seus critérios.
 
 ## Visão geral
@@ -23,8 +23,6 @@ cumpre seus critérios.
 
 ## v0.7: Confiança
 
-É a versão atual.
-
 - [x] Tipos conferidos antes de executar, funções como valores, métodos, módulos, tratamento de erros e tarefas
 - [x] [Auditoria completa](projeto/AUDITORIA.md) do interpretador
 - [x] Correção dos defeitos marcados para esta versão, cada um com um teste que impede a volta
@@ -37,7 +35,7 @@ cumpre seus critérios.
 
 ## v0.8: Base
 
-Nesta ordem:
+É a versão atual.
 
 - [x] Conferir um programa sem executá-lo (`enlace --verificar`), com o código, o arquivo e a linha de cada erro
 - [x] Linha também nos erros de execução que vêm de funções embutidas
@@ -128,7 +126,7 @@ consolidadas.
 Têm versões próprias e não atrasam as da linguagem.
 
 - [x] Extensão do VS Code com cores e execução, testada em Windows, Linux e macOS (versão prévia)
-- [ ] Extensão do VS Code com erros, sugestões e navegação (depende da v0.8)
+- [x] Extensão do VS Code com erros, sugestões, navegação e formatação
 - [ ] Enlace Studio, um ambiente de desenvolvimento próprio
 - [ ] Depurador, no VS Code e no Studio (depois da v0.8)
 

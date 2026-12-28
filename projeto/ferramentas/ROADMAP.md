@@ -37,6 +37,9 @@ arquitetura comum. Documentos: [VSCODE_EXTENSION.md](VSCODE_EXTENSION.md),
 
 ## Fase 2 — Extensão VS Code
 
+**Feito na 0.2.0 da extensão:** 1.7 (sem servidor, pela [D41](../DECISOES.md)), 2.1, 2.2, 2.3, 2.8 e, de 2.4, tudo menos o recolhimento de
+blocos, que continua pelo recuo. Faltam 2.5, 2.6 e 2.7.
+
 | # | Item | Depende de | Aceite |
 |---|---|---|---|
 | 2.1 | Sublinhado exato, com arquivo certo em módulos | N3 | Erro em módulo abre o módulo |

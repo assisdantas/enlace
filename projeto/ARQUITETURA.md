@@ -168,12 +168,13 @@ detectores de erro de memória.
 
 ## Ferramentas
 
-A extensão do VS Code e o Enlace Studio compartilham um servidor de linguagem, que pergunta ao próprio
-interpretador. O servidor seleciona e apresenta; nunca decide se um programa está certo.
+A extensão do VS Code pergunta tudo ao próprio interpretador: erros, nomes, tipos e formatação. Ela seleciona e apresenta; nunca
+decide se um programa está certo. Quando houver um segundo editor, essa parte vira um servidor de linguagem, usado pelos dois
+([D41](DECISOES.md)).
 
 ```text
-enlace (C)  --análise em JSON-->  servidor de linguagem  -->  VS Code e Studio
+enlace (C)  --análise em JSON-->  extensão do VS Code
 ```
 
-Essa parte está em construção. A análise em JSON já existe (`--analisar`). O desenho completo está em
+O desenho completo está em
 [`ferramentas/ARCHITECTURE.md`](ferramentas/ARCHITECTURE.md).

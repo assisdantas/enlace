@@ -52,6 +52,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D38 | Nomes do programa para editores, em uma lista só | Em vigor |
 | D39 | Cada `imprimir` é entregue na hora | Em vigor |
 | D40 | Formatador com uma forma só, que mexe apenas nos espaços | Em vigor |
+| D41 | A extensão chama o interpretador diretamente, sem servidor de linguagem por enquanto | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -403,6 +404,15 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Regra:** Quatro espaços por nível, um espaço em volta dos operadores e no máximo uma linha em branco seguida. Quem escreve
   escolhe onde quebrar a linha. O espaço antes de um comentário no fim da linha fica como está, para não desfazer alinhamentos.
 - **Descartado:** Opções de estilo; quebrar ou juntar linhas; escolher entre `func` e `função`; formatar programa com erro de escrita.
+
+## D41 — A extensão chama o interpretador diretamente, sem servidor de linguagem por enquanto
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** O interpretador já entrega nomes, tipos e erros. Com um só editor, um servidor separado acrescentaria um protocolo e
+  dependências sem dar nada a quem usa.
+- **Regra:** O que conversa com o interpretador e escolhe o que mostrar fica em um arquivo que não conhece o VS Code, pronto para
+  mudar de lugar. Continua valendo que as ferramentas selecionam e nunca deduzem tipos.
+- **Rever:** Quando o Enlace Studio, ou outro editor, precisar do mesmo.
 
 ## Em aberto
 

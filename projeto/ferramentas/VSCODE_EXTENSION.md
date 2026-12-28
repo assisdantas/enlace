@@ -1,6 +1,6 @@
 # Extensão para o VS Code
 
-**Situação:** Fase 1A publicada com a v0.7, fora da loja do VS Code. Código em
+**Situação:** versão 0.2.0, com erros, sugestões, navegação e formatação, para sair com a v0.8. Fora da loja do VS Code. Código em
 [`tools/vscode-extension`](../../tools/vscode-extension); como montar, em [BUILD.md](BUILD.md).
 
 ## Identificação
@@ -9,7 +9,7 @@
 |---|---|
 | Identificador | `enlace-language.enlace-vscode` (proposto; o publicador ainda não foi criado) |
 | Nome | Enlace for Visual Studio Code |
-| Versão | 0.1.2, prévia |
+| Versão | 0.2.0, prévia |
 | VS Code mínimo | 1.100 |
 | Dependências no pacote | nenhuma |
 
@@ -28,6 +28,20 @@ A gramática é `syntaxes/enlace.tmLanguage.json`. Decisões:
 Limite conhecido: uma gramática TextMate lê linha a linha. Um cabeçalho de função quebrado antes da
 `->` perde a cor do tipo de retorno. As cores por significado (Fase 2, item 2.5) resolvem isso.
 
+## Erros, sugestões, navegação e formatação
+
+Tudo vem do interpretador, pelo [contrato](ARCHITECTURE.md#5-contratos-propostos). `src/analise.ts` conversa com ele e escolhe o que
+mostrar em cada posição, sem usar o VS Code; `src/recursos.ts` liga isso ao editor. Por que não há um servidor de linguagem ainda está na
+[D41](../DECISOES.md).
+
+- A análise começa 200 ms depois da última tecla. Uma alteração nova interrompe a anterior, e uma sugestão pedida antes disso analisa na hora.
+- Vão para o interpretador os textos de todos os arquivos abertos, salvos ou não. Mudar um módulo refaz a análise de quem o importa.
+- O erro de um módulo aparece no módulo. Se ele está aberto, vale a análise dele, que é a mais recente.
+- A análise usa sempre `--biblioteca`: a falta de `principal` não é erro em um módulo, e só quem executa sabe se o arquivo é um.
+- Depois de `f(x).` ou `lista[0].` não há sugestões: o interpretador ainda não informa o tipo de uma expressão.
+- Uma falha da análise avisa uma vez e tenta de novo na próxima alteração. Cada chamada tem limite de 10 segundos e de 64 MB de saída.
+- Interpretador anterior à 0.8 nunca é chamado com essas opções.
+
 ## Arquivo aberto sem pasta
 
 Sem pasta aberta, o VS Code recusa qualquer terminal que não comece na pasta pessoal do usuário. Executar ali gravaria
@@ -44,7 +58,8 @@ A extensão pergunta a versão com `enlace --versao`, sem shell e com limite de 
 | Não encontrado no `PATH` | Aviso, com o botão **Selecionar Interpretador** |
 | Caminho configurado inexistente, relativo ou que não é um programa | Erro que cita o caminho |
 | Programa que não responde como o Enlace | Erro que cita o caminho |
-| 0.7.x | Versão, e a explicação de que os erros só aparecem ao executar |
+| 0.7.x | Versão, e a orientação de usar a 0.8 para ver os erros enquanto digita |
+| 0.8.x | Versão |
 | Outra versão | Versão, aviso de que não foi testada, e a execução continua liberada |
 
 Pastas relativas do `PATH` são ignoradas: dependeriam da pasta aberta, e um projeto poderia plantar ali
@@ -76,6 +91,15 @@ consultada. Nesse modo o VS Code cerca toda letra acentuada; a extensão desliga
 aviso de caracteres que se passam por outros, como o "а" cirílico, continua ligado.
 
 ## O que foi verificado
+
+Em 28 de dezembro de 2026, a 0.2.0 no Windows 11, com o VS Code 1.151.1:
+
+- 87 testes fora do editor. Um deles passa por todos os programas de `examples`, `testes/casos` e do ERP Lab: os erros são os de
+  `--verificar`, e cada nome usado está entre as sugestões daquele ponto.
+- 19 testes dentro do VS Code, um deles sem pasta aberta.
+- Pacote instalado em perfil vazio, com a tela conferida: erros, sugestões com o programa incompleto e o interpretador 0.7.0.
+
+A versão anterior:
 
 Em 27 de dezembro de 2026, no Windows 11, com o VS Code 1.151.1 e o interpretador 0.7.0 de `a2009a1`:
 
