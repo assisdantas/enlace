@@ -225,6 +225,15 @@ static __attribute__((noinline)) Value conta_decimal(Enlace *en, char op, Decima
     if (!cabe) lancar_erro(en, n, "o resultado passa do limite de decimal, que é de %d dígitos", DEC_DIGITOS);
     return v_dec(r);
 }
+static __attribute__((noinline)) Value campo_da_data(Enlace *en, long long numero, const Node *n) {
+    int ano, mes, dia;
+    data_partes(numero, &ano, &mes, &dia);
+    if (strcmp(n->str, "ano") == 0) return v_int(ano);
+    if (strcmp(n->str, "mes") == 0) return v_int(mes);
+    if (strcmp(n->str, "dia") == 0) return v_int(dia);
+    if (strcmp(n->str, "dia_semana") == 0) return v_int(data_dia_semana(numero));
+    lancar_erro(en, n, "campo '%s' não encontrado", n->str);
+}
 static Value aritmetica(Enlace *en, char op, Value a, Value b, const Node *n) {
     if (!eh_numerico(a) || !eh_numerico(b)) {
         value_release(en, a); value_release(en, b);
@@ -247,6 +256,42 @@ static Value aritmetica(Enlace *en, char op, Value a, Value b, const Node *n) {
     return v_int(res);
 }
 
+/* fora de avaliar() para não aumentar o quadro que toda expressão paga */
+static __attribute__((noinline)) Value texto_com_valores(Enlace *en, Node *n, Env *env) {
+    char *acc = xstrdup(en, "");
+    for (int i = 0; i < n->list_len; i++) {
+        Value v = avaliar(en, n->list[i], env);
+        char *parte = valor_para_texto(en, v);
+        value_release(en, v);
+        size_t nl = strlen(acc) + strlen(parte) + 1;
+        char *novo = xmalloc(en, nl);
+        snprintf(novo, nl, "%s%s", acc, parte);
+        xfree(acc); xfree(parte);
+        acc = novo;
+    }
+    Value v = v_str(en, acc);
+    xfree(acc);
+    return v;
+}
+static __attribute__((noinline)) Value fatiar(Enlace *en, Node *n, Env *env) {
+    Value alvo = avaliar(en, n->a, env);
+    if (alvo.tipo != V_LIST) { value_release(en, alvo); lancar_erro(en, n, "slice requer lista"); }
+    long long n_itens = alvo.list ? alvo.list->len : 0;
+    long long ini = 0, fim = n_itens;
+    if (n->b) { Value vi = avaliar(en, n->b, env); ini = indice(en, vi, n); }
+    if (n->list_len) { Value vf = avaliar(en, n->list[0], env); fim = indice(en, vf, n); }
+    if (ini < 0) ini = 0;
+    if (fim > n_itens) fim = n_itens;
+    if (ini > fim) ini = fim;
+    Value r = {0}; r.tipo = V_LIST; r.list = rclist_new(en);
+    for (long long i = ini; i < fim; i++) {
+        Value item = *alvo.list->itens[i];
+        value_retain(item);
+        rclist_push(en, r.list, item);
+    }
+    value_release(en, alvo);
+    return r;
+}
 /* Os vetores de argumentos de ND_CALL usam alloca, com o tamanho exato da chamada: um vetor
    fixo aqui entraria no quadro de TODA avaliação recursiva (já foi assim: ~12 KB por nível),
    e malloc vazaria quando uma exceção pula este quadro via longjmp. */
@@ -257,22 +302,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
         case ND_LIT_DEC: return v_dec(n->dec);
         case ND_LIT_BOOL: return v_bool(n->bval);
         case ND_LIT_STR_PART: return v_str(en, n->str);
-        case ND_STR_INTERP: {
-            char *acc = xstrdup(en, "");
-            for (int i = 0; i < n->list_len; i++) {
-                Value v = avaliar(en, n->list[i], env);
-                char *parte = valor_para_texto(en, v);
-                value_release(en, v);
-                size_t nl = strlen(acc) + strlen(parte) + 1;
-                char *novo = xmalloc(en, nl);
-                snprintf(novo, nl, "%s%s", acc, parte);
-                xfree(acc); xfree(parte);
-                acc = novo;
-            }
-            Value v = v_str(en, acc);
-            xfree(acc);
-            return v;
-        }
+        case ND_STR_INTERP: return texto_com_valores(en, n, env);
         case ND_IDENT: {
             if (eh_tag_construtora(n->str)) { Value v = {0}; v.tipo = V_TAGGED; v.str = n->str; return v; }
             Value v;
@@ -434,14 +464,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         return r;
                     }
             }
-            if (alvo.tipo == V_DATA) {
-                int ano, mes, dia;
-                data_partes(alvo.ival, &ano, &mes, &dia);
-                if (strcmp(n->str, "ano") == 0) return v_int(ano);
-                if (strcmp(n->str, "mes") == 0) return v_int(mes);
-                if (strcmp(n->str, "dia") == 0) return v_int(dia);
-                if (strcmp(n->str, "dia_semana") == 0) return v_int(data_dia_semana(alvo.ival));
-            }
+            if (alvo.tipo == V_DATA) return campo_da_data(en, alvo.ival, n);
             value_release(en, alvo);
             lancar_erro(en, n, "campo '%s' não encontrado", n->str);
         }
@@ -460,25 +483,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
             value_release(en, alvo);
             lancar_erro(en, n, "índice fora dos limites");
         }
-        case ND_SLICE: {
-            Value alvo = avaliar(en, n->a, env);
-            if (alvo.tipo != V_LIST) { value_release(en, alvo); lancar_erro(en, n, "slice requer lista"); }
-            long long n_itens = alvo.list ? alvo.list->len : 0;
-            long long ini = 0, fim = n_itens;
-            if (n->b) { Value vi = avaliar(en, n->b, env); ini = indice(en, vi, n); }
-            if (n->list_len) { Value vf = avaliar(en, n->list[0], env); fim = indice(en, vf, n); }
-            if (ini < 0) ini = 0;
-            if (fim > n_itens) fim = n_itens;
-            if (ini > fim) ini = fim;
-            Value r = {0}; r.tipo = V_LIST; r.list = rclist_new(en);
-            for (long long i = ini; i < fim; i++) {
-                Value item = *alvo.list->itens[i];
-                value_retain(item);
-                rclist_push(en, r.list, item);
-            }
-            value_release(en, alvo);
-            return r;
-        }
+        case ND_SLICE: return fatiar(en, n, env);
         case ND_PROPAGATE: {
             Value v = avaliar(en, n->a, env);
             if (v.tipo != V_TAGGED) { value_release(en, v); lancar_erro(en, n, "operador '?' requer Opcional/Resultado"); }

@@ -292,14 +292,14 @@ typedef struct Value {
     union {
         long long ival;        /* V_INT; V_DATA: número do dia */
         Decimal dec;
-    };
+        struct Env *closure;   /* V_FUNC */
+        struct Value (*builtin)(Enlace *en, struct Value *args, int nargs);   /* V_BUILTIN */
+    };                         /* cada tipo usa só o seu: sempre conferir 'tipo' antes de ler */
     char *str;                 /* V_STR: com StrHdr oculto antes do buffer. V_TAGGED (tag) e V_STRUCT
                                   (nome): emprestado da árvore, nunca retido nem liberado */
     RcList *list;               /* V_LIST itens, V_TAGGED payload, V_STRUCT valores de campo */
     char **field_names;        /* V_STRUCT — emprestado do Node do 'tipo', nunca liberado por Value */
     Node *func_decl;           /* V_FUNC; V_STRUCT: a declaração do tipo */
-    struct Env *closure;       /* V_FUNC */
-    struct Value (*builtin)(Enlace *en, struct Value *args, int nargs);
 } Value;
 
 typedef struct EnvEntry { char *nome; Value valor; } EnvEntry;
@@ -524,11 +524,11 @@ int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, 
 
 static inline char *rcstr_retain(char *s) { if (s) STR_HDR(s)->rc++; return s; }
 static inline void rcstr_release(char *s) { if (!s) return; StrHdr *h = STR_HDR(s); if (--h->rc <= 0) xfree(h); }
-static inline Value v_nulo(void) { Value v = {0}; v.tipo = V_NULO; return v; }
-static inline Value v_int(long long i) { Value v = {0}; v.tipo = V_INT; v.ival = i; return v; }
-static inline Value v_dec(Decimal d) { Value v = {0}; v.tipo = V_DEC; v.dec = d; return v; }
-static inline Value v_data(long long n) { Value v = {0}; v.tipo = V_DATA; v.ival = n; return v; }
-static inline Value v_bool(int b) { Value v = {0}; v.tipo = V_BOOL; v.bval = b; return v; }
+static inline Value v_nulo(void) { return (Value){ .tipo = V_NULO }; }
+static inline Value v_int(long long i) { return (Value){ .tipo = V_INT, .ival = i }; }
+static inline Value v_dec(Decimal d) { return (Value){ .tipo = V_DEC, .dec = d }; }
+static inline Value v_data(long long n) { return (Value){ .tipo = V_DATA, .ival = n }; }
+static inline Value v_bool(int b) { return (Value){ .tipo = V_BOOL, .bval = b }; }
 static inline RcList *rclist_retain(RcList *l) { if (l) l->rc++; return l; }
 static inline void env_retain(Env *e) { if (e) e->rc++; }
 static inline void value_retain(Value v) {
