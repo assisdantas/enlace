@@ -53,6 +53,14 @@
 #include <pthread.h>
 #endif
 
+/* No Windows de 64 bits, longjmp desfaz a pilha quadro a quadro, como numa exceção de C++, e isso
+   derruba o programa de vez em quando em código otimizado. Sem o endereço do quadro, ele só restaura
+   os registradores, como nos outros sistemas. */
+#if defined(_WIN64) && defined(__x86_64__)
+#undef setjmp
+#define setjmp(buf) _setjmp((buf), NULL)
+#endif
+
 /* ---------------- utilitários genéricos ---------------- */
 
 typedef struct Enlace Enlace;   /* uma instância do interpretador; ver a definição abaixo */
@@ -3731,7 +3739,7 @@ __asm__(
 
 static void trocar_para(Enlace *en, Tarefa *t) { enlace_trocar_pilha(&en->ctx_escalonador, t->ctx); }
 static void trocar_para_escalonador(Enlace *en) { enlace_trocar_pilha(&en->tarefa_atual->ctx, en->ctx_escalonador); }
-static void tarefa_entrada(void) {
+static void tarefa_entrada(Enlace *en) {
     tarefa_corpo(en);
     for (;;) trocar_para_escalonador(en);   /* não há pra onde retornar */
 }
