@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Testar
-        run: testes/malformados.sh -t $((MINUTOS * 60)) ${{ matrix.flags }}
+        run: testes/malformados.sh -t $((MINUTOS * 60)) -- ${{ matrix.flags }}
         env:
           MINUTOS: ${{ inputs.minutos || (github.event_name == 'schedule' && 60) || 2 }}
       - if: failure()

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Programas malformados e falta de memória.
 #
-#   testes/malformados.sh [-t SEGUNDOS] [-s SEMENTE] [opções do compilador...]
+#   testes/malformados.sh [-t SEGUNDOS] [-s SEMENTE] [-- opções do compilador...]
 #
 # Sem -s, a semente é a hora: cada execução testa programas novos. Se algo falhar, a semente e o
 # programa são mostrados, e o programa fica em testes/malformado.enlace.
@@ -11,7 +11,6 @@ while getopts t:s: op "$@"; do
     case $op in t) segundos=$OPTARG ;; s) semente=$OPTARG ;; *) exit 2 ;; esac
 done
 shift $((OPTIND - 1))
-[ "$1" != -- ] || shift
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -O2 -o "$temp/malformados.exe" testes/malformados.c "$@" || exit 2
