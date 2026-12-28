@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'somar_dias' espera 2 argumento(s), recebeu 1
+  linha 6: argumento 1 de 'somar_dias' espera data, recebeu inteiro
+  linha 7: argumento 2 de 'somar_dias' espera inteiro, recebeu decimal
+--- codigo 1

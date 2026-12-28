@@ -1,0 +1,9 @@
+// recurso: arredondar_par: uso, valores vazios e limites
+// esperado: referência: na metade exata, o dígito par: 2.5 vira 2 e 3.5 vira 4
+func principal():
+    imprimir(arredondar_par(2.5), arredondar_par(3.5), arredondar_par(-2.5), arredondar_par(2.51), arredondar_par(4))
+    imprimir(arredondar_par(2.345, 2), arredondar_par(2.355, 2), arredondar_par(-0.5))
+    tentar:
+        imprimir(arredondar_par(1.0, 39))
+    capturar falha:
+        imprimir("recusou:", falha)

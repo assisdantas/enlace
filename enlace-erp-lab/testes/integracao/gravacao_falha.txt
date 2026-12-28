@@ -1,4 +1,4 @@
-Erro(ARQ-002: <LAB>/app/persistencia.enlace, linha 50: não foi possível abrir 'não existe/clientes.txt' pra escrita)
+Erro(ARQ-002: <LAB>/app/persistencia.enlace, linha 51: não foi possível abrir 'não existe/clientes.txt' pra escrita)
 verdadeiro Ok(17) verdadeiro
 --- erros
 

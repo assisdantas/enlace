@@ -1,0 +1,6 @@
+// recurso: dias_entre: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    dias_entre(data(2027, 1, 1))
+    dias_entre(data(2027, 1, 1), 1)

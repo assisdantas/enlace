@@ -1,0 +1,7 @@
+// recurso: data: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    data()
+    data(2027, 1)
+    data("2027", 1, 1)

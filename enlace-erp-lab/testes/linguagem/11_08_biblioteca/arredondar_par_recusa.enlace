@@ -1,0 +1,7 @@
+// recurso: arredondar_par: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    arredondar_par()
+    arredondar_par(1, 1, 1)
+    arredondar_par("1")

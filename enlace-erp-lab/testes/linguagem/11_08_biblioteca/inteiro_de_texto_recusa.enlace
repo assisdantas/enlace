@@ -1,0 +1,7 @@
+// recurso: inteiro_de_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    inteiro_de_texto()
+    inteiro_de_texto("1", "2")
+    inteiro_de_texto(1)

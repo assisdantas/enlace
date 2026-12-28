@@ -1,0 +1,9 @@
+1.01 -1.01 2.34 2.35
+linha 14: 10000 não cabe em decimal(6, 2) 9999.99
+linha 18: 9999.995 não cabe em decimal(6, 2) -1.01
+linha 22: -10000 não cabe em decimal(6, 2)
+linha 7: 10000 não cabe em decimal(6, 2)
+19999.98
+--- erros
+
+--- codigo 0

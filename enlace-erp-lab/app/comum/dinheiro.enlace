@@ -1,0 +1,24 @@
+// Dinheiro é decimal, guardado em campos decimal(15, 2).
+
+// Falso se houver fração de centavo ou se passar do limite. Guardar um valor assim arredondaria o primeiro e daria
+// erro no segundo; por isso, quem recebe um valor pergunta antes.
+func cabe(v: decimal) -> booleano:
+    retornar v == truncar(v, 2) e abs(v) <= 9999999999999.99
+
+// 12345.67 vira "R$ 12.345,67".
+func moeda(v: decimal) -> texto:
+    se v < 0.0:
+        retornar "-R$ {formatar(-v, 2)}"
+    retornar "R$ {formatar(v, 2)}"
+
+// A forma usada nos arquivos: "12345.67", sempre com duas casas.
+func em_texto(v: decimal) -> texto:
+    retornar formatar(v, 2, ".")
+
+func de_texto(t: texto) -> Opcional<decimal>:
+    combinar decimal_de_texto(t):
+        caso Erro(_): retornar Nada
+        caso Ok(v):
+            se cabe(v):
+                retornar Algo(v)
+            retornar Nada

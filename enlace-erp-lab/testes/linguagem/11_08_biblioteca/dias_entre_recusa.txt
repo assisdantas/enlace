@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'dias_entre' espera 2 argumento(s), recebeu 1
+  linha 6: argumento 2 de 'dias_entre' espera data, recebeu inteiro
+--- codigo 1

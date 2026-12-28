@@ -14,15 +14,15 @@ Ok(9)
 ARQ-008: './clientes.txt' está incompleto ou com registros a mais
 ARQ-010: './clientes.txt', linha 2: CLI-013: situação desconhecida: 'X'
 ARQ-009: './clientes.txt', linha 2: esperados 8 campos, há 9
-ARQ-006: './clientes.txt' está na versão 2, e só a 1 é conhecida
-ARQ-010: './produtos.txt', linha 2: PRO-009: preço não numérico: 'mil'
+ARQ-006: './clientes.txt' está na versão 1, e só a 2 é conhecida
+ARQ-010: './produtos.txt', linha 2: PRO-009: preço não é um valor em reais: 'mil'
 ARQ-010: './movimentos.txt', linha 3: EST-006: o movimento do produto 1 deveria deixar saldo 3, mas registra 4
-ARQ-010: './pedidos.txt', linha 2: PED-016: o pedido 1 registra total 2001, mas os itens somam 2000
+ARQ-010: './pedidos.txt', linha 2: PED-016: o pedido 1 registra R$ 20,01, mas os itens somam R$ 20,00
 ARQ-010: './pedidos.txt', linha 3: PED-015: o pedido 2 deveria ter 1 item(ns), mas há 0
-ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original 2000, recebido 1, saldo 1999, situação aberta; os pagamentos somam 0
+ARQ-010: './contas.txt', linha 2: FIN-018: a conta 1 não confere: original R$ 20,00, recebido R$ 0,01, saldo R$ 19,99, situação aberta; os pagamentos somam R$ 0,00
 SIS-012: './pagamentos.txt' é da gravação 2, e './clientes.txt', da 1
-Erro(ARQ-001: <LAB>/app/persistencia.enlace, linha 43: não foi possível abrir 'pasta que não existe/clientes.txt' pra leitura)
-Erro(ARQ-002: <LAB>/app/persistencia.enlace, linha 50: não foi possível abrir 'pasta que não existe/clientes.txt' pra escrita)
+Erro(ARQ-001: <LAB>/app/persistencia.enlace, linha 44: não foi possível abrir 'pasta que não existe/clientes.txt' pra leitura)
+Erro(ARQ-002: <LAB>/app/persistencia.enlace, linha 51: não foi possível abrir 'pasta que não existe/clientes.txt' pra escrita)
 arquivos intactos: verdadeiro
 --- erros
 

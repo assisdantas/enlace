@@ -1,4 +1,4 @@
-ENLACE-ERP|1|clientes|1
+ENLACE-ERP|2|clientes|1
 1|José da Conceição|12345678901|jose@exemplo.com.br|(84) 99999-0001|Natal|RN|S
 2|Panificação Açaí & Cia|12ABC34501DE35|||São Paulo|SP|S
 3|Márcia Ângela \p Ateliê|98765432100|marcia@exemplo.com||Florianópolis|SC|S

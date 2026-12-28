@@ -1,0 +1,29 @@
+// recurso: decimal(P, E) em variável, campo, parâmetro e retorno
+// esperado: referência: guardar arredonda para E casas; o que não cabe é erro, e o valor de antes fica
+tipo Preco(valor: decimal(6, 2))
+func recebe(v: decimal(6, 2)) -> decimal:
+    retornar v
+func devolve(v: decimal) -> decimal(6, 2):
+    retornar v
+func principal():
+    var x: decimal(6, 2) = 1.005
+    var p := Preco(-1.005)
+    imprimir(x, p.valor, recebe(2.344), devolve(2.345))
+    x = 9999.99
+    tentar:
+        x = x + 0.01
+    capturar falha:
+        imprimir(falha, x)
+    tentar:
+        p.valor = 9999.995
+    capturar falha:
+        imprimir(falha, p.valor)
+    tentar:
+        recebe(-10000.0)
+    capturar falha:
+        imprimir(falha)
+    tentar:
+        devolve(10000.0)
+    capturar falha:
+        imprimir(falha)
+    imprimir(9999.99 + x)

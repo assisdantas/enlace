@@ -1,5 +1,5 @@
-1 39000 aberto 2
-2 39781
+1 390 aberto 2
+2 397.81
 --- erros
 
 --- codigo 0

@@ -1,0 +1,9 @@
+// recurso: formatar: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    formatar(1)
+    formatar(1, 2, ",", ".", "")
+    formatar("1", 2)
+    formatar(1, 2.0)
+    formatar(1, 2, 3)

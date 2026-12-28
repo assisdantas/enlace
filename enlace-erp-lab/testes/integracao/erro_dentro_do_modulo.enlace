@@ -7,6 +7,6 @@ func principal():
     tentar:
         imprimir(rel.tabela("t", ["a"], [["x", "y"]], "r"))
     capturar falha:
-        imprimir(contem(falha, "app/relatorios.enlace, linha 16: "))
+        imprimir(contem(falha, "app/relatorios.enlace, linha 17: "))
     imprimir(tamanho(s.relatorio_clientes()) > 3)
     rel.tabela("t", ["a"], [["x", "y"]], "r")

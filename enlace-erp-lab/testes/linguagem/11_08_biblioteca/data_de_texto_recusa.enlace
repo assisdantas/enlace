@@ -1,0 +1,6 @@
+// recurso: data_de_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    data_de_texto()
+    data_de_texto(20270101)

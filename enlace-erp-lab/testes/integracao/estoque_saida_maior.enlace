@@ -3,6 +3,6 @@
 importar "_mod/base.enlace" como b
 func principal():
     var p := b.montar().produtos
-    imprimir(p.saida(20270102, 1, 11))
-    imprimir(p.saida(20270102, 1, 9223372036854775807))
+    imprimir(p.saida(data(2027, 1, 2), 1, 11))
+    imprimir(p.saida(data(2027, 1, 2), 1, 9223372036854775807))
     imprimir(p.saldo(1), tamanho(p.movimentos))

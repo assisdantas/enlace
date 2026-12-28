@@ -1,10 +1,11 @@
 Erro(FIN-007: o valor recebido precisa ser positivo)
 Erro(FIN-007: o valor recebido precisa ser positivo)
 Erro(FIN-011: R$ 390,01 passa do saldo de R$ 390,00 da conta 1)
-Erro(FIN-011: R$ 92.233.720.368.547.758,07 passa do saldo de R$ 390,00 da conta 1)
+Erro(FIN-019: o valor 9999999999999999 tem fração de centavo ou passa do limite)
 Erro(FIN-008: comprovante obrigatório)
-Erro(FIN-006: data inválida: 20270199)
-39000 0
+Erro(FIN-019: o valor 0.005 tem fração de centavo ou passa do limite)
+linha 15: data(): não existe o dia 99 do mês 1 de 2027
+390 0
 --- erros
 
 --- codigo 0

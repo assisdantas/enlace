@@ -1,0 +1,7 @@
+// recurso: somar_meses: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    somar_meses(data(2027, 1, 1))
+    somar_meses("2027-01-01", 1)
+    somar_meses(data(2027, 1, 1), 1.0)

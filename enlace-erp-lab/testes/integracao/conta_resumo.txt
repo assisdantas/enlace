@@ -1,4 +1,4 @@
-Ok(b.sis.fin.Resumo(2, 40005, 9000, 31005, 30000))
+b.sis.fin.Resumo(2, 400.05, 90, 310.05, 300)
 --- erros
 
 --- codigo 0

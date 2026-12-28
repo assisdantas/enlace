@@ -3,11 +3,13 @@
 importar "_mod/base.enlace" como b
 func principal():
     var p := b.vazio().produtos
-    imprimir(p.cadastrar(1, " Café ", "kg", 12590, 5))
-    imprimir(p.cadastrar(1, "Outro", "kg", 1))
-    imprimir(p.cadastrar(0, "A", "kg", 1))
-    imprimir(p.cadastrar(2, "", "kg", 1))
-    imprimir(p.cadastrar(2, "A", " ", 1))
-    imprimir(p.cadastrar(2, "A", "kg", -1))
-    imprimir(p.cadastrar(2, "A", "kg", 1, -1))
+    imprimir(p.cadastrar(1, " Café ", "kg", 125.9, 5))
+    imprimir(p.cadastrar(1, "Outro", "kg", 0.01))
+    imprimir(p.cadastrar(0, "A", "kg", 0.01))
+    imprimir(p.cadastrar(2, "", "kg", 0.01))
+    imprimir(p.cadastrar(2, "A", " ", 0.01))
+    imprimir(p.cadastrar(2, "A", "kg", -0.01))
+    imprimir(p.cadastrar(2, "A", "kg", 0.005))
+    imprimir(p.cadastrar(2, "A", "kg", 10000000000000.0))
+    imprimir(p.cadastrar(2, "A", "kg", 0.01, -1))
     imprimir(tamanho(p.lista), p.buscar(2))

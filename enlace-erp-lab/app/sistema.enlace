@@ -9,7 +9,7 @@ importar "pedidos.enlace" como ped
 importar "financeiro.enlace" como fin
 importar "relatorios.enlace" como rel
 importar "persistencia.enlace" como arq
-importar "comum/datas.enlace" como datas
+importar "comum/dinheiro.enlace" como dinheiro
 importar "comum/textos.enlace" como textos
 
 tipo Sistema(clientes: cli.Clientes, produtos: pro.Produtos, pedidos: ped.Pedidos, financeiro: fin.Financeiro, desconto_maximo, prazo, gravacao: inteiro)
@@ -25,30 +25,34 @@ privado func cliente_ativo(self: Sistema, codigo: inteiro) -> Resultado<cli.Clie
     retornar Ok(c)
 
 // Itens como [produto, quantidade]. O preço é o do produto no momento do pedido.
-func criar_pedido(self: Sistema, cliente, data: inteiro, itens: Lista<Lista<inteiro>>, desconto: inteiro = 0) -> Resultado<ped.Pedido, texto> em Sistema:
+func criar_pedido(self: Sistema, cliente: inteiro, data: data, itens: Lista<Lista<inteiro>>, desconto: decimal = 0.0) -> Resultado<ped.Pedido, texto> em Sistema:
     self.cliente_ativo(cliente)?
-    var completos: Lista<Lista<inteiro>> = []
+    var completos: Lista<ped.Item> = []
     para cada i em itens:
         se tamanho(i) != 2:
             retornar Erro("SIS-002: cada item precisa de produto e quantidade")
         var p := self.produtos.exigir_ativo(i[0])?
-        adicionar(completos, [i[0], i[1], p.preco])
+        adicionar(completos, ped.Item(i[0], i[1], p.preco))
     retornar self.pedidos.criar(cliente, data, completos, desconto, self.desconto_maximo)
 
-privado func conferir_data(p: ped.Pedido, hoje: inteiro) -> Resultado<inteiro, texto>:
-    se nao datas.valida(hoje) ou hoje < p.data:
-        retornar Erro("SIS-003: data inválida para o pedido {p.numero}: {hoje}")
+privado func conferir_data(p: ped.Pedido, hoje: data) -> Resultado<data, texto>:
+    se hoje < p.data:
+        retornar Erro("SIS-003: a data {hoje} é anterior à do pedido {p.numero}")
     retornar Ok(hoje)
 
 // Baixa o estoque e gera a conta a receber. Devolve o número da conta.
-func finalizar(self: Sistema, numero, hoje: inteiro) -> Resultado<inteiro, texto> em Sistema:
+func finalizar(self: Sistema, numero: inteiro, hoje: data) -> Resultado<inteiro, texto> em Sistema:
     var p := self.pedidos.exigir_aberto(numero)?
     conferir_data(p, hoje)?
     self.cliente_ativo(p.cliente)?
     para cada i em p.itens:
         self.produtos.exigir_ativo(i.produto)?
-    var vencimento := datas.somar_dias(hoje, self.prazo)
-    self.financeiro.conferir_nova(numero, p.total, vencimento)?
+    var vencimento := hoje
+    tentar:
+        vencimento = somar_dias(hoje, self.prazo)
+    capturar falha:
+        retornar Erro("SIS-013: vencimento impossível: {falha}")
+    self.financeiro.conferir_nova(numero, p.total)?
     // A baixa é o último passo que pode falhar, e ela é feita inteira ou não é feita.
     self.produtos.movimentar(hoje, p.movimentos(-1), "pedido {numero}")?
     p.situacao = "finalizado"
@@ -56,7 +60,7 @@ func finalizar(self: Sistema, numero, hoje: inteiro) -> Resultado<inteiro, texto
     retornar Ok(c.id)
 
 // Um pedido finalizado devolve o estoque e cancela a conta, desde que nada tenha sido recebido.
-func cancelar(self: Sistema, numero, hoje: inteiro) -> Resultado<ped.Pedido, texto> em Sistema:
+func cancelar(self: Sistema, numero: inteiro, hoje: data) -> Resultado<ped.Pedido, texto> em Sistema:
     var p := self.pedidos.exigir(numero)?
     conferir_data(p, hoje)?
     se p.situacao == "cancelado":
@@ -68,10 +72,10 @@ func cancelar(self: Sistema, numero, hoje: inteiro) -> Resultado<ped.Pedido, tex
     p.situacao = "cancelado"
     retornar Ok(p)
 
-func receber(self: Sistema, conta, data, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
+func receber(self: Sistema, conta: inteiro, data: data, valor: decimal, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
     retornar self.financeiro.receber(conta, data, valor, comprovante)
 
-func receber_pedido(self: Sistema, numero, data, valor: inteiro, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
+func receber_pedido(self: Sistema, numero: inteiro, data: data, valor: decimal, comprovante: texto) -> Resultado<fin.Conta, texto> em Sistema:
     var p := self.pedidos.exigir(numero)?
     se p.situacao != "finalizado":
         retornar Erro("SIS-005: o pedido {numero} está {p.situacao}; só um pedido finalizado recebe pagamento")
@@ -80,6 +84,9 @@ func receber_pedido(self: Sistema, numero, data, valor: inteiro, comprovante: te
         caso Nada: retornar Erro("SIS-006: o pedido {numero} não tem conta")
 
 // ---- Relatórios ----
+
+privado func dia(d: data) -> texto:
+    retornar formatar_data(d, "dd/mm/aaaa")
 
 privado func nome_cliente(self: Sistema, codigo: inteiro) -> texto em Sistema:
     combinar self.clientes.buscar(codigo):
@@ -95,27 +102,17 @@ func relatorio_clientes(self: Sistema) -> Lista<texto> em Sistema:
 func relatorio_produtos(self: Sistema) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
     para cada p em self.produtos.lista:
-        adicionar(linhas, ["{p.codigo}", p.descricao, p.unidade, textos.moeda(p.preco), textos.sim_nao(p.ativo)])
+        adicionar(linhas, ["{p.codigo}", p.descricao, p.unidade, dinheiro.moeda(p.preco), textos.sim_nao(p.ativo)])
     retornar rel.tabela("Produtos cadastrados", [">Código", "Descrição", "Unidade", ">Preço", "Ativo"], linhas, "Produtos: {tamanho(linhas)}")
 
-// O valor é saldo x preço; quando passa do limite de inteiro, aparece o aviso no lugar do número.
 func relatorio_estoque(self: Sistema) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
-    var valores: Lista<inteiro> = []
-    var excessos := 0
+    var valores: Lista<decimal> = []
     para cada p em self.produtos.lista:
-        var valor := "acima do limite"
-        tentar:
-            var v := p.saldo * p.preco
-            adicionar(valores, v)
-            valor = textos.moeda(v)
-        capturar falha:
-            excessos = excessos + 1
-        adicionar(linhas, ["{p.codigo}", p.descricao, "{p.saldo}", p.unidade, valor])
-    var rodape := rel.total("Valor em estoque", valores)
-    se excessos > 0:
-        rodape = "{rodape} (sem {excessos} produto(s) acima do limite)"
-    retornar rel.tabela("Estoque atual", [">Código", "Descrição", ">Saldo", "Unidade", ">Valor"], linhas, rodape)
+        var valor := decimal(p.saldo) * p.preco
+        adicionar(valores, valor)
+        adicionar(linhas, ["{p.codigo}", p.descricao, "{p.saldo}", p.unidade, dinheiro.moeda(valor)])
+    retornar rel.tabela("Estoque atual", [">Código", "Descrição", ">Saldo", "Unidade", ">Valor"], linhas, rel.total("Valor em estoque", valores))
 
 func relatorio_abaixo_do_minimo(self: Sistema) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
@@ -126,60 +123,49 @@ func relatorio_abaixo_do_minimo(self: Sistema) -> Lista<texto> em Sistema:
 func relatorio_pedidos(self: Sistema) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
     para cada s em ["aberto", "finalizado", "cancelado"]:
-        var valores: Lista<inteiro> = []
+        var valores: Lista<decimal> = []
         para cada p em self.pedidos.na_situacao(s):
             adicionar(valores, p.total)
-        var soma := "acima do limite"
-        combinar rel.soma(valores):
-            caso Ok(v): soma = textos.moeda(v)
-            caso Erro(_): soma = "acima do limite"
-        adicionar(linhas, [s, "{tamanho(valores)}", soma])
+        adicionar(linhas, [s, "{tamanho(valores)}", dinheiro.moeda(rel.soma(valores))])
     retornar rel.tabela("Pedidos por situação", ["Situação", ">Pedidos", ">Total"], linhas, "Pedidos: {tamanho(self.pedidos.lista)}")
 
 // Pedidos finalizados com data entre as duas informadas, inclusive.
-func relatorio_faturamento(self: Sistema, inicio, fim: inteiro) -> Lista<texto> em Sistema:
+func relatorio_faturamento(self: Sistema, inicio, fim: data) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
-    var valores: Lista<inteiro> = []
+    var valores: Lista<decimal> = []
     para cada p em self.pedidos.na_situacao("finalizado"):
         se p.data >= inicio e p.data <= fim:
-            adicionar(linhas, ["{p.numero}", datas.formatar(p.data), self.nome_cliente(p.cliente), textos.moeda(p.desconto), textos.moeda(p.total)])
+            adicionar(linhas, ["{p.numero}", dia(p.data), self.nome_cliente(p.cliente), dinheiro.moeda(p.desconto), dinheiro.moeda(p.total)])
             adicionar(valores, p.total)
-    retornar rel.tabela("Faturamento de {datas.formatar(inicio)} a {datas.formatar(fim)}", [">Pedido", "Data", "Cliente", ">Desconto", ">Total"], linhas, rel.total("Faturamento", valores))
+    retornar rel.tabela("Faturamento de {dia(inicio)} a {dia(fim)}", [">Pedido", "Data", "Cliente", ">Desconto", ">Total"], linhas, rel.total("Faturamento", valores))
 
 privado func tabela_contas(self: Sistema, titulo: texto, contas: Lista<fin.Conta>, rotulo: texto) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
-    var valores: Lista<inteiro> = []
+    var valores: Lista<decimal> = []
     para cada c em contas:
-        adicionar(linhas, ["{c.id}", "{c.pedido}", self.nome_cliente(c.cliente), datas.formatar(c.vencimento), textos.moeda(c.original), textos.moeda(c.recebido), textos.moeda(c.saldo()), c.situacao()])
+        adicionar(linhas, ["{c.id}", "{c.pedido}", self.nome_cliente(c.cliente), dia(c.vencimento), dinheiro.moeda(c.original), dinheiro.moeda(c.recebido), dinheiro.moeda(c.saldo()), c.situacao()])
         adicionar(valores, c.saldo())
     retornar rel.tabela(titulo, [">Conta", ">Pedido", "Cliente", "Vencimento", ">Original", ">Recebido", ">Saldo", "Situação"], linhas, rel.total(rotulo, valores))
 
 func relatorio_contas(self: Sistema) -> Lista<texto> em Sistema:
     retornar self.tabela_contas("Contas a receber", self.financeiro.lista, "Saldo")
 
-func relatorio_vencidas(self: Sistema, hoje: inteiro) -> Lista<texto> em Sistema:
-    retornar self.tabela_contas("Contas vencidas em {datas.formatar(hoje)}", self.financeiro.vencidas(hoje), "Vencido")
+func relatorio_vencidas(self: Sistema, hoje: data) -> Lista<texto> em Sistema:
+    retornar self.tabela_contas("Contas vencidas em {dia(hoje)}", self.financeiro.vencidas(hoje), "Vencido")
 
 func relatorio_recebido(self: Sistema) -> Lista<texto> em Sistema:
     var linhas: Lista<Lista<texto>> = []
-    var valores: Lista<inteiro> = []
+    var valores: Lista<decimal> = []
     para cada c em self.financeiro.lista:
         para cada p em c.pagamentos:
-            adicionar(linhas, [datas.formatar(p.data), "{c.id}", self.nome_cliente(c.cliente), p.comprovante, textos.moeda(p.valor)])
+            adicionar(linhas, [dia(p.data), "{c.id}", self.nome_cliente(c.cliente), p.comprovante, dinheiro.moeda(p.valor)])
             adicionar(valores, p.valor)
     retornar rel.tabela("Total recebido", ["Data", ">Conta", "Cliente", "Comprovante", ">Valor"], linhas, rel.total("Recebido", valores))
 
-func relatorio_pendente(self: Sistema, hoje: inteiro) -> Lista<texto> em Sistema:
-    var linhas: Lista<Lista<texto>> = []
-    var rodape := "Clientes inadimplentes: {tamanho(self.financeiro.inadimplentes(hoje))}"
-    combinar self.financeiro.resumo(hoje):
-        caso Ok(r):
-            adicionar(linhas, ["Original", textos.moeda(r.original)])
-            adicionar(linhas, ["Recebido", textos.moeda(r.recebido)])
-            adicionar(linhas, ["Pendente", textos.moeda(r.pendente)])
-            adicionar(linhas, ["Vencido", textos.moeda(r.vencido)])
-        caso Erro(m): rodape = m
-    retornar rel.tabela("Saldo financeiro pendente", ["Item", ">Valor"], linhas, rodape)
+func relatorio_pendente(self: Sistema, hoje: data) -> Lista<texto> em Sistema:
+    var r := self.financeiro.resumo(hoje)
+    var linhas := [["Original", dinheiro.moeda(r.original)], ["Recebido", dinheiro.moeda(r.recebido)], ["Pendente", dinheiro.moeda(r.pendente)], ["Vencido", dinheiro.moeda(r.vencido)]]
+    retornar rel.tabela("Saldo financeiro pendente", ["Item", ">Valor"], linhas, "Clientes inadimplentes: {tamanho(self.financeiro.inadimplentes(hoje))}")
 
 func imprimir_relatorio(linhas: Lista<texto>):
     rel.imprimir_linhas(linhas)

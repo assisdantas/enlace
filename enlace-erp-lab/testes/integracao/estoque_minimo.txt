@@ -1,6 +1,6 @@
 0
 0
-[b.sis.pro.Produto(1, Café, KG, 12590, 4, 5, verdadeiro)]
+[b.sis.pro.Produto(1, Café, KG, 125.9, 4, 5, verdadeiro)]
 []
 --- erros
 

@@ -1,11 +1,11 @@
 // recurso: regra 5: total com vários itens e desconto
-// esperado: 3 x 12590 + 2 x 1005 - 780 = 39000; 39780 + 1 = 39781
+// esperado: 3 x 125,90 + 2 x 10,05 - 7,80 = 390,00; 397,80 + 0,01 = 397,81
 importar "_mod/base.enlace" como b
 func principal():
     var s := b.montar()
-    combinar s.criar_pedido(1, 20270102, [[1, 3], [2, 2]], 780):
+    combinar s.criar_pedido(1, data(2027, 1, 2), [[1, 3], [2, 2]], 7.8):
         caso Ok(p): imprimir(p.numero, p.total, p.situacao, tamanho(p.itens))
         caso Erro(m): imprimir(m)
-    combinar s.criar_pedido(1, 20270102, [[1, 3], [2, 2], [3, 1]]):
+    combinar s.criar_pedido(1, data(2027, 1, 2), [[1, 3], [2, 2], [3, 1]]):
         caso Ok(p): imprimir(p.numero, p.total)
         caso Erro(m): imprimir(m)

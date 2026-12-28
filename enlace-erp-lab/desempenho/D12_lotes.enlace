@@ -4,7 +4,7 @@ importar "../app/sistema.enlace" como sis
 func lote(s: sis.Sistema, primeiro: inteiro, prontos: Lista<inteiro>):
     var n := primeiro
     enquanto n <= 2000:
-        s.finalizar(n, 20270102)
+        s.finalizar(n, data(2027, 1, 2))
         n = n + 20
         ceder
     prontos[0] = prontos[0] + 1
@@ -12,11 +12,11 @@ func lote(s: sis.Sistema, primeiro: inteiro, prontos: Lista<inteiro>):
 func principal():
     var s := sis.novo()
     s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
-    s.produtos.cadastrar(1, "Bala", "un", 1)
-    s.produtos.entrada(20270101, 1, 2000)
+    s.produtos.cadastrar(1, "Bala", "un", 0.01)
+    s.produtos.entrada(data(2027, 1, 1), 1, 2000)
     var i := 1
     enquanto i <= 2000:
-        s.criar_pedido(1, 20270102, [[1, 1]])
+        s.criar_pedido(1, data(2027, 1, 2), [[1, 1]])
         i = i + 1
     var prontos := [0]
     i = 1

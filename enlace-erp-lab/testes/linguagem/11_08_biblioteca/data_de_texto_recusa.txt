@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'data_de_texto' espera 1 argumento(s), recebeu 0
+  linha 6: argumento 1 de 'data_de_texto' espera texto, recebeu inteiro
+--- codigo 1

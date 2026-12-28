@@ -4,12 +4,12 @@
 
 importar "../app/sistema.enlace" como sis
 
-tipo Painel(ativas, finalizados, recusados, faturado: inteiro, avisos, diario: Lista<texto>)
+tipo Painel(ativas, finalizados, recusados: inteiro, faturado: decimal, avisos, diario: Lista<texto>)
 
 func anotar(self: Painel, t: texto) em Painel:
     adicionar(self.diario, t)
 
-func processar_lote(s: sis.Sistema, p: Painel, nome: texto, numeros: Lista<inteiro>, hoje: inteiro):
+func processar_lote(s: sis.Sistema, p: Painel, nome: texto, numeros: Lista<inteiro>, hoje: data):
     para cada n em numeros:
         combinar s.finalizar(n, hoje):
             caso Ok(conta):
@@ -39,28 +39,24 @@ func vigiar_estoque(s: sis.Sistema, p: Painel):
 func consolidar(s: sis.Sistema, p: Painel):
     var voltas := 0
     enquanto p.ativas > 2:
-        combinar s.financeiro.resumo(20270101):
-            caso Ok(r): p.faturado = r.original
-            caso Erro(m): p.anotar(m)
+        p.faturado = s.financeiro.resumo(data(2027, 1, 1)).original
         voltas = voltas + 1
         ceder
-    combinar s.financeiro.resumo(20270101):
-        caso Ok(r): p.faturado = r.original
-        caso Erro(m): p.anotar(m)
+    p.faturado = s.financeiro.resumo(data(2027, 1, 1)).original
     p.ativas = p.ativas - 1
 
 func principal():
     var s := sis.novo()
     s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
-    s.produtos.cadastrar(1, "Café", "kg", 1000, 4)
-    s.produtos.cadastrar(2, "Chá", "cx", 500, 1)
-    s.produtos.entrada(20270101, 1, 10)
-    s.produtos.entrada(20270101, 2, 3)
+    s.produtos.cadastrar(1, "Café", "kg", 10.0, 4)
+    s.produtos.cadastrar(2, "Chá", "cx", 5.0, 1)
+    s.produtos.entrada(data(2027, 1, 1), 1, 10)
+    s.produtos.entrada(data(2027, 1, 1), 2, 3)
     para cada itens em [[[1, 3]], [[1, 4]], [[2, 2]], [[1, 5]], [[2, 1], [1, 1]], [[2, 1]]]:
-        s.criar_pedido(1, 20270102, itens)
-    var p := Painel(4, 0, 0, 0, [], [])
-    tarefa processar_lote(s, p, "lote A", [1, 2, 3], 20270102)
-    tarefa processar_lote(s, p, "lote B", [4, 5, 6, 99], 20270102)
+        s.criar_pedido(1, data(2027, 1, 2), itens)
+    var p := Painel(4, 0, 0, 0.0, [], [])
+    tarefa processar_lote(s, p, "lote A", [1, 2, 3], data(2027, 1, 2))
+    tarefa processar_lote(s, p, "lote B", [4, 5, 6, 99], data(2027, 1, 2))
     tarefa vigiar_estoque(s, p)
     tarefa consolidar(s, p)
     enquanto p.ativas > 0:

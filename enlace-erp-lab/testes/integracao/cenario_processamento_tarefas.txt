@@ -7,7 +7,7 @@ lote B: EST-002: saldo insuficiente do produto 2: há 0
 lote B: PED-001: pedido 99 não encontrado
 aviso: Café: saldo 2, mínimo 4
 aviso: Chá: saldo 0, mínimo 1
-finalizados: 4 recusados: 3 faturado: 10500
+finalizados: 4 recusados: 3 faturado: 105
 Ok(1) Ok(0) 4
 --- erros
 

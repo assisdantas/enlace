@@ -1,0 +1,9 @@
+
+--- erros
+5 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'formatar' espera entre 2 e 4 argumentos, recebeu 1
+  linha 6: função 'formatar' espera entre 2 e 4 argumentos, recebeu 5
+  linha 7: argumento 1 de 'formatar' espera número, recebeu texto
+  linha 8: argumento 2 de 'formatar' espera inteiro, recebeu decimal
+  linha 9: argumento 3 de 'formatar' espera texto, recebeu inteiro
+--- codigo 1

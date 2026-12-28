@@ -1,11 +1,11 @@
 // recurso: alterar preço não muda pedido já feito
-// esperado: o pedido guarda 12590; o novo usa 13000
+// esperado: o pedido guarda 125,90; o novo usa 130,00
 importar "_mod/base.enlace" como b
 func principal():
     var s := b.montar()
-    s.criar_pedido(1, 20270102, [[1, 1]])
-    s.produtos.alterar_preco(1, 13000)
-    s.criar_pedido(1, 20270102, [[1, 1]])
+    s.criar_pedido(1, data(2027, 1, 2), [[1, 1]])
+    s.produtos.alterar_preco(1, 130.0)
+    s.criar_pedido(1, data(2027, 1, 2), [[1, 1]])
     imprimir(s.pedidos.lista[0].total, s.pedidos.lista[1].total)
-    imprimir(s.produtos.alterar_preco(1, 0))
-    imprimir(s.produtos.alterar_preco(9, 1))
+    imprimir(s.produtos.alterar_preco(1, 0.0))
+    imprimir(s.produtos.alterar_preco(9, 0.01))

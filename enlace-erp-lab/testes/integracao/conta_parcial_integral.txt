@@ -1,6 +1,6 @@
-aberta 39000
-parcial 29000
-paga 0 39000 3
+aberta 390
+parcial 290
+paga 0 390 3
 --- erros
 
 --- codigo 0

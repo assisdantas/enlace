@@ -11,8 +11,8 @@ func montar(clientes, produtos, pedidos, itens: inteiro) -> Resultado<sis.Sistem
         i = i + 1
     i = 1
     enquanto i <= produtos:
-        s.produtos.cadastrar(i, "Produto {i}", "un", i)?
-        s.produtos.entrada(20270101, i, pedidos)?
+        s.produtos.cadastrar(i, "Produto {i}", "un", decimal(i) / 100.0)?
+        s.produtos.entrada(data(2027, 1, 1), i, pedidos)?
         i = i + 1
     var lista: Lista<Lista<inteiro>> = []
     i = 1
@@ -21,11 +21,11 @@ func montar(clientes, produtos, pedidos, itens: inteiro) -> Resultado<sis.Sistem
         i = i + 1
     i = 1
     enquanto i <= pedidos:
-        s.criar_pedido(i % clientes + 1, 20270102, lista)?
-        s.finalizar(i, 20270102)?
+        s.criar_pedido(i % clientes + 1, data(2027, 1, 2), lista)?
+        s.finalizar(i, data(2027, 1, 2))?
         // Metade dos pedidos é paga por inteiro.
         se i % 2 == 0:
-            s.receber(i, 20270103, itens * (itens + 1) / 2, "REC {i}")?
+            s.receber(i, data(2027, 1, 3), decimal(itens * (itens + 1) / 2) / 100.0, "REC {i}")?
         i = i + 1
     retornar Ok(s)
 
@@ -36,12 +36,10 @@ func conferir(clientes, produtos, pedidos, itens: inteiro):
     combinar montar(clientes, produtos, pedidos, itens):
         caso Erro(m): imprimir(m)
         caso Ok(s):
-            var por_pedido := itens * (itens + 1) / 2
+            var por_pedido := decimal(itens * (itens + 1) / 2) / 100.0
             imprimir("clientes:", tamanho(s.clientes.lista) == clientes, "produtos:", tamanho(s.produtos.lista) == produtos)
-            combinar s.financeiro.resumo(20270301):
-                caso Erro(m): imprimir(m)
-                caso Ok(r):
-                    imprimir("faturado:", r.original == por_pedido * pedidos, "recebido:", r.recebido == por_pedido * (pedidos / 2), "pendente:", r.pendente == r.vencido e r.vencido == por_pedido * (pedidos - pedidos / 2))
+            var r := s.financeiro.resumo(data(2027, 3, 1))
+            imprimir("faturado:", r.original == por_pedido * decimal(pedidos), "recebido:", r.recebido == por_pedido * decimal(pedidos / 2), "pendente:", r.pendente == r.vencido e r.vencido == por_pedido * decimal(pedidos - pedidos / 2))
             imprimir("estoque zerado:", s.produtos.saldo(1) == Ok(0), "movimentos:", tamanho(s.produtos.movimentos) == produtos + pedidos * itens)
             combinar s.gravar("."):
                 caso Erro(m): imprimir(m)

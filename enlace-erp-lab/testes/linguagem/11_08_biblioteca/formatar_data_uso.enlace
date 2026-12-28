@@ -1,0 +1,6 @@
+// recurso: formatar_data: uso, valores vazios e limites
+// esperado: referência: troca aaaa, aa, mm e dd; o resto fica
+func principal():
+    var d := data(2027, 3, 5)
+    imprimir(formatar_data(d, "dd/mm/aaaa"), formatar_data(d, "aaaa-mm-dd"), formatar_data(d, "dd.mm.aa"))
+    imprimir("[" + formatar_data(d, "") + "]", formatar_data(d, "dia dd é"), formatar_data(data(1, 1, 1), "aaaa"))

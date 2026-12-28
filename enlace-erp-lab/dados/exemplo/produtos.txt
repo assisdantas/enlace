@@ -1,5 +1,5 @@
-ENLACE-ERP|1|produtos|1
-10|Café torrado|KG|13000|16|5|S
-20|Pão de queijo|UN|1005|58|60|S
-30|Açúcar 1 kg|PC|499|5|10|S
+ENLACE-ERP|2|produtos|1
+10|Café torrado|KG|130.00|16|5|S
+20|Pão de queijo|UN|10.05|58|60|S
+30|Açúcar 1 kg|PC|4.99|5|10|S
 FIM|3

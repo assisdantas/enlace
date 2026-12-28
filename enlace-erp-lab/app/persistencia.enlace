@@ -1,7 +1,8 @@
 // Arquivos de texto com um registro por linha e campos separados por '|'.
-//   ENLACE-ERP|1|clientes|7     formato, versão, conteúdo e número da gravação
+//   ENLACE-ERP|2|clientes|7     formato, versão, conteúdo e número da gravação
 //   1|Ana|...
 //   FIM|1                       quantidade de registros: sem ela, o arquivo foi cortado
+// Datas são AAAA-MM-DD, e valores em reais têm ponto e duas casas: 2027-01-31, 125.90.
 // Nos campos: '\' vira '\\', '|' vira '\p', quebra de linha vira '\n' e retorno vira '\r'.
 //
 // Não há transação: a linguagem não renomeia arquivos. O número da gravação, igual em todos os arquivos, revela
@@ -29,7 +30,7 @@ func desproteger(t: texto) -> texto:
     retornar unir_texto(partes, "\\")
 
 func montar(conteudo: texto, gravacao: inteiro, registros: Lista<Lista<texto>>) -> texto:
-    var linhas := ["ENLACE-ERP|1|{conteudo}|{gravacao}"]
+    var linhas := ["ENLACE-ERP|2|{conteudo}|{gravacao}"]
     para cada r em registros:
         var campos: Lista<texto> = []
         para cada c em r:
@@ -66,8 +67,8 @@ func interpretar(caminho, texto_lido, conteudo: texto, colunas: inteiro) -> Resu
     var cabecalho := dividir_texto(linhas[0], "|")
     se tamanho(cabecalho) != 4 ou cabecalho[0] != "ENLACE-ERP":
         retornar Erro("ARQ-005: '{caminho}' não é um arquivo do ERP")
-    se cabecalho[1] != "1":
-        retornar Erro("ARQ-006: '{caminho}' está na versão {cabecalho[1]}, e só a 1 é conhecida")
+    se cabecalho[1] != "2":
+        retornar Erro("ARQ-006: '{caminho}' está na versão {cabecalho[1]}, e só a 2 é conhecida")
     se cabecalho[2] != conteudo:
         retornar Erro("ARQ-007: '{caminho}' guarda {cabecalho[2]}, e não {conteudo}")
     combinar textos.inteiro_de(cabecalho[3]):

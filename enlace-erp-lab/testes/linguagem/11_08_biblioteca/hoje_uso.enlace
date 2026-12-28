@@ -1,0 +1,6 @@
+// recurso: hoje: uso, valores vazios e limites
+// esperado: referência: muda com o dia: só a coerência é conferida
+func principal():
+    var antes := hoje()
+    var d := hoje()
+    imprimir(dias_entre(antes, d) >= 0, dias_entre(antes, d) <= 1, d >= data(2026, 12, 28), data(d.ano, d.mes, d.dia) == d)

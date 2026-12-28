@@ -1,0 +1,8 @@
+2028-02-29 2028-02-29 2027-01-01
+2028-01-01 2400-01-01
+recusou: linha 7: somar_dias(): o resultado sai dos anos 1 a 9999
+recusou: linha 11: somar_dias(): o resultado sai dos anos 1 a 9999
+recusou: linha 15: somar_dias(): o resultado sai dos anos 1 a 9999
+--- erros
+
+--- codigo 0

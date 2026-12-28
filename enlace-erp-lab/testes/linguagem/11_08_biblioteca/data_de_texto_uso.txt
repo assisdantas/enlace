@@ -1,0 +1,13 @@
+Ok(2026-12-28) Ok(2028-02-29) Ok(0001-01-01)
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+--- erros
+
+--- codigo 0

@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'truncar' espera entre 1 e 2 argumentos, recebeu 0
+  linha 6: função 'truncar' espera entre 1 e 2 argumentos, recebeu 3
+  linha 7: argumento 1 de 'truncar' espera número, recebeu texto
+--- codigo 1

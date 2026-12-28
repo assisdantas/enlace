@@ -1,0 +1,10 @@
+// recurso: formatar: uso, valores vazios e limites
+// esperado: referência: vírgula, pontos de milhar e exatamente as casas pedidas
+func principal():
+    imprimir(formatar(1234567.891, 2), formatar(5, 2), formatar(0.0, 2), formatar(-1234.5, 1))
+    imprimir(formatar(999.995, 2), formatar(-0.004, 2), formatar(123, 0), formatar(1234, 0))
+    imprimir(formatar(1234.5, 2, "."), formatar(1234567, 0, ",", " "), formatar(1234.5, 3, "·", "é"))
+    tentar:
+        imprimir(formatar(1.0, 39))
+    capturar falha:
+        imprimir("recusou:", falha)

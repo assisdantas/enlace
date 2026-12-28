@@ -1,0 +1,6 @@
+// recurso: dias_entre: uso, valores vazios e limites
+// esperado: referência: negativo quando a segunda vem antes; de 1/1/1 a 31/12/9999 são 3652058 dias
+func principal():
+    imprimir(dias_entre(data(2027, 1, 1), data(2028, 1, 1)), dias_entre(data(2028, 1, 1), data(2029, 1, 1)))
+    imprimir(dias_entre(data(2027, 1, 2), data(2027, 1, 1)), dias_entre(data(2027, 1, 1), data(2027, 1, 1)))
+    imprimir(dias_entre(data(1, 1, 1), data(9999, 12, 31)))

@@ -1,7 +1,7 @@
 Erro(FIN-001: conta 1 não encontrada)
 Erro(SIS-005: o pedido 1 está aberto; só um pedido finalizado recebe pagamento)
 Erro(PED-001: pedido 7 não encontrado)
-12589
+125.89
 Erro(FIN-004: o pedido 1 já tem a conta 1)
 1
 --- erros

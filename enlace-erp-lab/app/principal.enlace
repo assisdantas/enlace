@@ -3,9 +3,9 @@
 
 importar "sistema.enlace" como sis
 
-func atender(s: sis.Sistema, hoje: inteiro) -> Resultado<inteiro, texto>:
+func atender(s: sis.Sistema, hoje: data) -> Resultado<inteiro, texto>:
     s.produtos.entrada(hoje, 30, 40, "compra 3")?
-    var p := s.criar_pedido(3, hoje, [[30, 12], [20, 5]], 500)?
+    var p := s.criar_pedido(3, hoje, [[30, 12], [20, 5]], 5.0)?
     imprimir("Pedido {p.numero} lançado")
     var conta := s.finalizar(p.numero, hoje)?
     imprimir("Conta {conta} gerada")
@@ -13,7 +13,7 @@ func atender(s: sis.Sistema, hoje: inteiro) -> Resultado<inteiro, texto>:
     retornar Ok(conta)
 
 func principal():
-    var hoje := 20270301
+    var hoje := data(2027, 3, 1)
     combinar sis.carregar("dados/exemplo"):
         caso Erro(m): imprimir("Não foi possível ler a base:", m)
         caso Ok(s):
@@ -22,7 +22,7 @@ func principal():
                 caso Ok(c): imprimir("Conta {c} paga")
                 caso Erro(m): imprimir("Atendimento interrompido:", m)
             imprimir()
-            para cada r em [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(20270101, 20271231), s.relatorio_contas(), s.relatorio_vencidas(hoje), s.relatorio_recebido(), s.relatorio_pendente(hoje)]:
+            para cada r em [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(data(2027, 1, 1), data(2027, 12, 31)), s.relatorio_contas(), s.relatorio_vencidas(hoje), s.relatorio_recebido(), s.relatorio_pendente(hoje)]:
                 sis.imprimir_relatorio(r)
                 imprimir()
             combinar s.gravar("dados/saida"):

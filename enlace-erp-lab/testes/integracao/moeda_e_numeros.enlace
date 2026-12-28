@@ -1,9 +1,13 @@
-// recurso: moeda, alinhamento e conversão de texto
-// esperado: formato brasileiro; limites de inteiro; 270 aceitos, contados fora do Enlace
+// recurso: moeda, valores que cabem, alinhamento e conversão de texto
+// esperado: formato brasileiro; limites de decimal(15, 2) e de inteiro; 270 aceitos, contados fora do Enlace
 importar "../../app/comum/textos.enlace" como t
+importar "../../app/comum/dinheiro.enlace" como m
 func principal():
-    para cada v em [0, 5, 99, 100, 12590, 99999, 100000, 123456789, -1, -12590, -9223372036854775808]:
-        imprimir("[{t.alinhar(t.moeda(v), 14, verdadeiro)}]")
+    para cada v em [0.0, 0.05, 0.99, 1.0, 125.90, 999.99, 1000.0, 1234567.89, -0.01, -125.90, 9999999999999.99]:
+        imprimir("[{t.alinhar(m.moeda(v), 24, verdadeiro)}]", m.em_texto(v), m.de_texto(m.em_texto(v)) == Algo(v))
+    imprimir(m.cabe(9999999999999.99), m.cabe(10000000000000.0), m.cabe(0.005), m.cabe(-9999999999999.99), m.cabe(1.10))
+    para cada x em ["1.5", "1.505", "1,50", "", " 1", "10000000000000", "-3"]:
+        imprimir(m.de_texto(x))
     imprimir(t.inteiro_de("9223372036854775807"), t.inteiro_de("-9223372036854775808"), t.inteiro_de("9223372036854775808"), t.inteiro_de("-0"), t.inteiro_de("007"))
     var pecas := ["0", "7", "9", "12", "-", "x", "é", " ", "\n", "", "9223372036854775807", "9223372036854775808", "01"]
     var aceitos := 0

@@ -1,0 +1,18 @@
+Ok(0)
+Ok(-12)
+Ok(7)
+Ok(0)
+Ok(9223372036854775807)
+Ok(-9223372036854775808)
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+--- erros
+
+--- codigo 0

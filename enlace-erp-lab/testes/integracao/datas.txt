@@ -1,5 +1,5 @@
-verdadeiro falso verdadeiro falso falso falso falso falso falso falso falso
-20270101 20270201 20280101 20290101 20280229 20280101
+verdadeiro falso verdadeiro falso falso falso falso falso falso falso verdadeiro
+2027-01-01 2027-02-01 2028-01-01 2029-01-01 2028-02-29 2028-01-01
 --- erros
 
 --- codigo 0

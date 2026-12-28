@@ -1,10 +1,10 @@
-// recurso: soma das contas além do limite
-// esperado: erro de negócio, sem número errado nem fim do programa
+// recurso: contas no maior valor de decimal(15, 2)
+// esperado: a soma passa do limite de cada conta sem perder centavos; uma conta acima do limite é recusada
 importar "_mod/base.enlace" como b
 func principal():
     var f := b.vazio().financeiro
-    f.gerar(1, 1, 9223372036854775807, 20270102)
-    imprimir(f.resumo(20270201) == f.resumo(20270201))
-    f.gerar(2, 1, 1, 20270102)
-    imprimir(f.resumo(20270201))
-    imprimir(f.receber(1, 20270102, 9223372036854775807, "a") == f.exigir(1), f.lista[0].situacao())
+    f.gerar(1, 1, 9999999999999.99, data(2027, 1, 2))
+    f.gerar(2, 1, 0.01, data(2027, 1, 2))
+    imprimir(f.resumo(data(2027, 2, 1)))
+    imprimir(f.gerar(3, 1, 10000000000000.0, data(2027, 1, 2)))
+    imprimir(f.receber(1, data(2027, 1, 2), 9999999999999.99, "a") == f.exigir(1), f.lista[0].situacao())

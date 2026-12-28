@@ -1,6 +1,6 @@
-ENLACE-ERP|1|pedidos|1
-1|1|20270105|finalizado|2|780|39000
-2|2|20270110|finalizado|3|0|57780
-3|3|20270115|cancelado|1|0|25180
-4|1|20270120|aberto|1|0|499
+ENLACE-ERP|2|pedidos|1
+1|1|2027-01-05|finalizado|2|7.80|390.00
+2|2|2027-01-10|finalizado|3|0.00|577.80
+3|3|2027-01-15|cancelado|1|0.00|251.80
+4|1|2027-01-20|aberto|1|0.00|4.99
 FIM|4

@@ -1,0 +1,6 @@
+2 -2 7 0
+2.34 -2.34 1.5 9
+recusou: linha 7: truncar(): o resultado passa do limite de inteiro64
+--- erros
+
+--- codigo 0

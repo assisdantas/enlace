@@ -1,0 +1,7 @@
+// recurso: formatar_data: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    formatar_data(data(2027, 1, 1))
+    formatar_data(20270101, "dd")
+    formatar_data(data(2027, 1, 1), 1)

@@ -1,6 +1,6 @@
 Ok(1) Ok(7)
 Erro(PED-012: o pedido 1 está finalizado) Ok(7) 1
-20270201 37770 1
+2027-02-01 377.7 1
 Erro(PED-001: pedido 9 não encontrado)
 --- erros
 

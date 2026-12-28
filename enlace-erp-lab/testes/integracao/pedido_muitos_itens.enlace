@@ -6,5 +6,5 @@ func principal():
     var itens: Lista<Lista<inteiro>> = []
     enquanto tamanho(itens) < 1000:
         adicionar(itens, [3, 1])
-    s.criar_pedido(1, 20270102, itens)
-    imprimir(s.finalizar(1, 20270102), s.financeiro.lista[0].original, s.produtos.saldo(3), tamanho(s.produtos.movimentos))
+    s.criar_pedido(1, data(2027, 1, 2), itens)
+    imprimir(s.finalizar(1, data(2027, 1, 2)), s.financeiro.lista[0].original, s.produtos.saldo(3), tamanho(s.produtos.movimentos))

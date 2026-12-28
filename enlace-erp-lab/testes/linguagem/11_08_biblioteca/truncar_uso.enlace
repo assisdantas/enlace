@@ -1,0 +1,9 @@
+// recurso: truncar: uso, valores vazios e limites
+// esperado: referência: tabela da referência, calculado à parte
+func principal():
+    imprimir(truncar(2.5), truncar(-2.6), truncar(7), truncar(-0.9))
+    imprimir(truncar(2.349, 2), truncar(-2.349, 2), truncar(1.5, 38), truncar(9.99, 0))
+    tentar:
+        imprimir(truncar(9300000000000000000.0))
+    capturar falha:
+        imprimir("recusou:", falha)

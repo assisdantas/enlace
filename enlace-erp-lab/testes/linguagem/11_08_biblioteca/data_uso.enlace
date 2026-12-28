@@ -1,0 +1,22 @@
+// recurso: data: uso, valores vazios e limites
+// esperado: referência: calendário gregoriano; 31/12/2026 é quinta-feira
+func principal():
+    var d := data(2026, 12, 31)
+    imprimir(d, d.ano, d.mes, d.dia, d.dia_semana)
+    imprimir(data(1, 1, 1), data(9999, 12, 31), data(2028, 2, 29))
+    imprimir(d == data(2026, 12, 31), d < data(2027, 1, 1))
+    var l := [data(2027, 1, 1), d, data(2026, 1, 31)]
+    ordenar(l)
+    imprimir(l)
+    tentar:
+        imprimir(data(2027, 2, 29))
+    capturar falha:
+        imprimir("recusou:", falha)
+    tentar:
+        imprimir(data(0, 1, 1))
+    capturar falha:
+        imprimir("recusou:", falha)
+    tentar:
+        imprimir(data(10000, 1, 1))
+    capturar falha:
+        imprimir("recusou:", falha)

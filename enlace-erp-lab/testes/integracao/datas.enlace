@@ -1,6 +1,11 @@
-// recurso: datas válidas, bissextos e soma de dias
-// esperado: calendário: 1900 e 2100 não são bissextos; 2000 é; 2027 tem 365 dias
-importar "../../app/comum/datas.enlace" como d
+// recurso: calendário usado pelo ERP: datas que existem, bissextos e soma de dias
+// esperado: 1900 e 2100 não são bissextos; 2000 é; 2027 tem 365 dias
+func existe(ano, mes, dia: inteiro) -> booleano:
+    tentar:
+        data(ano, mes, dia)
+        retornar verdadeiro
+    capturar falha:
+        retornar falso
 func principal():
-    imprimir(d.valida(20280229), d.valida(20270229), d.valida(20000229), d.valida(19000229), d.valida(21000229), d.valida(20270431), d.valida(20271301), d.valida(20270100), d.valida(0), d.valida(-20270101), d.valida(18991231))
-    imprimir(d.somar_dias(20270101, 0), d.somar_dias(20270131, 1), d.somar_dias(20270101, 365), d.somar_dias(20280101, 366), d.somar_dias(20280228, 1), d.somar_dias(20271231, 1))
+    imprimir(existe(2028, 2, 29), existe(2027, 2, 29), existe(2000, 2, 29), existe(1900, 2, 29), existe(2100, 2, 29), existe(2027, 4, 31), existe(2027, 13, 1), existe(2027, 1, 0), existe(0, 0, 0), existe(-2027, 1, 1), existe(1899, 12, 31))
+    imprimir(somar_dias(data(2027, 1, 1), 0), somar_dias(data(2027, 1, 31), 1), somar_dias(data(2027, 1, 1), 365), somar_dias(data(2028, 1, 1), 366), somar_dias(data(2028, 2, 28), 1), somar_dias(data(2027, 12, 31), 1))

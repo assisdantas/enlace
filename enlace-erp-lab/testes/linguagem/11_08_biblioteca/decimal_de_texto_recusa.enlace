@@ -1,0 +1,7 @@
+// recurso: decimal_de_texto: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    decimal_de_texto()
+    decimal_de_texto("1", "2")
+    decimal_de_texto(1.0)

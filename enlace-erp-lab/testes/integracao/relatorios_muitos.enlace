@@ -3,20 +3,20 @@
 importar "_mod/base.enlace" como b
 func principal():
     var s := b.montar()
-    s.produtos.entrada(20270101, 3, 1000000)
+    s.produtos.entrada(data(2027, 1, 1), 3, 1000000)
     var i := 1
     enquanto i <= 1000:
-        var data := 20270201
+        var dia := data(2027, 2, 1)
         se i <= 31:
-            data = 20270100 + i
-        s.criar_pedido(i % 2 + 1, data, [[3, i]])
-        s.finalizar(i, data)
+            dia = data(2027, 1, i)
+        s.criar_pedido(i % 2 + 1, dia, [[3, i]])
+        s.finalizar(i, dia)
         i = i + 1
-    var r := s.relatorio_faturamento(20270101, 20270131)
+    var r := s.relatorio_faturamento(data(2027, 1, 1), data(2027, 1, 31))
     imprimir(tamanho(r), r[tamanho(r) - 1])
-    r = s.relatorio_faturamento(20270101, 20271231)
+    r = s.relatorio_faturamento(data(2027, 1, 1), data(2027, 12, 31))
     imprimir(tamanho(r), r[tamanho(r) - 1])
     r = s.relatorio_contas()
     imprimir(tamanho(r), r[tamanho(r) - 1])
-    r = s.relatorio_pendente(20270601)
+    r = s.relatorio_pendente(data(2027, 6, 1))
     imprimir(r[4], r[6])

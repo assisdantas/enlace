@@ -1,0 +1,10 @@
+// recurso: decimal_de_texto: uso, valores vazios e limites
+// esperado: referência: a forma escrita no código: '-' opcional, dígitos e um ponto; até 38 dígitos
+func principal():
+    para cada s em ["0", "12.50", "-0.10", "12", "0.1", "12345678901234567890123456789012345678"]:
+        imprimir(decimal_de_texto(s))
+    imprimir(decimal_de_texto("0.10") == Ok(0.1))
+    para cada s em ["", "12,50", " 1", "+1", "1e5", "1.2.3", "R$ 1", "123456789012345678901234567890123456789"]:
+        combinar decimal_de_texto(s):
+            caso Ok(n): imprimir("aceitou", n)
+            caso Erro(m): imprimir(tamanho(m) > 0)

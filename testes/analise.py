@@ -77,7 +77,9 @@ def programa(p):
     nomes = {s['nome'] for s in doc['simbolos'] if s['arquivo'] == 0 and s['classe'] in ('funcao', 'tipo', 'variavel')} - {'_'}
     for l, linha in enumerate(texto.split('\n'), 1):
         for m in re.finditer(r'(?<![\w.])[^\W\d]\w*', linha):
-            if m[0] in nomes:
+            # 'data' também é nome de tipo: em 'data: data', só o primeiro é uso da variável
+            tipo = m[0] == 'data' and re.search(r'(:|->|<)\s?$', linha[:m.start()]) and not linha[:m.start()].endswith('< ')
+            if m[0] in nomes and not tipo:
                 conferir(nome, (0, l, len(linha[:m.start()].encode())) in lugares, f'linha {l}: uso de {m[0]} não informado')
 
 

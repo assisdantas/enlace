@@ -1,5 +1,6 @@
 // Montagem de relatórios. Trabalha só com textos e números: quem conhece os cadastros é sistema.enlace.
 
+importar "comum/dinheiro.enlace" como dinheiro
 importar "comum/textos.enlace" como textos
 
 // Colunas cujo título começa por '>' ficam alinhadas à direita.
@@ -36,20 +37,15 @@ privado func linha(titulos: Lista<texto>, larguras: Lista<inteiro>, valores: Lis
         k = k + 1
     retornar unir_texto(partes, "  ")
 
-func soma(valores: Lista<inteiro>) -> Resultado<inteiro, texto>:
-    var total := 0
-    tentar:
-        para cada v em valores:
-            total = total + v
-    capturar falha:
-        retornar Erro("REL-001: a soma passa do limite")
-    retornar Ok(total)
+func soma(valores: Lista<decimal>) -> decimal:
+    var total := 0.0
+    para cada v em valores:
+        total = total + v
+    retornar total
 
-// "Rótulo: R$ 1,00", ou o motivo de não haver soma.
-func total(rotulo: texto, valores: Lista<inteiro>) -> texto:
-    combinar soma(valores):
-        caso Ok(v): retornar "{rotulo}: {textos.moeda(v)}"
-        caso Erro(m): retornar "{rotulo}: {m}"
+// "Rótulo: R$ 1,00".
+func total(rotulo: texto, valores: Lista<decimal>) -> texto:
+    retornar "{rotulo}: {dinheiro.moeda(soma(valores))}"
 
 func imprimir_linhas(linhas: Lista<texto>):
     para cada l em linhas:

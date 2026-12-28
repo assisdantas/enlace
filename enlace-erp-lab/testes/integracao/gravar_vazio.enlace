@@ -6,4 +6,4 @@ func principal():
     combinar b.ler():
         caso Ok(x): imprimir(tamanho(x.clientes.lista), x.gravacao)
         caso Erro(m): imprimir(m)
-    imprimir(ler_arquivo_texto("contas.txt") == "ENLACE-ERP|1|contas|1\nFIM|0\n")
+    imprimir(ler_arquivo_texto("contas.txt") == "ENLACE-ERP|2|contas|1\nFIM|0\n")

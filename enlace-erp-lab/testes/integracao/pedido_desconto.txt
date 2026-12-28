@@ -1,6 +1,7 @@
-11331
+113.31
 Erro(PED-009: o desconto de R$ 12,60 passa do limite de R$ 12,59)
 Erro(PED-008: o desconto não pode ser negativo)
+Erro(PED-017: o desconto 1.005 tem fração de centavo ou passa do limite)
 Erro(PED-009: o desconto de R$ 0,01 passa do limite de R$ 0,00)
 Erro(PED-010: o total do pedido precisa ser positivo)
 1

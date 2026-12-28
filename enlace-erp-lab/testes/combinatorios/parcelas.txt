@@ -1,0 +1,9 @@
+1 31/01/2028 333,34
+2 29/02/2028 333,33
+3 31/03/2028 333,33
+verdadeiro 1019.9 1000
+Erro(vencimento depois do ano 9999) Erro(quantidade inválida)
+[]
+--- erros
+
+--- codigo 0

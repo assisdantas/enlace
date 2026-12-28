@@ -1,0 +1,18 @@
+Ok(0)
+Ok(12.5)
+Ok(-0.1)
+Ok(12)
+Ok(0.1)
+Ok(12345678901234567890123456789012345678)
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+--- erros
+
+--- codigo 0

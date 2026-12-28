@@ -4,8 +4,8 @@
 importar "_mod/base.enlace" como b
 func principal():
     var s := b.montar()
-    s.criar_pedido(1, 20270102, [[1, 1], [2, 1]])
-    s.finalizar(1, 20270102)
+    s.criar_pedido(1, data(2027, 1, 2), [[1, 1], [2, 1]])
+    s.finalizar(1, data(2027, 1, 2))
     var lidos := 0
     var i := 0
     enquanto i < 15: // VOLTAS

@@ -3,8 +3,8 @@
 importar "_mod/base.enlace" como b
 func principal():
     var p := b.montar().produtos
-    imprimir(p.movimentar(20270102, [[1, -5], [2, -5], [1, -6]], "x"))
-    imprimir(p.movimentar(20270102, [[1, -5], [9, -1]], "x"))
-    imprimir(p.movimentar(20270102, [[1, -5], [2, 0]], "x"))
+    imprimir(p.movimentar(data(2027, 1, 2), [[1, -5], [2, -5], [1, -6]], "x"))
+    imprimir(p.movimentar(data(2027, 1, 2), [[1, -5], [9, -1]], "x"))
+    imprimir(p.movimentar(data(2027, 1, 2), [[1, -5], [2, 0]], "x"))
     imprimir(p.saldo(1), p.saldo(2), tamanho(p.movimentos))
-    imprimir(p.movimentar(20270102, [[1, -5], [2, -5], [1, -5]], "x"), p.saldo(1), p.saldo(2))
+    imprimir(p.movimentar(data(2027, 1, 2), [[1, -5], [2, -5], [1, -5]], "x"), p.saldo(1), p.saldo(2))

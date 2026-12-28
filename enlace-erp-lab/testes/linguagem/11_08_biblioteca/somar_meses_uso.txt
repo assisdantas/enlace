@@ -1,0 +1,7 @@
+2027-02-28 2028-02-29 2027-03-31
+2027-02-28 2029-02-28 2029-01-15
+recusou: linha 7: somar_meses(): o resultado sai dos anos 1 a 9999
+recusou: linha 11: somar_meses(): o resultado sai dos anos 1 a 9999
+--- erros
+
+--- codigo 0

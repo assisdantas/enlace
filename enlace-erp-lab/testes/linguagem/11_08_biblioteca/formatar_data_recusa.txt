@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'formatar_data' espera 2 argumento(s), recebeu 1
+  linha 6: argumento 1 de 'formatar_data' espera data, recebeu inteiro
+  linha 7: argumento 2 de 'formatar_data' espera texto, recebeu inteiro
+--- codigo 1

@@ -1,0 +1,17 @@
+// recurso: somar_dias: uso, valores vazios e limites
+// esperado: referência: contado no calendário; 2028 é bissexto
+func principal():
+    imprimir(somar_dias(data(2028, 2, 28), 1), somar_dias(data(2028, 3, 1), -1), somar_dias(data(2027, 1, 1), 0))
+    imprimir(somar_dias(data(2027, 1, 1), 365), somar_dias(data(2000, 1, 1), 146097))
+    tentar:
+        imprimir(somar_dias(data(9999, 12, 31), 1))
+    capturar falha:
+        imprimir("recusou:", falha)
+    tentar:
+        imprimir(somar_dias(data(1, 1, 1), -1))
+    capturar falha:
+        imprimir("recusou:", falha)
+    tentar:
+        imprimir(somar_dias(data(2027, 1, 1), 9223372036854775807))
+    capturar falha:
+        imprimir("recusou:", falha)

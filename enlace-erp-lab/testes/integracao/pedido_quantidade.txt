@@ -2,7 +2,6 @@ Erro(PED-003: a quantidade do produto 1 precisa ser positiva)
 Erro(PED-003: a quantidade do produto 2 precisa ser positiva)
 Erro(PED-002: o pedido precisa de pelo menos um item)
 Erro(SIS-002: cada item precisa de produto e quantidade)
-Erro(PED-007: data inválida: 20271302)
 1 1
 --- erros
 

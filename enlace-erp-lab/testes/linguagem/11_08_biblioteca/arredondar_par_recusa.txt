@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'arredondar_par' espera entre 1 e 2 argumentos, recebeu 0
+  linha 6: função 'arredondar_par' espera entre 1 e 2 argumentos, recebeu 3
+  linha 7: argumento 1 de 'arredondar_par' espera número, recebeu texto
+--- codigo 1

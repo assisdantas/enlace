@@ -1,0 +1,9 @@
+// recurso: inteiro_de_texto: uso, valores vazios e limites
+// esperado: referência: aceita só '-' opcional e dígitos, no limite de inteiro64
+func principal():
+    para cada s em ["0", "-12", "007", "-0", "9223372036854775807", "-9223372036854775808"]:
+        imprimir(inteiro_de_texto(s))
+    para cada s em ["", " 7", "7 ", "+7", "1.0", "--1", "é", "٣", "9223372036854775808"]:
+        combinar inteiro_de_texto(s):
+            caso Ok(n): imprimir("aceitou", n)
+            caso Erro(m): imprimir(tamanho(m) > 0)

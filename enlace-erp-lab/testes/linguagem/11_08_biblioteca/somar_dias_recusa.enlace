@@ -1,0 +1,7 @@
+// recurso: somar_dias: quantidade e tipo de argumentos errados
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    somar_dias(data(2027, 1, 1))
+    somar_dias(20270101, 1)
+    somar_dias(data(2027, 1, 1), 1.0)

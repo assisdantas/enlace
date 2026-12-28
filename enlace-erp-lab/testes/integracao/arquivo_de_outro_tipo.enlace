@@ -4,7 +4,7 @@ importar "_mod/base.enlace" como b
 func principal():
     b.montar().gravar(".")
     var original := ler_arquivo_texto("clientes.txt")
-    para cada t em [ler_arquivo_texto("produtos.txt"), "qualquer coisa", substituir(original, "ERP|1", "ERP|9"), substituir(original, "clientes|1", "clientes|x"), "\n\n"]:
+    para cada t em [ler_arquivo_texto("produtos.txt"), "qualquer coisa", substituir(original, "ERP|2", "ERP|1"), substituir(original, "clientes|1", "clientes|x"), "\n\n"]:
         escrever_arquivo_texto("clientes.txt", t)
         combinar b.ler():
             caso Ok: imprimir("leu")
