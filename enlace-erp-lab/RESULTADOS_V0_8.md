@@ -66,6 +66,10 @@ No Linux x64, em uma máquina do GitHub, com o mesmo método:
 
 Ali não havia o custo que foi corrigido no Windows, e aparece só o do controle de memória por programa.
 
+No macOS, Intel e ARM64, as medidas variaram demais para comparar as chamadas de função: a mesma versão mudou até 40% entre uma rodada e
+outra. Só `D08_ordenar` ficou mais lento em todas, de 12% a 25%. Nas duas versões, as chamadas ali levam de 3 a 10 vezes o tempo do
+Linux; a causa provável está na tarefa E19 de [TRABALHO.md](../projeto/TRABALHO.md).
+
 ## Todas as plataformas
 
 Execução no GitHub, com os mesmos 633 testes.
