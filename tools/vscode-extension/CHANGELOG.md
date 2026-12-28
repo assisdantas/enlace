@@ -1,5 +1,9 @@
 # Mudanças
 
+## Próxima versão
+
+Reconhece o Enlace 0.8, além do 0.7.
+
 ## 0.1.2
 
 Explica a pasta de trabalho de acordo com a regra nova do Enlace: `importar` parte da pasta do arquivo que importa.

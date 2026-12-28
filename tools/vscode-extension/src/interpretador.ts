@@ -3,8 +3,8 @@ import { execFile } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import * as path from 'node:path';
 
-/** Versão para a qual a extensão foi testada. */
-export const VERSAO_TESTADA = '0.7';
+/** Versões com que a extensão foi testada. */
+export const VERSOES_TESTADAS = ['0.7', '0.8'];
 
 export type Situacao =
   | { tipo: 'ausente'; mensagem: string }
@@ -37,10 +37,10 @@ async function ehPrograma(caminho: string, windows: boolean): Promise<boolean> {
 export function classificar(caminho: string, saida: string): Situacao {
   const versao = /^Enlace (\d+\.\d+\.\d+\S*)\s*$/.exec(saida)?.[1];
   if (!versao) return { tipo: 'invalido', caminho, mensagem: `'${caminho}' não respondeu como um interpretador Enlace 0.7 ou mais novo.` };
-  if (versao.startsWith(VERSAO_TESTADA + '.')) {
-    return { tipo: 'testado', caminho, versao, mensagem: `Enlace ${versao}. Esta versão não informa erros enquanto você digita; eles aparecem ao executar.` };
+  if (VERSOES_TESTADAS.some((v) => versao.startsWith(v + '.'))) {
+    return { tipo: 'testado', caminho, versao, mensagem: `Enlace ${versao}. A extensão ainda não mostra erros enquanto você digita; eles aparecem ao executar.` };
   }
-  return { tipo: 'nao_testado', caminho, versao, mensagem: `Enlace ${versao}: esta extensão foi testada com a versão ${VERSAO_TESTADA}. Executar deve funcionar.` };
+  return { tipo: 'nao_testado', caminho, versao, mensagem: `Enlace ${versao}: esta extensão foi testada com as versões ${VERSOES_TESTADAS.join(' e ')}. Executar deve funcionar.` };
 }
 
 /** Situação do interpretador configurado ou, sem configuração, do que estiver no PATH. */

@@ -18,17 +18,18 @@ test('ausente: sem configuração e sem nada no PATH', async () => {
   assert.match(s.mensagem, /não foi encontrado/);
 });
 
-test('0.7: reconhecido, e diz que não há erros durante a digitação', async () => {
+test('0.7 e 0.8: reconhecidos, e diz que não há erros durante a digitação', async () => {
   const s = await examinar(REAL);
   assert.equal(s.tipo, 'testado', s.mensagem);
-  assert.match(s.mensagem, /^Enlace 0\.7\.\d+\. .*não informa erros/);
+  assert.match(s.mensagem, /^Enlace 0\.8\.\d+\S*\. .*ainda não mostra erros/);
+  assert.equal(classificar('/x/enlace', 'Enlace 0.7.0\n').tipo, 'testado');
 });
 
 test('versão desconhecida: mensagem própria, e continua utilizável', () => {
-  for (const versao of ['0.8.0', '0.70.1', '1.0.0']) {
+  for (const versao of ['0.9.0', '0.70.1', '0.80.0', '1.0.0']) {
     const s = classificar('/x/enlace', `Enlace ${versao}\r\n`);
     assert.equal(s.tipo, 'nao_testado');
-    assert(s.mensagem.includes(versao) && s.mensagem.includes('testada com a versão 0.7'));
+    assert(s.mensagem.includes(versao) && s.mensagem.includes('testada com as versões 0.7 e 0.8'));
   }
 });
 

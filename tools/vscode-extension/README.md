@@ -9,7 +9,7 @@ Suporte à linguagem [Enlace](https://github.com/assisdantas/enlace) no VS Code.
 - Executa o arquivo aberto e mostra a saída, os erros e o código de término no terminal.
 - Interrompe um programa em execução.
 
-Ainda não mostra erros enquanto você digita, não completa código e não depura: isso depende de recursos que o interpretador 0.7 não tem.
+Ainda não mostra erros enquanto você digita, não completa código e não depura: isso virá nas próximas versões.
 
 ## Como usar
 
