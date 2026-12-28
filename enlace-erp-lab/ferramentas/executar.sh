@@ -7,7 +7,7 @@ CC="${CC:-gcc}"
 case "$(uname)" in Linux|Darwin) bibliotecas=-lm ;; *) bibliotecas= ;; esac
 mkdir -p dados/saida
 # shellcheck disable=SC2086
-"$CC" -std=c11 -Wall -Wextra -Werror -O2 -o dados/saida/enlace.exe ../enlace.c $bibliotecas || exit 2
+"$CC" -std=c11 -Wall -Wextra -Werror -O2 -o dados/saida/enlace.exe ../src/*.c $bibliotecas || exit 2
 if [ $# -eq 0 ]; then
     exec dados/saida/enlace.exe app/principal.enlace
 fi

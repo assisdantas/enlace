@@ -1,0 +1,216 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this
+   file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* Memória da instância, erros anteriores à execução e leitura de arquivos. */
+
+#include "enlace.h"
+
+/* encerra por um motivo que não é defeito do programa conferido */
+static _Noreturn void sem_memoria(Enlace *en) {
+    fprintf(en->erros, "erro: sem memória\n");
+    encerrar(en, en->modo == EXECUTAR ? 1 : 2);
+}
+static void ligar_bloco(Enlace *en, Bloco *b) {
+    Bloco *cabeca = &en->blocos;
+    b->ant = cabeca; b->prox = cabeca->prox;
+    b->prox->ant = b; cabeca->prox = b;
+}
+void *xmalloc(Enlace *en, size_t n) {
+    Bloco *b = n > SIZE_MAX - sizeof(Bloco) ? NULL : malloc(sizeof(Bloco) + n);
+    if (!b) sem_memoria(en);
+    ligar_bloco(en, b);
+    return b + 1;
+}
+void xfree(void *p) {
+    if (!p) return;
+    Bloco *b = (Bloco *)p - 1;
+    b->ant->prox = b->prox; b->prox->ant = b->ant;
+    free(b);
+}
+void *xrealloc(Enlace *en, void *p, size_t n) {
+    if (!p) return xmalloc(en, n);
+    Bloco *b = (Bloco *)p - 1;
+    b->ant->prox = b->prox; b->prox->ant = b->ant;
+    Bloco *novo = n > SIZE_MAX - sizeof(Bloco) ? NULL : realloc(b, sizeof(Bloco) + n);
+    ligar_bloco(en, novo ? novo : b);
+    if (!novo) sem_memoria(en);
+    return novo + 1;
+}
+char *xstrdup(Enlace *en, const char *s) {
+    size_t n = strlen(s) + 1;
+    char *p = xmalloc(en, n);
+    memcpy(p, s, n);
+    return p;
+}
+char *xstrndup(Enlace *en, const char *s, size_t n) {
+    char *p = xmalloc(en, n + 1);
+    memcpy(p, s, n);
+    p[n] = 0;
+    return p;
+}
+
+_Noreturn void erro_fatal(Enlace *en, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    fprintf(en->erros, "erro: ");
+    vfprintf(en->erros, fmt, ap);
+    fprintf(en->erros, "\n");
+    va_end(ap);
+    encerrar(en, 1);
+}
+
+/* ---------------- diagnósticos ----------------
+   Erros achados antes de executar: do lexador, do parser, dos módulos e do checador de tipos. Cada
+   mensagem tem um código fixo, que ferramentas podem guardar: E1 escrita do código, E2 sintaxe, E3
+   nomes, E4 tipos, E5 chamadas, E6 módulos e programa. Um código nunca muda de sentido nem é
+   reaproveitado. A lista fica em projeto/ferramentas/CODIGOS.md, gerada por testes/paginas.py. */
+int registrar_arquivo(Enlace *en, const char *caminho) {
+    for (int i = 0; i < en->n_arquivos_fonte; i++) if (strcmp(en->arquivos_fonte[i], caminho) == 0) return i;
+    CRESCER(en->arquivos_fonte, en->n_arquivos_fonte, en->cap_arquivos_fonte);
+    en->arquivos_fonte[en->n_arquivos_fonte] = xstrdup(en, caminho);
+    return en->n_arquivos_fonte++;
+}
+void diagnosticar(Enlace *en, const char *codigo, int linha, const char *mensagem) {
+    if (en->n_diagnosticos >= MAX_DIAGNOSTICOS) return;
+    if (en->modo != EXECUTAR)   /* um módulo importado duas vezes é conferido duas vezes */
+        for (int i = 0; i < en->n_diagnosticos; i++) {
+            Diagnostico *d = &en->diagnosticos[i];
+            if (d->arquivo == en->arquivo_atual && d->linha == linha && strcmp(d->mensagem, mensagem) == 0) return;
+        }
+    en->diagnosticos[en->n_diagnosticos++] = (Diagnostico){ codigo, en->arquivo_atual, linha, xstrdup(en, mensagem) };
+}
+
+/* tamanho do caractere UTF-8 que começa em 's', ou 0 se os bytes não formam um */
+int tamanho_utf8(const unsigned char *s) {
+    int n = s[0] < 0x80 ? 1 : s[0] >= 0xC2 && s[0] <= 0xDF ? 2 : (s[0] & 0xF0) == 0xE0 ? 3 : s[0] >= 0xF0 && s[0] <= 0xF4 ? 4 : 0;
+    for (int i = 1; i < n; i++) if ((s[i] & 0xC0) != 0x80) return 0;
+    if ((s[0] == 0xE0 && s[1] < 0xA0) || (s[0] == 0xED && s[1] > 0x9F)) return 0;
+    if ((s[0] == 0xF0 && s[1] < 0x90) || (s[0] == 0xF4 && s[1] > 0x8F)) return 0;
+    return n;
+}
+static void imprimir_json(Enlace *en, const char *texto) {
+    fputc('"', en->saida);
+    for (const unsigned char *s = (const unsigned char *)texto; *s; ) {
+        int n = tamanho_utf8(s);
+        if (n == 0) { fputs("\\ufffd", en->saida); s++; continue; }   /* JSON não aceita bytes soltos */
+        if (*s == '"' || *s == '\\') { fputc('\\', en->saida); fputc(*s, en->saida); }
+        else if (*s < 0x20) fprintf(en->saida, "\\u%04x", (unsigned)*s);
+        else fwrite(s, 1, (size_t)n, en->saida);
+        s += n;
+    }
+    fputc('"', en->saida);
+}
+/* mostra o que a conferência achou, por arquivo e linha, e encerra */
+_Noreturn void terminar_verificacao(Enlace *en) {
+    for (int i = 1; i < en->n_diagnosticos; i++) {   /* ordenação estável; são poucos */
+        Diagnostico d = en->diagnosticos[i];
+        int j = i;
+        for (; j > 0; j--) {
+            Diagnostico *a = &en->diagnosticos[j - 1];
+            if (a->arquivo < d.arquivo || (a->arquivo == d.arquivo && a->linha <= d.linha)) break;
+            en->diagnosticos[j] = *a;
+        }
+        en->diagnosticos[j] = d;
+    }
+    if (en->modo == VERIFICAR_JSON) {
+        fprintf(en->saida, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"arquivos\":[");
+        for (int i = 0; i < en->n_arquivos_fonte; i++) { if (i) fputc(',', en->saida); imprimir_json(en, en->arquivos_fonte[i]); }
+        fprintf(en->saida, "],\"diagnosticos\":[");
+        for (int i = 0; i < en->n_diagnosticos; i++) {
+            Diagnostico *d = &en->diagnosticos[i];
+            fprintf(en->saida, "%s{\"codigo\":\"%s\",\"severidade\":\"erro\",\"arquivo\":%d,\"linha\":%d,\"mensagem\":", i ? "," : "", d->codigo, d->arquivo, d->linha);
+            imprimir_json(en, d->mensagem);
+            fputc('}', en->saida);
+        }
+        fprintf(en->saida, "]}\n");
+    } else {
+        for (int i = 0; i < en->n_diagnosticos; i++) {
+            Diagnostico *d = &en->diagnosticos[i];
+            fprintf(en->erros, "%s:%d: %s: %s\n", en->arquivos_fonte[d->arquivo], d->linha, d->codigo, d->mensagem);
+        }
+        if (en->n_diagnosticos) fprintf(en->erros, "%d erro(s) encontrado(s).\n", en->n_diagnosticos);
+        else fprintf(en->saida, "Nenhum erro encontrado.\n");
+    }
+    encerrar(en, en->n_diagnosticos ? 1 : 0);
+}
+/* erro que impede de continuar a leitura do programa */
+_Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...) {
+    char corpo[2048];
+    va_list ap;
+    va_start(ap, fmt); vsnprintf(corpo, sizeof corpo, fmt, ap); va_end(ap);
+    if (en->modo == EXECUTAR) erro_fatal(en, "linha %d: %s", linha, corpo);
+    diagnosticar(en, codigo, linha, corpo);
+    terminar_verificacao(en);
+}
+/* o mesmo, para um arquivo que não dá para usar. 'linha' é a do 'importar', ou 0 no arquivo principal */
+_Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho) {
+    if (en->modo != EXECUTAR && linha > 0) erro_fonte(en, codigo, linha, fmt, caminho);
+    if (en->modo == EXECUTAR) erro_fatal(en, fmt, caminho);
+    fprintf(en->erros, "erro: "); fprintf(en->erros, fmt, caminho); fprintf(en->erros, "\n");
+    encerrar(en, 2);
+}
+
+void checar_aninhamento(Enlace *en, int linha) {
+    uintptr_t aqui = AQUI_NA_PILHA;
+    if (aqui < en->base_pilha_analise && en->base_pilha_analise - aqui > PILHA_ANALISE)
+        erro_fonte(en, "E2001", linha, "código aninhado demais");
+}
+
+/* ---------------- arquivos ---------------- */
+
+int fechar_arquivo(Enlace *en) {
+    FILE *f = en->arquivo_aberto;
+    en->arquivo_aberto = NULL;
+    return fclose(f);
+}
+/* Lê até o fim, sem perguntar o tamanho antes: canais e dispositivos não têm um. NULL se a
+   leitura falhar (no Linux, abrir uma pasta funciona e só a leitura falha). */
+char *ler_tudo(Enlace *en, FILE *f, size_t *n) {
+    size_t cap = 0, len = 0, lido;
+    char *buf = NULL;
+    do {
+        if (cap - len < 4096) { cap = cap ? cap * 2 : 8192; buf = xrealloc(en, buf, cap); }
+        lido = fread(buf + len, 1, cap - len - 1, f);
+        len += lido;
+    } while (lido > 0);
+    if (ferror(f)) { xfree(buf); return NULL; }
+    buf[len] = 0;
+    *n = len;
+    return buf;
+}
+/* fopen com caminho em UTF-8. No Windows o fopen lê o caminho na página de código do sistema:
+   'relatório.txt' viraria 'relatÃ³rio.txt'. */
+FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso) {
+#ifdef _WIN32
+    wchar_t wmodo[8];
+    int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, caminho, -1, NULL, 0);
+    if (n <= 0 || !MultiByteToWideChar(CP_UTF8, 0, acesso, -1, wmodo, 8)) return NULL;
+    wchar_t *wcaminho = xmalloc(en, (size_t)n * sizeof(wchar_t));
+    MultiByteToWideChar(CP_UTF8, 0, caminho, -1, wcaminho, n);
+    en->arquivo_aberto = _wfopen(wcaminho, wmodo);
+    xfree(wcaminho);
+#else
+    en->arquivo_aberto = fopen(caminho, acesso);
+#endif
+    return en->arquivo_aberto;
+}
+/* arquivo de código-fonte; 'linha' é a do 'importar' que o pediu, ou 0 no arquivo principal */
+char *ler_arquivo(Enlace *en, const char *caminho, int linha) {
+    FILE *f = abrir_arquivo(en, caminho, "rb");
+    if (!f) erro_arquivo(en, "E6002", linha, "não foi possível abrir '%s'", caminho);
+    size_t n = 0;
+    char *buf = ler_tudo(en, f, &n);
+    fechar_arquivo(en);
+    if (!buf) erro_arquivo(en, "E6003", linha, "falha ao ler '%s'", caminho);
+    if (memchr(buf, 0, n)) erro_arquivo(en, "E6004", linha, "'%s' não é um arquivo de texto", caminho);
+    /* marca invisível (BOM) que alguns editores do Windows põem no começo de arquivos UTF-8 */
+    if (n >= 3 && memcmp(buf, "\xEF\xBB\xBF", 3) == 0) memmove(buf, buf + 3, n - 2);
+    /* CRLF -> LF: arquivo salvo por editor do Windows vale igual. Só código-fonte passa por
+       aqui — ler_arquivo_texto() devolve o conteúdo intacto. */
+    char *dst = buf;
+    for (const char *src = buf; *src; src++)
+        if (!(src[0] == '\r' && src[1] == '\n')) *dst++ = *src;
+    *dst = 0;
+    return buf;
+}

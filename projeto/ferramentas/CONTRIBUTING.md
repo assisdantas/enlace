@@ -20,5 +20,5 @@
 4. Leia a diferença com `git diff test/gabaritos` antes de confirmar. Gabarito regravado sem leitura não
    testa nada.
 
-Palavra-chave ou função embutida nova no `enlace.c`, assim como exemplo novo ou alterado em `examples/`,
+Palavra-chave ou função embutida nova em `src/`, assim como exemplo novo ou alterado em `examples/`,
 exige esses passos: o teste falha até a gramática acompanhar.

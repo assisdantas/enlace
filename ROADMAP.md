@@ -45,7 +45,7 @@ Nesta ordem:
 - [x] Recusar arquivos que não estão em UTF-8, `para cada` sobre texto e variável com nome de `tipo`; aceitar número
   negativo em `caso`
 - [x] Mais de um programa Enlace rodando no mesmo processo, sem um interferir no outro
-- [ ] Interpretador dividido em partes, sem mudar o comportamento
+- [x] Interpretador dividido em partes, sem mudar o comportamento
 - [ ] Teste contínuo com programas malformados, gerados aos milhares, e com falta de memória
 - [x] Erros internos devolvidos a quem chamou, em vez de encerrar o processo
 - [ ] Vários erros de escrita mostrados de uma vez, e análise do programa para editores

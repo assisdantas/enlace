@@ -25,9 +25,17 @@ static void *contar_calloc(size_t n, size_t t) { return contar_novo(calloc(n, t)
 #define malloc contar_malloc
 #define calloc contar_calloc
 #define free contar_free
-#define main enlace_main
-#include "../enlace.c"
-#undef main
+/* tudo menos main.c, num arquivo só, para trocar as funções de memória */
+#include "../src/base.c"
+#include "../src/lexador.c"
+#include "../src/parser.c"
+#include "../src/modulos.c"
+#include "../src/valores.c"
+#include "../src/avaliador.c"
+#include "../src/biblioteca.c"
+#include "../src/checador.c"
+#include "../src/tarefas.c"
+#include "../src/instancia.c"
 #undef malloc
 #undef calloc
 #undef free

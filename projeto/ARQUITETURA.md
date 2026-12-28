@@ -5,7 +5,7 @@ Como o interpretador é hoje e para onde vai. O comportamento da linguagem está
 
 ## Visão geral
 
-O Enlace é um interpretador em C11, em um único arquivo (`enlace.c`), sem dependências além da
+O Enlace é um interpretador em C11, na pasta `src/`, sem dependências além da
 biblioteca padrão. Um programa passa por fases em ordem, e só chega à execução sem nenhum erro.
 
 ```text
@@ -26,16 +26,23 @@ arquivo .enlace
 
 ## Componentes
 
-| Componente | Entrada principal | Responsabilidade |
+| Arquivo em `src/` | Entrada principal | Responsabilidade |
 |---|---|---|
-| Leitura | `ler_arquivo`, `abrir_arquivo` | Arquivos de código e nomes Unicode em todos os sistemas |
-| Lexador | `lexar` | Tokens, indentação, escapes e interpolação |
-| Parser | `parse`, `mesclar_importado` | Árvore (`Node`) e junção dos módulos |
-| Checador | `checar_programa` | Nomes, tipos, argumentos, exaustividade; escopos em `EscopoTipo` |
-| Avaliador | `avaliar`, `executar`, `chamar_funcao` | Execução sobre `Value` e `Env` |
-| Biblioteca | tabela `BUILTINS` | Funções embutidas, usadas pelo checador e pela execução |
-| Memória | `value_retain`, `value_release` | Contagem de referências |
-| Tarefas | `escalonador_rodar`, `trocar_para` | Troca de contexto cooperativa |
+| `enlace.h` | | Tipos e funções que as partes dividem entre si |
+| `main.c` | `main` | Linha de comando |
+| `instancia.c` | `enlace_rodar` | Uma instância, do arquivo ao código de saída |
+| `base.c` | `xmalloc`, `erro_fonte`, `ler_arquivo` | Memória da instância, diagnósticos e arquivos com nomes Unicode |
+| `lexador.c` | `lexar` | Tokens e indentação |
+| `parser.c` | `parse` | Árvore (`Node`), com escapes e interpolação de textos |
+| `modulos.c` | `mesclar_importado` | Junção dos módulos importados |
+| `checador.c` | `checar_programa` | Nomes, tipos, argumentos, exaustividade; escopos em `EscopoTipo` |
+| `valores.c` | `value_retain`, `value_release` | Contagem de referências, escopos (`Env`), comparação e texto de `Value` |
+| `avaliador.c` | `avaliar`, `executar`, `chamar_funcao` | Execução da árvore e erros |
+| `biblioteca.c` | tabela `BUILTINS` | Funções embutidas, usadas pelo checador e pela execução |
+| `tarefas.c` | `escalonador_rodar`, `trocar_para` | Troca de contexto cooperativa |
+
+Uma função que só um arquivo usa é `static`. As que outros usam são declaradas em `enlace.h`, no grupo do seu arquivo. As pequenas
+e chamadas o tempo todo ficam inteiras ali, para que a divisão não custe velocidade.
 
 ## Regras que sustentam o projeto
 
@@ -128,7 +135,7 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 `testes/paginas.py` gera as três com o modelo `testes/pagina.modelo.html`. Ele também confere:
 
 - os exemplos da referência, do README e da página inicial produzem a saída mostrada;
-- toda palavra reservada e função embutida de `enlace.c` está documentada;
+- toda palavra reservada e função embutida do interpretador está documentada;
 - a lista de versões da página inicial é igual à tabela de `ROADMAP.md`;
 - a contagem de defeitos da auditoria é a das tabelas;
 - os links entre documentos existem, e as páginas estão em dia.
@@ -138,7 +145,6 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 | Limite | Consequência | Versão |
 |---|---|---|
 | Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
-| Um arquivo só | Difícil dividir trabalho e revisar | v0.8 |
 | Erros sem a coluna, e um erro de sintaxe por vez | Editores não conseguem apontar o trecho | v0.8 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
 | Ciclos indiretos não são liberados | Memória cresce em alguns programas | v0.11 |

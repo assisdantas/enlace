@@ -7,7 +7,7 @@ CC="${CC:-gcc}"
 case "$(uname)" in Linux|Darwin) bibliotecas=-lm ;; *) bibliotecas= ;; esac
 temp="$(mktemp -d)"; trap 'rm -rf "$temp"' EXIT
 # shellcheck disable=SC2086
-"$CC" -std=c11 -Wall -Wextra -Werror ${OPCOES:--O2} -o "$temp/enlace.exe" enlace.c $bibliotecas || exit 2
+"$CC" -std=c11 -Wall -Wextra -Werror ${OPCOES:--O2} -o "$temp/enlace.exe" src/*.c $bibliotecas || exit 2
 export ERPLAB_COMPILADOR="$("$CC" --version | head -n 1) ${OPCOES:--O2}"
 PY="$(command -v python3 || command -v python)"
 "$PY" enlace-erp-lab/ferramentas/validar.py "$temp/enlace.exe" --autoteste || exit 2

@@ -76,7 +76,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E3 | Extensão do VS Code, primeira parte: cores, execução, escolha do interpretador | Ferramentas | Concluída | 71 testes fora do editor e 14 dentro dele; pacote montado a partir de cópia limpa |
 | E4 | `enlace --verificar`, com erros estruturados | Núcleo | Concluída | Verifica sem executar; mesmos erros da execução em 702 programas, por `testes/verificar.py` |
 | E5 | Diagnósticos no editor | Ferramentas | Na fila, v0.8 | Mesmos erros do interpretador em toda a suíte |
-| E6 | Contexto sem variáveis globais e divisão do `enlace.c` | Núcleo | Em andamento, v0.8: contexto pronto | Duas instâncias no mesmo processo; comportamento igual |
+| E6 | Contexto sem variáveis globais e divisão do `enlace.c` | Núcleo | Concluída | Duas instâncias no mesmo processo; comportamento igual |
 | E7 | Posições exatas, vários erros de sintaxe e análise para editores | Núcleo | Na fila, depois de E6 | Sugestões de código funcionam em programa incompleto |
 | E8 | Saída entregue sem atraso a outros programas (B9) | Núcleo | Na fila, v0.8 | Editor mostra a saída durante a execução |
 | E9 | Testar a extensão dentro do VS Code no macOS | Ferramentas | Concluída | Os 13 testes passam no macOS; causa em [`BUILD.md`](ferramentas/BUILD.md) |

@@ -1,0 +1,190 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this
+   file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* Do texto do programa aos tokens; a indentação vira início e fim de bloco. */
+
+#include "enlace.h"
+
+static void tokens_push(Enlace *en, Tokens *t, TipoToken tipo, const char *texto, int linha) {
+    if (t->len >= t->cap) {
+        t->cap = t->cap ? t->cap * 2 : 64;
+        t->itens = xrealloc(en, t->itens, t->cap * sizeof(Token));
+    }
+    t->itens[t->len].tipo = tipo;
+    t->itens[t->len].texto = texto ? xstrdup(en, texto) : NULL;
+    t->itens[t->len].linha = linha;
+    t->len++;
+}
+
+typedef struct { const char *palavra; TipoToken tipo; } Keyword;
+static const Keyword KEYWORDS[] = {
+    {"func", T_FUNC}, {"funcao", T_FUNC}, {"var", T_VAR}, {"tipo", T_TIPO},
+    {"escopo", T_ESCOPO}, {"se", T_SE}, {"senao", T_SENAO}, {"senaose", T_SENAOSE},
+    {"combinar", T_COMBINAR}, {"caso", T_CASO}, {"retornar", T_RETORNAR},
+    {"enquanto", T_ENQUANTO}, {"para", T_PARA}, {"cada", T_CADA}, {"em", T_EM},
+    {"tarefa", T_TAREFA}, {"verdadeiro", T_VERDADEIRO}, {"falso", T_FALSO},
+    {"e", T_E}, {"ou", T_OU}, {"nao", T_NAO},
+    {"importar", T_IMPORTAR}, {"como", T_COMO},
+    {"tentar", T_TENTAR}, {"capturar", T_CAPTURAR}, {"ceder", T_CEDER},
+    {"relancar", T_RELANCAR}, {"privado", T_PRIVADO},
+    /* as mesmas palavras, com a grafia correta */
+    {"função", T_FUNC}, {"senão", T_SENAO}, {"senãose", T_SENAOSE}, {"não", T_NAO},
+    {"relançar", T_RELANCAR},
+    {NULL, 0}
+};
+
+static int indent_largura(const char *s, int n) {
+    int w = 0;
+    for (int i = 0; i < n; i++) w += (s[i] == '\t') ? 4 : 1;
+    return w;
+}
+
+/* token de número, sem os separadores '_' */
+static void tokens_push_numero(Enlace *en, Tokens *t, TipoToken tipo, const char *ini, size_t n, int linha) {
+    char *txt = xmalloc(en, n + 1); size_t k = 0;
+    for (size_t i = 0; i < n; i++) if (ini[i] != '_') txt[k++] = ini[i];
+    txt[k] = 0;
+    tokens_push(en, t, tipo, txt, linha);
+    xfree(txt);
+}
+
+/* Um arquivo salvo em outra codificação (comum no Windows) teria os textos estragados na saída. */
+void conferir_utf8(Enlace *en, const char *fonte) {
+    int linha = 1;
+    for (const unsigned char *s = (const unsigned char *)fonte; *s; ) {
+        int n = tamanho_utf8(s);
+        if (n == 0) erro_fonte(en, "E1011", linha, "o arquivo precisa ser salvo em UTF-8");
+        if (*s == '\n') linha++;
+        s += n;
+    }
+}
+
+Tokens lexar(Enlace *en, const char *fonte, int linha) {
+    Tokens toks = {0};
+    int pilha[256]; int topo = 0; pilha[0] = 0;
+    int profundidade_parenteses = 0;   /* () e [] abertos e ainda não fechados */
+    const char *p = fonte;
+
+    while (*p) {
+        /* só faz processamento de indentação no início de uma linha lógica
+           (fora de qualquer () ou [] aberto) */
+        if (profundidade_parenteses == 0) {
+            const char *inicio_linha = p;
+            while (*p == ' ' || *p == '\t') p++;
+            const char *conteudo = p;
+
+            const char *fim_linha = conteudo;
+            while (*fim_linha && *fim_linha != '\n') fim_linha++;
+            int so_comentario_ou_vazio = 1;
+            for (const char *q = conteudo; q < fim_linha; q++) {
+                if (*q == '/' && *(q + 1) == '/') break;
+                if (!isspace((unsigned char)*q)) { so_comentario_ou_vazio = 0; break; }
+            }
+            if (so_comentario_ou_vazio) {
+                p = fim_linha;
+                if (*p == '\n') { p++; linha++; }
+                continue;
+            }
+
+            int indent = indent_largura(inicio_linha, (int)(conteudo - inicio_linha));
+            if (indent > pilha[topo]) {
+                if (topo + 1 >= 256) erro_fonte(en, "E1001", linha, "indentação profunda demais");
+                pilha[++topo] = indent;
+                tokens_push(en, &toks, T_INDENT, NULL, linha);
+            }
+            while (indent < pilha[topo]) {
+                topo--;
+                tokens_push(en, &toks, T_DEDENT, NULL, linha);
+            }
+            if (indent != pilha[topo]) erro_fonte(en, "E1002", linha, "indentação inconsistente");
+            p = conteudo;
+        } else {
+            /* dentro de () ou []: início de linha de continuação — só pula espaços */
+            while (*p == ' ' || *p == '\t') p++;
+        }
+
+        /* tokeniza até o fim da linha física, OU (se dentro de parênteses/colchetes)
+           até esgotar a linha, continuando na próxima sem fechar a linha lógica */
+        while (*p && *p != '\n') {
+            if (*p == ' ' || *p == '\t') { p++; continue; }
+            if (*p == '/' && *(p + 1) == '/') { while (*p && *p != '\n') p++; break; }
+
+            if (isdigit((unsigned char)*p)) {
+                const char *ini = p;
+                while (isdigit((unsigned char)*p) || *p == '_') p++;
+                if (*p == '.' && isdigit((unsigned char)p[1])) {
+                    p++;
+                    while (isdigit((unsigned char)*p) || *p == '_') p++;
+                    tokens_push_numero(en, &toks, T_DEC, ini, p - ini, linha);
+                } else {
+                    tokens_push_numero(en, &toks, T_INT, ini, p - ini, linha);
+                }
+                continue;
+            }
+            if (*p == '"') {
+                p++;
+                const char *ini = p;
+                int linha_ini = linha;
+                while (*p && *p != '"') {
+                    if (*p == '\\' && p[1]) p++;
+                    if (*p == '\n') linha++;
+                    p++;
+                }
+                if (!*p) erro_fonte(en, "E1003", linha_ini, "texto sem aspas de fechamento");
+                char *txt = xstrndup(en, ini, p - ini);
+                tokens_push(en, &toks, T_STR, txt, linha_ini);
+                xfree(txt);
+                p++;
+                continue;
+            }
+            if (isalpha((unsigned char)*p) || *p == '_' || (unsigned char)*p >= 0x80) {
+                const char *ini = p;
+                while (isalnum((unsigned char)*p) || *p == '_' || (unsigned char)*p >= 0x80) p++;
+                char *txt = xstrndup(en, ini, p - ini);
+                TipoToken kw = T_IDENT;
+                for (const Keyword *k = KEYWORDS; k->palavra; k++) {
+                    if (strcmp(k->palavra, txt) == 0) { kw = k->tipo; break; }
+                }
+                tokens_push(en, &toks, kw, kw == T_IDENT ? txt : NULL, linha);
+                xfree(txt);
+                continue;
+            }
+            /* operadores (multi-char primeiro) */
+            struct { const char *op; TipoToken t; } ops[] = {
+                {"->", T_SETA}, {":=", T_DEFINE}, {"==", T_IGUAL}, {"!=", T_DIFERENTE},
+                {"<=", T_LE}, {">=", T_GE},
+                {"+", T_MAIS}, {"-", T_MENOS}, {"*", T_VEZES}, {"/", T_DIV}, {"%", T_MOD},
+                {"=", T_ATRIB}, {"<", T_MENOR}, {">", T_MAIOR},
+                {"(", T_ABRE_P}, {")", T_FECHA_P}, {"[", T_ABRE_C}, {"]", T_FECHA_C},
+                {",", T_VIRGULA}, {":", T_DOISPONTOS}, {"...", T_RETICENCIAS}, {".", T_PONTO},
+                {"?", T_INTERR}, {"!", T_NEGACAO}, {NULL, 0}
+            };
+            int achou = 0;
+            for (int i = 0; ops[i].op; i++) {
+                size_t l = strlen(ops[i].op);
+                if (strncmp(p, ops[i].op, l) == 0) {
+                    if (ops[i].t == T_ABRE_P || ops[i].t == T_ABRE_C) profundidade_parenteses++;
+                    if (ops[i].t == T_FECHA_P || ops[i].t == T_FECHA_C) {
+                        if (profundidade_parenteses > 0) profundidade_parenteses--;
+                    }
+                    tokens_push(en, &toks, ops[i].t, NULL, linha);
+                    p += l; achou = 1; break;
+                }
+            }
+            if (!achou) erro_fonte(en, "E1004", linha, "caractere inesperado '%c'", *p);
+        }
+
+        if (profundidade_parenteses > 0 && *p == '\n') {
+            /* dentro de () ou []: quebra de linha é só um separador visual —
+               não fecha a linha lógica, não emite NEWLINE nem indenta de novo */
+            p++; linha++;
+            continue;
+        }
+        tokens_push(en, &toks, T_NEWLINE, NULL, linha);
+        if (*p == '\n') { p++; linha++; }
+    }
+    while (topo > 0) { topo--; tokens_push(en, &toks, T_DEDENT, NULL, linha); }
+    tokens_push(en, &toks, T_EOF, NULL, linha);
+    return toks;
+}

@@ -33,7 +33,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D19 | v0.7 fechada para recursos novos | Em vigor |
 | D20 | Empacotador próprio para a extensão | Em vigor |
 | D21 | Referência no site, gerada de uma fonte só | Em vigor |
-| D22 | Dividir o `enlace.c` só depois da v0.7 | Em vigor |
+| D22 | Dividir o `enlace.c` só depois da v0.7 | Cumprida |
 | D23 | Versões e auditoria também no site | Em vigor |
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
@@ -46,6 +46,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D32 | Lançamento da v0.7 antecipado para dezembro de 2026 | Em vigor |
 | D33 | `--verificar` com códigos de erro fixos | Em vigor |
 | D34 | Estado da instância passado a cada função | Em vigor |
+| D35 | Interpretador em `src/`, um arquivo por fase | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -344,6 +345,14 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   junto do `enlace.exe`.
 - **Consequência:** Uma variável global nova é defeito. Toda a memória de uma instância volta ao sistema quando ela termina.
   A biblioteca pública continua na v0.12, depois das permissões.
+
+## D35 — Interpretador em `src/`, um arquivo por fase
+
+- **Quem decidiu:** Coordenação técnica, cumprindo a D22.
+- **Motivo:** Com 4 mil linhas em um arquivo, era difícil revisar e trabalhar em paralelo.
+- **Descartado:** Um cabeçalho por arquivo, que multiplicaria os arquivos sem ganho neste tamanho; CMake ou Makefile, porque um
+  comando do compilador continua bastando; otimização na ligação, que não mudou o desempenho de forma relevante.
+- **Consequência:** Compila-se com `src/*.c`. O código foi movido por um script, sem ser reescrito.
 
 ## Em aberto
 

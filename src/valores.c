@@ -1,0 +1,197 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this
+   file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* Valores e escopos em execução: posse, comparação e texto. */
+
+#include "enlace.h"
+
+static void enterrar(Enlace *en);
+
+static char *rcstr_new(Enlace *en, const char *s) {
+    size_t n = strlen(s);
+    StrHdr *h = xmalloc(en, sizeof(StrHdr) + n + 1);
+    h->rc = 1;
+    char *str = (char *)(h + 1);
+    memcpy(str, s, n + 1);
+    return str;
+}
+
+Value v_str(Enlace *en, const char *s) { Value v = {0}; v.tipo = V_STR; v.str = rcstr_new(en, s); return v; }
+
+RcList *rclist_new(Enlace *en) {
+    RcList *l = xmalloc(en, sizeof(RcList));
+    memset(l, 0, sizeof *l);
+    l->rc = 1;
+    return l;
+}
+/* O que chega a zero referências entra numa fila, e só o laço de enterrar() libera. Liberar
+   direto, por recursão, estourava a pilha C numa estrutura encadeada longa. */
+void rclist_release(Enlace *en, RcList *l) {
+    if (!l || --l->rc > 0) return;
+    l->prox_morta = en->listas_mortas; en->listas_mortas = l;
+    enterrar(en);
+}
+/* posse de 'item' é consumida */
+void rclist_push(Enlace *en, RcList *l, Value item) {
+    if (l->len >= l->cap) { l->cap = l->cap ? l->cap * 2 : 4; l->itens = xrealloc(en, l->itens, l->cap * sizeof(Value *)); }
+    Value *slot = xmalloc(en, sizeof(Value));
+    *slot = item;
+    l->itens[l->len++] = slot;
+}
+/* remove e devolve o item — posse transferida pra quem chamou, a lista libera só o slot interno */
+Value rclist_remove_at(RcList *l, int idx) {
+    Value v = *l->itens[idx];
+    xfree(l->itens[idx]);
+    for (int i = idx; i < l->len - 1; i++) l->itens[i] = l->itens[i + 1];
+    l->len--;
+    return v;
+}
+
+Env *env_new(Enlace *en, Env *pai) {
+    Env *e = xmalloc(en, sizeof(Env));
+    e->pai = pai; e->entradas = NULL; e->len = 0; e->cap = 0; e->rc = 1;
+    if (pai) env_retain(pai);
+    return e;
+}
+/* Um fecho guardado no MESMO env que ele fecha sobre (o padrão mais comum de closure —
+   'var f := func(...): ...' dentro de um bloco que usa variáveis desse bloco) cria um
+   ciclo de posse: env -> entrada 'f' -> closure -> o mesmo env. RC simples nunca zera
+   isso sozinho. Como é de longe o caso mais comum (não um caso raro), tratamos esse elo
+   específico como referência fraca: não conta pra rc do env nem na ida (aqui, cancelando
+   o retain que ND_FUNC_LIT fez ao criar o fecho) nem na volta (em env_release, pulando a
+   liberação dessas entradas em vez de tentar soltar uma referência que nunca foi contada).
+   Ciclos indiretos (fecho A preso a B, B preso a A) continuam não coletados — ver
+   LINGUAGEM.md. */
+static void desfaz_autorreferencia(Enlace *en, Env *e, Value v) {
+    if (v.tipo == V_FUNC && v.closure == e) env_release(en, v.closure);
+}
+/* solta o valor de um slot de 'e' — menos o fecho sobre o próprio 'e', que nunca foi contado */
+static void soltar_slot(Enlace *en, Env *e, Value v) {
+    if (!(v.tipo == V_FUNC && v.closure == e)) value_release(en, v);
+}
+void env_release(Enlace *en, Env *e) {
+    if (!e || --e->rc > 0) return;
+    e->prox_morto = en->envs_mortos; en->envs_mortos = e;
+    enterrar(en);
+}
+static void enterrar(Enlace *en) {
+    if (en->enterrando) return;   /* chamada de dentro do laço abaixo: ele mesmo chega lá */
+    en->enterrando = 1;
+    while (en->listas_mortas || en->envs_mortos) {
+        if (en->listas_mortas) {
+            RcList *l = en->listas_mortas; en->listas_mortas = l->prox_morta;
+            for (int i = 0; i < l->len; i++) { value_release(en, *l->itens[i]); xfree(l->itens[i]); }
+            xfree(l->itens);
+            xfree(l);
+        } else {
+            Env *e = en->envs_mortos; en->envs_mortos = e->prox_morto;
+            for (int i = 0; i < e->len; i++) { soltar_slot(en, e, e->entradas[i].valor); xfree(e->entradas[i].nome); }
+            xfree(e->entradas);
+            env_release(en, e->pai);
+            xfree(e);
+        }
+    }
+    en->enterrando = 0;
+}
+/* 'v' é consumido (posse passa pro slot do escopo) */
+void env_definir(Enlace *en, Env *e, const char *nome, Value v) {
+    desfaz_autorreferencia(en, e, v);
+    for (int i = 0; i < e->len; i++)
+        if (strcmp(e->entradas[i].nome, nome) == 0) { Value velho = e->entradas[i].valor; e->entradas[i].valor = v; soltar_slot(en, e, velho); return; }
+    if (e->len >= e->cap) { e->cap = e->cap ? e->cap * 2 : 8; e->entradas = xrealloc(en, e->entradas, e->cap * sizeof(EnvEntry)); }
+    e->entradas[e->len].nome = xstrdup(en, nome);
+    e->entradas[e->len].valor = v;
+    e->len++;
+}
+/* devolve uma referência retida — quem chama é dono da cópia */
+int env_obter(Env *e, const char *nome, Value *out) {
+    for (Env *a = e; a; a = a->pai)
+        for (int i = 0; i < a->len; i++)
+            if (strcmp(a->entradas[i].nome, nome) == 0) { *out = a->entradas[i].valor; value_retain(*out); return 1; }
+    return 0;
+}
+/* 'v' é consumido (posse passa pro slot do escopo) */
+int env_atribuir(Enlace *en, Env *e, const char *nome, Value v) {
+    for (Env *a = e; a; a = a->pai)
+        for (int i = 0; i < a->len; i++)
+            if (strcmp(a->entradas[i].nome, nome) == 0) {
+                desfaz_autorreferencia(en, a, v);
+                Value velho = a->entradas[i].valor;
+                a->entradas[i].valor = v;
+                soltar_slot(en, a, velho);
+                return 1;
+            }
+    return 0;
+}
+
+/* ---------------- comparação e texto ---------------- */
+
+/* <0, 0 ou >0. Dois inteiros são comparados como inteiros: em double, acima de 2^53, vizinhos
+   diferentes viram o mesmo número */
+int comparar_numeros(Value a, Value b) {
+    if (a.tipo == V_INT && b.tipo == V_INT) return (a.ival > b.ival) - (a.ival < b.ival);
+    double x = to_double(a), y = to_double(b);
+    return (x > y) - (x < y);
+}
+int valores_iguais(Enlace *en, Value a, Value b) {
+    checar_pilha(en);
+    if (eh_numerico(a) && eh_numerico(b))
+        return a.tipo == V_INT && b.tipo == V_INT ? a.ival == b.ival : to_double(a) == to_double(b);
+    if (a.tipo != b.tipo) return 0;
+    switch (a.tipo) {
+        case V_BOOL: return a.bval == b.bval;
+        case V_STR: return strcmp(a.str, b.str) == 0;
+        case V_NULO: return 1;
+        case V_FUNC: return a.func_decl == b.func_decl && a.closure == b.closure;
+        case V_BUILTIN: return a.builtin == b.builtin;
+        default: break;   /* lista, tipo, ou Algo/Nada/Ok/Erro: compara o conteúdo */
+    }
+    if (a.tipo != V_LIST && strcmp(a.str, b.str) != 0) return 0;
+    if (a.list == b.list) return 1;
+    int na = a.list ? a.list->len : 0, nb = b.list ? b.list->len : 0;
+    if (na != nb) return 0;
+    for (int i = 0; i < na; i++) if (!valores_iguais(en, *a.list->itens[i], *b.list->itens[i])) return 0;
+    return 1;
+}
+void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s) {
+    size_t n = strlen(s);
+    if (*len + n + 1 > *cap) { *cap = (*len + n + 1) * 2; *buf = xrealloc(en, *buf, *cap); }
+    memcpy(*buf + *len, s, n + 1);
+    *len += n;
+}
+/* texto de um valor, usado por imprimir() e pela interpolação */
+void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap) {
+    char tmp[64];
+    checar_pilha(en);
+    switch (v.tipo) {
+        case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(en, buf, len, cap, tmp); return;
+        case V_DEC: snprintf(tmp, sizeof tmp, "%.15g", v.dval); sb_append(en, buf, len, cap, tmp); return;
+        case V_BOOL: sb_append(en, buf, len, cap, v.bval ? "verdadeiro" : "falso"); return;
+        case V_STR: sb_append(en, buf, len, cap, v.str); return;
+        case V_NULO: sb_append(en, buf, len, cap, "nulo"); return;
+        case V_LIST: case V_TAGGED: case V_STRUCT: break;
+        default: sb_append(en, buf, len, cap, "<função>"); return;
+    }
+    int n = v.list ? v.list->len : 0;
+    if (v.tipo != V_LIST) sb_append(en, buf, len, cap, v.str);
+    if (v.tipo == V_TAGGED && n == 0) return;
+    const char *abre = v.tipo == V_LIST ? "[" : "(", *fecha = v.tipo == V_LIST ? "]" : ")";
+    sb_append(en, buf, len, cap, abre);
+    if (v.list && v.list->visitando) sb_append(en, buf, len, cap, "...");
+    else if (v.list) {
+        v.list->visitando = 1;
+        for (int i = 0; i < n; i++) {
+            if (i) sb_append(en, buf, len, cap, ", ");
+            valor_para_texto_sb(en, *v.list->itens[i], buf, len, cap);
+        }
+        v.list->visitando = 0;
+    }
+    sb_append(en, buf, len, cap, fecha);
+}
+char *valor_para_texto(Enlace *en, Value v) {
+    char *buf = xmalloc(en, 1); buf[0] = 0;
+    size_t len = 0, cap = 1;
+    valor_para_texto_sb(en, v, &buf, &len, &cap);
+    return buf;
+}

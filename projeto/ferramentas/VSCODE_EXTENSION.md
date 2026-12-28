@@ -17,7 +17,7 @@
 
 A gramática é `syntaxes/enlace.tmLanguage.json`. Decisões:
 
-- As palavras-chave e as 31 funções embutidas são conferidas **contra o `enlace.c`** pelo teste. Uma
+- As palavras-chave e as 31 funções embutidas são conferidas **contra o interpretador** pelo teste. Uma
   palavra nova no núcleo sem cor correspondente faz o teste falhar.
 - Nomes aceitam qualquer letra, como no analisador léxico: `não_é` é um nome, não a palavra `não`.
 - `tamanho(x)` tem cor de função embutida; `p.tamanho` não, porque é um campo.

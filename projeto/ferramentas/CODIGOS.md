@@ -1,6 +1,6 @@
 # Códigos de erro
 
-Gerado de `enlace.c` por `testes/paginas.py`; não edite. `…` é a parte que muda.
+Gerado de `src/` por `testes/paginas.py`; não edite. `…` é a parte que muda.
 
 Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar ([D33](../DECISOES.md)).
 

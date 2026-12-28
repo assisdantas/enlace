@@ -3,7 +3,8 @@
 **Situação:** aprovada pela coordenação em 27 de dezembro de 2026, com D6 aceita só como hipótese. O
 contrato da seção 5 continua sendo proposta e depende de revisão própria.
 **Base:** auditoria feita no commit `0acbd92`, versão 0.7.0. As referências `enlace.c:N` foram
-atualizadas para o commit `a2009a1`, com 3.613 linhas.
+atualizadas para o commit `a2009a1`, com 3.613 linhas. Na v0.8, o arquivo foi dividido em `src/`; as funções têm o
+mesmo nome.
 
 Rótulos usados nestes documentos: **medido** (executado nesta auditoria), **código** (lido no
 `enlace.c`), **fonte** (documentação externa, com link) e **estimativa** (julgamento, sem medição).
@@ -234,7 +235,7 @@ A versão vem de `enlace --versao`, chamado só depois que a pasta for confiáve
 **Monorepo**, sem mover nada do que existe:
 
 ```text
-enlace.c               fica na raiz; a v0.8 decide a divisão em arquivos
+src/                   o interpretador, um arquivo por fase
 examples/  testes/     continuam sendo a suíte do núcleo
 testes/analise/        casos do contrato: programa + JSON esperado   (Fase 1)
 tools/language-server/                                               (Fase 1)

@@ -1,0 +1,466 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this
+   file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* ENLACE — interpretador de referência em C11, sem dependências além da libc.
+
+   Tipos e funções que as partes do interpretador dividem entre si. Não é a biblioteca para outros
+   programas, que ainda não existe. O caminho de um programa, na ordem:
+
+     instancia.c -> lexador.c -> parser.c (com modulos.c) -> checador.c -> avaliador.c (em tarefas.c)
+
+   base.c, valores.c e biblioteca.c servem às outras. O mapa está em projeto/ARQUITETURA.md. */
+#ifndef ENLACE_H
+#define ENLACE_H
+
+/* -std=c11 esconde clock_gettime e alloca nos cabeçalhos da glibc. Precisa vir antes de
+   qualquer #include. */
+#ifndef _WIN32
+#define _DEFAULT_SOURCE 1
+#endif
+
+#define ENLACE_VERSAO "0.8.0-dev"
+
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <stdarg.h>
+#include <setjmp.h>
+#include <math.h>
+#include <time.h>
+#include <stdint.h>
+#include <stddef.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <shellapi.h> /* CommandLineToArgvW */
+#include <malloc.h>   /* alloca */
+#else
+#include <alloca.h>
+#endif
+
+/* Como cada tarefa ganha sua própria pilha C (ver tarefas.c):
+   fiber no Windows; troca de pilha própria em x86-64 e ARM64; nos demais processadores, uma
+   thread POSIX por tarefa, com uma só rodando por vez. A última pode ser forçada com
+   -DENLACE_TAREFAS_PTHREAD, que é como o CI a testa. */
+#if defined(_WIN32)
+#define TAREFAS_FIBER 1
+#elif (defined(__x86_64__) || defined(__aarch64__)) && !defined(ENLACE_TAREFAS_PTHREAD)
+#define TAREFAS_ASM 1
+#else
+#define TAREFAS_PTHREAD 1
+#include <pthread.h>
+#endif
+
+/* No Windows de 64 bits, longjmp desfaz a pilha quadro a quadro, como numa exceção de C++, e isso
+   derruba o programa de vez em quando em código otimizado. Sem o endereço do quadro, ele só restaura
+   os registradores, como nos outros sistemas. */
+#if defined(_WIN64) && defined(__x86_64__)
+#undef setjmp
+#define setjmp(buf) _setjmp((buf), NULL)
+#endif
+
+typedef struct Enlace Enlace;   /* uma instância do interpretador, definida abaixo */
+
+/* o que fazer com o programa: executar, ou só conferir (--verificar) */
+typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON } Modo;
+
+/* Todo bloco de memória de uma instância fica numa lista, para ser devolvido quando ela termina: um
+   erro fatal abandona a leitura ou a execução no meio, e ciclos de referência nunca são soltos. */
+typedef struct Bloco { _Alignas(max_align_t) struct Bloco *ant; struct Bloco *prox; } Bloco;
+
+#define MAX_DIAGNOSTICOS 256
+typedef struct { const char *codigo; int arquivo, linha; char *mensagem; } Diagnostico;
+
+#define TAM_NOME_TIPO 240
+
+/* Todo o estado de uma instância. Não há variável global que mude: duas instâncias, na mesma thread
+   uma depois da outra ou em threads diferentes ao mesmo tempo, nunca se encontram. */
+struct Enlace {
+    Modo modo;
+    FILE *saida, *erros;
+    FILE *arquivo_aberto;              /* no máximo um por vez; ver abrir_arquivo() */
+    Bloco blocos;                      /* cabeça da lista de blocos, que é circular */
+    jmp_buf fim;                       /* onde encerrar() cai fora de uma tarefa */
+    int codigo, encerrando;            /* código de saída; se uma tarefa pediu para encerrar */
+
+    /* leitura do programa */
+    Diagnostico diagnosticos[MAX_DIAGNOSTICOS]; int n_diagnosticos;
+    char **arquivos_fonte; int n_arquivos_fonte, cap_arquivos_fonte;
+    int arquivo_atual;                 /* arquivo em leitura ou da declaração em conferência */
+    uintptr_t base_pilha_analise;
+    char **generic_params_ativos; int n_generic_params_ativos, cap_generic_params_ativos;
+    char **nomes_genericos; int n_nomes_genericos, cap_nomes_genericos;
+    /* apelidos dos arquivos em leitura; os do arquivo atual vão de 'inicio_aliases' em diante, e os
+       anteriores são de quem o importa, que ele não enxerga */
+    char **aliases_importados; int n_aliases_importados, cap_aliases_importados;
+    int inicio_aliases;
+    char **pilha_importacao; int n_pilha_importacao, cap_pilha_importacao;
+    char **sombras; int n_sombras, cap_sombras;   /* variáveis locais que escondem uma função na renomeação */
+
+    /* declarações */
+    struct Node **decls_tipos; int n_decls_tipos, cap_decls_tipos;
+    struct Node **metodos_decls; int n_metodos_decls, cap_metodos_decls;
+    struct Node **funcoes_decls; int n_funcoes_decls, cap_funcoes_decls;
+
+    /* checador: a função cujo corpo está sendo conferido */
+    struct Tipo *retorno_atual;        /* tipo de retorno declarado; NULL = nenhum */
+    int em_tarefa;                     /* a expressão atual é a de um 'tarefa', que roda fora de qualquer função */
+    int em_capturar;                   /* dentro de um bloco 'capturar' da função atual */
+    char texto_sugestao[300];          /* resultado de voce_quis_dizer() */
+    char textos_tipo[4][TAM_NOME_TIPO]; int vez_texto_tipo;   /* resultados de tipo_nome_legivel() */
+
+    /* execução */
+    struct Env *globais;
+    struct RcList *listas_mortas; struct Env *envs_mortos; int enterrando;   /* ver enterrar() */
+    uint64_t estado_aleatorio;
+    struct Tarefa *tarefa_atual;       /* NULL fora de uma tarefa */
+    struct Tarefa *tarefas;            /* todas as que ainda não foram liberadas */
+    struct Tarefa *fila_pronta_ini, *fila_pronta_fim;
+    void *ctx_escalonador;
+    int escalonador_pronto;
+#if defined(TAREFAS_FIBER)
+    int converteu_thread;
+#elif defined(TAREFAS_PTHREAD)
+    pthread_mutex_t trava_vez;
+    pthread_cond_t acorda_escalonador;
+    struct Tarefa *vez;                /* NULL = escalonador */
+#endif
+};
+
+/* garante espaço pra mais um item em 'v' (n usados, cap reservados) */
+#define CRESCER(v, n, cap) \
+    do { \
+        if ((n) >= (cap)) { (cap) = (cap) ? (cap) * 2 : 16; (v) = xrealloc(en, (v), (size_t)(cap) * sizeof *(v)); } \
+    } while (0)
+
+/* Parser, renomeação de módulos e checador são recursivos e rodam na pilha do processo (a
+   menor é a do Windows, 2 MB). Código aninhado demais vira erro claro antes de estourá-la. */
+#define PILHA_ANALISE (700 * 1024)
+/* Endereço do quadro atual na pilha C. Não serve o de uma variável local: o AddressSanitizer pode
+   mover as variáveis para fora da pilha. */
+#define AQUI_NA_PILHA ((uintptr_t)__builtin_frame_address(0))
+
+/* ---------------- tokens ---------------- */
+
+typedef enum {
+    T_INDENT, T_DEDENT, T_NEWLINE, T_EOF,
+    T_IDENT, T_INT, T_DEC, T_STR,
+    /* palavras-chave */
+    T_FUNC, T_VAR, T_TIPO, T_ESCOPO, T_SE, T_SENAO, T_SENAOSE,
+    T_COMBINAR, T_CASO, T_RETORNAR, T_ENQUANTO, T_PARA, T_CADA, T_EM,
+    T_TAREFA, T_VERDADEIRO, T_FALSO, T_E, T_OU, T_NAO,
+    T_IMPORTAR, T_COMO, T_TENTAR, T_CAPTURAR, T_CEDER, T_RELANCAR, T_PRIVADO,
+    /* operadores/pontuação */
+    T_SETA, T_DEFINE, T_IGUAL, T_DIFERENTE, T_LE, T_GE,
+    T_MAIS, T_MENOS, T_VEZES, T_DIV, T_MOD, T_ATRIB,
+    T_MENOR, T_MAIOR, T_ABRE_P, T_FECHA_P, T_ABRE_C, T_FECHA_C,
+    T_VIRGULA, T_DOISPONTOS, T_PONTO, T_INTERR, T_NEGACAO, T_RETICENCIAS
+} TipoToken;
+
+typedef struct {
+    TipoToken tipo;
+    char *texto;   /* valor textual (identificador, número, string) */
+    int linha;
+} Token;
+
+typedef struct {
+    Token *itens;
+    int len, cap;
+} Tokens;
+
+/* ---------------- AST ---------------- */
+
+typedef enum {
+    ND_PROGRAM, ND_FUNC_DECL, ND_TIPO_DECL,
+    ND_VAR_DECL, ND_ASSIGN, ND_IF, ND_BLOCK,
+    ND_MATCH, ND_MATCH_CASE,
+    ND_PAT_CTOR, ND_PAT_LITERAL, ND_PAT_BIND, ND_PAT_WILDCARD,
+    ND_RETURN, ND_WHILE, ND_FOREACH, ND_TASK, ND_EXPR_STMT, ND_TRY, ND_CEDER, ND_RELANCAR,
+    ND_LIT_INT, ND_LIT_DEC, ND_LIT_BOOL, ND_LIT_STR_PART,
+    ND_STR_INTERP, ND_IDENT, ND_BINARY, ND_UNARY,
+    ND_CALL, ND_FIELD, ND_INDEX, ND_PROPAGATE, ND_LIST_LIT, ND_FUNC_LIT, ND_SLICE
+} NodeType;
+
+/* --- tipos estáticos (usados pelo checador, ver checador.c) --- */
+typedef enum {
+    TB_DESCONHECIDO, TB_INT, TB_DECIMAL, TB_TEXTO, TB_BOOLEANO,
+    TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO
+} TipoBase;
+
+typedef struct Tipo {
+    TipoBase base;
+    struct Tipo *p1, *p2;   /* parâmetros genéricos: elemento da Lista, T de Opcional, T/E de Resultado */
+    char *nome;              /* nome do tipo 'tipo Nome(...)' quando base == TB_NOMEADO */
+} Tipo;
+
+typedef struct Node {
+    NodeType tipo;
+    int linha, arquivo;    /* arquivo: posição em 'arquivos_fonte' */
+    char *str;             /* nome / operador / campo / texto literal */
+    long long ival;
+    double dval;
+    int bval;
+    struct Node *a, *b;     /* filhos nomeados (cond/alvo, valor/índice, etc.) */
+    struct Node **list; int list_len; /* corpo de bloco, argumentos, itens, padrões, casos */
+    char **names; int names_len;      /* nomes de parâmetros / campos de tipo; em ND_CALL,
+                                          nome do argumento nomeado (ou NULL) paralelo a 'list' */
+    Tipo *tipo1;                       /* tipo anotado de var/campo, ou retorno de função */
+    Tipo **tipos_lista; int tipos_lista_len; /* tipos de parâmetros de função / campos de struct */
+    struct Node **defaults;             /* valor default por parâmetro (NULL = sem default),
+                                           paralelo a 'names'/'tipos_lista' em ND_FUNC_DECL/ND_FUNC_LIT */
+    int variadico;                     /* 1 se o ÚLTIMO parâmetro é '...nome' (coleta o resto
+                                           dos argumentos posicionais numa Lista<tipo_declarado>) */
+    char *dono;                        /* nome do 'tipo' dono, em ND_FUNC_DECL declarada com
+                                           'em TipoNome' — é método, não função livre; o primeiro
+                                           parâmetro é a instância (por convenção chamado 'self',
+                                           não é palavra reservada) */
+} Node;
+
+/* ---------------- valores ---------------- */
+
+typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_STR, V_LIST, V_TAGGED, V_STRUCT, V_FUNC, V_BUILTIN } ValueType;
+
+/* ---- reference counting das partes de Value que vivem no heap ----
+   Strings (V_STR/tag/nome) usam um cabeçalho oculto logo antes do buffer de texto, então
+   'Value.str' continua sendo um 'char *' comum no resto do arquivo (nenhum ponto de leitura
+   precisa mudar). Listas (V_LIST/V_TAGGED payload/V_STRUCT campos) usam uma caixa explícita
+   RcList: além do rc ela carrega 'len'/'cap' compartilhados entre todo alias da mesma lista —
+   necessário pra mutação (adicionar/remover) ser visível em toda variável que aponta pra ela,
+   não só numa cópia stale de comprimento. Ciclos (ex.: struct que referencia a si mesma via
+   closure) não são coletados nesta versão — ver LINGUAGEM.md. */
+typedef struct { int rc; } StrHdr;
+#define STR_HDR(s) (((StrHdr *)(void *)(s)) - 1)
+
+typedef struct RcList {
+    int rc, len, cap;
+    int visitando;              /* sendo convertida em texto agora: evita laço numa lista que contém a si mesma */
+    struct Value **itens;
+    struct RcList *prox_morta;  /* fila de liberação, ver enterrar() */
+} RcList;
+
+typedef struct Value {
+    ValueType tipo;
+    long long ival;
+    double dval;
+    int bval;
+    char *str;                 /* V_STR: com StrHdr oculto antes do buffer. V_TAGGED (tag) e V_STRUCT
+                                  (nome): emprestado da árvore, nunca retido nem liberado */
+    RcList *list;               /* V_LIST itens, V_TAGGED payload, V_STRUCT valores de campo */
+    char **field_names;        /* V_STRUCT — emprestado do Node do 'tipo', nunca liberado por Value */
+    Node *func_decl;           /* V_FUNC */
+    struct Env *closure;       /* V_FUNC */
+    struct Value (*builtin)(Enlace *en, struct Value *args, int nargs);
+} Value;
+
+typedef struct EnvEntry { char *nome; Value valor; } EnvEntry;
+typedef struct Env {
+    struct Env *pai;
+    EnvEntry *entradas; int len, cap;
+    int rc;
+    struct Env *prox_morto;     /* fila de liberação, ver enterrar() */
+} Env;
+
+/* ---------------- tarefas ---------------- */
+
+/* pilha de retorno via longjmp (implementa 'retornar' e propagação '?'), e pilha de
+   tratamento de erro de 'tentar/capturar' (independente da de retorno — ver lancar_erro
+   em avaliador.c). Cada 'tarefa' cooperativa (ver tarefas.c) roda na sua
+   própria pilha C e por isso PRECISA da sua própria cópia dessas duas
+   pilhas — se fossem globais compartilhadas, uma tarefa cedendo o processador no meio de
+   uma chamada e outra tarefa começando a chamar funções reaproveitaria os MESMOS índices
+   de profundidade pra chamadas totalmente diferentes, corrompendo os jmp_buf de ambas. Por
+   isso viraram campos de 'Tarefa', com 'tarefa_atual' apontando pra qual está rodando agora
+   (nunca mais de uma por vez — cooperativo, não paralelo de verdade). */
+#define MAX_PROFUNDIDADE 512
+
+/* Algo que um trecho em execução precisa soltar ao terminar: o escopo de um bloco ou o valor
+   percorrido por 'para cada'/'combinar'. Como 'retornar', '?' e erros saem por longjmp, sem
+   passar pelo fim do bloco, quem recebe o salto solta tudo que ficou acima da sua marca. */
+typedef struct { Env *env; Value valor; } Vivo;
+
+typedef struct Tarefa {
+    void *ctx;                  /* fiber, topo salvo da pilha (TAREFAS_ASM) ou TarefaThread* */
+    char *pilha_c;               /* stack C alocado pra essa tarefa (só em TAREFAS_ASM) */
+    uintptr_t limite_pilha;      /* endereço mais baixo que a pilha C pode atingir com folga —
+                                    ver checar_pilha */
+    Node *chamada;                 /* expressão a avaliar (tarefa normal) ou ND_FUNC_DECL de
+                                       'principal' (quando eh_principal) */
+    Env *env;                      /* ambiente em que a chamada foi originada (NULL na principal) */
+    int eh_principal;
+    int concluida;
+    struct Tarefa *anterior, *seguinte;   /* na lista de todas as tarefas da instância */
+    struct Tarefa *prox;           /* fila circular de tarefas prontas pra rodar */
+
+    jmp_buf *pilha_retorno;
+    Value *valor_retorno;
+    int profundidade;
+    int linha_chamada;           /* linha da última chamada iniciada, para os erros que ela mesma lança */
+    jmp_buf *pilha_excecao;
+    Value *valor_excecao;
+    int pilha_excecao_topo;
+    char *capturando;            /* capturando[i]: o 'tentar' i já recebeu seu erro e está no
+                                    'capturar' — não recebe outros, e valor_excecao[i] é o erro
+                                    que 'relancar' repassa */
+    Vivo *vivos; int n_vivos, cap_vivos;
+} Tarefa;
+
+/* ---------------- funções embutidas ---------------- */
+
+typedef struct {
+    const char *nome;
+    const char *params;   /* uma letra por argumento, conferida antes da execução: i inteiro,
+                             n número, t texto, l lista, m lista ou texto, q qualquer.
+                             "*" = quantos vierem, de qualquer tipo */
+    Tipo *(*checar)(Enlace *en, Tipo **args, int nargs);
+    Value (*fn)(Enlace *en, Value *args, int nargs);
+} BuiltinDef;
+extern const BuiltinDef BUILTINS[];   /* termina com um nome NULL */
+
+/* ---------------- módulos ---------------- */
+
+/* Nomes declarados no topo de um arquivo importado e o nome que cada um passa a ter no
+   programa: "apelido.nome" pros públicos e "apelido::nome" pros 'privado'. '::' não existe na
+   sintaxe, então quem importa não consegue escrever o nome de um privado, e privados iguais de
+   módulos diferentes não colidem. */
+typedef struct {
+    char **de, **para; int n, cap_de, cap_para;
+    int apelidos;   /* 1 = trocar 'apelido.nome' pelo nome qualificado, em vez de renomear */
+} Renomeacao;
+
+/* ---------------- funções de cada parte ---------------- */
+
+/* base.c */
+void *xmalloc(Enlace *en, size_t n);
+void xfree(void *p);
+void *xrealloc(Enlace *en, void *p, size_t n);
+char *xstrdup(Enlace *en, const char *s);
+char *xstrndup(Enlace *en, const char *s, size_t n);
+_Noreturn void erro_fatal(Enlace *en, const char *fmt, ...);
+int registrar_arquivo(Enlace *en, const char *caminho);
+void diagnosticar(Enlace *en, const char *codigo, int linha, const char *mensagem);
+int tamanho_utf8(const unsigned char *s);
+_Noreturn void terminar_verificacao(Enlace *en);
+_Noreturn void erro_fonte(Enlace *en, const char *codigo, int linha, const char *fmt, ...);
+_Noreturn void erro_arquivo(Enlace *en, const char *codigo, int linha, const char *fmt, const char *caminho);
+void checar_aninhamento(Enlace *en, int linha);
+int fechar_arquivo(Enlace *en);
+char *ler_tudo(Enlace *en, FILE *f, size_t *n);
+FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso);
+char *ler_arquivo(Enlace *en, const char *caminho, int linha);
+
+/* lexador.c */
+void conferir_utf8(Enlace *en, const char *fonte);
+Tokens lexar(Enlace *en, const char *fonte, int linha);
+
+/* parser.c */
+Node *node_new(Enlace *en, NodeType tipo, int linha);
+void list_add(Enlace *en, Node ***list, int *len, Node *item);
+Tipo *tipo_new(Enlace *en, TipoBase base);
+Node *parse(Enlace *en, Tokens toks);
+
+/* modulos.c */
+void pilha_importacao_push(Enlace *en, const char *caminho);
+void normalizar_caminho(char *c);
+int eh_alias_importado(Enlace *en, const char *nome);
+char *nome_qualificado(Enlace *en, const char *apelido, const char *nome);
+void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);
+void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const char *apelido, int linha);
+
+/* valores.c */
+/* Convenção de posse (igual a toda API refcontada C-style): funções de LEITURA (env_obter,
+   acesso a campo/índice de lista, extração de payload de Opcional/Resultado) retêm antes de
+   devolver — quem lê fica dono de uma referência própria. Funções de ESCRITA/ARMAZENAMENTO
+   (env_definir, env_atribuir, rclist_push) CONSOMEM o valor recebido — quem chama não deve
+   reter antes nem liberar depois, a posse passa pro contêiner. Isso é consistente em todo
+   avaliador porque toda 'Value' que chega numa função de escrita já veio ou de uma construção
+   fresca (dona única) ou de uma leitura (que já reteve sua própria cópia). */
+Value v_str(Enlace *en, const char *s);
+RcList *rclist_new(Enlace *en);
+void rclist_release(Enlace *en, RcList *l);
+void rclist_push(Enlace *en, RcList *l, Value item);
+Value rclist_remove_at(RcList *l, int idx);
+Env *env_new(Enlace *en, Env *pai);
+void env_release(Enlace *en, Env *e);
+void env_definir(Enlace *en, Env *e, const char *nome, Value v);
+int env_obter(Env *e, const char *nome, Value *out);
+int env_atribuir(Enlace *en, Env *e, const char *nome, Value v);
+int comparar_numeros(Value a, Value b);
+int valores_iguais(Enlace *en, Value a, Value b);
+void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s);
+void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap);
+char *valor_para_texto(Enlace *en, Value v);
+
+/* avaliador.c */
+Env *abrir_escopo(Enlace *en, Env *pai);
+void soltar_vivos(Enlace *en, int marca);
+_Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...);
+Node *achar_tipo_decl(Enlace *en, const char *nome);
+Node *achar_metodo(Enlace *en, const char *tipo_nome, const char *metodo_nome);
+int eh_tag_construtora(const char *nome);
+Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **arg_nomes, int nargs);
+Value avaliar(Enlace *en, Node *n, Env *env);
+
+/* biblioteca.c */
+Value builtin_adicionar(Enlace *en, Value *args, int nargs);
+Value builtin_minimo(Enlace *en, Value *args, int nargs);
+Value builtin_maximo(Enlace *en, Value *args, int nargs);
+Value builtin_agora_ms(Enlace *en, Value *args, int nargs);
+const BuiltinDef *achar_builtin(const char *nome);
+
+/* checador.c */
+void checar_programa(Enlace *en, Node *programa);
+
+/* tarefas.c */
+void trocar_para_escalonador(Enlace *en);
+void contexto_liberar(Enlace *en, Tarefa *t);
+void escalonador_preparar(Enlace *en);
+void escalonador_desfazer(Enlace *en);
+void agendar_tarefa(Enlace *en, Node *n, Env *env);
+Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal);
+void escalonador_rodar(Enlace *en, Tarefa *principal);
+
+/* instancia.c */
+_Noreturn void encerrar(Enlace *en, int codigo_saida);
+int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *saida, FILE *erros);
+
+/* ---------------- pequenas e chamadas o tempo todo ---------------- */
+
+static inline char *rcstr_retain(char *s) { if (s) STR_HDR(s)->rc++; return s; }
+static inline void rcstr_release(char *s) { if (!s) return; StrHdr *h = STR_HDR(s); if (--h->rc <= 0) xfree(h); }
+static inline Value v_nulo(void) { Value v = {0}; v.tipo = V_NULO; return v; }
+static inline Value v_int(long long i) { Value v = {0}; v.tipo = V_INT; v.ival = i; return v; }
+static inline Value v_dec(double d) { Value v = {0}; v.tipo = V_DEC; v.dval = d; return v; }
+static inline Value v_bool(int b) { Value v = {0}; v.tipo = V_BOOL; v.bval = b; return v; }
+static inline RcList *rclist_retain(RcList *l) { if (l) l->rc++; return l; }
+static inline void env_retain(Env *e) { if (e) e->rc++; }
+static inline void value_retain(Value v) {
+    switch (v.tipo) {
+        case V_STR: rcstr_retain(v.str); break;
+        case V_LIST: case V_TAGGED: case V_STRUCT: rclist_retain(v.list); break;
+        case V_FUNC: env_retain(v.closure); break;
+        default: break;
+    }
+}
+static inline void value_release(Enlace *en, Value v) {
+    switch (v.tipo) {
+        case V_STR: rcstr_release(v.str); break;
+        case V_LIST: case V_TAGGED: case V_STRUCT: rclist_release(en, v.list); break;
+        case V_FUNC: env_release(en, v.closure); break;
+        default: break;
+    }
+}
+/* Erro limpo ANTES de a pilha C da tarefa estourar. Contar chamadas (MAX_PROFUNDIDADE) não
+   basta: o gasto por chamada depende de quanta expressão/bloco há aninhado em cada nível.
+   Chamada na entrada de avaliar/executar/chamar_funcao, por onde toda recursão do programa
+   passa. Supõe pilha crescendo pra baixo (verdade em x86/ARM). */
+static inline void checar_pilha(Enlace *en) {
+    if (AQUI_NA_PILHA < en->tarefa_atual->limite_pilha)
+        erro_fatal(en, "pilha de chamadas excedida (recursão profunda demais)");
+}
+static inline double to_double(Value v) { return v.tipo == V_DEC ? v.dval : (double)v.ival; }
+static inline int eh_numerico(Value v) { return v.tipo == V_INT || v.tipo == V_DEC; }
+
+#endif

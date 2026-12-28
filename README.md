@@ -203,14 +203,14 @@ Você precisa apenas de um compilador C.
 ```bash
 git clone https://github.com/assisdantas/enlace.git
 cd enlace
-gcc -std=c11 -Wall -Wextra -O2 -o enlace enlace.c -lm
+gcc -std=c11 -Wall -Wextra -O2 -o enlace src/*.c -lm
 ./enlace examples/01_ola.enlace
 ```
 
 No Windows, com MinGW/MSYS2, o binário se chama `enlace.exe`:
 
 ```powershell
-gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe enlace.c
+gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 .\enlace.exe examples\01_ola.enlace
 ```
 
@@ -283,7 +283,8 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
 
 ## Arquivos
 
-- `enlace.c` — lexador, parser, checador de tipos, avaliador e escalonador.
+- [`src/`](src) — o interpretador: lexador, parser, checador de tipos, avaliador, funções embutidas e tarefas
+  ([mapa](projeto/ARQUITETURA.md#componentes)).
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje, publicada [no site](https://assisdantas.github.io/enlace/referencia/).
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas, publicadas [no site](https://assisdantas.github.io/enlace/versoes/).
 - [`projeto/`](projeto) — documentos do projeto: [escopo](projeto/ESCOPO.md),

@@ -55,7 +55,7 @@ jobs:
       - name: Compilar
         run: |
           ${{ matrix.cc || 'gcc' }} --version
-          ${{ matrix.cc || 'gcc' }} -std=c11 -Wall -Wextra -Werror -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
+          ${{ matrix.cc || 'gcc' }} -std=c11 -Wall -Wextra -Werror -O2 -o enlace${{ matrix.ext }} src/*.c ${{ matrix.flags }}
       - name: Testar (${{ matrix.repeticoes || 80 }} repetições)
         run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
       - name: Testar a linha de comando
@@ -86,7 +86,7 @@ jobs:
           path: binarios
       - name: Conferir se a tag é a versão do código
         if: startsWith(github.ref, 'refs/tags/v')
-        run: grep -qx "#define ENLACE_VERSAO \"${GITHUB_REF_NAME#v}\"" enlace.c
+        run: grep -qx "#define ENLACE_VERSAO \"${GITHUB_REF_NAME#v}\"" src/enlace.h
       - run: testes/empacotar.sh "$VERSAO" binarios pacotes
         env:
           VERSAO: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'teste' }}

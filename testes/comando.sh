@@ -12,7 +12,7 @@ conferir() {
     if [ "$obtido" = "$codigo" ] && [[ "$saida" == *"$trecho"* ]]; then echo "ok $nome"
     else echo "FALHOU $nome: código $obtido, saída: $saida"; falhas=1; fi
 }
-versao="$(sed -n 's/^#define ENLACE_VERSAO "\(.*\)"$/\1/p' enlace.c)"
+versao="$(sed -n 's/^#define ENLACE_VERSAO "\(.*\)"$/\1/p' src/enlace.h)"
 conferir versao 0 "Enlace $versao" "$bin" --versao
 conferir sem_argumento 1 "uso:" "$bin"
 conferir verificar 0 "Nenhum erro encontrado." "$bin" --verificar examples/01_ola.enlace

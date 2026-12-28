@@ -6,7 +6,7 @@ Uso: python testes/paginas.py [--conferir] [caminho/do/enlace]
   com --conferir   só confere, sem gravar; falha se alguma página estiver desatualizada
 
 Falha também se um exemplo do site, do README ou da referência não produz a saída mostrada, ou se uma palavra
-reservada ou função embutida de enlace.c não está na referência, ou se a página inicial e a auditoria não
+reservada ou função embutida do interpretador não está na referência, ou se a página inicial e a auditoria não
 batem com as versões e os defeitos registrados. Usa só a biblioteca padrão.
 """
 import html, os, re, subprocess, sys, tempfile
@@ -32,7 +32,7 @@ def ler(caminho):
     return (RAIZ / caminho).read_text(encoding='utf-8')
 
 
-codigo_c = ler('enlace.c')
+codigo_c = '\n'.join(ler(p.relative_to(RAIZ)) for p in sorted((RAIZ / 'src').iterdir()))
 bloco = lambda inicio: codigo_c.split(inicio, 1)[1].split('{NULL', 1)[0]
 PALAVRAS = set(re.findall(r'\{"([^"]+)", T_', bloco('KEYWORDS[] = {')))
 EMBUTIDAS = re.findall(r'\{"([^"]+)", "', bloco('BUILTINS[] = {'))
@@ -129,18 +129,18 @@ def conferir_auditoria():
 
 
 def codigos():
-    """projeto/ferramentas/CODIGOS.md: o código de cada erro anterior à execução, tirado de enlace.c."""
+    """projeto/ferramentas/CODIGOS.md: o código de cada erro anterior à execução, tirado de src/."""
     achados = re.findall(r'(?:erro_fonte|erro_tipo|erro_arquivo)\(en, "(E\d+)",[^"]*?"((?:[^"\\]|\\.)*)"', codigo_c)
     achados += [('E6005', re.search(r'\*falta = "([^"]*)"', codigo_c)[1])]
     mensagens = {}
     for codigo, texto in achados:
         texto = texto.replace('\\\\', '\\').replace('%%', '%')
         if mensagens.setdefault(codigo, texto) != texto:
-            falhas.append(f'enlace.c: {codigo} usado para duas mensagens: "{mensagens[codigo]}" e "{texto}"')
+            falhas.append(f'src/: {codigo} usado para duas mensagens: "{mensagens[codigo]}" e "{texto}"')
     if len(set(mensagens.values())) != len(mensagens) or set(re.findall(r'"(E\d{4})"', codigo_c)) != set(mensagens):
-        falhas.append('enlace.c: mensagem com dois códigos, ou código que a lista não alcança')
+        falhas.append('src/: mensagem com dois códigos, ou código que a lista não alcança')
     linhas = [f'| `{c}` | `{re.sub(r"%(?:s|d|c)", "…", mensagens[c])}` |' for c in sorted(mensagens)]
-    return ('# Códigos de erro\n\nGerado de `enlace.c` por `testes/paginas.py`; não edite. `…` é a parte que muda.\n\n'
+    return ('# Códigos de erro\n\nGerado de `src/` por `testes/paginas.py`; não edite. `…` é a parte que muda.\n\n'
             'Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar ([D33](../DECISOES.md)).\n\n'
             '| Código | Mensagem |\n|---|---|\n' + '\n'.join(linhas) + '\n')
 

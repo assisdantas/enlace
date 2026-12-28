@@ -52,21 +52,21 @@ function escopo(fonte: string, texto: string, n = 0): string {
 
 // ---- a gramática e o interpretador conhecem as mesmas palavras ----
 
-const nucleo = ler(RAIZ, 'enlace.c');
+const nucleo = ler(RAIZ, 'src/lexador.c') + ler(RAIZ, 'src/biblioteca.c');
 function tabela(inicio: string, linha: RegExp): string[] {
   const de = nucleo.indexOf(inicio);
-  assert(de >= 0, `'${inicio}' não encontrado em enlace.c`);
+  assert(de >= 0, `'${inicio}' não encontrado em src/`);
   return [...nucleo.slice(de, nucleo.indexOf('\n};', de)).matchAll(linha)].map((m) => m[1]);
 }
 
 test('toda palavra-chave do interpretador tem cor de palavra-chave', () => {
-  const palavras = tabela('static Keyword KEYWORDS[]', /\{"([^"]+)", T_/g);
+  const palavras = tabela('const Keyword KEYWORDS[]', /\{"([^"]+)", T_/g);
   assert(palavras.length >= 30);
   for (const p of palavras) assert.match(escopo(`    ${p}`, p), /^(keyword|storage|constant\.language)/, p);
 });
 
 test('a gramática não inventa palavras-chave', () => {
-  const doNucleo = new Set(tabela('static Keyword KEYWORDS[]', /\{"([^"]+)", T_/g));
+  const doNucleo = new Set(tabela('const Keyword KEYWORDS[]', /\{"([^"]+)", T_/g));
   const { repository } = JSON.parse(ler(EXTENSAO, 'syntaxes/enlace.tmLanguage.json'));
   const daGramatica = repository.palavras.patterns.flatMap((p: { match: string }) => /\(\?:([^()\[\]]+)\)/.exec(p.match)![1].split('|'));
   assert(daGramatica.length >= 25);
@@ -74,7 +74,7 @@ test('a gramática não inventa palavras-chave', () => {
 });
 
 test('as funções embutidas coloridas são exatamente as do interpretador', () => {
-  const nomes = tabela('static BuiltinDef BUILTINS[]', /\{"([^"]+)", "/g);
+  const nomes = tabela('const BuiltinDef BUILTINS[]', /\{"([^"]+)", "/g);
   assert(nomes.length >= 31);
   for (const n of nomes) assert.equal(escopo(`    ${n}(1)`, n), 'support.function.builtin', n);
   const { repository } = JSON.parse(ler(EXTENSAO, 'syntaxes/enlace.tmLanguage.json'));

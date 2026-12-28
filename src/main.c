@@ -1,0 +1,58 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this
+   file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* Linha de comando. */
+
+#include "enlace.h"
+
+#ifdef _WIN32
+/* troca os argumentos, que chegam na página de código do sistema, pelos originais em UTF-8 */
+static void argumentos_utf8(int argc, char **argv) {
+    int n = 0;
+    wchar_t **w = CommandLineToArgvW(GetCommandLineW(), &n);
+    if (!w) return;
+    for (int i = 0; n == argc && i < n; i++) {   /* n difere se a libc expandiu um '*' */
+        int tam = WideCharToMultiByte(CP_UTF8, 0, w[i], -1, NULL, 0, NULL, NULL);
+        if (tam <= 0) continue;
+        char *utf8 = malloc((size_t)tam);
+        if (!utf8) break;
+        argv[i] = utf8;
+        WideCharToMultiByte(CP_UTF8, 0, w[i], -1, argv[i], tam, NULL, NULL);
+    }
+    LocalFree(w);
+}
+#endif
+
+static int uso(const char *programa, int codigo) {
+    fprintf(stderr, "uso: %s <arquivo.enlace>\n"
+                    "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
+                    "     %s --versao\n", programa, programa, programa);
+    return codigo;
+}
+
+int main(int argc, char **argv) {
+#ifdef _WIN32
+    /* sem isso, o console do Windows mostra acentos como lixo (Ã©, Ã¡ etc.)
+       porque o cmd/PowerShell por padrão usa CP850/1252, não UTF-8 */
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    argumentos_utf8(argc, argv);
+#endif
+    Modo modo = EXECUTAR;
+    const char *arquivo = argc == 2 ? argv[1] : NULL;
+    int biblioteca = 0;   /* conferir um módulo, que não precisa de 'principal' */
+    if (argc == 2 && (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0)) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
+    if (argc >= 2 && strcmp(argv[1], "--verificar") == 0) {
+        modo = VERIFICAR_TEXTO;
+        arquivo = NULL;
+        for (int i = 2; i < argc; i++) {
+            if (strcmp(argv[i], "--biblioteca") == 0) biblioteca = 1;
+            else if (strcmp(argv[i], "--formato") == 0 && i + 1 < argc && strcmp(argv[i + 1], "json") == 0) { modo = VERIFICAR_JSON; i++; }
+            else if (strncmp(argv[i], "--", 2) == 0 || arquivo) return uso(argv[0], 2);
+            else arquivo = argv[i];
+        }
+    }
+    if (!arquivo) return uso(argv[0], modo == EXECUTAR ? 1 : 2);
+    return enlace_rodar(arquivo, modo, biblioteca, stdout, stderr);
+}

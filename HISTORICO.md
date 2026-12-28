@@ -191,4 +191,5 @@ mudanças para quem escreve programas:
   encerra os outros, e toda a memória é devolvida no fim. Por enquanto é interno: a biblioteca para outros sistemas vem na v0.12.
 - **Chamadas de função de 2 a 3 vezes mais rápidas no Windows.** A mesma correção eliminou a causa de um defeito intermitente
   de memória que antes era só contornado.
+- **Interpretador dividido em partes**, na pasta `src/`. O comando para compilar mudou: `gcc -std=c11 -O2 -o enlace src/*.c -lm`.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.

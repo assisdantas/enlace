@@ -324,20 +324,20 @@ B: 2</pre>
     <li>Abra a pasta do seu programa e clique em <strong>Executar Arquivo</strong>, no canto superior direito.</li>
   </ol>
   <h2 class="compilar">Ou compile</h2>
-  <p class="intro">O interpretador é um único arquivo C, sem outras dependências.</p>
+  <p class="intro">O interpretador é escrito em C, sem outras dependências.</p>
   <div class="duas">
     <div>
       <h3>Linux e macOS</h3>
       <pre tabindex="0">git clone https://github.com/assisdantas/enlace.git
 cd enlace
-gcc -std=c11 -O2 -o enlace enlace.c -lm
+gcc -std=c11 -O2 -o enlace src/*.c -lm
 ./enlace examples/01_ola.enlace</pre>
     </div>
     <div>
       <h3>Windows, com MinGW</h3>
       <pre tabindex="0">git clone https://github.com/assisdantas/enlace.git
 cd enlace
-gcc -std=c11 -O2 -o enlace.exe enlace.c
+gcc -std=c11 -O2 -o enlace.exe src/*.c
 .\enlace.exe examples\01_ola.enlace</pre>
     </div>
   </div>

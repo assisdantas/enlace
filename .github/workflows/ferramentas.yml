@@ -9,14 +9,14 @@ on:
     paths:
       - "tools/**"
       - ".github/workflows/ferramentas.yml"
-      - "enlace.c"
+      - "src/**"
       - "examples/**"
       - "testes/casos/**"
   pull_request:
     paths:
       - "tools/**"
       - ".github/workflows/ferramentas.yml"
-      - "enlace.c"
+      - "src/**"
       - "examples/**"
       - "testes/casos/**"
   workflow_dispatch:
@@ -55,7 +55,7 @@ jobs:
           package-manager-cache: false
       - name: Compilar o interpretador
         working-directory: .
-        run: gcc -std=c11 -O2 -o enlace${{ matrix.ext }} enlace.c ${{ matrix.flags }}
+        run: gcc -std=c11 -O2 -o enlace${{ matrix.ext }} src/*.c ${{ matrix.flags }}
       - name: Instalar as dependências travadas, sem rodar scripts delas
         run: npm ci --ignore-scripts
       - name: Cores e interpretador
