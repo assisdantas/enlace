@@ -1,6 +1,0 @@
-ENLACE-ERP|1|pedidos|1
-1|1|20270105|finalizado|2|780|39000
-2|2|20270110|finalizado|3|0|57780
-3|3|20270115|cancelado|1|0|25180
-4|1|20270120|aberto|1|0|499
-FIM|4

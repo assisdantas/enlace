@@ -11,6 +11,6 @@ fios=-pthread; [ "${OS:-}" = Windows_NT ] && fios=
 programas="$(grep -L escrever_arquivo_texto examples/[0-9]*.enlace testes/casos/*.enlace)"
 # e os do ERP Lab, menos os que medem memória, os lentos, os de um sistema só e os que mostram caminhos do disco
 lab="$(comm -12 \
-    <(grep -rL --include='*.enlace' -E 'escrever_arquivo_texto|gravar|ler_arquivo_texto|carregar|^// (memoria|tempo|sistemas):' enlace-erp-lab/testes | sed 's/\.enlace$//' | sort) \
+    <(grep -rL --include='*.enlace' -E 'escrever_arquivo_texto|gravar|ler_arquivo_texto|carregar|cenarios/|^// (memoria|tempo|sistemas):' enlace-erp-lab/testes | sed 's/\.enlace$//' | sort) \
     <(grep -rL --include='*.txt' -E '<LAB>|<TESTES>' enlace-erp-lab/testes | sed 's/\.txt$//' | sort) | sed 's/$/.enlace/')"
 printf '%s\n' $programas $lab | "$temp/instancias.exe" "$temp"   # os nomes não têm espaço
