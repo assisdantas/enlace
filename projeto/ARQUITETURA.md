@@ -124,6 +124,21 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   parâmetro e dos itens de `[]` sem anotação.
 - **O checador** para em 256 erros. Cada função é conferida separadamente, a partir das assinaturas das outras.
 
+## Programas malformados e falta de memória
+
+`testes/malformados.sh` compila o interpretador junto com o teste e roda tudo em um processo só, cerca de 1.400 programas por
+segundo.
+
+- **Falta de memória:** cada programa da suíte roda de novo para cada pedido de memória que faz (até 1.500 pontos por
+  programa), com aquele pedido recusado. Precisa terminar com `erro: sem memória` e código 1.
+- **Malformados:** trechos dos programas são apagados, repetidos, trocados, misturados e aninhados. Cada resultado é conferido
+  e executado. Um limite de memória encerra os que ficariam em laço sem fim.
+- **Nos dois casos,** o interpretador não pode cair, precisa devolver toda a memória, e o que `--verificar` aceita não pode ser
+  recusado por erro de tipo na execução.
+
+No GitHub ([`malformados.yml`](../.github/workflows/malformados.yml)), roda dois minutos a cada mudança e uma hora por semana, com
+detectores de erro de memória.
+
 ## Páginas do site geradas dos documentos
 
 | Documento, que é a única fonte | Página |

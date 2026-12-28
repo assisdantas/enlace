@@ -47,6 +47,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D33 | `--verificar` com códigos de erro fixos | Em vigor |
 | D34 | Estado da instância passado a cada função | Em vigor |
 | D35 | Interpretador em `src/`, um arquivo por fase | Em vigor |
+| D36 | Gerador próprio de programas malformados | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -353,6 +354,15 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Descartado:** Um cabeçalho por arquivo, que multiplicaria os arquivos sem ganho neste tamanho; CMake ou Makefile, porque um
   comando do compilador continua bastando; otimização na ligação, que não mudou o desempenho de forma relevante.
 - **Consequência:** Compila-se com `src/*.c`. O código foi movido por um script, sem ser reescrito.
+
+## D36 — Gerador próprio de programas malformados
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Estragar programas da própria suíte chega ao checador e à execução; texto ao acaso para no lexador. O mesmo teste
+  roda em todos os sistemas, sem instalar nada.
+- **Descartado:** libFuzzer e AFL, por enquanto. Guiam-se pela cobertura, mas exigem Clang ou ferramenta própria e não funcionam
+  bem com a troca de pilha das tarefas. Voltam à mesa se os defeitos aparecerem por outro caminho.
+- **Consequência:** Uma queda reprova o envio e mostra o programa e a semente. O defeito corrigido vira um caso em `testes/casos/`.
 
 ## Em aberto
 
