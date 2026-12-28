@@ -47,9 +47,6 @@ jobs:
           # erro aparece na primeira vez, sem depender de sorte.
           - { nome: linux-sanitizadores, sistema: ubuntu-latest, so_teste: true, repeticoes: 3,
               flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
-    env:
-      # a árvore do programa só é devolvida ao encerrar, e ciclos de referência ainda vazam
-      ASAN_OPTIONS: detect_leaks=0
     defaults:
       run:
         shell: bash
@@ -63,6 +60,10 @@ jobs:
         run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
       - name: Testar a linha de comando
         run: testes/comando.sh ./enlace${{ matrix.ext }}
+      - name: Rodar vários programas no mesmo processo
+        run: testes/instancias.sh ${{ matrix.flags }}
+        env:
+          CC: ${{ matrix.cc || 'gcc' }}
       - name: Comparar a conferência com a execução
         run: $(command -v python3 || command -v python) testes/verificar.py ./enlace${{ matrix.ext }}
       - if: ${{ !matrix.so_teste && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
