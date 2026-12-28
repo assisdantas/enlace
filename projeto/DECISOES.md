@@ -45,6 +45,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D31 | Todo defeito planejado tem versão | Em vigor |
 | D32 | Lançamento da v0.7 antecipado para dezembro de 2026 | Em vigor |
 | D33 | `--verificar` com códigos de erro fixos | Em vigor |
+| D34 | Estado da instância passado a cada função | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -333,6 +334,16 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   [CODIGOS.md](ferramentas/CODIGOS.md), é gerada do interpretador. Colunas entram no JSON quando o lexador as guardar, sem
   mudar o `formato`. A execução continua mostrando só a linha. A única mudança nela: três mensagens que punham a linha no
   fim passam a começar por ela.
+
+## D34 — Estado da instância passado a cada função
+
+- **Quem decidiu:** Coordenação técnica.
+- **Motivo:** Dois programas no mesmo processo não podem se encontrar, e um erro em um não pode encerrar o outro. A troca foi
+  mecânica, feita por um script, e não mudou o desempenho.
+- **Descartado:** Uma variável por thread com a instância atual. Mudaria menos linhas, mas no Windows exigiria outra biblioteca
+  junto do `enlace.exe`.
+- **Consequência:** Uma variável global nova é defeito. Toda a memória de uma instância volta ao sistema quando ela termina.
+  A biblioteca pública continua na v0.12, depois das permissões.
 
 ## Em aberto
 

@@ -187,4 +187,8 @@ mudanças para quem escreve programas:
   `Algo`, `Nada`, `Ok` e `Erro`. O programa que fazia isso precisa trocar o nome.
 - **Arquivo que não está em UTF-8** é recusado, com a linha. Antes, os textos saíam estragados.
 - **Número negativo em `caso`**: `caso -1:`.
+- **Vários programas no mesmo processo**, em sequência ou em threads diferentes, sem um interferir no outro. O erro de um não
+  encerra os outros, e toda a memória é devolvida no fim. Por enquanto é interno: a biblioteca para outros sistemas vem na v0.12.
+- **Chamadas de função de 2 a 3 vezes mais rápidas no Windows.** A mesma correção eliminou a causa de um defeito intermitente
+  de memória que antes era só contornado.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.

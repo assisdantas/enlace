@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 59 estão corrigidos, inclusive todos os críticos, e 16 estão
+**Situação atual:** dos 75 defeitos encontrados, 60 estão corrigidos, inclusive todos os críticos, e 15 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -127,7 +127,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Planejado: v0.11 |
 | B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Planejado: v0.11 |
 | B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões nem limites de execução | Planejado: v0.12 |
-| B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Planejado: v0.8 |
+| B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Corrigido |
 | B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
 | B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Planejado: v0.8 |
 | B10 | MÉDIO | Argumento de tipo errado em função embutida, percebido só ao executar, encerra o programa mesmo dentro de `tentar` | Corrigido |

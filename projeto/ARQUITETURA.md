@@ -45,8 +45,23 @@ arquivo .enlace
   recebida. Todo código novo segue essa regra.
 - **Erro não vaza recurso.** O que está em uso durante a execução de um bloco fica registrado na
   tarefa, para ser liberado quando um erro salta para o `capturar`.
-- **Estado de chamada pertence à tarefa.** Nunca a uma variável global.
+- **Nenhuma variável global que mude.** O estado da instância fica em `Enlace`, que toda função recebe como `en`; o de
+  uma chamada, na `Tarefa`.
 - **Uma só fonte da linguagem.** Nenhuma ferramenta reimplementa as regras do interpretador.
+
+## Instâncias
+
+`enlace_rodar` cria uma instância, executa ou confere um arquivo e devolve o código de saída. Várias podem existir no mesmo
+processo, uma depois da outra ou em threads diferentes ao mesmo tempo ([D34](DECISOES.md)).
+
+- **Saída e erros** vão para os arquivos que quem chamou escolheu. Cada `imprimir` escreve a linha inteira de uma vez.
+- **Encerramento:** um erro fatal passa por `encerrar`, que volta para `enlace_rodar` de qualquer ponto. Nada chama `exit`,
+  fora de `main`. Dentro de uma tarefa, a volta passa pelo escalonador, porque a pilha é outra.
+- **Memória:** todo bloco de `xmalloc` fica numa lista da instância. `fechar` devolve o que sobrou, inclusive ciclos e o que um
+  erro abandonou. `free` direto não serve para esses blocos: use `xfree`.
+- **O que continua dividido** é do processo: pasta de trabalho e arquivos em disco.
+
+`testes/instancias.sh` roda a suíte em sequência e em oito threads, e confere os resultados e a memória devolvida.
 
 ## Troca de tarefas
 
@@ -69,7 +84,7 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 - **A liberação usa uma fila**, não recursão, para suportar estruturas encadeadas longas.
 - **Função guardada na própria variável do escopo que ela captura** formaria um ciclo. Esse elo é tratado à parte
   e não conta como referência.
-- **O que ainda vaza:** ciclos indiretos, e os valores temporários de uma expressão interrompida no meio por erro
+- **O que só é devolvido no fim do programa:** ciclos indiretos, e os valores temporários de uma expressão interrompida no meio por erro
   ou `?`.
 
 ## Chamadas, saltos e erros
@@ -80,9 +95,9 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   quadro de `avaliar`.
 - **`relancar`:** durante o `capturar`, o `tentar` continua na pilha, marcado como usado. Assim, um `tentar`
   aninhado não interfere no erro externo.
-- **`executar` e `chamar_funcao` são compiladas em `-O0`.** Com otimização, o GCC/MinGW-w64 15.2 chegou a corromper
-  memória em 20 a 30% das execuções. O desenho atual corrigiu defeitos que podem ter sido a causa, mas o atributo
-  só sai depois de verificação própria.
+- **`setjmp` no Windows de 64 bits recebe quadro nulo** (`_setjmp(buf, NULL)`). Com o endereço do quadro, `longjmp` desfaz a
+  pilha como numa exceção de C++. Isso é lento e derrubava o programa de vez em quando em código otimizado. Até a v0.7, o
+  contorno era compilar `executar` e `chamar_funcao` sem otimização.
 
 ## Escolhas do parser e do checador
 
@@ -122,7 +137,7 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 
 | Limite | Consequência | Versão |
 |---|---|---|
-| Estado em variáveis globais e encerramento do processo em erros fatais | Não dá para embutir nem rodar duas instâncias | v0.8 |
+| Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
 | Um arquivo só | Difícil dividir trabalho e revisar | v0.8 |
 | Erros sem a coluna, e um erro de sintaxe por vez | Editores não conseguem apontar o trecho | v0.8 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
