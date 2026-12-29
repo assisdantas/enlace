@@ -21,6 +21,14 @@ O que mudou no ERP e nos testes está na [seção 12 do plano](PLANO.md#12-adapt
 | 15 falhas introduzidas de propósito no código novo do ERP | 13 percebidas na primeira vez; com dois testes novos, as 15 |
 | Suíte do projeto, 80 repetições | Nenhuma falha |
 
+## No GitHub
+
+| Verificação | Ambientes | Resultado |
+|---|---|---|
+| ERP Lab, 80 repetições | 9, em Windows, Linux e macOS | Nenhum teste reprovado |
+| Testes do projeto | 8, em Windows, Linux e macOS | Nenhuma falha |
+| Extensão do VS Code | 4, em Windows, Linux e macOS | Nenhuma falha |
+
 ## Desempenho em relação à v0.9
 
 No Windows, na máquina local. Mediana de três medidas, com cada versão executando o ERP da sua época; `D06` da v0.10 foi medido uma vez.
