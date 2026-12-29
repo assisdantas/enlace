@@ -138,7 +138,7 @@ footer a { color: #fff; }
 </nav>
 <main id="conteudo">
 <p>O Enlace quer ser uma linguagem moderna, em português, para regras de negócio, automação e aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de viver dentro de sistemas que já existem.</p>
-<p>A v0.9 é a versão atual. As outras são uma <strong>ordem</strong>, não um calendário: cada uma sai quando cumpre seus critérios.</p>
+<p>A v0.10 é a versão atual. As outras são uma <strong>ordem</strong>, não um calendário: cada uma sai quando cumpre seus critérios.</p>
 <h2 id="visão-geral">Visão geral<a class="elo" href="#visão-geral" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Versão</th><th scope="col">Tema</th><th scope="col">O que traz</th></tr></thead>
@@ -183,7 +183,6 @@ footer a { color: #fff; }
 </ul>
 <p><strong>Pronta quando:</strong> duas instâncias rodarem no mesmo processo sem interferência, e uma hora de programas malformados não produzir nenhuma queda.</p>
 <h2 id="v09-números">v0.9: Números<a class="elo" href="#v09-números" aria-label="Link para esta seção">#</a></h2>
-<p>É a versão atual.</p>
 <ul class="tarefas">
 <li class="feito"><span class="oculto">Pronto: </span><code>decimal</code> exato, com até 38 dígitos, e <code>decimal(P, E)</code> com precisão, escala, arredondamento e limite definidos</li>
 <li class="feito"><span class="oculto">Pronto: </span><code>inteiro32</code> com o tamanho de verdade</li>
@@ -196,6 +195,7 @@ footer a { color: #fff; }
 </ul>
 <p><strong>Pronta quando:</strong> <code>0.1 + 0.2 == 0.3</code>, e cada regra de arredondamento estiver especificada e testada.</p>
 <h2 id="v010-tipos">v0.10: Tipos<a class="elo" href="#v010-tipos" aria-label="Link para esta seção">#</a></h2>
+<p>É a versão atual.</p>
 <ul class="tarefas">
 <li class="feito"><span class="oculto">Pronto: </span><code>tipo Pilha&lt;T&gt;(...)</code> com <code>T</code> conferido em cada uso, inclusive nos métodos</li>
 <li class="feito"><span class="oculto">Pronto: </span>Funções e métodos com parâmetro de tipo: <code>func primeiro&lt;T&gt;(itens: Lista&lt;T&gt;) -&gt; T</code></li>
@@ -204,6 +204,7 @@ footer a { color: #fff; }
 <li class="feito"><span class="oculto">Pronto: </span>Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados</li>
 <li class="feito"><span class="oculto">Pronto: </span>Regras de cópia definidas para cada tipo, com cópia completa de listas e <code>tipo</code>s</li>
 <li class="feito"><span class="oculto">Pronto: </span>Variáveis agrupadas: <code>var a, b: inteiro64 = 0</code>, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a lista de uma não muda a da outra</li>
+<li class="falta"><span class="oculto">A fazer: </span>ERP Lab adaptado para os recursos novos, e candidato aprovado nele</li>
 </ul>
 <p>Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam menos dependência entre os tipos.</p>
 <p><strong>Pronta quando:</strong> misturar tipos na mesma <code>Pilha&lt;T&gt;</code> for erro antes da execução, sem recusar programas corretos.</p>

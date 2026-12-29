@@ -220,7 +220,7 @@ mudanças para quem escreve programas:
 - **O ERP Lab usa `decimal` e `data`**, e deixou de precisar de calendário, moeda e leitura de números próprios.
 - **`testes/numeros.py`** confere contas e datas sorteadas com as do Python.
 
-## v0.10: tipos, em desenvolvimento
+## v0.10: tipos
 
 - **Tipos com parâmetro conferidos:** o `T` de `tipo Pilha<T>(...)` vale nos campos e nos métodos, e misturar tipos é erro antes de executar.
   Em `Pilha([])`, o primeiro uso define o que ela guarda.

@@ -1,6 +1,6 @@
 # Mudanças
 
-## Próxima versão
+## 0.3.0
 
 - Reconhece o Enlace 0.10.
 - Cores de funções com parâmetro de tipo: `func primeiro<T>(itens: Lista<T>) -> T`.

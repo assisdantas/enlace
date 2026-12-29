@@ -46,7 +46,7 @@ máximo de saída. Se o `enlace` cair, o servidor registra, avisa uma vez e tent
 | Autocomplete de campos e métodos após `.` | O parser para em `.` sem nome | N4, N5 | 2 |
 | Símbolos importados | Nome reescrito na árvore | N3, N5 | 2 |
 | Ir para definição, referências | Sem posição nem arquivo | N3, N5 | 2 |
-| Ir para implementação | Não se aplica: não há interfaces antes da v0.10 | – | Depois da v0.10 |
+| Ir para implementação | Interfaces existem desde a v0.10; falta listar quem cumpre cada uma | – | A definir |
 | Renomear | Sem ocorrências exatas | N3, N5 | 3 |
 | Hover: tipo e assinatura | Tipos calculados e descartados | N5 | 2 |
 | Hover: documentação | Comentários descartados; não há convenção de documentação | N8 e decisão sobre a convenção | 3 |
@@ -63,7 +63,7 @@ máximo de saída. Se o `enlace` cair, o servidor registra, avisa uma vez e tent
 Limites da linguagem que o editor precisa respeitar, sem inventar resposta:
 
 - Função guardada em variável não tem assinatura (`Funcao`): hover mostra o tipo, sem parâmetros.
-- `T` de `tipo Pilha<T>` é desconhecido até a v0.10: o autocomplete dos itens fica vazio.
+- `T` de `tipo Pilha<T>` só é conhecido a partir da v0.10: antes, o autocomplete dos itens fica vazio.
 - `[]` tem elemento desconhecido. "Desconhecido" aparece como tal, sem palpite.
 
 ## Pasta de trabalho e módulos

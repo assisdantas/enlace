@@ -18,8 +18,8 @@ Três diferenciais decidem as prioridades:
 
 | Área | Hoje | Ainda falta |
 |---|---|---|
-| Linguagem | Tipos, `Opcional`, `Resultado`, closures, métodos, módulos, exceções | Genéricos reais, interfaces, imutabilidade |
-| Números | Inteiro de 64 bits com limite conferido | Decimal exato e larguras de inteiro |
+| Linguagem | Tipos, `Opcional`, `Resultado`, closures, métodos, módulos, exceções, genéricos conferidos, interfaces, valores fixos | Módulos isolados entre si |
+| Números | Inteiro de 32 e 64 bits com limite conferido, decimal exato, datas | Hora e fuso junto com a data |
 | Memória | Contagem de referências | Ciclos e limites configuráveis |
 | Concorrência | Tarefas cooperativas | Esperar, receber resultado e cancelar |
 | Segurança | Checagem antes de executar | Permissões e limites de execução |

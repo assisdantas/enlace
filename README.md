@@ -13,7 +13,7 @@ func principal():
 Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
 português. O interpretador é escrito em C11, sem dependências além da biblioteca padrão.
 
-> **Estado atual: protótipo público, versão 0.9.** A sintaxe ainda pode mudar.
+> **Estado atual: protótipo público, versão 0.10.** A sintaxe ainda pode mudar.
 > Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
 
 ## Propósito
@@ -26,8 +26,8 @@ Três diferenciais guiam o projeto:
 
 - **Programação empresarial em português.** Das palavras-chave às mensagens de erro, uma regra
   pode ser lida e conferida por quem a definiu.
-- **Segurança e previsibilidade.** Tipos conferidos antes da execução, erros explícitos e
-  decimal exato já funcionam. Permissões de execução estão no caminho da 1.0.
+- **Segurança e previsibilidade.** Tipos conferidos antes da execução, erros explícitos,
+  decimal exato, valores fixos e interfaces já funcionam. Permissões de execução estão no caminho da 1.0.
 - **Integração com sistemas existentes.** O objetivo é executar regras em Enlace dentro de sistemas
   em C, Python, Delphi e Lazarus, sem reescrevê-los. Ainda não disponível.
 
@@ -226,7 +226,8 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | Área | Recursos |
 |---|---|
 | **Números** | `decimal` exato com até 38 dígitos, limites como `decimal(10, 2)`, cinco regras de arredondamento, tipo `data` |
-| **Tipos** | Checagem estática com inferência, `tipo` com campos e métodos, `Lista`, `Opcional`, `Resultado` |
+| **Tipos** | Checagem estática com inferência, `tipo` com campos e métodos, `Lista`, `Opcional`, `Resultado`, tipos e funções com parâmetro (`Pilha<T>`), interfaces |
+| **Valores** | `fixo` para o que não pode mudar, `copiar(x)` para uma cópia completa, `var a, b: inteiro64 = 0` |
 | **Ferramentas** | `--verificar`, `--formatar` e extensão do VS Code com erros, sugestões e navegação |
 | **Funções** | Closures, funções anônimas, argumentos nomeados, valores padrão, argumentos variáveis |
 | **Controle de fluxo** | `se`, `enquanto`, `para cada`, `combinar` com guardas, propagação de erro com `?` |
@@ -234,15 +235,14 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Erros** | `tentar`, `capturar`, `relancar` |
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
-| **Funções embutidas** | 43, entre texto, matemática, listas, arquivos, datas e números aleatórios |
+| **Funções embutidas** | 44, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Contagem de referências automática |
 
 ### Limitações de hoje
 
-- O `T` de `tipo Pilha<T>(...)` ainda não é checado de verdade.
 - Ciclos indiretos de referência não são liberados da memória.
 - As tarefas se revezam em uma única thread; não há paralelismo.
-- Não há herança, interfaces, rede, banco de dados nem expressões regulares.
+- Não há herança, rede, banco de dados nem expressões regulares.
 - Não há permissões: um programa acessa os mesmos arquivos que você. Não execute código de
   terceiros sem ler.
 
@@ -273,8 +273,8 @@ As próximas versões não têm data: saem quando cumprem seus critérios.
 |---|---|
 | **v0.7** | Primeira versão pública, com os defeitos críticos da [auditoria](https://assisdantas.github.io/enlace/auditoria/) corrigidos |
 | **v0.8** | Formatador, erros e sugestões no editor, e interpretador pronto para viver dentro de outros programas |
-| **v0.9** (atual) | Decimal exato, limites de valor, datas e conversão entre texto e número |
-| **v0.10** | Genéricos reais e interfaces |
+| **v0.9** | Decimal exato, limites de valor, datas e conversão entre texto e número |
+| **v0.10** (atual) | Genéricos conferidos, interfaces, tipo de função, valores fixos e cópia completa |
 | **v0.11** | Memória: ciclos, limites e módulos isolados |
 | **v0.12** | Uso embutido em outros sistemas, com permissões |
 | **v1.0** | Linguagem estável, com especificação formal |

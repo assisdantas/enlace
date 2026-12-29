@@ -4,7 +4,7 @@ O Enlace quer ser uma linguagem moderna, em português, para regras de negócio,
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
 viver dentro de sistemas que já existem.
 
-A v0.9 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
+A v0.10 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
 cumpre seus critérios.
 
 ## Visão geral
@@ -55,8 +55,6 @@ malformados não produzir nenhuma queda.
 
 ## v0.9: Números
 
-É a versão atual.
-
 - [x] `decimal` exato, com até 38 dígitos, e `decimal(P, E)` com precisão, escala, arredondamento e limite definidos
 - [x] `inteiro32` com o tamanho de verdade
 - [x] Datas e formatação de valores
@@ -70,6 +68,8 @@ malformados não produzir nenhuma queda.
 
 ## v0.10: Tipos
 
+É a versão atual.
+
 - [x] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
 - [x] Funções e métodos com parâmetro de tipo: `func primeiro<T>(itens: Lista<T>) -> T`
 - [x] `decimal(P, E)` e `inteiro32` também dentro de listas e outros tipos com parâmetro
@@ -78,6 +78,7 @@ malformados não produzir nenhuma queda.
 - [x] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s
 - [x] Variáveis agrupadas: `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a
   lista de uma não muda a da outra
+- [ ] ERP Lab adaptado para os recursos novos, e candidato aprovado nele
 
 Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam
 menos dependência entre os tipos.

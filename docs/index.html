@@ -173,7 +173,7 @@ footer a { color: #fff; }
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
       </div>
     </div>
-    <p class="estado">Versão 0.9, protótipo público. A sintaxe ainda pode mudar.</p>
+    <p class="estado">Versão 0.10, protótipo público. A sintaxe ainda pode mudar.</p>
   </div>
   <div class="painel" aria-hidden="true"></div>
 </header>
@@ -201,32 +201,40 @@ func principal():
 </section>
 
 <section class="novidades" id="novidades">
-  <h2>O que há de novo na 0.9</h2>
+  <h2>O que há de novo na 0.10</h2>
   <div class="duas">
     <div class="folha">
-      <pre class="codigo" id="parcelas" tabindex="0" aria-label="Programa que divide um valor em três parcelas">func principal():
-    var total := 1000.0
-    var parcela := arredondar(total / 3.0, 2)
-    var ultima := total - parcela * 2.0
-    var vence := data(2027, 1, 31)
+      <pre class="codigo" tabindex="0" aria-label="Programa que soma produtos e serviços por uma interface">interface Cobravel:
+    func valor() -&gt; decimal
 
-    para cada n em [0, 1, 2]:
-        var valor := parcela
-        se n == 2:
-            valor = ultima
-        var dia := somar_meses(vence, n)
-        var quando := formatar_data(dia, "dd/mm/aaaa")
-        imprimir(quando, formatar(valor, 2))</pre>
-      <pre class="saida">31/01/2027 333,33
-28/02/2027 333,33
-31/03/2027 333,34</pre>
+tipo Produto(nome: texto, preco: decimal(10, 2))
+tipo Servico(horas, por_hora: decimal(10, 2))
+
+func valor(self: Produto) -&gt; decimal em Produto:
+    retornar self.preco
+
+func valor(self: Servico) -&gt; decimal em Servico:
+    retornar self.horas * self.por_hora
+
+func total&lt;T: Cobravel&gt;(itens: Lista&lt;T&gt;) -&gt; decimal:
+    var soma := 0.0
+    para cada item em itens:
+        soma = soma + item.valor()
+    retornar soma
+
+func principal():
+    fixo conta: Lista&lt;Cobravel&gt; = [
+        Produto("Teclado", 120.0), Servico(1.5, 80.0)]
+    imprimir("Total:", formatar(total(conta), 2))</pre>
+      <pre class="saida">Total: 240,00</pre>
     </div>
     <ul>
-      <li><strong>Decimal exato.</strong> <code>0.1 + 0.2 == 0.3</code> é verdadeiro. São até 38 dígitos, para dinheiro e impostos.</li>
-      <li><strong>Limites de verdade.</strong> <code>decimal(10, 2)</code> guarda duas casas, e o que não cabe é erro, nunca um número errado.</li>
-      <li><strong>Arredondamento à escolha.</strong> O mais próximo, o par, para cima, para baixo ou sem as casas que sobram, com quantas casas você quiser.</li>
-      <li><strong>Datas.</strong> Vencimentos, prazos e diferença em dias, sempre em dias que existem: um mês depois de 31 de janeiro é 28 de fevereiro.</li>
-      <li><strong>Texto e número.</strong> Leia <code>"12.50"</code> e escreva <code>1.234,50</code>.</li>
+      <li><strong>Interfaces.</strong> Diga quais métodos você precisa, e qualquer tipo que os tenha serve. Se faltar um, o erro diz qual, antes de rodar.</li>
+      <li><strong>Tipos e funções com parâmetro.</strong> Em <code>Pilha&lt;texto&gt;</code> só entra texto, e <code>func total&lt;T&gt;</code> serve para vários tipos sem perder a conferência.</li>
+      <li><strong>Valores fixos.</strong> O que nasce com <code>fixo</code> não muda, nem por dentro: preço, regra ou lista.</li>
+      <li><strong>Funções conferidas.</strong> <code>func(inteiro) -> texto</code> diz que função você espera receber.</li>
+      <li><strong>Cópia completa.</strong> <code>copiar(x)</code> copia uma lista ou um tipo com tudo o que há dentro.</li>
+      <li><strong>Menos repetição.</strong> <code>var a, b: inteiro64 = 0</code> cria as duas, cada uma com o próprio valor.</li>
     </ul>
   </div>
   <div class="velocidade">
@@ -343,7 +351,7 @@ B: 2</pre>
     </div>
   </article>
 
-  <p>Há mais 16 programas na <a href="https://github.com/assisdantas/enlace/tree/main/examples">pasta de exemplos</a>.</p>
+  <p>Há mais 17 programas na <a href="https://github.com/assisdantas/enlace/tree/main/examples">pasta de exemplos</a>.</p>
 </section>
 
 <section class="usos">
@@ -354,7 +362,7 @@ B: 2</pre>
       <h3>Já funciona</h3>
       <ul>
         <li>Regras escritas em português, com acento e tudo</li>
-        <li>Tipos conferidos antes da execução</li>
+        <li>Tipos conferidos antes da execução, com interfaces e genéricos</li>
         <li>Falhas declaradas no tipo da função</li>
         <li>Contas exatas com dinheiro, que nunca passam do limite em silêncio</li>
       </ul>
@@ -362,7 +370,7 @@ B: 2</pre>
     <div>
       <h3>No caminho da 1.0</h3>
       <ul>
-        <li>Tipos genéricos conferidos e interfaces</li>
+        <li>Limites de memória, e tarefas que se podem esperar e cancelar</li>
         <li>Permissões: o programa só acessa o que você autorizar</li>
         <li>Regras em Enlace dentro de sistemas em C, Python, Delphi e Lazarus</li>
       </ul>
@@ -373,12 +381,12 @@ B: 2</pre>
 
 <section id="versoes">
   <h2>Primeiro confiável, depois maior</h2>
-  <p class="intro">A 0.9 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
+  <p class="intro">A 0.10 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
   <ol class="versoes">
     <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública</span></li>
     <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
-    <li class="atual"><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento à escolha, e datas</span></li>
-    <li><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
+    <li><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento à escolha, e datas</span></li>
+    <li class="atual"><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
     <li><strong>0.11</strong><span>Memória</span><span>Limites configuráveis e módulos isolados</span></li>
     <li><strong>0.12</strong><span>Integração</span><span>API em C, permissões e a primeira aplicação real</span></li>
     <li><strong>1.0</strong><span>Estável</span><span>Linguagem especificada e compatível em toda a série 1</span></li>
@@ -389,7 +397,7 @@ B: 2</pre>
 <section class="instalar" id="instalar">
   <h2>Baixe, extraia e rode</h2>
   <p class="intro">Há pacotes para Windows, Linux e macOS. Extraia o do seu sistema, abra um terminal na pasta e rode <code>./enlace examples/01_ola.enlace</code> (no Windows, <code>.\enlace.exe examples\01_ola.enlace</code>).</p>
-  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.9</a></p>
+  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.10</a></p>
   <p class="nota">Os programas ainda não têm assinatura digital, então o Windows ou o macOS pode mostrar um aviso na primeira vez. <a href="https://github.com/assisdantas/enlace#baixar-pronto">Veja como proceder</a>, ou compile você mesmo.</p>
   <h2 class="compilar" id="vscode">Use no VS Code</h2>
   <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. É uma versão prévia, e pede o Enlace 0.8 para tudo isso.</p>
