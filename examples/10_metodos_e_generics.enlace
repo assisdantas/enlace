@@ -10,7 +10,7 @@ func distancia_quad(self: Ponto, outro: Ponto) -> inteiro64 em Ponto:
 
 tipo Pilha<T>(itens: Lista<T>)
 
-func topo(self: Pilha) -> inteiro64 em Pilha:
+func topo(self: Pilha<T>) -> T em Pilha:
     retornar self.itens[tamanho(self.itens) - 1]
 
 func principal():

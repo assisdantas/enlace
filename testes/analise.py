@@ -115,6 +115,12 @@ with tempfile.TemporaryDirectory() as temp:
         codigo, saida, erros = rodar('--analisar', *args, pasta=temp)
         conferir(f'uso {args}', codigo == 2 and not saida and erros, (codigo, saida, erros))
 
+    # tipo com parâmetro: o que o uso definiu aparece na declaração, e um erro na linha do 'tipo' não derruba a análise
+    pilha = 'tipo Pilha<T>(itens: Lista<T>)\nfunc por(self: Pilha<T>, x: T) em Pilha:\n    adicionar(self.itens, x)\nfunc principal():\n    var p := Pilha([])\n    p.por("a")\n'
+    doc = analisar('genérico', 'p.enlace', abertos={'p.enlace': pilha.encode()}, pasta=temp)
+    conferir('genérico', {s['nome']: s.get('tipo') for s in doc['simbolos']} | {'x': 'T', 'p': 'Pilha<texto>', 'itens': 'Lista<T>'} == {s['nome']: s.get('tipo') for s in doc['simbolos']}, doc['simbolos'])
+    analisar('genérico com erro', 'p.enlace', abertos={'p.enlace': pilha.replace('Pilha<T>(', 'PilhaT>(', 1).encode()}, pasta=temp)
+
     # programa cortado em qualquer ponto, como enquanto alguém digita
     sorteio = random.Random(5)
     fontes = [p.read_bytes() for p in programas if p.parent.name == 'examples']

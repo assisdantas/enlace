@@ -1,0 +1,78 @@
+// O T de um tipo com parâmetro vale nos campos e nos métodos, e é descoberto pelo uso.
+tipo Pilha<T>(itens: Lista<T>)
+func empilhar(self: Pilha<T>, valor: T) em Pilha:
+    adicionar(self.itens, valor)
+func topo(self: Pilha<T>) -> Opcional<T> em Pilha:
+    se tamanho(self.itens) == 0:
+        retornar Nada
+    retornar Algo(self.itens[tamanho(self.itens) - 1])
+func com(self: Pilha<T>, ...mais: T) -> Pilha<T> em Pilha:
+    var nova := Pilha([])
+    para cada x em self.itens:
+        nova.empilhar(x)
+    para cada x em mais:
+        nova.empilhar(x)
+    retornar nova
+func soma(self: Pilha<inteiro>) -> inteiro em Pilha:
+    var total := 0
+    para cada x em self.itens:
+        total = total + x
+    retornar total
+// sem <T>, como antes da v0.10
+func quantos(self: Pilha) -> inteiro em Pilha:
+    retornar tamanho(self.itens)
+
+tipo Par<A, B>(primeiro: A, segundo: B)
+func trocado(self: Par<A, B>) -> Par<B, A> em Par:
+    retornar Par(self.segundo, self.primeiro)
+
+tipo No<T>(valor: T, proximo: Opcional<No<T>>)
+func comprimento(self: No<T>) -> inteiro em No:
+    combinar self.proximo:
+        caso Algo(p): retornar 1 + p.comprimento()
+        caso Nada: retornar 1
+
+tipo Tres<A, B, C>(a: A, b: B, c: C)
+tipo Turma(notas: Pilha<decimal>)
+
+func nova() -> Pilha<texto>:
+    retornar Pilha([])
+func juntar(p: Pilha<texto>) -> texto:
+    retornar unir_texto(p.itens, "+")
+func qualquer(p: Pilha) -> inteiro:
+    retornar p.quantos()
+
+func principal():
+    var numeros := Pilha([1, 2])
+    numeros.empilhar(3)
+    imprimir(numeros, numeros.soma(), numeros.topo(), numeros.com(4, 5).soma())
+
+    // começa sem saber o que guarda; o primeiro uso define
+    var p := Pilha([])
+    var outra := p
+    outra.empilhar("a")
+    p.empilhar("b")
+    imprimir(p, juntar(p), qualquer(p), qualquer(numeros))
+
+    var anotada: Pilha<decimal> = Pilha([])
+    anotada.empilhar(1.5)
+    var turma := Turma(anotada)
+    turma.notas.empilhar(2.5)
+    imprimir(turma)
+
+    var par := Par("idade", 30)
+    imprimir(par.trocado().primeiro + 1, par.trocado().segundo + "!")
+    var pilhas := Pilha([Pilha([]), Pilha([1])])
+    pilhas.itens[0].empilhar(7)
+    imprimir(pilhas)
+
+    var lista := No(1, Algo(No(2, Nada)))
+    imprimir(lista.comprimento(), Tres(1, "b", falso))
+    var n := nova()
+    n.empilhar("fim")
+    imprimir(n)
+
+    // uma pilha dentro dela mesma não tem tipo que se escreva, e continua permitida
+    var estranha := Pilha([])
+    estranha.empilhar(estranha)
+    imprimir(estranha.quantos())

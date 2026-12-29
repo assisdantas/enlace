@@ -1,0 +1,5 @@
+lib.Pilha([T(a)])
+lib.Pilha([1])
+--- erros
+
+--- codigo 0

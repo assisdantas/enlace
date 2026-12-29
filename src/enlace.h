@@ -19,7 +19,7 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
-#define ENLACE_VERSAO "0.9.0"
+#define ENLACE_VERSAO "0.10.0-dev"
 
 #include <errno.h>
 #include <limits.h>
@@ -82,6 +82,7 @@ typedef struct { const char *codigo; int arquivo; Lugar onde; char *mensagem; } 
 typedef struct {
     const char *classe;        /* funcao, metodo, tipo, campo, parametro, variavel ou modulo */
     char *nome, *tipo;         /* tipo da variável, ou o que a função devolve; NULL = não se sabe */
+    struct Tipo *visto;        /* o mesmo, durante a conferência: pode ficar mais preciso até o fim dela */
     int arquivo; Lugar onde;
     int simbolo_do_tipo;       /* o 'tipo' declarado no programa, se 'tipo' for o nome de um */
     int dono;                  /* de campo e método, o tipo; de parâmetro, a função */
@@ -111,7 +112,6 @@ struct Enlace {
     int arquivo_atual;                 /* arquivo em leitura ou da declaração em conferência */
     uintptr_t base_pilha_analise;
     char **generic_params_ativos; int n_generic_params_ativos, cap_generic_params_ativos;
-    char **nomes_genericos; int n_nomes_genericos, cap_nomes_genericos;
     /* apelidos dos arquivos em leitura; os do arquivo atual vão de 'inicio_aliases' em diante, e os
        anteriores são de quem o importa, que ele não enxerga */
     char **aliases_importados; int n_aliases_importados, cap_aliases_importados;
@@ -132,6 +132,7 @@ struct Enlace {
     struct Node **funcoes_decls; int n_funcoes_decls, cap_funcoes_decls;
 
     /* checador: a função cujo corpo está sendo conferido */
+    struct Node *tipo_do_metodo;       /* o tipo dono do método em conferência: os parâmetros de tipo dele valem ali */
     struct Tipo *retorno_atual;        /* tipo de retorno declarado; NULL = nenhum */
     int em_tarefa;                     /* a expressão atual é a de um 'tarefa', que roda fora de qualquer função */
     int em_capturar;                   /* dentro de um bloco 'capturar' da função atual */
@@ -225,14 +226,20 @@ typedef enum { ARR_METADE, ARR_PAR, ARR_PISO, ARR_TETO, ARR_TRUNCAR } Arredondam
 /* --- tipos estáticos (usados pelo checador, ver checador.c) --- */
 typedef enum {
     TB_DESCONHECIDO, TB_INT, TB_DECIMAL, TB_TEXTO, TB_BOOLEANO,
-    TB_DATA, TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO
+    TB_DATA, TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO,
+    TB_PARAM                /* o T de 'tipo Pilha<T>', dentro do tipo e dos métodos dele */
 } TipoBase;
 
 typedef struct Tipo {
     TipoBase base;
     struct Tipo *p1, *p2;   /* parâmetros genéricos: elemento da Lista, T de Opcional, T/E de Resultado */
+    struct Tipo **args; int n_args;   /* o que está escrito entre '<' e '>'; p1 e p2 são os dois primeiros,
+                                         menos em TB_NOMEADO, que só usa 'args'. n_args 0 em um tipo com
+                                         parâmetros: escrito sem eles, aceita qualquer um */
+    int aberto;             /* TB_DESCONHECIDO que o primeiro uso define, ver fixar_tipo() */
+    struct Tipo *iguais;    /* anel dos abertos que terão o mesmo tipo; NULL = só este */
     int precisao, escala;   /* limite escrito na anotação: decimal(P, E), ou 32 em inteiro32. 0 = sem limite */
-    char *nome;              /* nome do tipo 'tipo Nome(...)' quando base == TB_NOMEADO */
+    char *nome;              /* nome do tipo 'tipo Nome(...)' quando base == TB_NOMEADO, ou do parâmetro */
     Lugar onde;              /* em uma anotação, onde o nome está escrito */
 } Tipo;
 
@@ -258,6 +265,7 @@ typedef struct Node {
                                            paralelo a 'names'/'tipos_lista' em ND_FUNC_DECL/ND_FUNC_LIT */
     int variadico;                     /* 1 se o ÚLTIMO parâmetro é '...nome' (coleta o resto
                                            dos argumentos posicionais numa Lista<tipo_declarado>) */
+    char **genericos; Lugar *genericos_onde; int n_genericos;   /* em ND_TIPO_DECL, os nomes entre '<' e '>' */
     char *dono;                        /* nome do 'tipo' dono, em ND_FUNC_DECL declarada com
                                            'em TipoNome' — é método, não função livre; o primeiro
                                            parâmetro é a instância (por convenção chamado 'self',

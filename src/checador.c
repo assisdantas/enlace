@@ -131,15 +131,23 @@ static int tipo_do_arquivo(Enlace *en, const char *nome) {
 }
 /* o que se sabe do tipo de um símbolo; o prefixo de um tipo privado de um módulo não é mostrado como tal */
 static void simbolo_tipo(Enlace *en, int simbolo, Tipo *t) {
-    if (!simbolo || !t || t->base == TB_DESCONHECIDO) return;
+    if (!simbolo || !t || (t->base == TB_DESCONHECIDO && !t->aberto)) return;
     Simbolo *s = &en->simbolos[simbolo - 1];
-    if (s->tipo) return;
-    s->tipo = xstrdup(en, tipo_nome_legivel(en, t));
-    char *dst = s->tipo;
-    for (const char *p = s->tipo; *p; p++) { if (p[0] == ':' && p[1] == ':') { *dst++ = '.'; p++; } else *dst++ = *p; }
-    *dst = 0;
-    Node *decl = t->base == TB_NOMEADO ? achar_tipo_decl(en, t->nome) : NULL;
-    if (decl) s->simbolo_do_tipo = decl->simbolo;
+    if (!s->visto) s->visto = t;
+}
+/* só no fim, quando os tipos em aberto já foram definidos pelo uso */
+static void escrever_tipos_dos_simbolos(Enlace *en) {
+    for (int i = 0; i < en->n_simbolos; i++) {
+        Simbolo *s = &en->simbolos[i];
+        Tipo *t = s->visto;
+        if (!t || t->base == TB_DESCONHECIDO) continue;
+        s->tipo = xstrdup(en, tipo_nome_legivel(en, t));
+        char *dst = s->tipo;
+        for (const char *p = s->tipo; *p; p++) { if (p[0] == ':' && p[1] == ':') { *dst++ = '.'; p++; } else *dst++ = *p; }
+        *dst = 0;
+        Node *decl = t->base == TB_NOMEADO ? achar_tipo_decl(en, t->nome) : NULL;
+        if (decl) s->simbolo_do_tipo = decl->simbolo;
+    }
 }
 /* define uma variável escrita pelo usuário; recusa a que só difere no acento de outra visível e a
    que tem o nome de um 'tipo', porque 'Nome(...)' ficaria ambíguo */
@@ -156,18 +164,106 @@ static void declarar_variavel(Enlace *en, EscopoTipo *esc, const char *nome, Tip
 
 static int tipo_eh_numerico(Tipo *t) { return t && (t->base == TB_INT || t->base == TB_DECIMAL); }
 
+/* ---------------- tipos em aberto ----------------
+   Em 'var p := Pilha([])', o T ainda não se sabe: fica em aberto, e o primeiro uso que diga qual é (um
+   argumento, uma atribuição, um 'retornar') o define dali em diante. O próprio Tipo é alterado, e quem já
+   apontava para ele vê o resultado. Dois abertos que se encontram entram no mesmo anel. */
+
+/* Tipos se dividem: um programa curto pode montar um tipo que, escrito por extenso, seria enorme. Passado
+   este limite, a resposta é a que não acusa nada. */
+#define MAX_PASSOS_TIPO 5000
+
+static Tipo *tipo_aberto(Enlace *en) { Tipo *t = tipo_new(en, TB_DESCONHECIDO); t->aberto = 1; return t; }
+
+static int no_mesmo_anel(Tipo *a, Tipo *b) {
+    Tipo *t = a;
+    do { if (t == b) return 1; t = t->iguais; } while (t && t != a);
+    return 0;
+}
+static int tipo_contem(Tipo *t, Tipo *aberto, int *passos) {
+    if (!t) return 0;
+    if (++*passos > MAX_PASSOS_TIPO) return 1;
+    if (t->aberto) return no_mesmo_anel(t, aberto);
+    if (tipo_contem(t->p1, aberto, passos) || tipo_contem(t->p2, aberto, passos)) return 1;
+    for (int i = 0; t->base == TB_NOMEADO && i < t->n_args; i++) if (tipo_contem(t->args[i], aberto, passos)) return 1;
+    return 0;
+}
+/* a e b precisam ser iguais, e um dos dois não é conhecido */
+static void fixar_tipo(Tipo *a, Tipo *b) {
+    if (!a->aberto) { Tipo *t = a; a = b; b = t; }
+    if (!a->aberto || (b->base == TB_DESCONHECIDO && !b->aberto)) return;
+    if (b->aberto) {
+        if (no_mesmo_anel(a, b)) return;
+        Tipo *depois_de_a = a->iguais ? a->iguais : a;
+        a->iguais = b->iguais ? b->iguais : b;
+        b->iguais = depois_de_a;
+        return;
+    }
+    int passos = 0;
+    if (tipo_contem(b, a, &passos)) return;   /* uma pilha dentro dela mesma: sem tipo que se possa escrever */
+    for (Tipo *t = a, *proximo; t; t = proximo) {
+        proximo = t->iguais;
+        *t = *b;
+        t->precisao = t->escala = 0;
+    }
+}
+/* 'fixa': o encontro define os tipos em aberto */
+static int tipos_combinam(Tipo *esperado, Tipo *real, int fixa, int *passos) {
+    if (!esperado || !real || esperado == real || ++*passos > MAX_PASSOS_TIPO) return 1;
+    if (esperado->base == TB_DESCONHECIDO || real->base == TB_DESCONHECIDO) {
+        if (fixa) fixar_tipo(esperado, real);
+        return 1;
+    }
+    if (esperado->base != real->base) return 0;
+    if (esperado->base == TB_PARAM) return strcmp(esperado->nome, real->nome) == 0;
+    if (esperado->base == TB_NOMEADO) {
+        if (strcmp(esperado->nome, real->nome) != 0) return 0;
+        for (int i = 0; i < esperado->n_args && i < real->n_args; i++)
+            if (!tipos_combinam(esperado->args[i], real->args[i], fixa, passos)) return 0;
+        return 1;
+    }
+    return tipos_combinam(esperado->p1, real->p1, fixa, passos) && tipos_combinam(esperado->p2, real->p2, fixa, passos);
+}
 /* compatibilidade "frouxa": DESCONHECIDO casa com qualquer coisa (não bloqueia
    quando a inferência não sabe o tipo exato — evita falsos positivos) */
-static int tipos_compativeis(Tipo *esperado, Tipo *real) {
-    if (!esperado || !real) return 1;
-    if (esperado->base == TB_DESCONHECIDO || real->base == TB_DESCONHECIDO) return 1;
-    if (esperado->base != real->base) return 0;
-    if (esperado->base == TB_NOMEADO) return strcmp(esperado->nome, real->nome) == 0;
-    if (esperado->base == TB_LISTA || esperado->base == TB_OPCIONAL)
-        return tipos_compativeis(esperado->p1, real->p1);
-    if (esperado->base == TB_RESULTADO)
-        return tipos_compativeis(esperado->p1, real->p1) && tipos_compativeis(esperado->p2, real->p2);
-    return 1;
+static int tipos_compativeis(Tipo *esperado, Tipo *real) { int passos = 0; return tipos_combinam(esperado, real, 1, &passos); }
+/* o mesmo, para comparações: 'p.topo() == 1' não diz o que a pilha guarda */
+static int tipos_comparaveis(Tipo *a, Tipo *b) { int passos = 0; return tipos_combinam(a, b, 0, &passos); }
+
+/* O tipo 't', escrito na declaração de 'decl' ou em um método dele, com os parâmetros trocados por 'args'.
+   args NULL: ninguém disse quais são. */
+static Tipo *trocar_params(Enlace *en, Tipo *t, Node *decl, Tipo **args) {
+    if (!t || !decl || !decl->n_genericos) return t;
+    if (t->base == TB_PARAM) {
+        for (int i = 0; i < decl->n_genericos; i++)
+            if (strcmp(decl->genericos[i], t->nome) == 0) return args ? args[i] : tipo_new(en, TB_DESCONHECIDO);
+        return t;
+    }
+    Tipo *r = t;
+    for (int i = 0; i < t->n_args; i++) {
+        Tipo *novo = trocar_params(en, t->args[i], decl, args);
+        if (novo == t->args[i]) continue;
+        if (r == t) {
+            r = tipo_new(en, t->base);
+            *r = *t;
+            r->args = xmalloc(en, (size_t)t->n_args * sizeof(Tipo *));
+            memcpy(r->args, t->args, (size_t)t->n_args * sizeof(Tipo *));
+        }
+        r->args[i] = novo;
+        if (i == 0 && t->p1) r->p1 = novo;
+        if (i == 1 && t->p2) r->p2 = novo;
+    }
+    return r;
+}
+/* os parâmetros de um valor do tipo 't', declarado por 'decl', que falta se a declaração tem erro de escrita */
+static Tipo **args_do_tipo(Tipo *t, Node *decl) { return decl && t->n_args && t->n_args == decl->n_genericos ? t->args : NULL; }
+
+/* em um método de 'decl', o nome 'T' é o parâmetro do tipo */
+static void resolver_params(Tipo *t, Node *decl) {
+    if (!t || !decl) return;
+    for (int i = 0; t->base == TB_NOMEADO && !t->n_args && i < decl->n_genericos; i++)
+        if (strcmp(decl->genericos[i], t->nome) == 0) t->base = TB_PARAM;
+    for (int i = 0; i < t->n_args; i++) resolver_params(t->args[i], decl);
 }
 
 /* o tipo do valor lido de uma variável ou campo: o limite escrito na anotação vale para o que é guardado
@@ -191,14 +287,19 @@ static void escrever_tipo(char *out, Tipo *t, int nivel) {
         case TB_LISTA: nome = "Lista"; p1 = t->p1; break;
         case TB_OPCIONAL: nome = "Opcional"; p1 = t->p1; break;
         case TB_RESULTADO: nome = "Resultado"; p1 = t->p1; p2 = t->p2; break;
-        case TB_NOMEADO: nome = t->nome; break;
+        case TB_NOMEADO: case TB_PARAM: nome = t->nome; break;
         default: break;
     }
-    int composto = nome[0] != '.' && (t->base == TB_LISTA || t->base == TB_OPCIONAL || t->base == TB_RESULTADO);
+    int nomeado = nome[0] != '.' && t->base == TB_NOMEADO && t->n_args;
+    int composto = nomeado || (nome[0] != '.' && (t->base == TB_LISTA || t->base == TB_OPCIONAL || t->base == TB_RESULTADO));
     size_t len = strlen(out);
     snprintf(out + len, TAM_NOME_TIPO - len, "%s%s", nome, composto ? "<" : "");
     if (!composto) return;
-    escrever_tipo(out, p1, nivel + 1);
+    escrever_tipo(out, nomeado ? t->args[0] : p1, nivel + 1);
+    for (int i = 1; nomeado && i < t->n_args; i++) {
+        len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ", ");
+        escrever_tipo(out, t->args[i], nivel + 1);
+    }
     if (t->base == TB_RESULTADO) {
         len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ", ");
         escrever_tipo(out, p2, nivel + 1);
@@ -230,24 +331,34 @@ static void exigir_inteiro(Enlace *en, Tipo *t, Lugar onde, const char *oque) {
 static void checar_tipo_existe(Enlace *en, Tipo *t);
 static void checar_tipo_do_nome(Enlace *en, Node *decl, int j) {
     Tipo **t = decl->tipos_lista + j;
+    resolver_params(t[0], en->tipo_do_metodo);
     if (j > 0 && t[0]->onde.linha == t[-1]->onde.linha && t[0]->onde.coluna == t[-1]->onde.coluna) return;
     checar_tipo_existe(en, *t);
 }
 /* confere os nomes de tipo escritos numa anotação */
 static void checar_tipo_existe(Enlace *en, Tipo *t) {
     if (!t) return;
+    resolver_params(t, en->tipo_do_metodo);
     Node *decl = t->base == TB_NOMEADO && !eh_funcao(t) ? achar_tipo_decl(en, t->nome) : NULL;
     if (decl) usar_simbolo(en, decl->simbolo, t->onde);
     if (t->base == TB_NOMEADO && !eh_funcao(t) && !decl) {
-        int generico = 0;
-        for (int i = 0; i < en->n_nomes_genericos; i++) if (strcmp(en->nomes_genericos[i], t->nome) == 0) generico = 1;
-        if (!generico) erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", t->nome,
-                                  voce_quis_dizer(en, parecido_decl(en->decls_tipos, en->n_decls_tipos, t->nome)));
+        Node *dono = NULL;
+        for (int i = 0; i < en->n_decls_tipos && !dono; i++)
+            for (int k = 0; k < en->decls_tipos[i]->n_genericos; k++)
+                if (strcmp(en->decls_tipos[i]->genericos[k], t->nome) == 0) dono = en->decls_tipos[i];
+        if (dono) erro_tipo(en, "E3021", t->onde, "'%s' só vale na declaração de '%s' e nos métodos dele", t->nome, dono->str);
+        else erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", t->nome,
+                       voce_quis_dizer(en, parecido_decl(en->decls_tipos, en->n_decls_tipos, t->nome)));
     }
-    Tipo *dentro[] = {t->p1, t->p2};
-    for (int i = 0; i < 2; i++) {
+    int cabem = decl ? decl->n_genericos : t->base == TB_RESULTADO ? 2 : t->base == TB_LISTA || t->base == TB_OPCIONAL ? 1 : t->n_args;
+    if (t->n_args > cabem || (decl && t->n_args && t->n_args < cabem)) {
+        if (cabem) erro_tipo(en, "E4030", t->onde, "'%s' recebe %d tipo(s) entre '<' e '>', mas há %d", t->nome, cabem, t->n_args);
+        else erro_tipo(en, "E4031", t->onde, "'%s' não recebe tipos entre '<' e '>'", t->nome);
+    }
+    Tipo **dentro = t->args;
+    for (int i = 0; i < t->n_args; i++) {
         checar_tipo_existe(en, dentro[i]);
-        if (dentro[i] && dentro[i]->precisao)
+        if (dentro[i]->precisao)
             erro_tipo(en, "E4028", dentro[i]->onde, "%s não pode ser usado entre '<' e '>'; use %s", tipo_nome_legivel(en, dentro[i]),
                       dentro[i]->base == TB_INT ? "inteiro" : "decimal");
     }
@@ -255,8 +366,9 @@ static void checar_tipo_existe(Enlace *en, Tipo *t) {
 
 /* Confere os argumentos de uma chamada contra os parâmetros de 'decl' (função, método ou
    campos de um 'tipo'), do mesmo jeito que chamar_funcao os distribui. 'pula' é 1 em método:
-   o primeiro parâmetro é a instância. */
-static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int pula, const char *oque, const char *nome) {
+   o primeiro parâmetro é a instância. 'tdecl' e 'targs': o tipo com parâmetros a que 'decl' pertence, e o
+   valor de cada um nesta chamada. */
+static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int pula, const char *oque, const char *nome, Node *tdecl, Tipo **targs) {
     int n_fixos = decl->variadico ? decl->names_len - 1 : decl->names_len;
     char *preenchido = xmalloc(en, n_fixos + 1);
     memset(preenchido, 0, n_fixos + 1);
@@ -280,9 +392,10 @@ static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int 
             if (preenchido[idx]) erro_tipo(en, "E5001", n->list[i]->onde, "'%s' de '%s' informado duas vezes", decl->names[idx], nome);
             preenchido[idx] = 1;
         }
-        if (!tipos_compativeis(decl->tipos_lista[idx], args[i]))
+        Tipo *esperado = trocar_params(en, decl->tipos_lista[idx], tdecl, targs);
+        if (!tipos_compativeis(esperado, args[i]))
             erro_tipo(en, "E5002", n->list[i]->onde, "'%s' de '%s' espera %s, recebeu %s",
-                      decl->names[idx], nome, tipo_nome_legivel(en, decl->tipos_lista[idx]), tipo_nome_legivel(en, args[i]));
+                      decl->names[idx], nome, tipo_nome_legivel(en, esperado), tipo_nome_legivel(en, args[i]));
     }
     int minimo = 0, falta = -1;
     for (int k = pula; k < n_fixos; k++) {
@@ -332,7 +445,7 @@ static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *
     }
     if (b->fn == builtin_adicionar && args[0] && args[0]->base == TB_LISTA && !tipos_compativeis(args[0]->p1, args[1]))
         erro_tipo(en, "E4003", n->onde, "a lista guarda %s, mas recebeu %s", tipo_nome_legivel(en, args[0]->p1), tipo_nome_legivel(en, args[1]));
-    if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_compativeis(args[0], args[1]))
+    if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_comparaveis(args[0], args[1]))
         erro_tipo(en, "E5010", n->onde, "'%s' precisa de dois números do mesmo tipo — use decimal(x)", b->nome);
     return b->checar(en, args, nargs);
 }
@@ -352,8 +465,12 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
             Node *m = alvo->base == TB_NOMEADO ? achar_metodo(en, alvo->nome, n->a->str) : NULL;
             if (m) {
                 usar_simbolo(en, m->simbolo, n->a->onde);
-                checar_argumentos(en, n, args, m, 1, "método", n->a->str);
-                return m->tipo1 ? m->tipo1 : tipo_new(en, TB_DESCONHECIDO);
+                Tipo **targs = args_do_tipo(alvo, tdecl);
+                Tipo *self = m->names_len ? trocar_params(en, m->tipos_lista[0], tdecl, targs) : NULL;
+                if (self && self->n_args && self->base == TB_NOMEADO && strcmp(self->nome, alvo->nome) == 0 && !tipos_compativeis(self, alvo))
+                    erro_tipo(en, "E5017", n->onde, "método '%s' é só de %s, não de %s", n->a->str, tipo_nome_legivel(en, self), tipo_nome_legivel(en, alvo));
+                checar_argumentos(en, n, args, m, 1, "método", n->a->str, tdecl, targs);
+                return m->tipo1 ? trocar_params(en, m->tipo1, tdecl, targs) : tipo_new(en, TB_DESCONHECIDO);
             }
             const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
             for (int i = 0; tdecl && !certo && i < en->n_metodos_decls; i++)
@@ -379,15 +496,18 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
         Node *decl = achar_tipo_decl(en, nome);
         if (decl) {
             usar_simbolo(en, decl->simbolo, n->a->onde);
-            checar_argumentos(en, n, args, decl, 0, "tipo", nome);
-            Tipo *r = tipo_new(en, TB_NOMEADO); r->nome = xstrdup(en, nome); return r;
+            Tipo *r = tipo_new(en, TB_NOMEADO);
+            r->nome = xstrdup(en, nome);
+            for (int i = 0; i < decl->n_genericos; i++) list_add(en, (Node ***)&r->args, &r->n_args, (Node *)tipo_aberto(en));
+            checar_argumentos(en, n, args, decl, 0, "tipo", nome, decl, r->args);
+            return r;
         }
         usar_simbolo(en, esc_simbolo(esc, nome), n->a->onde);
         alvo = esc_buscar(esc, nome);   /* variável local esconde função de mesmo nome */
         if (!alvo) {
             if ((decl = achar_funcao_decl(en, nome))) {
                 usar_simbolo(en, decl->simbolo, n->a->onde);
-                checar_argumentos(en, n, args, decl, 0, "função", nome);
+                checar_argumentos(en, n, args, decl, 0, "função", nome, NULL, NULL);
                 return decl->tipo1 ? decl->tipo1 : tipo_new(en, TB_DESCONHECIDO);
             }
             const BuiltinDef *b = achar_builtin(nome);
@@ -431,7 +551,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
                 return tipo_new(en, TB_BOOLEANO);
             }
             if (strcmp(op, "==") == 0 || strcmp(op, "!=") == 0) {
-                if (!(tipo_eh_numerico(a) && tipo_eh_numerico(b)) && !tipos_compativeis(a, b))
+                if (!(tipo_eh_numerico(a) && tipo_eh_numerico(b)) && !tipos_comparaveis(a, b))
                     erro_tipo(en, "E4004", n->onde, "'%s' entre %s e %s: os tipos são diferentes", op, tipo_nome_legivel(en, a), tipo_nome_legivel(en, b));
                 return tipo_new(en, TB_BOOLEANO);
             }
@@ -488,7 +608,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
                     for (int i = 0; i < tdecl->names_len; i++)
                         if (strcmp(tdecl->names[i], n->str) == 0) {
                             if (tdecl->simbolo_nomes) usar_simbolo(en, tdecl->simbolo_nomes + i, n->onde);
-                            return tdecl->tipos_lista[i];
+                            return trocar_params(en, tdecl->tipos_lista[i], tdecl, args_do_tipo(alvo, tdecl));
                         }
                     erro_tipo(en, "E3007", n->onde, "tipo '%s' não tem campo '%s'%s", alvo->nome, n->str,
                               voce_quis_dizer(en, parecido_em(tdecl->names, tdecl->names_len, n->str)));
@@ -524,7 +644,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
             else if (tipo_conhecido(en->retorno_atual) && en->retorno_atual->base != TB_OPCIONAL && en->retorno_atual->base != TB_RESULTADO)
                 erro_tipo(en, "E4014", n->onde, "'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> %s", tipo_nome_legivel(en, en->retorno_atual));
             else if (tipo_conhecido(en->retorno_atual) && tipo_conhecido(alvo) &&
-                     (en->retorno_atual->base != alvo->base || !tipos_compativeis(en->retorno_atual->p2, alvo->p2)))
+                     (en->retorno_atual->base != alvo->base || !tipos_comparaveis(en->retorno_atual->p2, alvo->p2)))
                 erro_tipo(en, "E4015", n->onde, "'?' sobre %s numa função que devolve %s", tipo_nome_legivel(en, alvo), tipo_nome_legivel(en, en->retorno_atual));
             return alvo && alvo->p1 ? alvo->p1 : tipo_new(en, TB_DESCONHECIDO);
         }
@@ -542,7 +662,7 @@ static void checar_padrao(Enlace *en, Node *pat, Tipo *alvo, EscopoTipo *esc) {
     if (pat->tipo == ND_PAT_BIND) { declarar_variavel(en, esc, pat->str, alvo, pat->onde, 0); return; }
     if (pat->tipo == ND_PAT_LITERAL) {
         Tipo *t = checar_expr(en, pat->a, esc);
-        if (!tipos_compativeis(alvo, t)) erro_tipo(en, "E4016", pat->onde, "caso %s nunca casa com %s", tipo_nome_legivel(en, t), tipo_nome_legivel(en, alvo));
+        if (!tipos_comparaveis(alvo, t)) erro_tipo(en, "E4016", pat->onde, "caso %s nunca casa com %s", tipo_nome_legivel(en, t), tipo_nome_legivel(en, alvo));
         return;
     }
     if (pat->tipo != ND_PAT_CTOR) return;
@@ -768,12 +888,31 @@ static void checar_repetidos(Enlace *en, Node **decls, int n, const char *oque) 
     }
 }
 
+/* os nomes entre '<' e '>' na declaração de um tipo */
+static void checar_params_do_tipo(Enlace *en, Node *t) {
+    static const char *const DA_LINGUAGEM[] = {"inteiro", "inteiro32", "inteiro64", "decimal", "texto", "booleano", "data",
+                                               "Lista", "Opcional", "Resultado", "Funcao", "Função"};
+    for (int i = 0; i < t->n_genericos; i++) {
+        const char *nome = t->genericos[i];
+        int existe = tipo_do_arquivo(en, nome);
+        for (size_t k = 0; k < sizeof DA_LINGUAGEM / sizeof *DA_LINGUAGEM; k++) if (strcmp(DA_LINGUAGEM[k], nome) == 0) existe = 1;
+        if (existe) erro_tipo(en, "E3019", t->genericos_onde[i], "'%s' já é o nome de um tipo; escolha outro para o parâmetro", nome);
+        for (int k = 0; k < i; k++)
+            if (strcmp(t->genericos[k], nome) == 0) { erro_tipo(en, "E3020", t->genericos_onde[i], "parâmetro de tipo repetido em '%s': '%s'", t->str, nome); break; }
+    }
+}
+
 void checar_programa(Enlace *en, Node *programa) {
     for (int i = 0; i < programa->list_len; i++)
         if (programa->list[i]->tipo == ND_FUNC_DECL && !programa->list[i]->dono) {
             CRESCER(en->funcoes_decls, en->n_funcoes_decls, en->cap_funcoes_decls);
             en->funcoes_decls[en->n_funcoes_decls++] = programa->list[i];
         }
+    for (int i = 0; i < en->n_metodos_decls; i++) {   /* antes de qualquer chamada */
+        Node *m = en->metodos_decls[i], *dono = achar_tipo_decl(en, m->dono);
+        for (int j = 0; j < m->tipos_lista_len; j++) resolver_params(m->tipos_lista[j], dono);
+        resolver_params(m->tipo1, dono);
+    }
     criar_simbolos_decl(en, en->decls_tipos, en->n_decls_tipos, "tipo");
     criar_simbolos_decl(en, en->funcoes_decls, en->n_funcoes_decls, "funcao");
     criar_simbolos_decl(en, en->metodos_decls, en->n_metodos_decls, "metodo");
@@ -784,6 +923,7 @@ void checar_programa(Enlace *en, Node *programa) {
     for (int i = 0; i < en->n_decls_tipos; i++) {
         Node *t = en->decls_tipos[i];
         en->arquivo_atual = t->arquivo;
+        checar_params_do_tipo(en, t);
         for (int j = 0; j < t->names_len; j++) {
             checar_tipo_do_nome(en, t, j);
             if (t->simbolo_nomes) simbolo_tipo(en, t->simbolo_nomes + j, t->tipos_lista[j]);
@@ -805,6 +945,9 @@ void checar_programa(Enlace *en, Node *programa) {
         if (!achar_tipo_decl(en, m->dono))
             erro_tipo(en, "E3016", m->onde, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
         if (m->names_len == 0) erro_tipo(en, "E5015", m->onde, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
+        en->tipo_do_metodo = achar_tipo_decl(en, m->dono);
         checar_corpo(en, m, esc_new(en, NULL, m->fim));
+        en->tipo_do_metodo = NULL;
     }
+    escrever_tipos_dos_simbolos(en);
 }

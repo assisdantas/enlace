@@ -70,7 +70,7 @@ malformados não produzir nenhuma queda.
 
 ## v0.10: Tipos
 
-- [ ] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
+- [x] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
 - [ ] `decimal(P, E)` e `inteiro32` também dentro de listas e outros tipos com parâmetro
 - [ ] Interfaces: declarar um contrato e conferir quem o cumpre
 - [ ] Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados

@@ -491,23 +491,40 @@ Se um campo e um método tiverem o mesmo nome, vale o campo.
 
 ### Tipos com parâmetro
 
-Um tipo pode deixar em aberto o tipo do que guarda.
+Um tipo pode deixar em aberto o tipo do que guarda. O nome entre `<` e `>` vale nos campos e nos métodos.
 
 ```enlace
 tipo Pilha<T>(itens: Lista<T>)
 
+func empilhar(self: Pilha<T>, valor: T) em Pilha:
+    adicionar(self.itens, valor)
+
+func topo(self: Pilha<T>) -> T em Pilha:
+    retornar self.itens[tamanho(self.itens) - 1]
+
 func principal():
     var numeros := Pilha([1, 2])
-    var nomes := Pilha(["Ana"])
-    imprimir(numeros, nomes)
+    numeros.empilhar(3)
+    var nomes: Pilha<texto> = Pilha([])
+    nomes.empilhar("Ana")
+    imprimir(numeros.topo() + 1, nomes)
 ```
 
 ```saida
-Pilha([1, 2]) Pilha([Ana])
+4 Pilha([Ana])
 ```
 
-Por enquanto isso é só uma forma de escrever: o Enlace não confere se o mesmo `T` é usado do começo ao fim, nem
-estende o `T` aos métodos.
+Misturar tipos é erro antes de executar: `numeros.empilhar("Ana")` é recusado, porque `numeros` é uma `Pilha<inteiro>`.
+
+- **O tipo é descoberto pelos valores.** Em `Pilha([1, 2])`, `T` é `inteiro`. Em `Pilha([])` ainda não se sabe, e o primeiro uso
+  define: depois de `empilhar(1)`, a pilha é de inteiros. Para dizer antes, declare: `var nomes: Pilha<texto> = Pilha([])`.
+- **Vários parâmetros** são separados por vírgula: `tipo Par<A, B>(primeiro: A, segundo: B)`.
+- **Dentro dos métodos**, um valor do tipo `T` pode ser guardado, passado adiante, comparado com `==` e mostrado. Contas e
+  campos são recusados, porque dependem do tipo.
+- **Um método pode servir a um caso só:** `func soma(self: Pilha<inteiro>) -> inteiro em Pilha` só pode ser chamado em uma pilha de inteiros.
+- **Sem `<` e `>`**, `Pilha` aceita uma pilha de qualquer coisa. Em um método com `self: Pilha`, o que ela guarda não é conferido.
+
+Disponível a partir da v0.10.
 
 ## `Opcional` e `Resultado`
 
@@ -960,7 +977,7 @@ arquivos estão fora do formato, e termina com o código 1 se houver algum.
 
 O que ainda não existe:
 
-- conferência completa dos tipos com parâmetro, interfaces e herança;
+- funções com parâmetro de tipo, interfaces e herança;
 - hora e fuso junto com a data;
 - argumentos da linha de comando e leitura do teclado;
 - instrução para sair de um laço ou pular um item;

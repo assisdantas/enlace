@@ -124,8 +124,7 @@ static void trocar_nome(Enlace *en, char **nome, const Renomeacao *r) {
 static void renomear_tipo(Enlace *en, Tipo *t, const Renomeacao *r) {
     if (!t) return;
     if (t->base == TB_NOMEADO) trocar_nome(en, &t->nome, r);
-    renomear_tipo(en, t->p1, r);
-    renomear_tipo(en, t->p2, r);
+    for (int i = 0; i < t->n_args; i++) renomear_tipo(en, t->args[i], r);
 }
 
 static void sombra_push(Enlace *en, char *nome) { CRESCER(en->sombras, en->n_sombras, en->cap_sombras); en->sombras[en->n_sombras++] = nome; }

@@ -1,0 +1,11 @@
+importar "modulos/lib_pilha.enlace" como lib
+tipo T(nome: texto)
+func dupla(self: lib.Pilha<T>, x: T) -> lib.Pilha<T>:
+    self.empilhar(x)
+    retornar self
+func principal():
+    var p := lib.Pilha([])
+    imprimir(dupla(p, T("a")))
+    var n: lib.Pilha<inteiro> = lib.nova()
+    n.empilhar(1)
+    imprimir(n)

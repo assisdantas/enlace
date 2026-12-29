@@ -53,6 +53,14 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D39 | Cada `imprimir` é entregue na hora | Em vigor |
 | D40 | Formatador com uma forma só, que mexe apenas nos espaços | Em vigor |
 | D41 | A extensão chama o interpretador diretamente, sem servidor de linguagem por enquanto | Em vigor |
+| D42 | Decimal com 38 dígitos, e um só arredondamento | Em vigor |
+| D43 | `decimal(P, E)` e `inteiro32` limitam o lugar, não o valor | Em vigor |
+| D44 | Data como tipo próprio, sem hora | Em vigor |
+| D45 | Ler número de um texto devolve `Resultado` e não aceita vírgula | Em vigor |
+| D46 | Versão em desenvolvimento fica em um ramo até ser publicada | Em vigor |
+| D47 | No ERP Lab, o valor é conferido antes de ser guardado | Em vigor |
+| D48 | O tamanho de `Value` e do quadro de `avaliar` é conferido a cada mudança | Em vigor |
+| D49 | Tipo com parâmetro é conferido, e o primeiro uso define o que ficou em aberto | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -478,6 +486,21 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Regra:** Os dados que só um tipo usa dividem o mesmo espaço: função, função embutida, inteiro, data e decimal. `Value` tem 64 bytes,
   contra 72 na v0.8. Casos raros de `avaliar` ficam em funções próprias. O quadro dela passou de 960 para 752 bytes no Windows.
 - **Descartado:** Aumentar a pilha ou diminuir o teste, que só esconderia o custo.
+
+## D49 — Tipo com parâmetro é conferido, e o primeiro uso define o que ficou em aberto
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.10 já previa.
+- **Regra:** O `T` de `tipo Pilha<T>` é um tipo próprio nos campos e nos métodos. O construtor o descobre pelos argumentos. Em
+  `Pilha([])` ele fica em aberto, e o primeiro argumento, atribuição ou `retornar` que diga qual é o define dali em diante.
+- **Motivo:** Sem isso, a pilha vazia, que é o começo mais comum, aceitaria qualquer mistura. Exigir a anotação seria mais simples, mas
+  recusaria programas corretos.
+- **Comparar não define:** `p.topo() == 1` não diz o que a pilha guarda.
+- **`Pilha` sem `<...>`** segue aceito e aceita qualquer uma. Assim nenhum programa anterior deixa de funcionar por falta de anotação.
+- **O que muda:** misturar tipos em um mesmo `T`, tipos demais ou de menos entre `<` e `>`, e parâmetro repetido ou com nome de um tipo
+  passam a ser erros antes de executar.
+- **Listas `[]` sem anotação** continuam aceitando qualquer item, como antes. Mudar isso atingiria programas que já existem.
+- **Limite:** um tipo que contém a si mesmo ou grande demais para conferir é aceito, em vez de acusado.
+- **Descartado:** `Pilha<inteiro>([])` na chamada, que se confunde com as comparações `<` e `>`.
 
 ## Em aberto
 

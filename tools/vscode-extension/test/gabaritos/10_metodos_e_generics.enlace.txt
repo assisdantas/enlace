@@ -114,9 +114,12 @@ linha 13
   self  ->  variable.parameter
   :  ->  punctuation.separator.annotation
   Pilha  ->  entity.name.type
+  <  ->  punctuation.definition.typeparameters.begin
+  T  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
   )  ->  punctuation.definition.parameters.end
   ->  ->  keyword.operator.arrow
-  inteiro64  ->  support.type.primitive
+  T  ->  entity.name.type
   em  ->  keyword.other
   Pilha  ->  entity.name.type
   :  ->  punctuation.section.block.begin

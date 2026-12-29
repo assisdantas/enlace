@@ -117,7 +117,7 @@ footer a { color: #fff; }
     <a href="https://github.com/assisdantas/enlace">GitHub</a>
   </nav>
   <h1>Referência da linguagem</h1>
-  <p class="versao">Enlace 0.9.0</p>
+  <p class="versao">Enlace 0.10.0-dev</p>
 </header>
 <div class="corpo">
 <nav class="menu" aria-label="Seções da página">
@@ -451,15 +451,31 @@ verdadeiro</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">50 verdadeiro</pre>
 <p>Se um campo e um método tiverem o mesmo nome, vale o campo.</p>
 <h3 id="tipos-com-parâmetro">Tipos com parâmetro<a class="elo" href="#tipos-com-parâmetro" aria-label="Link para esta seção">#</a></h3>
-<p>Um tipo pode deixar em aberto o tipo do que guarda.</p>
+<p>Um tipo pode deixar em aberto o tipo do que guarda. O nome entre <code>&lt;</code> e <code>&gt;</code> vale nos campos e nos métodos.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Pilha&lt;T&gt;(itens: Lista&lt;T&gt;)
+
+<span class="p">func</span> empilhar(self: Pilha&lt;T&gt;, valor: T) <span class="p">em</span> Pilha:
+    adicionar(self.itens, valor)
+
+<span class="p">func</span> topo(self: Pilha&lt;T&gt;) -&gt; T <span class="p">em</span> Pilha:
+    <span class="p">retornar</span> self.itens[tamanho(self.itens) - 1]
 
 <span class="p">func</span> principal():
     <span class="p">var</span> numeros := Pilha([1, 2])
-    <span class="p">var</span> nomes := Pilha([<span class="t">"Ana"</span>])
-    imprimir(numeros, nomes)</pre>
-<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Pilha([1, 2]) Pilha([Ana])</pre>
-<p>Por enquanto isso é só uma forma de escrever: o Enlace não confere se o mesmo <code>T</code> é usado do começo ao fim, nem estende o <code>T</code> aos métodos.</p>
+    numeros.empilhar(3)
+    <span class="p">var</span> nomes: Pilha&lt;texto&gt; = Pilha([])
+    nomes.empilhar(<span class="t">"Ana"</span>)
+    imprimir(numeros.topo() + 1, nomes)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">4 Pilha([Ana])</pre>
+<p>Misturar tipos é erro antes de executar: <code>numeros.empilhar("Ana")</code> é recusado, porque <code>numeros</code> é uma <code>Pilha&lt;inteiro&gt;</code>.</p>
+<ul>
+<li><strong>O tipo é descoberto pelos valores.</strong> Em <code>Pilha([1, 2])</code>, <code>T</code> é <code>inteiro</code>. Em <code>Pilha([])</code> ainda não se sabe, e o primeiro uso define: depois de <code>empilhar(1)</code>, a pilha é de inteiros. Para dizer antes, declare: <code>var nomes: Pilha&lt;texto&gt; = Pilha([])</code>.</li>
+<li><strong>Vários parâmetros</strong> são separados por vírgula: <code>tipo Par&lt;A, B&gt;(primeiro: A, segundo: B)</code>.</li>
+<li><strong>Dentro dos métodos</strong>, um valor do tipo <code>T</code> pode ser guardado, passado adiante, comparado com <code>==</code> e mostrado. Contas e campos são recusados, porque dependem do tipo.</li>
+<li><strong>Um método pode servir a um caso só:</strong> <code>func soma(self: Pilha&lt;inteiro&gt;) -&gt; inteiro em Pilha</code> só pode ser chamado em uma pilha de inteiros.</li>
+<li><strong>Sem <code>&lt;</code> e <code>&gt;</code></strong>, <code>Pilha</code> aceita uma pilha de qualquer coisa. Em um método com <code>self: Pilha</code>, o que ela guarda não é conferido.</li>
+</ul>
+<p>Disponível a partir da v0.10.</p>
 <h2 id="opcional-e-resultado"><code>Opcional</code> e <code>Resultado</code><a class="elo" href="#opcional-e-resultado" aria-label="Link para esta seção">#</a></h2>
 <p>Uma função que pode não ter resposta devolve <code>Opcional&lt;T&gt;</code>: <code>Algo(valor)</code> ou <code>Nada</code>. Uma função que pode falhar devolve <code>Resultado&lt;T, E&gt;</code>: <code>Ok(valor)</code> ou <code>Erro(motivo)</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dividir(a: inteiro, b: inteiro) -&gt; Resultado&lt;inteiro, texto&gt;:
@@ -769,7 +785,7 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <h2 id="limitações">Limitações<a class="elo" href="#limitações" aria-label="Link para esta seção">#</a></h2>
 <p>O que ainda não existe:</p>
 <ul>
-<li>conferência completa dos tipos com parâmetro, interfaces e herança;</li>
+<li>funções com parâmetro de tipo, interfaces e herança;</li>
 <li>hora e fuso junto com a data;</li>
 <li>argumentos da linha de comando e leitura do teclado;</li>
 <li>instrução para sair de um laço ou pular um item;</li>

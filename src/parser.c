@@ -144,16 +144,11 @@ Tipo *tipo_new(Enlace *en, TipoBase base) {
 
 /* parâmetros genéricos ('T', 'U') do 'tipo Nome<T, U>(...)' sendo parseado no momento —
    usados só enquanto os CAMPOS desse tipo são parseados (ver parse_tipo_decl), pra 'T'
-   virar TB_DESCONHECIDO (compatível com qualquer coisa) em vez de um TB_NOMEADO literal
-   "T" que nunca bateria com tipo real nenhum. Não se estende a métodos declarados
-   separadamente com 'em Nome' — limitação conhecida, ver LINGUAGEM.md. */
-/* todo nome já usado como parâmetro genérico: em método ('em Pilha') ele aparece fora da
-   declaração do tipo, e não pode ser acusado de tipo inexistente */
+   virar TB_PARAM. Nos métodos, declarados à parte com 'em Nome', quem faz isso é o checador
+   (resolver_params), porque o tipo pode vir depois deles. */
 static void generic_param_ativar(Enlace *en, const char *nome) {
     CRESCER(en->generic_params_ativos, en->n_generic_params_ativos, en->cap_generic_params_ativos);
     en->generic_params_ativos[en->n_generic_params_ativos++] = xstrdup(en, nome);
-    CRESCER(en->nomes_genericos, en->n_nomes_genericos, en->cap_nomes_genericos);
-    en->nomes_genericos[en->n_nomes_genericos++] = xstrdup(en, nome);
 }
 static int eh_generic_param_ativo(Enlace *en, const char *nome) {
     for (int i = 0; i < en->n_generic_params_ativos; i++) if (strcmp(en->generic_params_ativos[i], nome) == 0) return 1;
@@ -175,16 +170,17 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
 
     if (checa(p, T_MENOR)) {
         avanca(p);
-        Tipo *p1 = parse_tipo(en, p);
-        Tipo *p2 = NULL;
-        if (checa(p, T_VIRGULA)) { avanca(p); p2 = parse_tipo(en, p); }
+        Tipo **args = NULL; int n_args = 0;
+        list_add(en, (Node ***)&args, &n_args, (Node *)parse_tipo(en, p));
+        while (checa(p, T_VIRGULA)) { avanca(p); list_add(en, (Node ***)&args, &n_args, (Node *)parse_tipo(en, p)); }
         espera(en, p, T_MAIOR, "'>' fechando tipo genérico");
         TipoBase base = strcmp(nome, "Lista") == 0 ? TB_LISTA
                        : strcmp(nome, "Opcional") == 0 ? TB_OPCIONAL
                        : strcmp(nome, "Resultado") == 0 ? TB_RESULTADO
                        : TB_NOMEADO;
         Tipo *r = tipo_new(en, base);
-        r->p1 = p1; r->p2 = p2; r->nome = nome; r->onde = escrito->onde;
+        r->args = args; r->n_args = n_args; r->nome = nome; r->onde = escrito->onde;
+        if (base != TB_NOMEADO) { r->p1 = args[0]; r->p2 = n_args > 1 ? args[1] : NULL; }
         return r;
     }
     if (strcmp(nome, "decimal") == 0) {
@@ -213,7 +209,11 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
     if (strcmp(nome, "texto") == 0) { xfree(nome); return tipo_new(en, TB_TEXTO); }
     if (strcmp(nome, "booleano") == 0) { xfree(nome); return tipo_new(en, TB_BOOLEANO); }
     if (strcmp(nome, "data") == 0) { xfree(nome); return tipo_new(en, TB_DATA); }
-    if (eh_generic_param_ativo(en, nome)) { xfree(nome); return tipo_new(en, TB_DESCONHECIDO); }
+    if (eh_generic_param_ativo(en, nome)) {
+        Tipo *r = tipo_new(en, TB_PARAM);
+        r->nome = nome; r->onde = escrito->onde;
+        return r;
+    }
     /* tipo nomeado (struct definida pelo usuário) */
     Tipo *r = tipo_new(en, TB_NOMEADO);
     r->nome = nome; r->onde = escrito->onde;
@@ -225,7 +225,9 @@ static Tipo *copiar_tipo(Enlace *en, const Tipo *t) {
     Tipo *r = tipo_new(en, t->base);
     r->onde = t->onde; r->precisao = t->precisao; r->escala = t->escala;
     r->nome = t->nome ? xstrdup(en, t->nome) : NULL;
-    r->p1 = copiar_tipo(en, t->p1); r->p2 = copiar_tipo(en, t->p2);
+    for (int i = 0; i < t->n_args; i++) list_add(en, (Node ***)&r->args, &r->n_args, (Node *)copiar_tipo(en, t->args[i]));
+    if (t->p1) r->p1 = r->args[0];
+    if (t->p2) r->p2 = r->args[1];
     return r;
 }
 static _Noreturn void erro_sozinho(Enlace *en, Lugar onde) {
@@ -407,18 +409,16 @@ static Node *parse_tipo_decl(Enlace *en, Parser *p) {
     n->str = xstrdup(en, nome->texto);
     int n_generics_deste_tipo = 0;
     if (checa(p, T_MENOR)) {
-        /* parâmetros genéricos ('tipo Pilha<T>(...)'): 'T'/'U' ficam ativos enquanto os
-           campos são parseados logo abaixo, então viram TB_DESCONHECIDO (compatível com
-           qualquer coisa) em vez de TB_NOMEADO literal — sem checagem de substituição real
-           ainda (ver LINGUAGEM.md, "genéricos definidos pelo usuário") */
-        avanca(p);
-        generic_param_ativar(en, espera(en, p, T_IDENT, "parâmetro genérico")->texto);
-        n_generics_deste_tipo++;
-        while (checa(p, T_VIRGULA)) {
+        /* parâmetros de tipo ('tipo Pilha<T>(...)'): ficam ativos enquanto os campos são lidos */
+        do {
             avanca(p);
-            generic_param_ativar(en, espera(en, p, T_IDENT, "parâmetro genérico")->texto);
+            Token *t = espera(en, p, T_IDENT, "parâmetro genérico");
+            generic_param_ativar(en, t->texto);
+            n->genericos_onde = xrealloc(en, n->genericos_onde, (size_t)(n->n_genericos + 1) * sizeof(Lugar));
+            n->genericos_onde[n->n_genericos] = t->onde;
+            list_add(en, (Node ***)&n->genericos, &n->n_genericos, (Node *)xstrdup(en, t->texto));
             n_generics_deste_tipo++;
-        }
+        } while (checa(p, T_VIRGULA));
         espera(en, p, T_MAIOR, "'>' fechando parâmetros genéricos");
     }
     espera(en, p, T_ABRE_P, "'('");

@@ -1,0 +1,11 @@
+Pilha([1, 2, 3]) 6 Algo(3) 15
+Pilha([a, b]) a+b 2 3
+Turma(Pilha([1.5, 2.5]))
+31 idade!
+Pilha([Pilha([7]), Pilha([1])])
+2 Tres(1, b, falso)
+Pilha([fim])
+1
+--- erros
+
+--- codigo 0

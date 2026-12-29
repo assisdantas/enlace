@@ -1,0 +1,48 @@
+// Misturar tipos no mesmo T é erro antes de executar.
+tipo Pilha<T>(itens: Lista<T>)
+func empilhar(self: Pilha<T>, valor: T) em Pilha:
+    adicionar(self.itens, valor)
+    adicionar(self.itens, 1)
+func topo(self: Pilha<T>) -> T em Pilha:
+    retornar self.itens[0]
+func soma(self: Pilha<inteiro>) -> inteiro em Pilha:
+    retornar self.itens[0]
+func dobro(self: Pilha<T>, x: T) -> T em Pilha:
+    retornar x + x
+func errado(self: Pilha<T>) -> texto em Pilha:
+    retornar self.itens[0]
+tipo Par<A, B>(a: A, b: B)
+tipo Dois<T>(x, y: T)
+tipo Ponto(x, y: inteiro)
+tipo Repetido<T, T>(x: T)
+tipo Nome<Ponto>(x: inteiro)
+tipo Texto<texto>(x: inteiro)
+func livre(x: T):
+    imprimir(x)
+func recebe(p: Pilha<texto>):
+    imprimir(p)
+
+func principal():
+    var p := Pilha([1])
+    p.empilhar("a")
+    var t: texto = p.topo()
+    p.itens = ["a"]
+    recebe(p)
+    Pilha(["a"]).soma()
+    var vazia := Pilha([])
+    vazia.empilhar(1)
+    vazia.empilhar("a")
+    recebe(vazia)
+    var x := Dois(1, "a")
+    var y := [Pilha([1]), Pilha(["a"])]
+    var a := Pilha([])
+    var b := Pilha([])
+    a = b
+    a.empilhar(1)
+    b.empilhar("a")
+    var c: Pilha<inteiro, texto> = p
+    var d: Par<inteiro> = Par(1, 2)
+    var e1: Ponto<inteiro> = Ponto(1, 2)
+    var f: Lista<inteiro, texto> = []
+    var g: Par<texto, inteiro> = Par(1, "a")
+    var h: Pilha<Lista<texto>> = Pilha([[1]])

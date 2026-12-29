@@ -43,6 +43,9 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3016` | `método '…' declarado 'em …', mas '…' não é um tipo conhecido` |
 | `E3017` | `'…' é o nome de um tipo; escolha outro nome para a variável` |
 | `E3018` | `'…' é um construtor da linguagem; escolha outro nome para a variável` |
+| `E3019` | `'…' já é o nome de um tipo; escolha outro para o parâmetro` |
+| `E3020` | `parâmetro de tipo repetido em '…': '…'` |
+| `E3021` | `'…' só vale na declaração de '…' e nos métodos dele` |
 | `E4001` | `… precisa ser booleano, mas é …` |
 | `E4002` | `… precisa ser inteiro, mas é …` |
 | `E4003` | `a lista guarda …, mas recebeu …` |
@@ -72,6 +75,8 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4027` | `'para cada' percorre uma lista, mas recebeu …` |
 | `E4028` | `… não pode ser usado entre '<' e '>'; use …` |
 | `E4029` | `uma data não pode ser alterada; crie outra com data(ano, mes, dia)` |
+| `E4030` | `'…' recebe … tipo(s) entre '<' e '>', mas há …` |
+| `E4031` | `'…' não recebe tipos entre '<' e '>'` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu …` |
 | `E5003` | `falta '…' na chamada de '…'` |
@@ -88,6 +93,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E5014` | `'principal' não recebe parâmetros` |
 | `E5015` | `método '…' precisa receber a instância como primeiro parâmetro` |
 | `E5016` | `função '…' espera entre … e … argumentos, recebeu …` |
+| `E5017` | `método '…' é só de …, não de …` |
 | `E6001` | `importação cíclica envolvendo '…'` |
 | `E6002` | `não foi possível abrir '…'` |
 | `E6003` | `falha ao ler '…'` |

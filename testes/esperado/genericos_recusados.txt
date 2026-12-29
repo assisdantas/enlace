@@ -1,0 +1,27 @@
+
+--- erros
+23 erro(s) de tipo -- o programa não foi executado:
+  linha 17: parâmetro de tipo repetido em 'Repetido': 'T'
+  linha 18: 'Ponto' já é o nome de um tipo; escolha outro para o parâmetro
+  linha 19: 'texto' já é o nome de um tipo; escolha outro para o parâmetro
+  linha 20: 'T' só vale na declaração de 'Pilha' e nos métodos dele
+  linha 27: 'valor' de 'empilhar' espera inteiro, recebeu texto
+  linha 28: 't' declarada como texto, mas recebeu inteiro
+  linha 29: 'itens' é Lista<inteiro>, mas recebeu Lista<texto>
+  linha 30: 'p' de 'recebe' espera Pilha<texto>, recebeu Pilha<inteiro>
+  linha 31: método 'soma' é só de Pilha<inteiro>, não de Pilha<texto>
+  linha 34: 'valor' de 'empilhar' espera inteiro, recebeu texto
+  linha 35: 'p' de 'recebe' espera Pilha<texto>, recebeu Pilha<inteiro>
+  linha 36: 'y' de 'Dois' espera inteiro, recebeu texto
+  linha 37: lista de Pilha<inteiro> com um item Pilha<texto>
+  linha 42: 'valor' de 'empilhar' espera inteiro, recebeu texto
+  linha 43: 'Pilha' recebe 1 tipo(s) entre '<' e '>', mas há 2
+  linha 44: 'Par' recebe 2 tipo(s) entre '<' e '>', mas há 1
+  linha 45: 'Ponto' não recebe tipos entre '<' e '>'
+  linha 46: 'Lista' recebe 1 tipo(s) entre '<' e '>', mas há 2
+  linha 47: 'g' declarada como Par<texto, inteiro>, mas recebeu Par<inteiro, texto>
+  linha 48: 'h' declarada como Pilha<Lista<texto>>, mas recebeu Pilha<Lista<inteiro>>
+  linha 5: a lista guarda T, mas recebeu inteiro
+  linha 11: operador '+' não se aplica entre T e T
+  linha 13: 'retornar' devolve T, mas a função declara -> texto
+--- codigo 1

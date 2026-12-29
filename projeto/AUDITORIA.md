@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 66 estão corrigidos, inclusive todos os críticos, e 9 estão
+**Situação atual:** dos 75 defeitos encontrados, 67 estão corrigidos, inclusive todos os críticos, e 8 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -88,7 +88,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | T6 | ALTO | `<` e `>` entre textos dão sempre falso; comparar tipos diferentes é aceito | Corrigido |
 | T7 | ALTO | Listas, `tipo`s e `Algo(1) == Algo(1)` nunca são iguais, nem a si mesmos | Corrigido |
 | T8 | ALTO | Funções embutidas não têm argumentos conferidos antes da execução | Corrigido |
-| T9 | ALTO | Genéricos definidos pelo usuário não são checados | Planejado: v0.10 |
+| T9 | ALTO | Genéricos definidos pelo usuário não são checados | Corrigido |
 | T10 | ALTO | Função com mais de 64 variáveis no mesmo bloco acusa variável não definida | Corrigido |
 | T11 | MÉDIO | Lista com elementos de tipos diferentes é aceita; índice de texto vale 0 | Corrigido |
 | T12 | MÉDIO | Nome de tipo inexistente é aceito em anotações | Corrigido |
