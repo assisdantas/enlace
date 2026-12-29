@@ -203,7 +203,7 @@ mudanças para quem escreve programas:
 - **Teste contínuo com programas malformados**, aos milhares, e com falta de memória em cada ponto dos programas da suíte.
 - **Mensagens de indentação e de caractere inesperado** começam pela linha, como as outras.
 
-## v0.9: números, em desenvolvimento
+## v0.9: números
 
 - **`decimal` exato:** `0.1 + 0.2 == 0.3`. Guarda até 38 dígitos, e o que passa disso é arredondado ou, na parte inteira, é erro. Os
   resultados mostram todos os dígitos: `1.0 / 3.0` aparece com 38 casas, onde antes eram 15.

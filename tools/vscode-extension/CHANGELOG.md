@@ -1,6 +1,6 @@
 # Mudanças
 
-## Próxima versão
+## 0.2.1
 
 - Cores do tipo `data` e das funções novas do Enlace 0.9.
 - A assinatura de uma função embutida mostra entre colchetes o que pode ser omitido.

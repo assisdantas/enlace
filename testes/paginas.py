@@ -87,10 +87,6 @@ def conferir_exemplos(enlace):
         pares += re.findall(r'<pre id="programa"[^>]*>(.*?)</pre>.*?<pre id="resultado"[^>]*>(.*?)</pre>', site, re.S)
         if len(pares) != site.count('<pre class="codigo"') + 1:
             falhas.append('docs/index.html: exemplo sem a saída correspondente')
-        torto, arrumado = (limpar(re.search(rf'<pre id="{i}"[^>]*>(.*?)</pre>', site, re.S)[1]) for i in ('torto', 'arrumado'))
-        r = subprocess.run([enlace, '--formatar', '--entrada'], input=torto.encode(), capture_output=True)
-        if r.stdout.decode().strip() != arrumado:
-            falhas.append(f'docs/index.html: o exemplo do formatador não é o que ele produz:\n{r.stdout.decode()}')
         for i, (programa, saida) in enumerate(pares, 1):
             executar(enlace, temp, f'docs/index.html, exemplo {i}', limpar(programa), limpar(saida))
             total += 1

@@ -94,8 +94,7 @@ pre { font: 400 .98rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; }
 .novidades ul { list-style: none; padding: 0; }
 .novidades li { padding: .8rem 0; border-top: 2px solid var(--azulejo); }
 .novidades .folha { padding: 1.4rem 1.5rem; display: grid; gap: 1.4rem; }
-.novidades .folha pre[hidden] { display: none; }
-.novidades .botao { justify-self: start; }
+.novidades .saida { font-weight: 600; border-top: 2px solid var(--azulejo); padding-top: 1.2rem; }
 .velocidade { margin-top: clamp(3rem, 6vw, 5rem); }
 .velocidade h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
 .velocidade table { display: block; margin-top: 1.8rem; max-width: 60rem; }
@@ -174,7 +173,7 @@ footer a { color: #fff; }
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
       </div>
     </div>
-    <p class="estado">Versão 0.8, protótipo público. A sintaxe ainda pode mudar.</p>
+    <p class="estado">Versão 0.9, protótipo público. A sintaxe ainda pode mudar.</p>
   </div>
   <div class="painel" aria-hidden="true"></div>
 </header>
@@ -202,55 +201,55 @@ func principal():
 </section>
 
 <section class="novidades" id="novidades">
-  <h2>O que há de novo na 0.8</h2>
+  <h2>O que há de novo na 0.9</h2>
   <div class="duas">
     <div class="folha">
-      <pre id="torto" tabindex="0" aria-label="Programa antes de formatar">func total(preco,quantidade:inteiro64)->inteiro64:
-  // sem desconto
-  retornar preco*quantidade
+      <pre class="codigo" id="parcelas" tabindex="0" aria-label="Programa que divide um valor em três parcelas">func principal():
+    var total := 1000.0
+    var parcela := arredondar(total / 3.0, 2)
+    var ultima := total - parcela * 2.0
+    var vence := data(2027, 1, 31)
 
-func principal():
-  imprimir( "Total:",total( 15,4 ) )</pre>
-      <pre id="arrumado" tabindex="0" aria-label="Programa formatado">func total(preco, quantidade: inteiro64) -> inteiro64:
-    // sem desconto
-    retornar preco * quantidade
-
-func principal():
-    imprimir("Total:", total(15, 4))</pre>
-      <button class="botao" id="formatar" type="button" hidden>Formatar</button>
+    para cada n em [0, 1, 2]:
+        var valor := parcela
+        se n == 2:
+            valor = ultima
+        var dia := somar_meses(vence, n)
+        var quando := formatar_data(dia, "dd/mm/aaaa")
+        imprimir(quando, formatar(valor, 2))</pre>
+      <pre class="saida">31/01/2027 333,33
+28/02/2027 333,33
+31/03/2027 333,34</pre>
     </div>
     <ul>
-      <li><strong>Formatador.</strong> <code>enlace --formatar</code> arruma recuos e espaços, sem mudar o programa nem perder comentários.</li>
-      <li><strong>Erros enquanto você digita.</strong> A <a href="#vscode">extensão do VS Code</a> agora mostra os erros, sugere nomes, leva à definição e formata.</li>
-      <li><strong>Menos repetição.</strong> Parâmetros e campos do mesmo tipo podem dividir a declaração: <code>preco, quantidade: inteiro64</code>.</li>
-      <li><strong>Todos os erros de escrita de uma vez,</strong> com o arquivo certo quando o problema está em um módulo.</li>
-      <li><strong>Saída na hora.</strong> Outros programas recebem cada <code>imprimir</code> enquanto o seu ainda roda.</li>
+      <li><strong>Decimal exato.</strong> <code>0.1 + 0.2 == 0.3</code> é verdadeiro. São até 38 dígitos, para dinheiro e impostos.</li>
+      <li><strong>Limites de verdade.</strong> <code>decimal(10, 2)</code> guarda duas casas, e o que não cabe é erro, nunca um número errado.</li>
+      <li><strong>Arredondamento à escolha.</strong> O mais próximo, o par, para cima, para baixo ou sem as casas que sobram, com quantas casas você quiser.</li>
+      <li><strong>Datas.</strong> Vencimentos, prazos e diferença em dias, sempre em dias que existem: um mês depois de 31 de janeiro é 28 de fevereiro.</li>
+      <li><strong>Texto e número.</strong> Leia <code>"12.50"</code> e escreva <code>1.234,50</code>.</li>
     </ul>
   </div>
   <div class="velocidade">
-    <h3>Funções duas vezes mais rápidas no Windows</h3>
-    <p class="intro">Tempo para rodar o mesmo programa nas duas versões. Quanto menor, melhor.</p>
+    <h3>Um sistema de gestão em metade do tempo</h3>
+    <p class="intro">Tempo para fazer o mesmo trabalho nas duas versões. Quanto menor, melhor.</p>
     <table>
-      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.7</th><th scope="col"><span class="barra"></span>Versão 0.8</th></tr></thead>
+      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.8</th><th scope="col"><span class="barra"></span>Versão 0.9</th></tr></thead>
       <tbody>
+        <tr><th scope="row">5.000 pedidos: lançar, receber, gravar e ler</th>
+          <td><span class="barra antiga" style="width:100.0%"></span><span class="oculto">Versão 0.8: </span>7.791 ms</td>
+          <td><span class="barra" style="width:51.4%"></span><span class="oculto">Versão 0.9: </span>4.002 ms</td></tr>
+        <tr><th scope="row">10.000 clientes: cadastrar, buscar, gravar e ler</th>
+          <td><span class="barra antiga" style="width:40.7%"></span><span class="oculto">Versão 0.8: </span>3.168 ms</td>
+          <td><span class="barra" style="width:17.1%"></span><span class="oculto">Versão 0.9: </span>1.335 ms</td></tr>
         <tr><th scope="row">1 milhão de chamadas de função</th>
-          <td><span class="barra antiga" style="width:100.0%"></span><span class="oculto">Versão 0.7: </span>1.099 ms</td>
-          <td><span class="barra" style="width:49.1%"></span><span class="oculto">Versão 0.8: </span>540 ms</td></tr>
-        <tr><th scope="row">300 mil <code>Resultado</code> com <code>?</code></th>
-          <td><span class="barra antiga" style="width:69.3%"></span><span class="oculto">Versão 0.7: </span>762 ms</td>
-          <td><span class="barra" style="width:34.7%"></span><span class="oculto">Versão 0.8: </span>381 ms</td></tr>
-        <tr><th scope="row">300 mil chamadas de método e de função guardada</th>
-          <td><span class="barra antiga" style="width:50.1%"></span><span class="oculto">Versão 0.7: </span>551 ms</td>
-          <td><span class="barra" style="width:20.2%"></span><span class="oculto">Versão 0.8: </span>222 ms</td></tr>
-        <tr><th scope="row">200 mil erros capturados</th>
-          <td><span class="barra antiga" style="width:30.8%"></span><span class="oculto">Versão 0.7: </span>338 ms</td>
-          <td><span class="barra" style="width:16.7%"></span><span class="oculto">Versão 0.8: </span>183 ms</td></tr>
-        <tr><th scope="row">Fibonacci recursivo de 25</th>
-          <td><span class="barra antiga" style="width:23.2%"></span><span class="oculto">Versão 0.7: </span>255 ms</td>
-          <td><span class="barra" style="width:8.9%"></span><span class="oculto">Versão 0.8: </span>98 ms</td></tr>
+          <td><span class="barra antiga" style="width:6.6%"></span><span class="oculto">Versão 0.8: </span>512 ms</td>
+          <td><span class="barra" style="width:6.8%"></span><span class="oculto">Versão 0.9: </span>529 ms</td></tr>
+        <tr><th scope="row">Lista com 1 milhão de números</th>
+          <td><span class="barra antiga" style="width:5.7%"></span><span class="oculto">Versão 0.8: </span>447 ms</td>
+          <td><span class="barra" style="width:5.2%"></span><span class="oculto">Versão 0.9: </span>407 ms</td></tr>
       </tbody>
     </table>
-    <p class="nota">O ganho está nas chamadas de função e vem de uma correção que só afeta o Windows. No Linux, esses programas ficaram de 4% a 11% mais lentos; no macOS, não houve diferença clara. Conferir programas enormes e ordenar listas enormes ficou mais lento em todos. Medianas de cinco execuções em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_8.md#desempenho-em-relação-à-v07">Veja todas as medidas</a>.</p>
+    <p class="nota">O ganho vem de ler números direto de um texto, o que antes o programa fazia dígito a dígito. Cada versão rodou o <a href="https://github.com/assisdantas/enlace/tree/main/enlace-erp-lab">sistema de gestão de exemplo</a> escrito para ela. Chamadas de função e recursão ficaram de 3% a 9% mais lentas. Medianas de três execuções no Windows, em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_9.md#desempenho-em-relação-à-v08">Veja todas as medidas</a>.</p>
   </div>
 </section>
 
@@ -260,27 +259,27 @@ func principal():
   <div class="abas" role="tablist" aria-label="Exemplos" hidden></div>
 
   <article class="exemplo" data-aba="Tratar falhas">
-    <pre class="codigo" tabindex="0">tipo Fatura(numero, valor: inteiro64, vencida: booleano)
+    <pre class="codigo" tabindex="0">tipo Fatura(numero: inteiro64, valor: decimal(10, 2), vencida: booleano)
 
-func total_vencido(faturas: Lista&lt;Fatura&gt;) -> Resultado&lt;inteiro64, texto&gt;:
-    var total := 0
+func total_vencido(faturas: Lista&lt;Fatura&gt;) -> Resultado&lt;decimal, texto&gt;:
+    var total := 0.0
     para cada f em faturas:
-        se f.valor &lt; 0:
+        se f.valor &lt; 0.0:
             retornar Erro("fatura {f.numero} com valor negativo")
         se f.vencida:
             total = total + f.valor
     retornar Ok(total)
 
 func principal():
-    var faturas := [Fatura(1, 15000, verdadeiro), Fatura(2, 9000, falso)]
+    var faturas := [Fatura(1, 150.90, verdadeiro), Fatura(2, 90.0, falso)]
     combinar total_vencido(faturas):
         caso Ok(total):
-            imprimir("Total vencido: {total}")
+            imprimir("Total vencido:", formatar(total, 2))
         caso Erro(motivo):
             imprimir("Falhou: {motivo}")</pre>
     <div>
       <p>Uma função que pode falhar diz isso no próprio tipo. Quem a chama com <code>combinar</code> precisa tratar os dois casos.</p>
-      <pre class="saida">Total vencido: 15000</pre>
+      <pre class="saida">Total vencido: 150,90</pre>
     </div>
   </article>
 
@@ -344,7 +343,7 @@ B: 2</pre>
     </div>
   </article>
 
-  <p>Há mais 15 programas na <a href="https://github.com/assisdantas/enlace/tree/main/examples">pasta de exemplos</a>.</p>
+  <p>Há mais 16 programas na <a href="https://github.com/assisdantas/enlace/tree/main/examples">pasta de exemplos</a>.</p>
 </section>
 
 <section class="usos">
@@ -357,13 +356,13 @@ B: 2</pre>
         <li>Regras escritas em português, com acento e tudo</li>
         <li>Tipos conferidos antes da execução</li>
         <li>Falhas declaradas no tipo da função</li>
-        <li>Contas com inteiros que nunca passam do limite em silêncio</li>
+        <li>Contas exatas com dinheiro, que nunca passam do limite em silêncio</li>
       </ul>
     </div>
     <div>
       <h3>No caminho da 1.0</h3>
       <ul>
-        <li>Decimal exato, para finanças e impostos</li>
+        <li>Tipos genéricos conferidos e interfaces</li>
         <li>Permissões: o programa só acessa o que você autorizar</li>
         <li>Regras em Enlace dentro de sistemas em C, Python, Delphi e Lazarus</li>
       </ul>
@@ -374,11 +373,11 @@ B: 2</pre>
 
 <section id="versoes">
   <h2>Primeiro confiável, depois maior</h2>
-  <p class="intro">A 0.8 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
+  <p class="intro">A 0.9 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
   <ol class="versoes">
     <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública</span></li>
-    <li class="atual"><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
-    <li><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento definido</span></li>
+    <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
+    <li class="atual"><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento à escolha, e datas</span></li>
     <li><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
     <li><strong>0.11</strong><span>Memória</span><span>Limites configuráveis e módulos isolados</span></li>
     <li><strong>0.12</strong><span>Integração</span><span>API em C, permissões e a primeira aplicação real</span></li>
@@ -390,7 +389,7 @@ B: 2</pre>
 <section class="instalar" id="instalar">
   <h2>Baixe, extraia e rode</h2>
   <p class="intro">Há pacotes para Windows, Linux e macOS. Extraia o do seu sistema, abra um terminal na pasta e rode <code>./enlace examples/01_ola.enlace</code> (no Windows, <code>.\enlace.exe examples\01_ola.enlace</code>).</p>
-  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.8</a></p>
+  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.9</a></p>
   <p class="nota">Os programas ainda não têm assinatura digital, então o Windows ou o macOS pode mostrar um aviso na primeira vez. <a href="https://github.com/assisdantas/enlace#baixar-pronto">Veja como proceder</a>, ou compile você mesmo.</p>
   <h2 class="compilar" id="vscode">Use no VS Code</h2>
   <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. É uma versão prévia, e pede o Enlace 0.8 para tudo isso.</p>
@@ -451,16 +450,6 @@ let erro = true;
 corrigir.hidden = false;
 corrigir.onclick = () => mostrar(erro = !erro);
 mostrar(true);
-
-// Formatador (as duas formas são conferidas com o interpretador)
-const torto = document.getElementById('torto'), arrumado = document.getElementById('arrumado'), formatar = document.getElementById('formatar');
-for (const p of [torto, arrumado]) p.innerHTML = colorir(p.textContent);
-arrumado.hidden = true;
-formatar.hidden = false;
-formatar.onclick = () => {
-  torto.hidden = !torto.hidden; arrumado.hidden = !arrumado.hidden;
-  formatar.textContent = torto.hidden ? 'Voltar ao original' : 'Formatar';
-};
 
 // Abas dos exemplos (sem JavaScript, todos ficam visíveis)
 const lista = document.querySelector('.abas'), paineis = [...document.querySelectorAll('.exemplo')];

@@ -4,7 +4,7 @@ O Enlace quer ser uma linguagem moderna, em português, para regras de negócio,
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
 viver dentro de sistemas que já existem.
 
-A v0.8 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
+A v0.9 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
 cumpre seus critérios.
 
 ## Visão geral
@@ -13,7 +13,7 @@ cumpre seus critérios.
 |---|---|---|
 | v0.7 | Confiança | Primeira versão pública |
 | v0.8 | Base | Interpretador pronto para viver dentro de outros programas |
-| v0.9 | Números | Decimal exato, com arredondamento definido |
+| v0.9 | Números | Decimal exato, com arredondamento à escolha, e datas |
 | v0.10 | Tipos | Genéricos conferidos de verdade e interfaces |
 | v0.11 | Memória | Limites configuráveis e módulos isolados |
 | v0.12 | Integração | API em C, permissões e a primeira aplicação real |
@@ -35,8 +35,6 @@ cumpre seus critérios.
 
 ## v0.8: Base
 
-É a versão atual.
-
 - [x] Conferir um programa sem executá-lo (`enlace --verificar`), com o código, o arquivo e a linha de cada erro
 - [x] Linha também nos erros de execução que vêm de funções embutidas
 - [x] Arquivo, além da linha, nos erros de execução dentro de um módulo
@@ -56,6 +54,8 @@ cumpre seus critérios.
 malformados não produzir nenhuma queda.
 
 ## v0.9: Números
+
+É a versão atual.
 
 - [x] `decimal` exato, com até 38 dígitos, e `decimal(P, E)` com precisão, escala, arredondamento e limite definidos
 - [x] `inteiro32` com o tamanho de verdade

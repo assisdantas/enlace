@@ -13,7 +13,7 @@ func principal():
 Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
 português. O interpretador é escrito em C11, sem dependências além da biblioteca padrão.
 
-> **Estado atual: protótipo público, versão 0.8.** A sintaxe ainda pode mudar.
+> **Estado atual: protótipo público, versão 0.9.** A sintaxe ainda pode mudar.
 > Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
 
 ## Propósito
@@ -26,8 +26,8 @@ Três diferenciais guiam o projeto:
 
 - **Programação empresarial em português.** Das palavras-chave às mensagens de erro, uma regra
   pode ser lida e conferida por quem a definiu.
-- **Segurança e previsibilidade.** Tipos conferidos antes da execução e erros explícitos já
-  funcionam. Decimal exato e permissões de execução estão no caminho da 1.0.
+- **Segurança e previsibilidade.** Tipos conferidos antes da execução, erros explícitos e
+  decimal exato já funcionam. Permissões de execução estão no caminho da 1.0.
 - **Integração com sistemas existentes.** O objetivo é executar regras em Enlace dentro de sistemas
   em C, Python, Delphi e Lazarus, sem reescrevê-los. Ainda não disponível.
 
@@ -38,28 +38,28 @@ Três diferenciais guiam o projeto:
 Uma função que pode falhar devolve `Resultado`, e `combinar` obriga a tratar os dois casos.
 
 ```enlace
-tipo Fatura(numero: inteiro64, valor: inteiro64, vencida: booleano)
+tipo Fatura(numero: inteiro64, valor: decimal(10, 2), vencida: booleano)
 
-func total_vencido(faturas: Lista<Fatura>) -> Resultado<inteiro64, texto>:
-    var total := 0
+func total_vencido(faturas: Lista<Fatura>) -> Resultado<decimal, texto>:
+    var total := 0.0
     para cada f em faturas:
-        se f.valor < 0:
+        se f.valor < 0.0:
             retornar Erro("fatura {f.numero} com valor negativo")
         se f.vencida:
             total = total + f.valor
     retornar Ok(total)
 
 func principal():
-    var faturas := [Fatura(1, 15000, verdadeiro), Fatura(2, 9000, falso)]
+    var faturas := [Fatura(1, 150.90, verdadeiro), Fatura(2, 90.0, falso)]
     combinar total_vencido(faturas):
         caso Ok(total):
-            imprimir("Total vencido: {total}")
+            imprimir("Total vencido:", formatar(total, 2))
         caso Erro(motivo):
             imprimir("Falhou: {motivo}")
 ```
 
 ```text
-Total vencido: 15000
+Total vencido: 150,90
 ```
 
 ### O checador avisa antes de rodar
@@ -225,6 +225,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 
 | Área | Recursos |
 |---|---|
+| **Números** | `decimal` exato com até 38 dígitos, limites como `decimal(10, 2)`, cinco regras de arredondamento, tipo `data` |
 | **Tipos** | Checagem estática com inferência, `tipo` com campos e métodos, `Lista`, `Opcional`, `Resultado` |
 | **Ferramentas** | `--verificar`, `--formatar` e extensão do VS Code com erros, sugestões e navegação |
 | **Funções** | Closures, funções anônimas, argumentos nomeados, valores padrão, argumentos variáveis |
@@ -258,7 +259,7 @@ A lista completa está na [referência da linguagem](https://assisdantas.github.
 
 **Onde queremos chegar**
 
-- Regras de finanças, impostos e faturamento, com decimal exato.
+- Regras de finanças, impostos e faturamento em sistemas de produção.
 - Regras de ERP que a área responsável consiga ler e alterar.
 - Serviços e APIs.
 - Automação industrial e de processos.
@@ -271,8 +272,8 @@ As próximas versões não têm data: saem quando cumprem seus critérios.
 | Versão | Entrega principal |
 |---|---|
 | **v0.7** | Primeira versão pública, com os defeitos críticos da [auditoria](https://assisdantas.github.io/enlace/auditoria/) corrigidos |
-| **v0.8** (atual) | Formatador, erros e sugestões no editor, e interpretador pronto para viver dentro de outros programas |
-| **v0.9** | Decimal exato |
+| **v0.8** | Formatador, erros e sugestões no editor, e interpretador pronto para viver dentro de outros programas |
+| **v0.9** (atual) | Decimal exato, limites de valor, datas e conversão entre texto e número |
 | **v0.10** | Genéricos reais e interfaces |
 | **v0.11** | Memória: ciclos, limites e módulos isolados |
 | **v0.12** | Uso embutido em outros sistemas, com permissões |
