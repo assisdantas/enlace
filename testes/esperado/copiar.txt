@@ -1,0 +1,16 @@
+[[1, 9], [2]] [[1, 9], [2]] [[1], [2]]
+Cliente(Ana, Endereco(Belém), [7]) Cliente(Ana, Endereco(Natal), [7, 8]) verdadeiro
+Algo([1, 2]) Algo([1]) verdadeiro
+[0] [[0, 5], [0, 5]]
+a b 1
+Conta(1.56)
+linha 61: 3000000000 não cabe em inteiro32
+[seg, ter] [seg, ter, qua]
+1 2.5 x verdadeiro 2026-01-31 Nada
+2 2
+[0, 1]
+Belém [[1], [1, 2]]
+1 2 1
+--- erros
+
+--- codigo 0

@@ -701,6 +701,7 @@ static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *
         erro_tipo(en, "E4003", n->onde, "a lista guarda %s, mas recebeu %s%s", tipo_nome_legivel(en, args[0]->p1), tipo_nome_legivel(en, args[1]), porque(en, args[0]->p1, args[1]));
     if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_comparaveis(en, args[0], args[1]))
         erro_tipo(en, "E5010", n->onde, "'%s' precisa de dois números do mesmo tipo — use decimal(x)", b->nome);
+    if (b->fn == builtin_copiar) return tipo_refeito(en, args[0], AFROUXAR_LIVRES);
     return b->checar(en, args, nargs);
 }
 

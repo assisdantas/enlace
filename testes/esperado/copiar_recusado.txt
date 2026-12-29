@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 5: a lista guarda inteiro, mas recebeu texto
+  linha 6: função 'copiar' espera 1 argumento(s), recebeu 0
+  linha 6: função 'copiar' espera 1 argumento(s), recebeu 2
+  linha 7: 'b' declarada como Lista<texto>, mas recebeu Lista<inteiro>
+--- codigo 1

@@ -527,6 +527,7 @@ Value avaliar(Enlace *en, Node *n, Env *env);
 
 /* biblioteca.c */
 Value builtin_adicionar(Enlace *en, Value *args, int nargs);
+Value builtin_copiar(Enlace *en, Value *args, int nargs);
 Value builtin_minimo(Enlace *en, Value *args, int nargs);
 Value builtin_maximo(Enlace *en, Value *args, int nargs);
 Value builtin_agora_ms(Enlace *en, Value *args, int nargs);

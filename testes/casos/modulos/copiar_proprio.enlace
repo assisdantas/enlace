@@ -1,0 +1,4 @@
+func copiar(x: inteiro) -> inteiro:
+    retornar x * 2
+func dobrar(x: inteiro) -> inteiro:
+    retornar copiar(x)

@@ -468,14 +468,30 @@ Bom dia, Beto!
 <li><strong>A lista vazia</strong> <code>[]</code> aceita qualquer tipo de item. Declare o tipo para que os itens sejam conferidos: <code>var nomes: Lista&lt;texto&gt; = []</code>.</li>
 </ul>
 <h3 id="listas-são-compartilhadas">Listas são compartilhadas<a class="elo" href="#listas-são-compartilhadas" aria-label="Link para esta seção">#</a></h3>
-<p>Atribuir uma lista a outra variável, ou passá-la a uma função, não faz cópia. Para copiar, use <code>lista[:]</code>.</p>
+<p>Atribuir uma lista a outra variável, ou passá-la a uma função, não faz cópia: as duas são a mesma lista. <code>copiar(x)</code>, disponível a partir da v0.10, cria uma cópia completa, que não divide nada com a original.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
-    <span class="p">var</span> a := [1, 2]
-    <span class="p">var</span> b := a
-    <span class="p">var</span> copia := a[:]
-    adicionar(b, 3)
-    imprimir(a, copia)</pre>
-<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[1, 2, 3] [1, 2]</pre>
+    <span class="p">var</span> a := [[1], [2]]
+    <span class="p">var</span> mesma := a
+    <span class="p">var</span> fatia := a[:]
+    <span class="p">var</span> copia := copiar(a)
+    adicionar(mesma, [3])
+    adicionar(a[0], 9)
+    imprimir(a)
+    imprimir(fatia)
+    imprimir(copia)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[[1, 9], [2], [3]]
+[[1, 9], [2]]
+[[1], [2]]</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Valor</th><th scope="col"><code>var b := a</code></th><th scope="col"><code>a[:]</code></th><th scope="col"><code>copiar(a)</code></th></tr></thead>
+<tbody>
+<tr><td>Número, texto, booleano, data</td><td>Mudar uma variável nunca muda a outra</td><td></td><td>O mesmo valor</td></tr>
+<tr><td>Lista</td><td>A mesma lista</td><td>Outra lista, com os mesmos itens dentro</td><td>Outra lista, com cópia de tudo o que há dentro</td></tr>
+<tr><td><code>tipo</code></td><td>O mesmo valor: mudar um campo aparece nas duas</td><td></td><td>Outro valor, com cópia de cada campo</td></tr>
+<tr><td><code>Algo</code>, <code>Ok</code> e <code>Erro</code></td><td>O conteúdo é o mesmo</td><td></td><td>Cópia do conteúdo</td></tr>
+<tr><td>Função</td><td>A mesma função</td><td></td><td>A mesma função, com as mesmas variáveis em volta</td></tr>
+</tbody></table></div>
+<p>A cópia mantém os <a href="#limite-escrito-no-tipo">limites</a> e pode ser alterada, mesmo que a original seja <a href="#valores-fixos">fixa</a>. Uma lista que aparece em dois lugares da original aparece nos mesmos dois lugares da cópia, ainda como uma só.</p>
 <h2 id="tipos-próprios">Tipos próprios<a class="elo" href="#tipos-próprios" aria-label="Link para esta seção">#</a></h2>
 <p><code>tipo</code> reúne valores com nome. Para criar um, chame o tipo como uma função.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Cliente(codigo: inteiro, nome: texto)
@@ -764,6 +780,7 @@ B: 2</pre>
 <tr><td><code>remover(lista, posicao)</code></td><td>Retira o item da posição e o devolve</td></tr>
 <tr><td><code>ordenar(lista)</code></td><td>Coloca em ordem crescente; só números, só textos ou só datas</td></tr>
 <tr><td><code>inverter(lista)</code></td><td>Inverte a ordem</td></tr>
+<tr><td><code>copiar(x)</code></td><td>Cópia completa de uma lista, de um <code>tipo</code> ou de qualquer outro valor. Desde a v0.10</td></tr>
 </tbody></table></div>
 <h3 id="funções-de-texto">Funções de texto<a class="elo" href="#funções-de-texto" aria-label="Link para esta seção">#</a></h3>
 <p>Nenhuma altera o texto original: todas devolvem o resultado.</p>

@@ -1,0 +1,100 @@
+// copiar(x): uma cópia completa, que não divide nada que possa mudar.
+interface Descritivel:
+    func descrever() -> texto
+
+tipo Endereco(cidade: texto)
+tipo Cliente(nome: texto, endereco: Endereco, notas: Lista<inteiro>)
+tipo Grade(linhas: Lista<Lista<inteiro32>>)
+tipo No(nome: texto, vizinhos: Lista<No>)
+tipo Conta(saldo: decimal(10, 2))
+tipo Botao(nome: texto, acao: func() -> inteiro)
+
+func descrever(self: Endereco) -> texto em Endereco:
+    retornar self.cidade
+
+func duplicar<T>(x: T) -> Lista<T>:
+    retornar [x, copiar(x)]
+
+func principal():
+    // listas dentro de listas: a fatia divide as de dentro, copiar não
+    var a := [[1], [2]]
+    var fatia := a[:]
+    var inteira := copiar(a)
+    adicionar(a[0], 9)
+    imprimir(a, fatia, inteira)
+
+    // tipos dentro de tipos
+    var ana := Cliente("Ana", Endereco("Belém"), [7])
+    var outra := copiar(ana)
+    outra.endereco.cidade = "Natal"
+    adicionar(outra.notas, 8)
+    imprimir(ana, outra, ana == copiar(ana))
+
+    // o que está em Algo e Ok
+    var talvez := Algo([1])
+    var certo: Resultado<Cliente, texto> = Ok(ana)
+    var copia := copiar(talvez)
+    combinar talvez:
+        caso Algo(l): adicionar(l, 2)
+        caso Nada: imprimir("nada")
+    imprimir(talvez, copia, copiar(certo) == certo)
+
+    // o que aparecia duas vezes continua sendo um só na cópia
+    var linha := [0]
+    var grade := copiar([linha, linha])
+    adicionar(grade[0], 5)
+    imprimir(linha, grade)
+
+    // valores que se referem em círculo
+    var n := No("a", [])
+    adicionar(n.vizinhos, n)
+    var m := copiar(n)
+    m.nome = "b"
+    imprimir(n.nome, m.vizinhos[0].nome, tamanho(m.vizinhos))
+
+    // os limites vão junto
+    var conta := copiar(Conta(1.5))
+    conta.saldo = 1.555
+    imprimir(conta)
+    var g := copiar(Grade([[1]]))
+    tentar:
+        adicionar(g.linhas[0], 3000000000)
+    capturar erro:
+        imprimir(erro)
+
+    // a cópia de um valor fixo pode mudar
+    fixo dias := ["seg", "ter"]
+    var meus := copiar(dias)
+    adicionar(meus, "qua")
+    imprimir(dias, meus)
+
+    // o resto não muda por dentro, e uma função continua a mesma
+    imprimir(copiar(1), copiar(2.5), copiar("x"), copiar(verdadeiro), copiar(data(2026, 1, 31)), copiar(Nada))
+    var total := [0]
+    func_igual(total)
+    imprimir(total)
+
+    var d: Descritivel = copiar(ana.endereco)
+    var dois := duplicar([1])
+    adicionar(dois[1], 2)
+    imprimir(d.descrever(), dois)
+
+    // uma lista muito encadeada não estoura a pilha
+    var fundo := Algo(No("x", []))
+    var cadeia := No("0", [])
+    var ponta := cadeia
+    var i := 0
+    enquanto i < 50000:
+        i = i + 1
+        var novo := No("n", [])
+        adicionar(ponta.vizinhos, novo)
+        ponta = novo
+    var c := copiar(cadeia)
+    adicionar(cadeia.vizinhos, cadeia)
+    imprimir(tamanho(c.vizinhos), tamanho(cadeia.vizinhos), tamanho([fundo]))
+
+func func_igual(total: Lista<inteiro>):
+    var b := Botao("ok", func(): tamanho(total))
+    var c := copiar(b)
+    adicionar(total, 1)
+    imprimir(b.acao(), c.acao())

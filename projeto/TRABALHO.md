@@ -100,6 +100,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E27 | Limites dentro de listas e de tipos com parâmetro (D51) | Núcleo | Concluída no ramo `v0.10-tipos` | O limite vale por qualquer variável, em listas dentro de listas, campos e ciclos; nada muda quando um valor não cabe |
 | E28 | Tipo de função e valores fixos (D52, D53) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Função errada é recusada antes de executar; nenhum caminho altera um valor fixo; programas com `Funcao` não mudam |
 | E29 | Interfaces e exigência em parâmetro de tipo (D54) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Tipo sem o método é recusado antes de executar, com o motivo; lista de um tipo não vira lista da interface |
+| E30 | Regras de cópia e `copiar(x)` (D55), primeira parte da E14 | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | A cópia não divide nada alterável com a original, inclusive com repetição, círculo e listas longas |
 
 ## Riscos acompanhados
 

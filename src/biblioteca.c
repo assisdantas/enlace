@@ -219,6 +219,12 @@ static Value builtin_inverter(Enlace *en, Value *args, int nargs) {
     return v_nulo();
 }
 
+Value builtin_copiar(Enlace *en, Value *args, int nargs) {
+    int tem_fecho = 0;   /* a função copiada continua com as mesmas variáveis */
+    if (nargs != 1) lancar_erro_na_chamada(en, "copiar() espera 1 argumento");
+    return copiar_valor(en, args[0], &tem_fecho);
+}
+
 /* ---- stdlib básica: arquivo, tempo, aleatório, matemática extra ---- */
 static Value builtin_ler_arquivo_texto(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "ler_arquivo_texto() espera 1 argumento texto");
@@ -455,6 +461,7 @@ const BuiltinDef BUILTINS[] = {
     {"maximo", "nn", bc_mesmo_arg0, builtin_maximo},
     {"ordenar", "l", bc_desconhecido, builtin_ordenar},
     {"inverter", "l", bc_desconhecido, builtin_inverter},
+    {"copiar", "q", bc_mesmo_arg0, builtin_copiar},
     {"ler_arquivo_texto", "t", bc_texto, builtin_ler_arquivo_texto},
     {"escrever_arquivo_texto", "tt", bc_desconhecido, builtin_escrever_arquivo_texto},
     {"agora_ms", "", bc_int, builtin_agora_ms},

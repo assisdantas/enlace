@@ -66,6 +66,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D52 | O tipo de uma função se escreve como ela é declarada | Em vigor |
 | D53 | `fixo` vale para o valor inteiro, não só para a variável | Em vigor |
 | D54 | Um tipo cumpre uma interface por ter os métodos, sem declarar | Em vigor |
+| D55 | `copiar(x)` faz uma cópia completa; atribuir continua compartilhando | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -561,6 +562,16 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **`interface` não é palavra reservada:** só vale antes de outro nome, como `fixo`.
 - **Descartado:** herança de implementação; método com corpo na interface; `caso` por tipo, porque um método no contrato
   resolve e continua funcionando com um tipo novo.
+
+## D55 — `copiar(x)` faz uma cópia completa; atribuir continua compartilhando
+
+- **Quem decidiu:** Coordenação técnica. É a definição de cópia que a D27 pedia.
+- **Regra:** A cópia não divide com a original nada que possa ser alterado, em nenhum nível. O que a original repete, ou contém em
+  círculo, fica igual na cópia. Os limites vão junto; `fixo`, não. Uma função copiada é a mesma, com as mesmas variáveis.
+- **Atribuir e passar a uma função não mudam:** copiar sempre deixaria lento o que hoje é imediato e quebraria programas que contam com a lista
+  compartilhada.
+- **`lista[:]` continua copiando só o primeiro nível:** é uma fatia, e vale a mesma regra de `lista[1:3]`.
+- **Descartado:** um método `copiar` em cada tipo, que cada programa teria de escrever e manter.
 
 ## Em aberto
 

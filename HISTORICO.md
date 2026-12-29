@@ -230,4 +230,5 @@ mudanças para quem escreve programas:
 - **Valores fixos:** `fixo x := ...` declara um valor que não muda, nem por dentro.
 - **Interfaces:** `interface Nome:` lista métodos, e qualquer `tipo` que os tenha serve onde ela é pedida. `func f<T: Nome>(x: T)`
   exige isso de um parâmetro de tipo. Quando um tipo não serve, a mensagem diz qual método falta.
+- **Cópia completa:** `copiar(x)` copia uma lista ou um `tipo` com tudo o que há dentro.
 - **Mensagens:** ao criar um valor com o tipo já declarado, como em `var c: Caixa<texto> = Caixa(1)`, o erro aponta o argumento.

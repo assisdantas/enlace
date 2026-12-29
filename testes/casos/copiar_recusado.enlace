@@ -1,0 +1,8 @@
+// copiar mantém o tipo, e uma função do programa com esse nome tem prioridade.
+importar "modulos/copiar_proprio.enlace" como proprio
+func principal():
+    var a := copiar([1])
+    adicionar(a, "x")
+    imprimir(copiar(), copiar(1, 2))
+    var b: Lista<texto> = copiar([1])
+    imprimir(proprio.dobrar(2))

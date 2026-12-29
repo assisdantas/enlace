@@ -75,7 +75,7 @@ malformados não produzir nenhuma queda.
 - [x] `decimal(P, E)` e `inteiro32` também dentro de listas e outros tipos com parâmetro
 - [x] Interfaces: declarar um contrato e conferir quem o cumpre
 - [x] Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados
-- [ ] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s
+- [x] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s
 - [ ] Variáveis agrupadas: `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a
   lista de uma não muda a da outra
 

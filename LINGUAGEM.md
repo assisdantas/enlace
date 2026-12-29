@@ -505,20 +505,38 @@ func principal():
 
 ### Listas são compartilhadas
 
-Atribuir uma lista a outra variável, ou passá-la a uma função, não faz cópia. Para copiar, use `lista[:]`.
+Atribuir uma lista a outra variável, ou passá-la a uma função, não faz cópia: as duas são a mesma lista. `copiar(x)`, disponível a partir da
+v0.10, cria uma cópia completa, que não divide nada com a original.
 
 ```enlace
 func principal():
-    var a := [1, 2]
-    var b := a
-    var copia := a[:]
-    adicionar(b, 3)
-    imprimir(a, copia)
+    var a := [[1], [2]]
+    var mesma := a
+    var fatia := a[:]
+    var copia := copiar(a)
+    adicionar(mesma, [3])
+    adicionar(a[0], 9)
+    imprimir(a)
+    imprimir(fatia)
+    imprimir(copia)
 ```
 
 ```saida
-[1, 2, 3] [1, 2]
+[[1, 9], [2], [3]]
+[[1, 9], [2]]
+[[1], [2]]
 ```
+
+| Valor | `var b := a` | `a[:]` | `copiar(a)` |
+|---|---|---|---|
+| Número, texto, booleano, data | Mudar uma variável nunca muda a outra | | O mesmo valor |
+| Lista | A mesma lista | Outra lista, com os mesmos itens dentro | Outra lista, com cópia de tudo o que há dentro |
+| `tipo` | O mesmo valor: mudar um campo aparece nas duas | | Outro valor, com cópia de cada campo |
+| `Algo`, `Ok` e `Erro` | O conteúdo é o mesmo | | Cópia do conteúdo |
+| Função | A mesma função | | A mesma função, com as mesmas variáveis em volta |
+
+A cópia mantém os [limites](#limite-escrito-no-tipo) e pode ser alterada, mesmo que a original seja [fixa](#valores-fixos). Uma lista que
+aparece em dois lugares da original aparece nos mesmos dois lugares da cópia, ainda como uma só.
 
 ## Tipos próprios
 
@@ -945,6 +963,7 @@ Todas alteram a própria lista.
 | `remover(lista, posicao)` | Retira o item da posição e o devolve |
 | `ordenar(lista)` | Coloca em ordem crescente; só números, só textos ou só datas |
 | `inverter(lista)` | Inverte a ordem |
+| `copiar(x)` | Cópia completa de uma lista, de um `tipo` ou de qualquer outro valor. Desde a v0.10 |
 
 ### Funções de texto
 
