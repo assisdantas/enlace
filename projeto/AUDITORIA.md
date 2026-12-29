@@ -52,7 +52,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | M11 | CRÍTICO | Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código) | Corrigido |
 | M12 | ALTO | `retornar` de dentro de `se`, `para cada` ou `combinar` vaza escopo e valores: cerca de 500 MB em 300 mil chamadas | Corrigido |
 | M13 | ALTO | Cada `tipo`, `Algo`, `Ok` ou `Erro` criado vaza o próprio nome | Corrigido |
-| M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Planejado: v0.11 |
+| M14 | ALTO | Ciclos indiretos de referência nunca são liberados. Desde a v0.10, uma função anônima que não usa variáveis de fora não forma ciclo | Planejado: v0.11 |
 | M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Planejado: v0.11 |
 | M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado: v0.11 |
 | M17 | BAIXO | Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de `tentar` | Planejado: v0.11 |

@@ -8,7 +8,8 @@ validar a linguagem.
 
 **Resultado:** a v0.7 foi [aprovada com ressalvas](RESULTADOS_VALIDACAO.md). O candidato
 da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 também foi
-[aprovado com ressalvas](RESULTADOS_V0_9.md).
+[aprovado com ressalvas](RESULTADOS_V0_9.md). A v0.10 está
+[em validação](RESULTADOS_V0_10.md).
 
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).
@@ -22,13 +23,14 @@ app/
   clientes.enlace  produtos.enlace  pedidos.enlace  financeiro.enlace
   relatorios.enlace      montagem de tabelas e somas
   persistencia.enlace    formato dos arquivos
-  comum/                 dinheiro, textos e índice de busca
+  comum/                 dinheiro, textos, coleções, leitura de campos e índice de busca
 cenarios/                quatro programas completos
 dados/exemplo/           base lida pela demonstração
 ```
 
 Só `sistema.enlace` conhece todos os módulos. Um pedido guarda o código do cliente, e não o cliente, porque cada
-importação de um arquivo cria tipos diferentes.
+importação de um arquivo cria tipos diferentes. Pelo mesmo motivo, a gravação pede uma interface, `Gravavel`: qualquer registro com o método
+`campos` serve, sem conhecer o módulo que grava.
 
 ## Regras principais
 
@@ -37,6 +39,9 @@ importação de um arquivo cria tipos diferentes.
 - **Toda operação que pode falhar devolve `Resultado`**, com um código no começo: `EST-002: saldo insuficiente do
   produto 7: há 3`.
 - **Tudo ou nada.** Uma operação confere tudo antes de alterar. Se devolve `Erro`, nada mudou.
+- **Várias operações como uma só:** `sistema.tudo_ou_nada(operacoes)` trabalha em uma cópia do estado, que só substitui o original se tudo der
+  certo.
+- **As regras do sistema são fixas:** o desconto máximo e o prazo são definidos ao criar o sistema, e nada os muda depois.
 - **Finalizar** um pedido baixa o estoque e gera a conta a receber. **Cancelar** devolve o estoque e cancela a conta, mas
   só enquanto nada tiver sido recebido.
 - **Datas são do tipo `data`.** O dia de hoje é sempre informado por quem chama, para o resultado não mudar com o calendário.

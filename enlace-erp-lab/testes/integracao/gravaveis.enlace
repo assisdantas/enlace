@@ -1,0 +1,13 @@
+// recurso: registros de módulos diferentes pelo mesmo contrato
+// esperado: os campos de cada um, na ordem do arquivo
+importar "_mod/base.enlace" como b
+importar "../../app/persistencia.enlace" como arq
+tipo Nota(numero: inteiro)
+func campos(self: Nota) -> Lista<texto> em Nota:
+    retornar ["{self.numero}", "a|b"]
+func principal():
+    var s := b.montar()
+    var varios: Lista<arq.Gravavel> = [s.clientes.lista[0], s.produtos.lista[1], s.produtos.movimentos[0], Nota(7)]
+    para cada l em arq.registros(varios):
+        imprimir(l)
+    imprimir(arq.montar("notas", 1, arq.registros([Nota(8)])))

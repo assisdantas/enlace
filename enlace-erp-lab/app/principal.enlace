@@ -18,7 +18,7 @@ func principal():
         caso Erro(m): imprimir("Não foi possível ler a base:", m)
         caso Ok(s):
             imprimir("Base lida: gravação {s.gravacao}")
-            combinar atender(s, hoje):
+            combinar s.tudo_ou_nada(func(ensaio: sis.Sistema): atender(ensaio, hoje)):
                 caso Ok(c): imprimir("Conta {c} paga")
                 caso Erro(m): imprimir("Atendimento interrompido:", m)
             imprimir()

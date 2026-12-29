@@ -1,0 +1,10 @@
+// recurso: func(...) -> tipo
+// esperado: função com outros parâmetros ou outro resultado é recusada, e a chamada também é conferida
+func aplicar(f: func(inteiro) -> inteiro) -> inteiro:
+    retornar f("a")
+func sem_nada() -> inteiro:
+    retornar 1
+func principal():
+    imprimir("MARCADOR")
+    aplicar(sem_nada)
+    aplicar(func(x: inteiro): "{x}")

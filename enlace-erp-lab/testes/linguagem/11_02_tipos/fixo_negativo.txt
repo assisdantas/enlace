@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'n' é fixo e não pode receber outro valor
+  linha 9: 'l' é fixo, e o que ele guarda não pode ser alterado; copiar(l) cria outro, que pode
+  linha 11: 'r' é fixo, e o que ele guarda não pode ser alterado; copiar(r) cria outro, que pode
+--- codigo 1

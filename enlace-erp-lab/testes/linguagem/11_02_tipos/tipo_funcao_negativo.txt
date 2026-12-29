@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 4: o argumento 1 de func(inteiro) -> inteiro recebeu texto
+  linha 9: 'f' de 'aplicar' espera func(inteiro) -> inteiro, recebeu func() -> inteiro
+  linha 10: 'f' de 'aplicar' espera func(inteiro) -> inteiro, recebeu func(inteiro) -> texto
+--- codigo 1

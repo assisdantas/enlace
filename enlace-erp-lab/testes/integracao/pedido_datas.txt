@@ -2,7 +2,7 @@ Erro(SIS-003: a data 2027-01-30 é anterior à do pedido 1)
 linha 9: data(): não existe o dia 29 do mês 2 de 2027
 2027-03-02
 Erro(SIS-003: a data 2027-01-01 é anterior à do pedido 1) Ok(9)
-Erro(SIS-013: vencimento impossível: <LAB>/app/sistema.enlace, linha 52: somar_dias(): o resultado sai dos anos 1 a 9999) Ok(9)
+Erro(SIS-013: vencimento impossível: <LAB>/app/sistema.enlace, linha 68: somar_dias(): o resultado sai dos anos 1 a 9999) Ok(9)
 --- erros
 
 --- codigo 0

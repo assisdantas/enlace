@@ -444,7 +444,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
         }
         case ND_FUNC_LIT: {
             /* fecha sobre 'env' vivo (mesmo mecanismo de closure que as funções de topo já
-               usavam) — precisa reter porque este Value é uma referência nova sendo criada */
+               usavam) — precisa reter porque este Value é uma referência nova sendo criada. A que não usa
+               variável de fora (bval, ver notar_uso) não guarda o lugar onde nasceu, o que formaria um círculo
+               quando ela própria é guardada ali */
+            if (n->bval) env = en->globais;
             Value v = {0}; v.tipo = V_FUNC; v.func_decl = n; v.closure = env; env_retain(env);
             return v;
         }

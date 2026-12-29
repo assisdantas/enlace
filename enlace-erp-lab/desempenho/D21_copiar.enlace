@@ -1,0 +1,33 @@
+// mede: cópia completa do ERP com 10.000 clientes e 1.000 pedidos, e um lote de 20 operações tudo ou nada
+importar "../app/sistema.enlace" como sis
+
+func fase(nome: texto, inicio: inteiro) -> inteiro:
+    var agora := agora_ms()
+    imprimir("ms {nome}: {agora - inicio}")
+    retornar agora
+
+func pedir(s: sis.Sistema) -> Resultado<inteiro, texto>:
+    var p := s.criar_pedido(1, data(2027, 1, 2), [[1, 1]])?
+    retornar s.finalizar(p.numero, data(2027, 1, 2))
+
+func principal():
+    var s := sis.novo()
+    s.produtos.cadastrar(1, "Bala", "un", 0.01)
+    s.produtos.entrada(data(2027, 1, 1), 1, 2000)
+    var i := 1
+    enquanto i <= 10000:
+        s.clientes.cadastrar(i, "Cliente número {i}", "{10000000000 + i}", "Natal", "RN")
+        i = i + 1
+    i = 1
+    enquanto i <= 1000:
+        pedir(s)
+        i = i + 1
+    var t := agora_ms()
+    var copia := copiar(s)
+    t = fase("copiar", t)
+    i = 0
+    enquanto i < 20:
+        s.tudo_ou_nada(pedir)
+        i = i + 1
+    fase("20 operações tudo ou nada", t)
+    imprimir(s.produtos.saldo(1), copia.produtos.saldo(1))

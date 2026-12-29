@@ -1,0 +1,13 @@
+// recurso: memória: função anônima guardada em um tipo, ao lado da variável que o guarda
+// esperado: ela não usa variáveis de fora, então nada fica preso em círculo
+// memoria: 1
+tipo Guarda(f: func(inteiro) -> inteiro, dados: Lista<inteiro>)
+func criar(i: inteiro) -> inteiro:
+    var g := Guarda(func(x: inteiro): x + 1, [i, i, i, i, i, i, i, i, i, i])
+    retornar g.f(i)
+func principal():
+    var soma, i: inteiro = 0
+    enquanto i < 20000: // VOLTAS
+        soma = criar(i)
+        i = i + 1
+    imprimir("fim")

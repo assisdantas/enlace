@@ -166,7 +166,7 @@ footer a { color: #fff; }
 <tr><td>M11</td><td>CRÍTICO</td><td>Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código)</td><td>Corrigido</td></tr>
 <tr><td>M12</td><td>ALTO</td><td><code>retornar</code> de dentro de <code>se</code>, <code>para cada</code> ou <code>combinar</code> vaza escopo e valores: cerca de 500 MB em 300 mil chamadas</td><td>Corrigido</td></tr>
 <tr><td>M13</td><td>ALTO</td><td>Cada <code>tipo</code>, <code>Algo</code>, <code>Ok</code> ou <code>Erro</code> criado vaza o próprio nome</td><td>Corrigido</td></tr>
-<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados</td><td>Planejado: v0.11</td></tr>
+<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados. Desde a v0.10, uma função anônima que não usa variáveis de fora não forma ciclo</td><td>Planejado: v0.11</td></tr>
 <tr><td>M15</td><td>MÉDIO</td><td>Valores temporários de uma expressão interrompida por erro ou <code>?</code> vazam, inclusive argumentos de funções</td><td>Planejado: v0.11</td></tr>
 <tr><td>M16</td><td>MÉDIO</td><td>Falta de memória encerra o processo; não há limite configurável</td><td>Planejado: v0.11</td></tr>
 <tr><td>M17</td><td>BAIXO</td><td>Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de <code>tentar</code></td><td>Planejado: v0.11</td></tr>

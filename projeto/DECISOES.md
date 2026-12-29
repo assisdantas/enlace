@@ -67,6 +67,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D53 | `fixo` vale para o valor inteiro, não só para a variável | Em vigor |
 | D54 | Um tipo cumpre uma interface por ter os métodos, sem declarar | Em vigor |
 | D55 | `copiar(x)` faz uma cópia completa; atribuir continua compartilhando | Em vigor |
+| D56 | Função anônima só guarda as variáveis em volta quando usa alguma | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -566,6 +567,15 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   compartilhada.
 - **`lista[:]` continua copiando só o primeiro nível:** é uma fatia, e vale a mesma regra de `lista[1:3]`.
 - **Descartado:** um método `copiar` em cada tipo, que cada programa teria de escrever e manter.
+
+## D56 — Função anônima só guarda as variáveis em volta quando usa alguma
+
+- **Quem decidiu:** Coordenação técnica, a partir de um vazamento encontrado pelo ERP Lab.
+- **O problema:** `var i := Indice(itens, func(x: inteiro): x)` formava um círculo: a função guardava o lugar onde nasceu, e a variável `i`,
+  que está nesse lugar, guardava a função. Cada chamada perdia a lista inteira (defeito M14).
+- **Regra:** O checador anota se a função usa alguma variável de fora. Se não usa, ela não guarda nada, e o círculo não se forma.
+- **Continua aberto:** o círculo de uma função que usa variáveis de fora, e o de listas e `tipo`s que se referem uns aos outros. É a parte
+  da M14 que fica para a v0.11.
 
 ## Em aberto
 

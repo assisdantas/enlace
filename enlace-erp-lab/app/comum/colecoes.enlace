@@ -1,0 +1,20 @@
+// Operações que servem a listas de qualquer tipo.
+
+func filtrar<T>(itens: Lista<T>, serve: func(T) -> booleano) -> Lista<T>:
+    var achados: Lista<T> = []
+    para cada item em itens:
+        se serve(item):
+            adicionar(achados, item)
+    retornar achados
+
+func mapear<T, U>(itens: Lista<T>, converter: func(T) -> U) -> Lista<U>:
+    var saida: Lista<U> = []
+    para cada item em itens:
+        adicionar(saida, converter(item))
+    retornar saida
+
+// O conteúdo de Algo, ou o erro informado.
+func exigir<T>(achado: Opcional<T>, falha: texto) -> Resultado<T, texto>:
+    combinar achado:
+        caso Algo(x): retornar Ok(x)
+        caso Nada: retornar Erro(falha)

@@ -1,0 +1,36 @@
+// Uma função anônima só guarda as variáveis em volta quando usa alguma.
+tipo Indice<T>(itens: Lista<T>, chave: func(T) -> inteiro)
+
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+
+func aplicar(f: func(inteiro) -> inteiro) -> inteiro:
+    retornar f(5)
+
+func montar(n: inteiro) -> Lista<func(inteiro) -> inteiro>:
+    var livre := func(x: inteiro): x + 1
+    var usa := func(x: inteiro): x + n
+    var de_dentro := func(x: inteiro): aplicar(func(y: inteiro): y * x)
+    var de_longe := func(x: inteiro): aplicar(func(y: inteiro): y * x + n)
+    var chama := func(x: inteiro): livre(x) + dobro(x)
+    var texto_com := func(x: inteiro): tamanho("{n}") + x
+    var padrao := func(x: inteiro, y: inteiro = n): x + y
+    var esconde := func(n: inteiro): n * 10
+    retornar [livre, usa, de_dentro, de_longe, chama, texto_com, padrao, esconde]
+
+func ordem() -> inteiro:
+    // a variável de mesmo nome criada depois não muda a função já escrita
+    var f := func(x: inteiro): dobro(x)
+    var dobro := 7
+    retornar f(dobro)
+
+func principal():
+    para cada f em montar(100):
+        imprimir(f(3))
+    imprimir(ordem())
+    var n := 1
+    var ve := func(): n
+    n = 2
+    imprimir(ve())
+    var i := Indice([4, 5], func(x: inteiro): x)
+    imprimir(i.chave(i.itens[1]))

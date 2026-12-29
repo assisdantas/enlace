@@ -1,0 +1,17 @@
+// recurso: item e pagamento sem o registro a que pertencem
+// esperado: a leitura é recusada, com o arquivo e a linha do primeiro que sobra
+importar "_mod/base.enlace" como b
+importar "../../app/persistencia.enlace" como arq
+func principal():
+    var s := b.montar()
+    s.criar_pedido(1, data(2027, 1, 2), [[1, 1]])
+    s.gravar(".")
+    arq.gravar_texto("itens.txt", arq.montar("itens", 1, [["1", "1", "1", "125.90"], ["9", "1", "1", "1.00"]]))
+    combinar b.ler():
+        caso Ok: imprimir("leu")
+        caso Erro(m): imprimir(m)
+    s.gravar(".")
+    arq.gravar_texto("pagamentos.txt", arq.montar("pagamentos", 2, [["1", "2027-01-02", "1.00", "x"]]))
+    combinar b.ler():
+        caso Ok: imprimir("leu")
+        caso Erro(m): imprimir(m)

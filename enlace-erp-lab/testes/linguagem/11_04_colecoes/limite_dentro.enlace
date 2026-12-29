@@ -1,0 +1,19 @@
+// recurso: Lista<decimal(P, E)> e Lista<inteiro32>
+// esperado: o limite é da lista: vale por qualquer variável; um valor que não cabe não entra
+func por(l: Lista<decimal>, x: decimal):
+    adicionar(l, x)
+func principal():
+    var precos: Lista<decimal(5, 2)> = [1.005, 2.5]
+    var mesma := precos
+    adicionar(mesma, 3.999)
+    por(precos, 0.125)
+    imprimir(precos)
+    tentar:
+        por(precos, 1000.0)
+    capturar falha:
+        imprimir(tamanho(precos), "não coube")
+    var pequenos: Lista<inteiro32> = [2147483647]
+    tentar:
+        pequenos[0] = pequenos[0] + 1
+    capturar falha:
+        imprimir(pequenos)

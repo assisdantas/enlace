@@ -2,12 +2,20 @@
 
 importar "comum/textos.enlace" como textos
 importar "comum/indice.enlace" como indice
+importar "comum/colecoes.enlace" como colecoes
 
 tipo Cliente(codigo: inteiro, nome, documento, email, telefone, cidade, estado: texto, ativo: booleano)
-tipo Clientes(lista: Lista<Cliente>, por_codigo, por_documento: indice.Indice)
+tipo Clientes(lista: Lista<Cliente>, por_codigo, por_documento: indice.Indice<Cliente>)
+
+privado func codigo_de(c: Cliente) -> inteiro:
+    retornar c.codigo
+
+privado func numero_documento(c: Cliente) -> inteiro:
+    retornar chave_documento(c.documento)
 
 func novo() -> Clientes:
-    retornar Clientes([], indice.novo(), indice.novo())
+    var lista: Lista<Cliente> = []
+    retornar Clientes(lista, indice.novo(lista, codigo_de), indice.novo(lista, numero_documento))
 
 privado func sem_letras(t, troca: texto) -> texto:
     para cada l em ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]:
@@ -62,28 +70,24 @@ privado func telefone_valido(t: texto) -> booleano:
         caso Nada: retornar falso
 
 privado func estado_valido(t: texto) -> booleano:
-    para cada uf em ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"]:
+    fixo estados := ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"]
+    para cada uf em estados:
         se t == uf:
             retornar verdadeiro
     retornar falso
 
 func buscar(self: Clientes, codigo: inteiro) -> Opcional<Cliente> em Clientes:
-    para cada i em self.por_codigo.candidatos(codigo):
-        se self.lista[i].codigo == codigo:
-            retornar Algo(self.lista[i])
-    retornar Nada
+    retornar self.por_codigo.buscar(codigo)
 
-// Documento já normalizado.
+// Documento já normalizado. Documentos com letras diferentes podem ter a mesma chave.
 func buscar_documento(self: Clientes, documento: texto) -> Opcional<Cliente> em Clientes:
-    para cada i em self.por_documento.candidatos(chave_documento(documento)):
-        se self.lista[i].documento == documento:
-            retornar Algo(self.lista[i])
+    para cada c em self.por_documento.todos(chave_documento(documento)):
+        se c.documento == documento:
+            retornar Algo(c)
     retornar Nada
 
 func exigir(self: Clientes, codigo: inteiro) -> Resultado<Cliente, texto> em Clientes:
-    combinar self.buscar(codigo):
-        caso Algo(c): retornar Ok(c)
-        caso Nada: retornar Erro("CLI-009: cliente {codigo} não encontrado")
+    retornar colecoes.exigir(self.buscar(codigo), "CLI-009: cliente {codigo} não encontrado")
 
 privado func incluir(self: Clientes, codigo: inteiro, nome, documento, email, telefone, cidade, estado: texto, ativo: booleano) -> Resultado<Cliente, texto> em Clientes:
     se codigo <= 0:
@@ -111,10 +115,9 @@ privado func incluir(self: Clientes, codigo: inteiro, nome, documento, email, te
                 caso Algo(outro): retornar Erro("CLI-010: o documento {documento} já é do cliente {outro.codigo}")
                 caso Nada:
                     var c := Cliente(codigo, nome, documento, email, telefone, cidade, estado, ativo)
-                    var posicao := tamanho(self.lista)
                     adicionar(self.lista, c)
-                    self.por_codigo.incluir(codigo, posicao)
-                    self.por_documento.incluir(chave_documento(documento), posicao)
+                    self.por_codigo.incluir_ultimo()
+                    self.por_documento.incluir_ultimo()
                     retornar Ok(c)
 
 func cadastrar(self: Clientes, codigo: inteiro, nome, documento, cidade, estado: texto, email: texto = "", telefone: texto = "") -> Resultado<Cliente, texto> em Clientes:
@@ -123,18 +126,10 @@ func cadastrar(self: Clientes, codigo: inteiro, nome, documento, cidade, estado:
 // Clientes cujo nome contém o trecho, sem diferenciar maiúsculas.
 func buscar_nome(self: Clientes, trecho: texto) -> Lista<Cliente> em Clientes:
     var procurado := minusculo(aparar(trecho))
-    var achados: Lista<Cliente> = []
-    para cada c em self.lista:
-        se contem(minusculo(c.nome), procurado):
-            adicionar(achados, c)
-    retornar achados
+    retornar colecoes.filtrar(self.lista, func(c: Cliente): contem(minusculo(c.nome), procurado))
 
 func ativos(self: Clientes) -> Lista<Cliente> em Clientes:
-    var achados: Lista<Cliente> = []
-    para cada c em self.lista:
-        se c.ativo:
-            adicionar(achados, c)
-    retornar achados
+    retornar colecoes.filtrar(self.lista, func(c: Cliente): c.ativo)
 
 func inativar(self: Clientes, codigo: inteiro) -> Resultado<Cliente, texto> em Clientes:
     var c := self.exigir(codigo)?

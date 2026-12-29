@@ -1,0 +1,16 @@
+// recurso: regra: várias operações como uma só
+// esperado: a falha na segunda operação desfaz a primeira; depois, a busca, a numeração e o estoque continuam certos
+importar "_mod/base.enlace" como b
+importar "../../app/sistema.enlace" como sis
+func principal():
+    var s := b.montar()
+    var antes := copiar(s)
+    imprimir(b.vender(s, [[1, 4]], [[1, 7]]))
+    imprimir(s == antes, tamanho(s.pedidos.lista), s.produtos.saldo(1))
+    imprimir(b.vender(s, [[1, 4]], [[1, 6]]))
+    imprimir(s == antes, tamanho(s.pedidos.lista), s.produtos.saldo(1), s.financeiro.ultimo)
+    combinar s.pedidos.buscar(2):
+        caso Algo(p): imprimir(p.numero, p.situacao, p.total)
+        caso Nada: imprimir("não achou")
+    imprimir(s.clientes.cadastrar(3, "Caio", "98765432100", "Natal", "RN") == s.clientes.exigir(3))
+    imprimir(antes.clientes.buscar(3), antes.produtos.saldo(1))

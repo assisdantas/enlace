@@ -1,0 +1,24 @@
+// recurso: interfaces
+// esperado: 4 + 6 = 10; o tipo cumpre sem declarar
+interface Forma:
+    func area() -> decimal
+    func nome() -> texto
+tipo Quadrado(lado: decimal)
+func area(self: Quadrado) -> decimal em Quadrado:
+    retornar self.lado * self.lado
+func nome(self: Quadrado) -> texto em Quadrado:
+    retornar "quadrado"
+tipo Retangulo(a, b: decimal)
+func area(self: Retangulo) -> decimal em Retangulo:
+    retornar self.a * self.b
+func nome(self: Retangulo) -> texto em Retangulo:
+    retornar "retângulo"
+func somar(formas: Lista<Forma>) -> decimal:
+    var soma := 0.0
+    para cada f em formas:
+        soma = soma + f.area()
+    retornar soma
+func principal():
+    var formas: Lista<Forma> = [Quadrado(2.0)]
+    adicionar(formas, Retangulo(2.0, 3.0))
+    imprimir(somar(formas), formas[1].nome())

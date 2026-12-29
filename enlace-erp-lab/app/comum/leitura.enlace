@@ -1,0 +1,22 @@
+// Conversão dos campos lidos de um arquivo. Cada módulo usa o próprio código de erro. A mensagem só é montada quando há
+// erro: são muitos campos.
+
+importar "textos.enlace" como textos
+importar "dinheiro.enlace" como dinheiro
+
+tipo Leitor(codigo: texto)
+
+func numero(self: Leitor, t, nome: texto) -> Resultado<inteiro, texto> em Leitor:
+    combinar textos.inteiro_de(t):
+        caso Algo(n): retornar Ok(n)
+        caso Nada: retornar Erro("{self.codigo}: {nome} não numérico: '{t}'")
+
+func dia(self: Leitor, t: texto) -> Resultado<data, texto> em Leitor:
+    combinar data_de_texto(t):
+        caso Ok(d): retornar Ok(d)
+        caso Erro(m): retornar Erro("{self.codigo}: {m}")
+
+func valor(self: Leitor, t, nome: texto) -> Resultado<decimal, texto> em Leitor:
+    combinar dinheiro.de_texto(t):
+        caso Algo(v): retornar Ok(v)
+        caso Nada: retornar Erro("{self.codigo}: {nome} não é um valor em reais: '{t}'")

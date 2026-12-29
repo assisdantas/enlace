@@ -1,0 +1,21 @@
+// recurso: tipo e função com parâmetro de tipo
+// esperado: o tipo do conteúdo acompanha o resultado
+tipo Fila<T>(itens: Lista<T>)
+func entrar(self: Fila<T>, x: T) em Fila:
+    adicionar(self.itens, x)
+func sair(self: Fila<T>) -> Opcional<T> em Fila:
+    se tamanho(self.itens) == 0:
+        retornar Nada
+    retornar Algo(remover(self.itens, 0))
+func ultimo<T>(itens: Lista<T>, padrao: T) -> T:
+    se tamanho(itens) == 0:
+        retornar padrao
+    retornar itens[tamanho(itens) - 1]
+func principal():
+    var f: Fila<texto> = Fila([])
+    f.entrar("a")
+    f.entrar("b")
+    imprimir(f.sair(), f.sair(), f.sair())
+    var n: inteiro = ultimo([1, 2], 0) + 1
+    var t: texto = ultimo([], "vazio")
+    imprimir(n, t)

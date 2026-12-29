@@ -1,0 +1,6 @@
+falso 9 falso
+verdadeiro 6 verdadeiro
+>ab
+--- erros
+
+--- codigo 0

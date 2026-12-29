@@ -1,0 +1,12 @@
+// recurso: muitos parâmetros de tipo e muito aninhamento
+// esperado: doze parâmetros, e seis níveis de Lista
+tipo D<A, B, C, F, G, H, I, J, K, L, M, N>(a: A, b: B, c: C, f: F, g: G, h: H, i: I, j: J, k: K, l: L, m: M, n: N)
+func envolver<T>(x: T) -> Lista<T>:
+    retornar [x]
+func principal():
+    var d := D(1, "b", 2.5, falso, [1], Algo(2), 7, 8, 9, 10, 11, "fim")
+    var a: inteiro = d.a + d.m
+    var n: texto = d.n + d.b
+    imprimir(a, n)
+    var x: Lista<Lista<Lista<Lista<Lista<Lista<inteiro>>>>>> = envolver(envolver(envolver(envolver(envolver(envolver(5))))))
+    imprimir(x)

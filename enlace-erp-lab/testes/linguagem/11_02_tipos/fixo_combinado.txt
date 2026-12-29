@@ -1,0 +1,4 @@
+[recusado, recusado] Regra([30, 60]) Regra([30, 60, 90])
+--- erros
+
+--- codigo 0

@@ -1,18 +1,35 @@
-// Divide posições de uma lista em grupos, para a busca não percorrer todos os registros.
+// Busca por um número sem percorrer a lista inteira: as posições ficam divididas em grupos.
+// O índice usa a própria lista do cadastro, e não uma cópia; 'chave' diz qual é o número de cada item,
+// que é anotado ao incluir: ele não pode mudar depois.
 
-tipo Indice(grupos: Lista<Lista<inteiro>>)
+tipo Indice<T>(itens: Lista<T>, chave: func(T) -> inteiro, chaves: Lista<inteiro>, grupos: Lista<Lista<inteiro>>)
 
-func novo() -> Indice:
+func novo<T>(itens: Lista<T>, chave: func(T) -> inteiro) -> Indice<T>:
     var grupos: Lista<Lista<inteiro>> = []
     var i := 0
     enquanto i < 1009:
         adicionar(grupos, [])
         i = i + 1
-    retornar Indice(grupos)
+    retornar Indice(itens, chave, [], grupos)
 
-// Posições cuja chave pode ser a procurada. Quem chama compara o registro.
-func candidatos(self: Indice, chave: inteiro) -> Lista<inteiro> em Indice:
-    retornar self.grupos[abs(chave % 1009)]
-
-func incluir(self: Indice, chave, posicao: inteiro) em Indice:
+// Põe no índice o último item da lista. Chamar logo depois de cada acréscimo.
+func incluir_ultimo(self: Indice<T>) em Indice:
+    var posicao := tamanho(self.itens) - 1
+    var chave := self.chave(self.itens[posicao])
+    adicionar(self.chaves, chave)
     adicionar(self.grupos[abs(chave % 1009)], posicao)
+
+// Todos os itens com a chave, na ordem da lista.
+func todos(self: Indice<T>, chave: inteiro) -> Lista<T> em Indice:
+    var achados: Lista<T> = []
+    para cada i em self.grupos[abs(chave % 1009)]:
+        se self.chaves[i] == chave:
+            adicionar(achados, self.itens[i])
+    retornar achados
+
+// O primeiro item com a chave.
+func buscar(self: Indice<T>, chave: inteiro) -> Opcional<T> em Indice:
+    para cada i em self.grupos[abs(chave % 1009)]:
+        se self.chaves[i] == chave:
+            retornar Algo(self.itens[i])
+    retornar Nada

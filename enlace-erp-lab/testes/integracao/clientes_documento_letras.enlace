@@ -1,0 +1,13 @@
+// recurso: documentos que só diferem nas letras
+// esperado: são clientes diferentes, e cada busca acha o seu; o repetido é recusado
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    combinar s.clientes.cadastrar(3, "Caio", "12ABD34501DE35", "Natal", "RN"):
+        caso Ok(c): imprimir(c.codigo)
+        caso Erro(m): imprimir(m)
+    para cada d em ["12ABC34501DE35", "12ABD34501DE35", "12ABE34501DE35"]:
+        combinar s.clientes.buscar_documento(d):
+            caso Algo(c): imprimir(c.nome)
+            caso Nada: imprimir("ninguém")
+    imprimir(s.clientes.cadastrar(4, "Davi", "12abd34501de35", "Natal", "RN"))

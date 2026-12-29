@@ -1,0 +1,5 @@
+Algo(a) Algo(b) Nada
+3 vazio
+--- erros
+
+--- codigo 0

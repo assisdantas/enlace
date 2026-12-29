@@ -1,0 +1,12 @@
+// recurso: as regras do sistema são fixas
+// esperado: mudar o prazo é recusado, e o vencimento continua 30 dias depois
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    tentar:
+        s.regras.prazo = 0
+    capturar falha:
+        imprimir(falha)
+    s.criar_pedido(1, data(2027, 1, 1), [[1, 1]])
+    s.finalizar(1, data(2027, 1, 1))
+    imprimir(s.financeiro.lista[0].vencimento)

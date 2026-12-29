@@ -1,0 +1,14 @@
+// recurso: o que não tem 'campos' não é gravado
+// esperado: recusado antes de executar, com o motivo
+importar "_mod/base.enlace" como b
+importar "../../app/persistencia.enlace" como arq
+importar "../../app/comum/indice.enlace" como indice
+tipo Nota(numero: inteiro)
+func campos(self: Nota) -> texto em Nota:
+    retornar "{self.numero}"
+func principal():
+    imprimir("MARCADOR")
+    arq.registros([Nota(1)])
+    arq.registros([1])
+    indice.novo([Nota(1)], func(n: Nota): "{n.numero}")
+    indice.novo(["a"], func(n: Nota): n.numero)

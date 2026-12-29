@@ -1,0 +1,32 @@
+// recurso: interfaces
+// esperado: quem não tem o método, ou o tem de outra forma, é recusado antes de executar
+interface Forma:
+    func area() -> decimal
+    func nome() -> texto
+tipo Quadrado(lado: decimal)
+func area(self: Quadrado) -> decimal em Quadrado:
+    retornar self.lado * self.lado
+func nome(self: Quadrado) -> texto em Quadrado:
+    retornar "quadrado"
+tipo Retangulo(a, b: decimal)
+func area(self: Retangulo) -> decimal em Retangulo:
+    retornar self.a * self.b
+func nome(self: Retangulo) -> texto em Retangulo:
+    retornar "retângulo"
+tipo Linha(x: decimal)
+func area(self: Linha) -> inteiro em Linha:
+    retornar 0
+func nome(self: Linha) -> texto em Linha:
+    retornar "linha"
+tipo Ponto(x: decimal)
+func area(self: Ponto) -> decimal em Ponto:
+    retornar 0.0
+func ver(f: Forma):
+    imprimir(f.area())
+func principal():
+    imprimir("MARCADOR")
+    ver(Linha(1.0))
+    ver(Ponto(1.0))
+    ver("texto")
+    var q: Forma = Quadrado(1.0)
+    imprimir(q.lado)

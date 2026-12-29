@@ -1,0 +1,49 @@
+// recurso: tipo com parâmetro, interface, função guardada, fixo, copiar, limite em lista, grupo, tarefa e Resultado
+// esperado: 40 lançamentos de 0,25 em quatro tarefas = 10; a falha no meio de um lote volta a 10
+interface Lancavel:
+    func valor() -> decimal
+    func conferir() -> Resultado<inteiro, texto>
+tipo Livro<T: Lancavel>(itens: Lista<T>, saldos: Lista<decimal(10, 2)>, avisar: func(texto))
+tipo Credito(quanto: decimal)
+func valor(self: Credito) -> decimal em Credito:
+    retornar self.quanto
+func conferir(self: Credito) -> Resultado<inteiro, texto> em Credito:
+    se self.quanto <= 0.0:
+        retornar Erro("crédito inválido: {self.quanto}")
+    retornar Ok(1)
+func lancar(self: Livro<T>, x: T) -> Resultado<inteiro, texto> em Livro:
+    var n := x.conferir()?
+    adicionar(self.itens, x)
+    self.saldos[0] = self.saldos[0] + x.valor()
+    retornar Ok(n)
+func em_lote(self: Livro<T>, novos: Lista<T>) -> Resultado<inteiro, texto> em Livro:
+    var ensaio := copiar(self)
+    para cada x em novos:
+        combinar ensaio.lancar(x):
+            caso Ok: ensaio.avisar("lançado")
+            caso Erro(m): retornar Erro(m)
+    self.itens = ensaio.itens
+    self.saldos = ensaio.saldos
+    retornar Ok(tamanho(novos))
+func trabalhar(l: Livro<Credito>, prontas: Lista<inteiro>):
+    var i, feitos: inteiro = 0
+    enquanto i < 10:
+        combinar l.lancar(Credito(0.25)):
+            caso Ok(n): feitos = feitos + n
+            caso Erro(m): imprimir(m)
+        i = i + 1
+        ceder
+    adicionar(prontas, feitos)
+func principal():
+    var avisos: Lista<texto> = []
+    var livro := Livro([Credito(0.0)], [0.0], func(t: texto): adicionar(avisos, t))
+    remover(livro.itens, 0)
+    var prontas: Lista<inteiro> = []
+    para cada k em [1, 2, 3, 4]:
+        tarefa trabalhar(livro, prontas)
+    enquanto tamanho(prontas) < 4:
+        ceder
+    imprimir(prontas, livro.saldos, tamanho(livro.itens))
+    fixo lote: Lista<Credito> = [Credito(5.0), Credito(-1.0)]
+    imprimir(livro.em_lote(lote), livro.saldos, tamanho(livro.itens), tamanho(avisos))
+    imprimir(livro.em_lote([Credito(5.0), Credito(1.005)]), livro.saldos, tamanho(livro.itens), tamanho(avisos))

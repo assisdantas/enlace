@@ -1,0 +1,13 @@
+// recurso: copiar(x)
+// esperado: nada dividido em nenhum nível; a mesma lista em dois lugares continua uma só na cópia
+tipo Pedido(itens: Lista<Lista<inteiro>>, nota: Opcional<Lista<texto>>)
+func principal():
+    var linha := [1, 2]
+    var p := Pedido([linha, linha], Algo(["a"]))
+    var c := copiar(p)
+    imprimir(p == c)
+    adicionar(c.itens[0], 3)
+    combinar c.nota:
+        caso Algo(l): adicionar(l, "b")
+        caso Nada: imprimir("sem nota")
+    imprimir(p, c, p == c)

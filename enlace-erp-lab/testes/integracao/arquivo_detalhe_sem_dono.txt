@@ -1,0 +1,5 @@
+ARQ-010: './itens.txt', linha 3: SIS-007: item fora de ordem ou de pedido inexistente
+ARQ-010: './pagamentos.txt', linha 2: SIS-010: pagamento fora de ordem ou de conta inexistente
+--- erros
+
+--- codigo 0

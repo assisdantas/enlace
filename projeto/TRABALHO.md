@@ -101,6 +101,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E28 | Tipo de função e valores fixos (D52, D53) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Função errada é recusada antes de executar; nenhum caminho altera um valor fixo; programas com `Funcao` não mudam |
 | E29 | Interfaces e exigência em parâmetro de tipo (D54) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Tipo sem o método é recusado antes de executar, com o motivo; lista de um tipo não vira lista da interface |
 | E30 | Regras de cópia e `copiar(x)` (D55), primeira parte da E14 | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | A cópia não divide nada alterável com a original, inclusive com repetição, círculo e listas longas |
+| E31 | Adaptar o ERP Lab aos recursos da v0.10 (D56) | Validação | Concluída no ramo `v0.10-tipos` | Sistema usando todos os recursos, com os mesmos arquivos e relatórios de antes; cada recurso com teste de uso e de recusa; falhas de propósito percebidas |
 
 ## Riscos acompanhados
 

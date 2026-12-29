@@ -15,7 +15,8 @@ func criar(contagem: Lista<inteiro>) -> Lista<Lista<inteiro>>:
     retornar [[0], [0]]
 
 func botao() -> Nomeado:
-    retornar Botao("ok", func(): imprimir("oi"))
+    var vezes := [0]
+    retornar Botao("ok", func(): adicionar(vezes, 1))
 
 func principal():
     // tipos simples

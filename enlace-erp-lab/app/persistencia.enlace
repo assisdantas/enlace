@@ -105,3 +105,56 @@ func gravacao_de(texto_lido: texto) -> Opcional<inteiro>:
     se tamanho(partes) != 4:
         retornar Nada
     retornar textos.inteiro_de(partes[3])
+
+// ---- O que o ERP grava ----
+
+// Um registro que vira uma linha de arquivo. Os cadastros não conhecem este módulo: basta terem o método.
+interface Gravavel:
+    // na ordem das colunas
+    func campos() -> Lista<texto>
+
+// Um registro com outros dentro, que vão para um segundo arquivo. O primeiro campo de cada um é o do registro.
+interface ComDetalhes:
+    func detalhes() -> Lista<Lista<texto>>
+
+func registros<T: Gravavel>(itens: Lista<T>) -> Lista<Lista<texto>>:
+    var linhas: Lista<Lista<texto>> = []
+    para cada item em itens:
+        adicionar(linhas, item.campos())
+    retornar linhas
+
+func detalhes<T: ComDetalhes>(itens: Lista<T>) -> Lista<Lista<texto>>:
+    var linhas: Lista<Lista<texto>> = []
+    para cada item em itens:
+        para cada l em item.detalhes():
+            adicionar(linhas, l)
+    retornar linhas
+
+// Refaz um registro por vez. Para no primeiro erro, que ganha o arquivo e a linha. Devolve a quantidade.
+func restaurar<T>(a: Arquivo, refazer: func(Lista<texto>) -> Resultado<T, texto>) -> Resultado<inteiro, texto>:
+    var i := 0
+    para cada r em a.registros:
+        combinar refazer(r):
+            caso Erro(m): retornar Erro(no_registro(a, i, m))
+            caso Ok: i = i + 1
+    retornar Ok(i)
+
+// Registros seguidos, a partir de 'inicio', cujo primeiro campo é a chave.
+privado func seguintes(registros: Lista<Lista<texto>>, inicio: inteiro, chave: texto) -> Lista<Lista<texto>>:
+    var fim := inicio
+    enquanto fim < tamanho(registros) e registros[fim][0] == chave:
+        fim = fim + 1
+    retornar registros[inicio:fim]
+
+// Como 'restaurar', com os detalhes de cada registro. 'sobra' é o erro de um detalhe sem dono.
+func restaurar_com_detalhes<T>(a, partes: Arquivo, sobra: texto, refazer: func(Lista<texto>, Lista<Lista<texto>>) -> Resultado<T, texto>) -> Resultado<inteiro, texto>:
+    var i, usados: inteiro = 0
+    para cada r em a.registros:
+        var linhas := seguintes(partes.registros, usados, r[0])
+        combinar refazer(r, linhas):
+            caso Erro(m): retornar Erro(no_registro(a, i, m))
+            caso Ok: i = i + 1
+        usados = usados + tamanho(linhas)
+    se usados < tamanho(partes.registros):
+        retornar Erro(no_registro(partes, usados, sobra))
+    retornar Ok(i)

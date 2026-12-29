@@ -3,25 +3,26 @@
 importar "comum/textos.enlace" como textos
 importar "comum/dinheiro.enlace" como dinheiro
 importar "comum/indice.enlace" como indice
+importar "comum/colecoes.enlace" como colecoes
+importar "comum/leitura.enlace" como leitura
 
 tipo Produto(codigo: inteiro, descricao, unidade: texto, preco: decimal(15, 2), saldo, minimo: inteiro, ativo: booleano)
 // Quantidade positiva na entrada e negativa na saída; saldo é o do produto depois do movimento.
 tipo Movimento(data: data, produto, quantidade, saldo: inteiro, motivo: texto)
-tipo Produtos(lista: Lista<Produto>, movimentos: Lista<Movimento>, por_codigo: indice.Indice)
+tipo Produtos(lista: Lista<Produto>, movimentos: Lista<Movimento>, por_codigo: indice.Indice<Produto>)
+
+privado func codigo_de(p: Produto) -> inteiro:
+    retornar p.codigo
 
 func novo() -> Produtos:
-    retornar Produtos([], [], indice.novo())
+    var lista: Lista<Produto> = []
+    retornar Produtos(lista, [], indice.novo(lista, codigo_de))
 
 func buscar(self: Produtos, codigo: inteiro) -> Opcional<Produto> em Produtos:
-    para cada i em self.por_codigo.candidatos(codigo):
-        se self.lista[i].codigo == codigo:
-            retornar Algo(self.lista[i])
-    retornar Nada
+    retornar self.por_codigo.buscar(codigo)
 
 func exigir(self: Produtos, codigo: inteiro) -> Resultado<Produto, texto> em Produtos:
-    combinar self.buscar(codigo):
-        caso Algo(p): retornar Ok(p)
-        caso Nada: retornar Erro("PRO-007: produto {codigo} não encontrado")
+    retornar colecoes.exigir(self.buscar(codigo), "PRO-007: produto {codigo} não encontrado")
 
 func exigir_ativo(self: Produtos, codigo: inteiro) -> Resultado<Produto, texto> em Produtos:
     var p := self.exigir(codigo)?
@@ -52,8 +53,8 @@ privado func incluir(self: Produtos, codigo: inteiro, descricao, unidade: texto,
         caso Algo(_): retornar Erro("PRO-006: já existe produto com o código {codigo}")
         caso Nada:
             var p := Produto(codigo, descricao, unidade, preco, 0, minimo, ativo)
-            self.por_codigo.incluir(codigo, tamanho(self.lista))
             adicionar(self.lista, p)
+            self.por_codigo.incluir_ultimo()
             retornar Ok(p)
 
 // O produto começa com saldo zero: todo estoque entra por movimentação.
@@ -80,8 +81,7 @@ func movimentar(self: Produtos, data: data, pares: Lista<Lista<inteiro>>, motivo
     var alvos: Lista<Produto> = []
     var novos: Lista<Movimento> = []
     // Saldo de cada produto depois dos movimentos já conferidos, na mesma posição de 'codigos'.
-    var codigos: Lista<inteiro> = []
-    var saldos: Lista<inteiro> = []
+    var codigos, saldos: Lista<inteiro> = []
     para cada par em pares:
         var quantidade := par[1]
         var p := self.exigir(par[0])?
@@ -125,11 +125,7 @@ func saida(self: Produtos, data: data, codigo, quantidade: inteiro, motivo: text
 
 // Produtos ativos com saldo menor que o mínimo.
 func abaixo_do_minimo(self: Produtos) -> Lista<Produto> em Produtos:
-    var achados: Lista<Produto> = []
-    para cada p em self.lista:
-        se p.ativo e p.saldo < p.minimo:
-            adicionar(achados, p)
-    retornar achados
+    retornar colecoes.filtrar(self.lista, func(p: Produto): p.ativo e p.saldo < p.minimo)
 
 func campos(self: Produto) -> Lista<texto> em Produto:
     retornar ["{self.codigo}", self.descricao, self.unidade, dinheiro.em_texto(self.preco), "{self.saldo}", "{self.minimo}", textos.sim_nao(self.ativo)]
@@ -137,36 +133,26 @@ func campos(self: Produto) -> Lista<texto> em Produto:
 func campos(self: Movimento) -> Lista<texto> em Movimento:
     retornar ["{self.data}", "{self.produto}", "{self.quantidade}", "{self.saldo}", self.motivo]
 
-privado func numero(t, nome: texto) -> Resultado<inteiro, texto>:
-    combinar textos.inteiro_de(t):
-        caso Algo(n): retornar Ok(n)
-        caso Nada: retornar Erro("PRO-009: {nome} não numérico: '{t}'")
-
-privado func dia_de(t: texto) -> Resultado<data, texto>:
-    combinar data_de_texto(t):
-        caso Ok(d): retornar Ok(d)
-        caso Erro(m): retornar Erro("PRO-009: {m}")
-
-privado func valor(t, nome: texto) -> Resultado<decimal, texto>:
-    combinar dinheiro.de_texto(t):
-        caso Algo(v): retornar Ok(v)
-        caso Nada: retornar Erro("PRO-009: {nome} não é um valor em reais: '{t}'")
+privado func leitor() -> leitura.Leitor:
+    retornar leitura.Leitor("PRO-009")
 
 // O saldo gravado só é conferido depois, contra os movimentos (conferir_saldos).
 func restaurar(self: Produtos, campos: Lista<texto>) -> Resultado<Produto, texto> em Produtos:
-    var codigo := numero(campos[0], "código")?
-    var preco := valor(campos[3], "preço")?
-    numero(campos[4], "saldo")?
-    var minimo := numero(campos[5], "estoque mínimo")?
+    fixo ler := leitor()
+    var codigo := ler.numero(campos[0], "código")?
+    var preco := ler.valor(campos[3], "preço")?
+    ler.numero(campos[4], "saldo")?
+    var minimo := ler.numero(campos[5], "estoque mínimo")?
     combinar textos.booleano_de(campos[6]):
         caso Nada: retornar Erro("PRO-010: situação desconhecida: '{campos[6]}'")
         caso Algo(ativo): retornar self.incluir(codigo, campos[1], campos[2], preco, minimo, ativo)
 
 func restaurar_movimento(self: Produtos, campos: Lista<texto>) -> Resultado<inteiro, texto> em Produtos:
-    var data := dia_de(campos[0])?
-    var codigo := numero(campos[1], "produto")?
-    var quantidade := numero(campos[2], "quantidade")?
-    var saldo := numero(campos[3], "saldo")?
+    fixo ler := leitor()
+    var data := ler.dia(campos[0])?
+    var codigo := ler.numero(campos[1], "produto")?
+    var quantidade := ler.numero(campos[2], "quantidade")?
+    var saldo := ler.numero(campos[3], "saldo")?
     self.movimentar(data, [[codigo, quantidade]], campos[4])?
     var p := self.exigir(codigo)?
     se p.saldo != saldo:
@@ -175,8 +161,9 @@ func restaurar_movimento(self: Produtos, campos: Lista<texto>) -> Resultado<inte
 
 // Compara o saldo refeito pelos movimentos com o gravado no produto.
 func conferir_saldo(self: Produtos, campos: Lista<texto>) -> Resultado<inteiro, texto> em Produtos:
-    var codigo := numero(campos[0], "código")?
-    var gravado := numero(campos[4], "saldo")?
+    fixo ler := leitor()
+    var codigo := ler.numero(campos[0], "código")?
+    var gravado := ler.numero(campos[4], "saldo")?
     var p := self.exigir(codigo)?
     se p.saldo != gravado:
         retornar Erro("EST-007: o produto {codigo} registra saldo {gravado}, mas os movimentos somam {p.saldo}")

@@ -1,0 +1,19 @@
+// recurso: fixo alterado por outro caminho, com tentar, tarefas e copiar
+// esperado: as duas tarefas são recusadas; a cópia aceita
+tipo Regra(prazos: Lista<inteiro>)
+func mexer(r: Regra, avisos: Lista<texto>):
+    ceder
+    tentar:
+        adicionar(r.prazos, 90)
+    capturar falha:
+        adicionar(avisos, "recusado")
+func principal():
+    fixo r := Regra([30, 60])
+    var avisos: Lista<texto> = []
+    tarefa mexer(r, avisos)
+    tarefa mexer(r, avisos)
+    enquanto tamanho(avisos) < 2:
+        ceder
+    var livre := copiar(r)
+    mexer(livre, avisos)
+    imprimir(avisos, r, livre)

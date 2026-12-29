@@ -1,0 +1,10 @@
+[1, Ana, 12345678901, , , Natal, RN, S]
+[2, Pão, UN, 10.05, 20, 0, S]
+[2027-01-01, 1, 10, 10, entrada]
+[7, a|b]
+ENLACE-ERP|2|notas|1
+8|a\pb
+FIM|1
+--- erros
+
+--- codigo 0

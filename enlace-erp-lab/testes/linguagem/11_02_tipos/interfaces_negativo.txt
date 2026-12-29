@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 28: 'f' de 'ver' espera Forma, recebeu Linha; 'area' é func() -> inteiro, e precisa ser func() -> decimal
+  linha 29: 'f' de 'ver' espera Forma, recebeu Ponto; falta o método 'nome', que é func() -> texto
+  linha 30: 'f' de 'ver' espera Forma, recebeu texto
+  linha 32: tipo 'Forma' não tem campo 'lado'
+--- codigo 1

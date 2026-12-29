@@ -1,0 +1,8 @@
+3
+Bia
+Caio
+ninguém
+Erro(CLI-010: o documento 12ABD34501DE35 já é do cliente 3)
+--- erros
+
+--- codigo 0

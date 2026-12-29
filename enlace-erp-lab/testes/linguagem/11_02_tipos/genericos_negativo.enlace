@@ -1,0 +1,13 @@
+// recurso: tipo e função com parâmetro de tipo
+// esperado: misturar tipos é recusado antes de executar
+tipo Fila<T>(itens: Lista<T>)
+func entrar(self: Fila<T>, x: T) em Fila:
+    adicionar(self.itens, x)
+func primeiro<T>(itens: Lista<T>) -> T:
+    retornar itens[0]
+func principal():
+    imprimir("MARCADOR")
+    var f := Fila([1])
+    f.entrar("a")
+    var t: texto = primeiro([1])
+    var g: Fila<texto> = f

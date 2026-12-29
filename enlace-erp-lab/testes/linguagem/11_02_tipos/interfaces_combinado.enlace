@@ -1,0 +1,21 @@
+// recurso: interface exigida de um parâmetro de tipo, com métodos e funções anônimas
+// esperado: o maior mantém o próprio tipo, e por isso o campo continua acessível
+interface Comparavel<T>:
+    func maior_que(outro: T) -> booleano
+tipo Nota(aluno: texto, valor: decimal(4, 2))
+func maior_que(self: Nota, outro: Nota) -> booleano em Nota:
+    retornar self.valor > outro.valor
+tipo Placar<T: Comparavel<T>>(itens: Lista<T>)
+func campeao(self: Placar<T>) -> T em Placar:
+    retornar maior(self.itens)
+func maior<T: Comparavel<T>>(itens: Lista<T>) -> T:
+    var m := itens[0]
+    para cada x em itens:
+        se x.maior_que(m):
+            m = x
+    retornar m
+func principal():
+    var notas := [Nota("Ana", 8.5), Nota("Bia", 9.25), Nota("Caio", 7.0)]
+    imprimir(maior(notas).aluno, Placar(notas).campeao().valor)
+    var f := func(l: Lista<Nota>): maior(l).aluno
+    imprimir(f(notas[0:1]))

@@ -1,0 +1,8 @@
+// recurso: fixo
+// esperado: a cópia fixa não acompanha a lista de origem
+func principal():
+    var origem := [[1], [2]]
+    fixo guardada := origem
+    adicionar(origem[0], 9)
+    fixo a, b: decimal(5, 2) = 1.255
+    imprimir(origem, guardada, a, b)

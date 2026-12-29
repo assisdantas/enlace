@@ -532,3 +532,28 @@ A seção 3 descreve o que faltava na v0.7. Três daquelas soluções próprias 
 Quinze falhas de regra foram introduzidas de propósito em cópias do ERP, todas de dinheiro ou de data: os testes pegaram as quinze.
 
 O resultado está em [RESULTADOS_V0_9.md](RESULTADOS_V0_9.md).
+
+## 12. Adaptação à v0.10
+
+| Recurso | Onde o ERP usa |
+|---|---|
+| `tipo` com parâmetro | `Indice<T>` guarda a lista, a função que dá a chave e as chaves já calculadas. Substitui os seis laços de busca dos cadastros |
+| Função com parâmetro de tipo | `filtrar`, `mapear` e `exigir` em `comum/colecoes.enlace`; `restaurar` na leitura dos arquivos, no lugar de seis laços iguais |
+| Tipo de função | A chave do índice, os filtros, a leitura de cada registro e as operações de `tudo_ou_nada` |
+| Interfaces | `Gravavel` e `ComDetalhes`, em `persistencia.enlace`, cumpridas por registros de quatro módulos que não a conhecem |
+| `copiar` | `tudo_ou_nada`: as operações são feitas em uma cópia de todo o estado |
+| `fixo` | As regras do sistema, a lista de estados e o leitor de campos |
+| Limite dentro de lista | Valores de pedidos, contas e pagamentos nos relatórios: `Lista<decimal(15, 2)>` |
+| Variáveis agrupadas | Totais do resumo financeiro e contadores da leitura |
+
+**O que muda:** o desconto máximo e o prazo não podem mais ser alterados depois de criado o sistema. Os arquivos, os relatórios e os códigos de
+erro são os mesmos: a demonstração grava exatamente o que gravava antes.
+
+**Testes:** 24 novos, com o esperado escrito antes da primeira execução, menos as mensagens de quatro recusas, lidas e conferidas depois. Quinze falhas
+foram introduzidas de propósito em cópias do ERP. Duas escaparam, por lacunas que já existiam: documentos que só diferem nas letras, e
+item ou pagamento sem dono no arquivo. Dois testes novos passaram a percebê-las.
+
+**Achado na linguagem:** uma função anônima guardada em um `tipo` prendia a memória do lugar onde nascia, mesmo sem usar nada dele. O teste
+`integracao/memoria_recusas` cresceu 387 MB e revelou o defeito, corrigido na mesma etapa (decisão D56).
+
+O resultado está em [RESULTADOS_V0_10.md](RESULTADOS_V0_10.md).

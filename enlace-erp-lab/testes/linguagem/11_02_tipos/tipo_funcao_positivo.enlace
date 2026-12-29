@@ -1,0 +1,11 @@
+// recurso: func(...) -> tipo
+// esperado: função do programa, embutida e anônima; valor padrão pode sobrar
+func ajustar(x: inteiro, mais: inteiro = 1) -> inteiro:
+    retornar x + mais
+func aplicar(itens: Lista<inteiro>, f: func(inteiro) -> inteiro) -> Lista<inteiro>:
+    var saida: Lista<inteiro> = []
+    para cada x em itens:
+        adicionar(saida, f(x))
+    retornar saida
+func principal():
+    imprimir(aplicar([-1, 2], ajustar), aplicar([-1, 2], abs), aplicar([-1, 2], func(x: inteiro): x * 10))

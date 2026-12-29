@@ -1,0 +1,11 @@
+// recurso: fixo
+// esperado: trocar o valor ou mudar por dentro é recusado antes de executar
+tipo Regra(prazo: inteiro)
+func principal():
+    imprimir("MARCADOR")
+    fixo n := 1
+    n = 2
+    fixo l := [[1]]
+    adicionar(l[0], 2)
+    fixo r := Regra(30)
+    r.prazo = 60

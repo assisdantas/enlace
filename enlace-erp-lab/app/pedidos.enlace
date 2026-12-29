@@ -1,27 +1,27 @@
 // Pedidos com vários itens. Situações: aberto -> finalizado -> cancelado, ou aberto -> cancelado.
 // Cliente, produto, estoque e conta a receber são conferidos em sistema.enlace.
 
-importar "comum/textos.enlace" como textos
 importar "comum/dinheiro.enlace" como dinheiro
 importar "comum/indice.enlace" como indice
+importar "comum/colecoes.enlace" como colecoes
+importar "comum/leitura.enlace" como leitura
 
 tipo Item(produto, quantidade: inteiro, preco: decimal(15, 2))
 tipo Pedido(numero, cliente: inteiro, data: data, situacao: texto, itens: Lista<Item>, desconto, total: decimal(15, 2))
-tipo Pedidos(lista: Lista<Pedido>, por_numero: indice.Indice, ultimo: inteiro)
+tipo Pedidos(lista: Lista<Pedido>, por_numero: indice.Indice<Pedido>, ultimo: inteiro)
+
+privado func numero_de(p: Pedido) -> inteiro:
+    retornar p.numero
 
 func novo() -> Pedidos:
-    retornar Pedidos([], indice.novo(), 0)
+    var lista: Lista<Pedido> = []
+    retornar Pedidos(lista, indice.novo(lista, numero_de), 0)
 
 func buscar(self: Pedidos, numero: inteiro) -> Opcional<Pedido> em Pedidos:
-    para cada i em self.por_numero.candidatos(numero):
-        se self.lista[i].numero == numero:
-            retornar Algo(self.lista[i])
-    retornar Nada
+    retornar self.por_numero.buscar(numero)
 
 func exigir(self: Pedidos, numero: inteiro) -> Resultado<Pedido, texto> em Pedidos:
-    combinar self.buscar(numero):
-        caso Algo(p): retornar Ok(p)
-        caso Nada: retornar Erro("PED-001: pedido {numero} não encontrado")
+    retornar colecoes.exigir(self.buscar(numero), "PED-001: pedido {numero} não encontrado")
 
 // Soma dos itens, antes do desconto.
 privado func somar_itens(itens: Lista<Item>) -> Resultado<decimal, texto>:
@@ -60,8 +60,8 @@ privado func incluir(self: Pedidos, p: Pedido, desconto: decimal, desconto_maxim
         caso Nada:
             p.desconto = desconto
             p.total = bruto - desconto
-            self.por_numero.incluir(p.numero, tamanho(self.lista))
             adicionar(self.lista, p)
+            self.por_numero.incluir_ultimo()
             self.ultimo = maximo(self.ultimo, p.numero)
             retornar Ok(p)
 
@@ -77,51 +77,27 @@ func exigir_aberto(self: Pedidos, numero: inteiro) -> Resultado<Pedido, texto> e
 
 // Itens como pares [produto, quantidade], com sinal 1 na devolução ao estoque e -1 na baixa.
 func movimentos(self: Pedido, sinal: inteiro) -> Lista<Lista<inteiro>> em Pedido:
-    var pares: Lista<Lista<inteiro>> = []
-    para cada i em self.itens:
-        adicionar(pares, [i.produto, i.quantidade * sinal])
-    retornar pares
+    retornar colecoes.mapear(self.itens, func(i: Item): [i.produto, i.quantidade * sinal])
 
 func na_situacao(self: Pedidos, situacao: texto) -> Lista<Pedido> em Pedidos:
-    var achados: Lista<Pedido> = []
-    para cada p em self.lista:
-        se p.situacao == situacao:
-            adicionar(achados, p)
-    retornar achados
+    retornar colecoes.filtrar(self.lista, func(p: Pedido): p.situacao == situacao)
 
 func campos(self: Pedido) -> Lista<texto> em Pedido:
     retornar ["{self.numero}", "{self.cliente}", "{self.data}", self.situacao, "{tamanho(self.itens)}", dinheiro.em_texto(self.desconto), dinheiro.em_texto(self.total)]
 
 // Um registro por item: pedido, produto, quantidade e preço.
-func campos_itens(self: Pedido) -> Lista<Lista<texto>> em Pedido:
-    var linhas: Lista<Lista<texto>> = []
-    para cada i em self.itens:
-        adicionar(linhas, ["{self.numero}", "{i.produto}", "{i.quantidade}", dinheiro.em_texto(i.preco)])
-    retornar linhas
-
-privado func numero_de(t, nome: texto) -> Resultado<inteiro, texto>:
-    combinar textos.inteiro_de(t):
-        caso Algo(n): retornar Ok(n)
-        caso Nada: retornar Erro("PED-013: {nome} não numérico: '{t}'")
-
-privado func dia_de(t: texto) -> Resultado<data, texto>:
-    combinar data_de_texto(t):
-        caso Ok(d): retornar Ok(d)
-        caso Erro(m): retornar Erro("PED-013: {m}")
-
-privado func valor_de(t, nome: texto) -> Resultado<decimal, texto>:
-    combinar dinheiro.de_texto(t):
-        caso Algo(v): retornar Ok(v)
-        caso Nada: retornar Erro("PED-013: {nome} não é um valor em reais: '{t}'")
+func detalhes(self: Pedido) -> Lista<Lista<texto>> em Pedido:
+    retornar colecoes.mapear(self.itens, func(i: Item): ["{self.numero}", "{i.produto}", "{i.quantidade}", dinheiro.em_texto(i.preco)])
 
 // Refaz o pedido a partir do registro e dos registros dos seus itens, e confere o total.
 func restaurar(self: Pedidos, campos: Lista<texto>, linhas: Lista<Lista<texto>>) -> Resultado<Pedido, texto> em Pedidos:
-    var numero := numero_de(campos[0], "número")?
-    var cliente := numero_de(campos[1], "cliente")?
-    var data := dia_de(campos[2])?
-    var quantos := numero_de(campos[4], "quantidade de itens")?
-    var desconto := valor_de(campos[5], "desconto")?
-    var total := valor_de(campos[6], "total")?
+    fixo ler := leitura.Leitor("PED-013")
+    var numero := ler.numero(campos[0], "número")?
+    var cliente := ler.numero(campos[1], "cliente")?
+    var data := ler.dia(campos[2])?
+    var quantos := ler.numero(campos[4], "quantidade de itens")?
+    var desconto := ler.valor(campos[5], "desconto")?
+    var total := ler.valor(campos[6], "total")?
     var situacao := campos[3]
     se situacao != "aberto" e situacao != "finalizado" e situacao != "cancelado":
         retornar Erro("PED-014: situação desconhecida: '{situacao}'")
@@ -129,9 +105,9 @@ func restaurar(self: Pedidos, campos: Lista<texto>, linhas: Lista<Lista<texto>>)
         retornar Erro("PED-015: o pedido {numero} deveria ter {quantos} item(ns), mas há {tamanho(linhas)}")
     var itens: Lista<Item> = []
     para cada l em linhas:
-        var produto := numero_de(l[1], "produto")?
-        var quantidade := numero_de(l[2], "quantidade")?
-        var preco := valor_de(l[3], "preço")?
+        var produto := ler.numero(l[1], "produto")?
+        var quantidade := ler.numero(l[2], "quantidade")?
+        var preco := ler.valor(l[3], "preço")?
         adicionar(itens, Item(produto, quantidade, preco))
     // O limite de desconto pode ter mudado depois do pedido: aqui vale só o do próprio total.
     var p := Pedido(numero, cliente, data, situacao, itens, 0.0, 0.0)

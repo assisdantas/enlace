@@ -1,0 +1,5 @@
+linha 7: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+2027-01-31
+--- erros
+
+--- codigo 0

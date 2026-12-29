@@ -18,6 +18,7 @@ typedef struct EscopoTipo {
     char **nomes; Tipo **tipos; int *simbolos, *fixos;
     int len, cap_nomes, cap_tipos, cap_simbolos, cap_fixos;
     int fim;   /* primeira linha depois dele */
+    Node *anonima;   /* a função anônima de que este é o escopo, ou NULL */
 } EscopoTipo;
 
 static Tipo *checar_expr(Enlace *en, Node *n, EscopoTipo *esc);
@@ -51,6 +52,17 @@ static Tipo *esc_buscar(EscopoTipo *e, const char *nome) {
         for (int i = 0; i < a->len; i++)
             if (strcmp(a->nomes[i], nome) == 0) return a->tipos[i];
     return NULL;
+}
+
+/* 'nome' é usado aqui: se é uma variável de fora de uma função anônima, ela precisa guardar as variáveis em volta */
+static void notar_uso(EscopoTipo *e, const char *nome) {
+    EscopoTipo *dono = e;
+    for (; dono; dono = dono->pai) {
+        int i = 0;
+        while (i < dono->len && strcmp(dono->nomes[i], nome) != 0) i++;
+        if (i < dono->len) break;
+    }
+    for (EscopoTipo *a = e; dono && a != dono; a = a->pai) if (a->anonima) a->anonima->bval = 0;
 }
 
 static int esc_simbolo(EscopoTipo *e, const char *nome) {
@@ -814,6 +826,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
             return r;
         }
         usar_simbolo(en, esc_simbolo(esc, nome), n->a->onde);
+        notar_uso(esc, nome);
         alvo = esc_buscar(esc, nome);   /* variável local esconde função de mesmo nome */
         if (!alvo) {
             if ((decl = achar_funcao_decl(en, nome))) {
@@ -855,6 +868,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *
             if (strcmp(n->str, "Nada") == 0) return tipo_new(en, TB_OPCIONAL);
             if (eh_tag_construtora(n->str)) return tipo_new(en, TB_DESCONHECIDO);
             Tipo *t = esc_buscar(esc, n->str);
+            if (t) notar_uso(esc, n->str);
             Node *f = t ? NULL : achar_funcao_decl(en, n->str);
             usar_simbolo(en, f ? f->simbolo : esc_simbolo(esc, n->str), n->onde);
             const BuiltinDef *b = t || f ? NULL : achar_builtin(n->str);
@@ -918,6 +932,8 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *
             /* corrente com 'esc' (não esc_new(NULL)) porque a closure pode referenciar
                variáveis do escopo que a envolve */
             EscopoTipo *local = esc_new(en, esc, n->fim);
+            local->anonima = n;
+            n->bval = 1;   /* não usa nada de fora, até prova em contrário */
             checar_corpo(en, n, local);
             return tipo_da_funcao(en, n, 0, &(Troca){0}, n->tipo1 ? n->tipo1 : en->tipo_devolvido);
         }

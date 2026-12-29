@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 11: 'x' de 'entrar' espera inteiro, recebeu texto
+  linha 12: 't' declarada como texto, mas recebeu inteiro
+  linha 13: 'g' declarada como Fila<texto>, mas recebeu Fila<inteiro>
+--- codigo 1

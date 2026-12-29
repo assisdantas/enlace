@@ -1,0 +1,5 @@
+verdadeiro
+Pedido([[1, 2], [1, 2]], Algo([a])) Pedido([[1, 2, 3], [1, 2, 3]], Algo([a, b])) falso
+--- erros
+
+--- codigo 0

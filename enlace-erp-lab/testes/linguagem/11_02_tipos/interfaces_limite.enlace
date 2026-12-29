@@ -1,0 +1,24 @@
+// recurso: interface que fala de si mesma, e uma lista encadeada de 500 elos
+// esperado: 500 elos percorridos pelo contrato
+interface Elo:
+    func proximo() -> Opcional<Elo>
+tipo No(resto: Opcional<No>)
+func proximo(self: No) -> Opcional<No> em No:
+    retornar self.resto
+func contar(inicio: Elo) -> inteiro:
+    var n := 1
+    var atual := inicio.proximo()
+    enquanto atual != Nada:
+        combinar atual:
+            caso Algo(e_atual):
+                n = n + 1
+                atual = e_atual.proximo()
+            caso Nada: n = n + 0
+    retornar n
+func principal():
+    var no := No(Nada)
+    var i := 1
+    enquanto i < 500:
+        no = No(Algo(no))
+        i = i + 1
+    imprimir(contar(no))

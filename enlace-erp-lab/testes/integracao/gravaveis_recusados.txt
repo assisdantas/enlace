@@ -1,0 +1,8 @@
+
+--- erros
+4 erro(s) de tipo -- o programa não foi executado:
+  linha 11: 'T' de 'arq.registros' precisa cumprir arq.Gravavel, e Nota não cumpre; 'campos' é func() -> texto, e precisa ser func() -> Lista<texto>
+  linha 12: 'T' de 'arq.registros' precisa cumprir arq.Gravavel, e inteiro não cumpre
+  linha 13: 'chave' de 'indice.novo' espera func(Nota) -> inteiro, recebeu func(Nota) -> texto
+  linha 14: 'chave' de 'indice.novo' espera func(texto) -> inteiro, recebeu func(Nota) -> inteiro
+--- codigo 1

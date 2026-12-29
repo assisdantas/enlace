@@ -1,17 +1,25 @@
 // Contas a receber e pagamentos.
 
-importar "comum/textos.enlace" como textos
 importar "comum/dinheiro.enlace" como dinheiro
 importar "comum/indice.enlace" como indice
+importar "comum/colecoes.enlace" como colecoes
+importar "comum/leitura.enlace" como leitura
 
 // O comprovante identifica o pagamento e impede que ele seja baixado duas vezes na mesma conta.
 tipo Pagamento(data: data, valor: decimal(15, 2), comprovante: texto)
 tipo Conta(id, pedido, cliente: inteiro, original, recebido: decimal(15, 2), vencimento: data, cancelada: booleano, pagamentos: Lista<Pagamento>)
-tipo Financeiro(lista: Lista<Conta>, por_id, por_pedido: indice.Indice, ultimo: inteiro)
+tipo Financeiro(lista: Lista<Conta>, por_id, por_pedido: indice.Indice<Conta>, ultimo: inteiro)
 tipo Resumo(contas: inteiro, original, recebido, pendente, vencido: decimal)
 
+privado func id_de(c: Conta) -> inteiro:
+    retornar c.id
+
+privado func pedido_de(c: Conta) -> inteiro:
+    retornar c.pedido
+
 func novo() -> Financeiro:
-    retornar Financeiro([], indice.novo(), indice.novo(), 0)
+    var lista: Lista<Conta> = []
+    retornar Financeiro(lista, indice.novo(lista, id_de), indice.novo(lista, pedido_de), 0)
 
 // O saldo é sempre calculado: não há como divergir do valor original e do recebido.
 func saldo(self: Conta) -> decimal em Conta:
@@ -32,21 +40,13 @@ func vencida(self: Conta, hoje: data) -> booleano em Conta:
     retornar self.saldo() > 0.0 e self.vencimento < hoje
 
 func buscar(self: Financeiro, id: inteiro) -> Opcional<Conta> em Financeiro:
-    para cada i em self.por_id.candidatos(id):
-        se self.lista[i].id == id:
-            retornar Algo(self.lista[i])
-    retornar Nada
+    retornar self.por_id.buscar(id)
 
 func exigir(self: Financeiro, id: inteiro) -> Resultado<Conta, texto> em Financeiro:
-    combinar self.buscar(id):
-        caso Algo(c): retornar Ok(c)
-        caso Nada: retornar Erro("FIN-001: conta {id} não encontrada")
+    retornar colecoes.exigir(self.buscar(id), "FIN-001: conta {id} não encontrada")
 
 func do_pedido(self: Financeiro, pedido: inteiro) -> Opcional<Conta> em Financeiro:
-    para cada i em self.por_pedido.candidatos(pedido):
-        se self.lista[i].pedido == pedido:
-            retornar Algo(self.lista[i])
-    retornar Nada
+    retornar self.por_pedido.buscar(pedido)
 
 // Confere se a conta pode ser gerada, sem alterar nada.
 func conferir_nova(self: Financeiro, pedido: inteiro, valor: decimal) -> Resultado<inteiro, texto> em Financeiro:
@@ -59,9 +59,9 @@ func conferir_nova(self: Financeiro, pedido: inteiro, valor: decimal) -> Resulta
         caso Nada: retornar Ok(self.ultimo + 1)
 
 privado func incluir(self: Financeiro, c: Conta) em Financeiro:
-    self.por_id.incluir(c.id, tamanho(self.lista))
-    self.por_pedido.incluir(c.pedido, tamanho(self.lista))
     adicionar(self.lista, c)
+    self.por_id.incluir_ultimo()
+    self.por_pedido.incluir_ultimo()
     self.ultimo = maximo(self.ultimo, c.id)
 
 func gerar(self: Financeiro, pedido, cliente: inteiro, valor: decimal, vencimento: data) -> Resultado<Conta, texto> em Financeiro:
@@ -102,73 +102,49 @@ func conferir_cancelamento(self: Financeiro, pedido: inteiro) -> Resultado<Conta
             retornar Ok(c)
 
 func vencidas(self: Financeiro, hoje: data) -> Lista<Conta> em Financeiro:
-    var achadas: Lista<Conta> = []
-    para cada c em self.lista:
-        se c.vencida(hoje):
-            adicionar(achadas, c)
-    retornar achadas
+    retornar colecoes.filtrar(self.lista, func(c: Conta): c.vencida(hoje))
 
 // Códigos dos clientes com conta vencida, sem repetição, na ordem das contas.
 func inadimplentes(self: Financeiro, hoje: data) -> Lista<inteiro> em Financeiro:
-    var vistos := indice.novo()
     var codigos: Lista<inteiro> = []
+    var vistos := indice.novo(codigos, func(codigo: inteiro): codigo)
     para cada c em self.vencidas(hoje):
-        var novo := verdadeiro
-        para cada i em vistos.candidatos(c.cliente):
-            se codigos[i] == c.cliente:
-                novo = falso
-        se novo:
-            vistos.incluir(c.cliente, tamanho(codigos))
+        se vistos.buscar(c.cliente) == Nada:
             adicionar(codigos, c.cliente)
+            vistos.incluir_ultimo()
     retornar codigos
 
 // Contas canceladas ficam fora.
 func resumo(self: Financeiro, hoje: data) -> Resumo em Financeiro:
-    var r := Resumo(0, 0.0, 0.0, 0.0, 0.0)
+    var contas: inteiro = 0
+    var original, recebido, pendente, vencido: decimal = 0.0
     para cada c em self.lista:
         se nao c.cancelada:
-            r.contas = r.contas + 1
-            r.original = r.original + c.original
-            r.recebido = r.recebido + c.recebido
-            r.pendente = r.pendente + c.saldo()
+            contas = contas + 1
+            original = original + c.original
+            recebido = recebido + c.recebido
+            pendente = pendente + c.saldo()
             se c.vencida(hoje):
-                r.vencido = r.vencido + c.saldo()
-    retornar r
+                vencido = vencido + c.saldo()
+    retornar Resumo(contas, original, recebido, pendente, vencido)
 
 func campos(self: Conta) -> Lista<texto> em Conta:
     retornar ["{self.id}", "{self.pedido}", "{self.cliente}", dinheiro.em_texto(self.original), dinheiro.em_texto(self.recebido), dinheiro.em_texto(self.saldo()), "{self.vencimento}", self.situacao()]
 
 // Um registro por pagamento: conta, data, valor e comprovante.
-func campos_pagamentos(self: Conta) -> Lista<Lista<texto>> em Conta:
-    var linhas: Lista<Lista<texto>> = []
-    para cada p em self.pagamentos:
-        adicionar(linhas, ["{self.id}", "{p.data}", dinheiro.em_texto(p.valor), p.comprovante])
-    retornar linhas
-
-privado func numero(t, nome: texto) -> Resultado<inteiro, texto>:
-    combinar textos.inteiro_de(t):
-        caso Algo(n): retornar Ok(n)
-        caso Nada: retornar Erro("FIN-015: {nome} não numérico: '{t}'")
-
-privado func dia_de(t: texto) -> Resultado<data, texto>:
-    combinar data_de_texto(t):
-        caso Ok(d): retornar Ok(d)
-        caso Erro(m): retornar Erro("FIN-015: {m}")
-
-privado func valor_de(t, nome: texto) -> Resultado<decimal, texto>:
-    combinar dinheiro.de_texto(t):
-        caso Algo(v): retornar Ok(v)
-        caso Nada: retornar Erro("FIN-015: {nome} não é um valor em reais: '{t}'")
+func detalhes(self: Conta) -> Lista<Lista<texto>> em Conta:
+    retornar colecoes.mapear(self.pagamentos, func(p: Pagamento): ["{self.id}", "{p.data}", dinheiro.em_texto(p.valor), p.comprovante])
 
 // Refaz a conta pelos seus pagamentos e confere recebido, saldo e situação.
 func restaurar(self: Financeiro, campos: Lista<texto>, linhas: Lista<Lista<texto>>) -> Resultado<Conta, texto> em Financeiro:
-    var id := numero(campos[0], "conta")?
-    var pedido := numero(campos[1], "pedido")?
-    var cliente := numero(campos[2], "cliente")?
-    var original := valor_de(campos[3], "valor original")?
-    var recebido := valor_de(campos[4], "valor recebido")?
-    var saldo := valor_de(campos[5], "saldo")?
-    var vencimento := dia_de(campos[6])?
+    fixo ler := leitura.Leitor("FIN-015")
+    var id := ler.numero(campos[0], "conta")?
+    var pedido := ler.numero(campos[1], "pedido")?
+    var cliente := ler.numero(campos[2], "cliente")?
+    var original := ler.valor(campos[3], "valor original")?
+    var recebido := ler.valor(campos[4], "valor recebido")?
+    var saldo := ler.valor(campos[5], "saldo")?
+    var vencimento := ler.dia(campos[6])?
     self.conferir_nova(pedido, original)?
     combinar self.buscar(id):
         caso Algo(_): retornar Erro("FIN-016: já existe a conta {id}")
@@ -178,8 +154,8 @@ func restaurar(self: Financeiro, campos: Lista<texto>, linhas: Lista<Lista<texto
     var c := Conta(id, pedido, cliente, original, 0.0, vencimento, falso, [])
     self.incluir(c)
     para cada l em linhas:
-        var data := dia_de(l[1])?
-        var valor := valor_de(l[2], "valor")?
+        var data := ler.dia(l[1])?
+        var valor := ler.valor(l[2], "valor")?
         self.receber(id, data, valor, l[3])?
     c.cancelada = campos[7] == "cancelada" e c.recebido == 0.0
     se c.recebido != recebido ou c.saldo() != saldo ou c.situacao() != campos[7]:

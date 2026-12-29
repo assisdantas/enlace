@@ -1,0 +1,26 @@
+// recurso: parâmetros de tipo com métodos, funções anônimas e tipos dentro de tipos
+// esperado: agrupar por paridade: ímpares 1+3+5 = 9, pares 2+4 = 6
+tipo Par<A, B>(chave: A, valor: B)
+func trocar(self: Par<A, B>) -> Par<B, A> em Par:
+    retornar Par(self.valor, self.chave)
+func agrupar<T, K>(itens: Lista<T>, chave: func(T) -> K) -> Lista<Par<K, Lista<T>>>:
+    var grupos: Lista<Par<K, Lista<T>>> = []
+    para cada x em itens:
+        var k := chave(x)
+        var achou := falso
+        para cada g em grupos:
+            se g.chave == k:
+                adicionar(g.valor, x)
+                achou = verdadeiro
+        se nao achou:
+            adicionar(grupos, Par(k, [x]))
+    retornar grupos
+func dobrar<T, A>(itens: Lista<T>, inicio: A, passo: func(A, T) -> A) -> A:
+    var a := inicio
+    para cada x em itens:
+        a = passo(a, x)
+    retornar a
+func principal():
+    para cada g em agrupar([1, 2, 3, 4, 5], func(x: inteiro): x % 2 == 0):
+        imprimir(g.chave, dobrar(g.valor, 0, func(a, x: inteiro): a + x), g.trocar().valor)
+    imprimir(dobrar(["a", "b"], ">", func(a, x: texto): a + x))
