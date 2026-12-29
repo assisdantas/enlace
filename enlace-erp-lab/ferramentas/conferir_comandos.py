@@ -46,8 +46,8 @@ doc = json.loads(saida)
 conferir("analisar", codigo == 0 and not doc["diagnosticos"])
 fontes = {i: (LAB / a).read_text(encoding="utf-8").replace("\r\n", "\n") for i, a in enumerate(doc["arquivos"])}
 conferir("arquivos do sistema", sorted(doc["arquivos"]) == [m for m in modulos if m != "app/principal.enlace"], doc["arquivos"])
-for classe, molde in (("funcao", r"^(?:privado )?func (\w+)\((?!.*\) em \w+:$)(?!.* em \w+:$)"), ("metodo", r"^(?:privado )?func (\w+)\(.* em \w+:$"), ("tipo", r"^tipo (\w+)")):
-    quer = sorted((i, m[1]) for i, f in fontes.items() for m in re.finditer(molde, f, re.M))
+for classe, molde in (("funcao", r"^(?:privado )?func (\w+)(?:<.*?>)?\((?!.*\) em \w+:$)(?!.* em \w+:$)"), ("metodo", r"^(?:privado )?func (\w+)(?:<.*?>)?\(.* em \w+:$|^    func (\w+)\(.*[^:]$"), ("tipo", r"^tipo (\w+)")):
+    quer = sorted((i, next(filter(None, m.groups()))) for i, f in fontes.items() for m in re.finditer(molde, f, re.M))
     tem = sorted((s["arquivo"], s["nome"]) for s in doc["simbolos"] if s["classe"] == classe)
     conferir(f"declarações: {classe}", quer == tem, set(quer) ^ set(tem))
 for arquivo, dono, metodo in (("app/produtos.enlace", "Produtos", "exigir"), ("app/clientes.enlace", "Clientes", "exigir"), ("app/financeiro.enlace", "Financeiro", "receber")):
