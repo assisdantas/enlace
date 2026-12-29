@@ -609,6 +609,18 @@ static void executar(Enlace *en, Node *n, Env *env) {
         case ND_VAR_DECL: {
             Value v = avaliar(en, n->a, env);
             no_limite(en, n->tipo1, &v, n);
+            if (n->names_len) {   /* cada variável recebe uma cópia só sua; nenhuma existe antes de todas estarem prontas */
+                Value *copias = alloca((size_t)n->names_len * sizeof(Value));
+                int tem_fecho = 0;
+                for (int i = 0; i < n->names_len; i++) copias[i] = copiar_valor(en, v, &tem_fecho);
+                value_release(en, v);
+                if (tem_fecho) {
+                    for (int i = 0; i < n->names_len; i++) value_release(en, copias[i]);
+                    lancar_erro(en, n, "o valor tem uma função, que não pode ser copiada para cada variável; declare uma de cada vez");
+                }
+                for (int i = 0; i < n->names_len; i++) env_definir(en, env, n->names[i], n->bval ? congelar(en, copias[i]) : copias[i]);
+                return;
+            }
             if (n->bval) v = congelar(en, v);
             env_definir(en, env, n->str, v);
             return;

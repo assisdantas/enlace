@@ -1,0 +1,15 @@
+
+--- erros
+11 erro(s) de tipo -- o programa não foi executado:
+  linha 10: 'a' declarada como inteiro, mas recebeu texto
+  linha 11: variável repetida na mesma declaração: 'c'
+  linha 12: func() pode guardar uma função, que não pode ser copiada para cada variável; declare uma de cada vez
+  linha 13: Painel pode guardar uma função, que não pode ser copiada para cada variável; declare uma de cada vez
+  linha 14: já existe 'preço'; 'preco' só muda o acento
+  linha 15: 'Ponto' é o nome de um tipo; escolha outro nome para a variável
+  linha 17: 'n' é fixo e não pode receber outro valor
+  linha 19: 'ys' é fixo, e o que ele guarda não pode ser alterado; copiar(ys) cria outro, que pode
+  linha 20: 'b' é inteiro, mas recebeu texto
+  linha 21: variável não definida: 'z'
+  linha 22: variável não definida: 'z'
+--- codigo 1

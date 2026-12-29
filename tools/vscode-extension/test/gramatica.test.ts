@@ -110,6 +110,8 @@ const CASOS: [descricao: string, fonte: string, texto: string, escopo: string, n
   ['campos agrupados', 'tipo Ponto(eixo, y: decimal)', 'eixo', 'variable.other.property'],
   ['variádico', 'func f(...ns: inteiro64):', 'ns', 'variable.parameter'],
   ['variável', 'var total: inteiro64 = 1', 'total', 'variable.other.declaration'],
+  ['variáveis agrupadas', '    var lado, altura: Par<texto, Ponto> = x', 'altura', 'variable.other.declaration'],
+  ['tipo das agrupadas', '    fixo lado, altura: Par<texto, Ponto> = x', 'Ponto', 'entity.name.type'],
   ['interface', 'interface Forma<T: Comparavel<T>>:', 'Forma', 'entity.name.type'],
   ['exigência', 'func maior<T: Comparavel<T>>(a, b: T) -> T:', 'Comparavel', 'entity.name.type'],
   ['parâmetro após exigência', 'func maior<T: Comparavel<T>>(a, b: T) -> T:', 'b', 'variable.parameter'],

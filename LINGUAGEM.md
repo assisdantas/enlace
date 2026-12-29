@@ -216,6 +216,30 @@ um valor ao ser criada, e o tipo dela não muda depois.
 Uma variável existe até o fim do bloco em que foi criada. Repetir `var` com o mesmo nome cria outra variável, que
 pode ter outro tipo.
 
+### Várias variáveis com o mesmo valor
+
+Uma declaração pode criar várias variáveis do mesmo tipo, com um valor inicial que vale para todas. Disponível a partir da v0.10.
+
+```enlace
+func principal():
+    var entradas, saidas: inteiro64 = 0
+    var manha, tarde: Lista<texto> = ["café"]
+    entradas = entradas + 5
+    adicionar(tarde, "lanche")
+    imprimir(entradas, saidas, manha, tarde)
+```
+
+```saida
+5 0 [café] [café, lanche]
+```
+
+- **Cada variável tem o próprio valor.** Ele é calculado uma vez só, e cada uma recebe uma [cópia completa](#listas-são-compartilhadas):
+  mudar a lista de uma não muda a da outra, nem a original.
+- **O tipo é obrigatório**, com `=`. `var a, b := 0` é recusado.
+- **Tudo ou nada:** se o valor não couber no tipo, nenhuma das variáveis é criada.
+- **`fixo a, b: inteiro = 1`** funciona do mesmo jeito.
+- **Valores diferentes** pedem declarações separadas. Funções, e tipos que as guardam, também.
+
 ### Valores fixos
 
 `fixo` declara um valor que não pode ser alterado: a variável não recebe outro, e o que há dentro dela também não muda. Disponível a

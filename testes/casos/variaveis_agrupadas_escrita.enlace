@@ -1,0 +1,10 @@
+// Um grupo tem sempre o tipo, '=' e o valor.
+func principal():
+    var a, b := 1
+    var a, b: inteiro := 1
+    var a, b = 1
+    var a, : inteiro = 1
+    var a, b: inteiro
+    var a: inteiro, b: inteiro = 1
+    fixo a, b := 1
+    var a, b: inteiro = 1, 2

@@ -542,7 +542,13 @@ static Node *parse_var_decl(Enlace *en, Parser *p) {
     Node *n = node_new(en, ND_VAR_DECL, nome->onde);
     n->bval = fixo;
     n->str = xstrdup(en, nome->texto);
+    int grupo = checa(p, T_VIRGULA);
+    if (grupo) names_add(en, n, nome);
+    while (checa(p, T_VIRGULA)) { avanca(p); names_add(en, n, espera(en, p, T_IDENT, "nome de variável")); }
     if (checa(p, T_DOISPONTOS)) { avanca(p); n->tipo1 = parse_tipo(en, p); }
+    /* 'var a, b := f()' fica reservado para receber vários resultados (D27) */
+    else if (grupo) erro_fonte(en, "E2012", nome->onde, "para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'");
+    if (grupo && checa(p, T_DEFINE)) erro_fonte(en, "E2013", pk(p)->onde, "para dar o mesmo valor a várias variáveis, use '=' depois do tipo, e não ':='");
     if (checa(p, T_DEFINE)) avanca(p); else espera(en, p, T_ATRIB, "'=' ou ':='");
     n->a = parse_expressao(en, p);
     espera(en, p, T_NEWLINE, "quebra de linha");

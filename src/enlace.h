@@ -265,6 +265,7 @@ typedef struct Node {
     struct Node **list; int list_len; /* corpo de bloco, argumentos, itens, padrões, casos */
     char **names; int names_len;      /* nomes de parâmetros / campos de tipo; em ND_CALL,
                                           nome do argumento nomeado (ou NULL) paralelo a 'list' */
+    /* em 'var a, b: T = x', 'names' tem todos os nomes, e 'str', o primeiro */
     Lugar *names_onde;                /* onde cada um está escrito */
     Lugar onde_nome;                  /* o tipo depois de 'em', ou a variável do 'para cada' e do 'capturar' */
     int fim;                          /* primeira linha depois do corpo */

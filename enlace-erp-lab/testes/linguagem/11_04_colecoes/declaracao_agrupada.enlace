@@ -1,5 +1,6 @@
 // recurso: var a, b: tipo = valor
-// esperado: não existe na v0.7
+// esperado: cada variável com a própria lista
 func principal():
-    imprimir("MARCADOR")
     var a, b: Lista<inteiro> = []
+    adicionar(a, 1)
+    imprimir(a, b)

@@ -1,0 +1,105 @@
+// var a, b: T = valor: o valor é calculado uma vez, e cada variável recebe o seu.
+interface Nomeado:
+    func ler() -> texto
+
+tipo Ponto(x, y: inteiro)
+tipo Linha(pontos: Lista<Ponto>)
+tipo No(nome: texto, vizinhos: Lista<No>)
+tipo Botao(nome: texto, acao: func())
+
+func ler(self: Botao) -> texto em Botao:
+    retornar self.nome
+
+func criar(contagem: Lista<inteiro>) -> Lista<Lista<inteiro>>:
+    adicionar(contagem, 1)
+    retornar [[0], [0]]
+
+func botao() -> Nomeado:
+    retornar Botao("ok", func(): imprimir("oi"))
+
+func principal():
+    // tipos simples
+    var a, b: inteiro64 = 0
+    a = 5
+    var nome, apelido, outro: texto = "sem nome"
+    apelido = "Bia"
+    var ligado, pronto: booleano = falso
+    pronto = verdadeiro
+    var inicio, fim: data = data(2026, 1, 31)
+    fim = somar_dias(fim, 1)
+    imprimir(a, b, nome, apelido, outro, ligado, pronto, inicio, fim)
+
+    // listas dentro de listas, com o valor calculado uma vez só
+    var contagem: Lista<inteiro> = []
+    var m, n: Lista<Lista<inteiro>> = criar(contagem)
+    adicionar(m[0], 9)
+    n[1][0] = 7
+    imprimir(m, n, contagem)
+
+    // tipos com listas de tipos; o original também fica separado
+    var origem := Linha([Ponto(1, 2)])
+    var p, q: Linha = origem
+    p.pontos[0].x = 10
+    adicionar(q.pontos, Ponto(3, 4))
+    origem.pontos[0].y = 99
+    imprimir(origem, p, q)
+
+    // o que está em Opcional
+    var u, v: Opcional<Lista<inteiro>> = Algo([1])
+    combinar u:
+        caso Algo(l): adicionar(l, 2)
+        caso Nada: imprimir("nada")
+    imprimir(u, v)
+
+    // em círculo
+    var no := No("a", [])
+    adicionar(no.vizinhos, no)
+    var c, d: No = no
+    c.nome = "c"
+    imprimir(no.nome, c.vizinhos[0].nome, d.vizinhos[0].nome)
+
+    // o limite vale em cada uma
+    var preco, custo: decimal(10, 2) = 1.005
+    custo = 2.999
+    var x, y: Lista<inteiro32> = [1]
+    tentar:
+        adicionar(y, 3000000000)
+    capturar erro:
+        imprimir(erro)
+    imprimir(preco, custo, x, y)
+
+    // uma falha não deixa variável pela metade
+    var g := "antes"
+    tentar:
+        var g, h: inteiro32 = 3000000000
+        imprimir(g, h)
+    capturar erro:
+        imprimir(erro, g)
+
+    // valores fixos
+    fixo dias, folgas: Lista<texto> = ["seg"]
+    imprimir(dias, folgas)
+
+    // a mesma variável de fora, na conta de dentro
+    var t: inteiro = 1
+    se t == 1:
+        var t, s: inteiro = t + 1
+        t = t + 10
+        imprimir(t, s)
+    imprimir(t)
+
+    // o tipo diz pouco, e a função só aparece ao executar
+    tentar:
+        var j, k: Nomeado = botao()
+        imprimir(j, k)
+    capturar erro:
+        imprimir(erro)
+
+    // cada volta cria o próprio grupo
+    var guardadas: Lista<Lista<inteiro>> = []
+    para cada i em [1, 2]:
+        var esq, dir: Lista<inteiro> = [i]
+        adicionar(esq, 0)
+        adicionar(guardadas, esq)
+        adicionar(guardadas, dir)
+    imprimir(guardadas)

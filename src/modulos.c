@@ -176,6 +176,7 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
         case ND_VAR_DECL:
             renomear_nos(en, n->a, r);
             sombra_push(en, n->str);   /* vale até o fim do bloco que contém a declaração */
+            for (int i = 1; i < n->names_len; i++) sombra_push(en, n->names[i]);
             return;
         case ND_FOREACH:
             renomear_nos(en, n->a, r);

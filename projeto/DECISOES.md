@@ -38,7 +38,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D24 | A extensão do VS Code sai junto com a v0.7 | Em vigor |
 | D25 | `importar` parte da pasta do arquivo que importa | Em vigor |
 | D26 | Parâmetros e campos do mesmo tipo podem ser agrupados | Em vigor |
-| D27 | Variáveis agrupadas com um valor inicial comum | Aprovada, para a v0.10 |
+| D27 | Variáveis agrupadas com um valor inicial comum | Em vigor |
 | D28 | Decisões do dia a dia ficam com a coordenação técnica | Em vigor |
 | D29 | `tarefa` calcula os argumentos ao agendar | Em vigor |
 | D30 | `enlace.c` congelado até a publicação da v0.7 | Cumprida |
@@ -290,21 +290,15 @@ coleções, os objetos e a concorrência.
 **Receber vários resultados é outro recurso.** `var a, b: T = valor` repete um valor comum. `var a, b := funcao()`, se
 vier a existir, entrega um resultado a cada variável, com regras próprias de quantidade, ordem e compatibilidade. Segue em estudo, sem versão.
 
-**A resolver antes de implementar**
+**Como ficou, na v0.10**
 
-- Definir formalmente a cópia de tipos simples e compostos.
-- Definir o que acontece com tipos que têm recursos ou estado interno. Hoje, o caso é o da função que guarda variáveis.
-- Avaliar referências, ponteiros e tipos compartilhados. A linguagem não tem ponteiros nem mapas hoje.
-- Garantir a compatibilidade com `:=`.
-
-**Observações da coordenação técnica, medidas no interpretador 0.7.0**
-
-- **As regras 2 e 3 hoje se contradizem.** Listas e `tipo`s são compartilhados ao atribuir: em `var b := a`, mudar uma
-  muda a outra. E `lista[:]` só copia o primeiro nível: em `[[1]]`, a lista de dentro continua dividida. A regra 3
-  exige uma cópia completa, que ainda não existe. Proposta: criá-la também como função da linguagem.
-- **`=` e `:=` hoje são equivalentes**, com ou sem tipo. Em grupos, a diferença entre os dois recursos dependeria só
-  desse sinal. Proposta: em grupos, `=` com tipo repete o valor, `:=` sem tipo recebe vários resultados, e as outras
-  combinações são recusadas.
+- **Cópia:** cada variável recebe uma cópia completa, a mesma de `copiar(x)` (D55), inclusive a primeira. Nenhuma fica ligada ao valor original.
+- **Funções são recusadas**, também dentro de um `tipo`: a função guarda variáveis, e a cópia dela as dividiria. É erro antes de executar quando o
+  tipo diz; quando só se sabe ao executar, é um erro que `tentar` captura.
+- **O tipo é obrigatório, com `=`.** `var a, b := x` fica livre para receber vários resultados, se um dia existir.
+- **Atômica:** o valor é calculado, limitado e copiado antes de a primeira variável existir.
+- **`fixo a, b: T = x`** segue as mesmas regras.
+- A linguagem não tem ponteiros nem mapas; quando houver mapas, a regra da cópia completa vale para eles.
 
 ## D28 — Decisões do dia a dia ficam com a coordenação técnica
 

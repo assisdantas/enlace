@@ -76,7 +76,7 @@ malformados não produzir nenhuma queda.
 - [x] Interfaces: declarar um contrato e conferir quem o cumpre
 - [x] Tipo de função com os parâmetros conferidos, e valores que não podem ser alterados
 - [x] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s
-- [ ] Variáveis agrupadas: `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a
+- [x] Variáveis agrupadas: `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a
   lista de uma não muda a da outra
 
 Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam

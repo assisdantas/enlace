@@ -422,6 +422,18 @@
       },
       "patterns": [
         {
+          "comment": "as outras do grupo: var a, b: inteiro = 0",
+          "match": "(,)\\s*([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.enlace"
+            },
+            "2": {
+              "name": "variable.other.declaration.enlace"
+            }
+          }
+        },
+        {
           "include": "#anotacao"
         }
       ]

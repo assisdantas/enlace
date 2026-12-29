@@ -1,4 +1,4 @@
-
+[1] []
 --- erros
-erro: linha 5: esperado '=' ou ':='
---- codigo 1
+
+--- codigo 0

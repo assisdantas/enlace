@@ -1,0 +1,12 @@
+
+--- erros
+8 erros de escrita -- o programa não foi executado:
+  linha 3: para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'
+  linha 4: para dar o mesmo valor a várias variáveis, use '=' depois do tipo, e não ':='
+  linha 5: para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'
+  linha 6: esperado nome de variável
+  linha 7: esperado '=' ou ':='
+  linha 8: esperado '=' ou ':='
+  linha 9: para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'
+  linha 10: esperado quebra de linha
+--- codigo 1

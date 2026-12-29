@@ -271,6 +271,22 @@ verdadeiro 328
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Recife 5</pre>
 <p>O costume é usar <code>:=</code> sem tipo e <code>=</code> com tipo, mas os dois são aceitos em ambos os casos. Toda variável recebe um valor ao ser criada, e o tipo dela não muda depois.</p>
 <p>Uma variável existe até o fim do bloco em que foi criada. Repetir <code>var</code> com o mesmo nome cria outra variável, que pode ter outro tipo.</p>
+<h3 id="várias-variáveis-com-o-mesmo-valor">Várias variáveis com o mesmo valor<a class="elo" href="#várias-variáveis-com-o-mesmo-valor" aria-label="Link para esta seção">#</a></h3>
+<p>Uma declaração pode criar várias variáveis do mesmo tipo, com um valor inicial que vale para todas. Disponível a partir da v0.10.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> entradas, saidas: inteiro64 = 0
+    <span class="p">var</span> manha, tarde: Lista&lt;texto&gt; = [<span class="t">"café"</span>]
+    entradas = entradas + 5
+    adicionar(tarde, <span class="t">"lanche"</span>)
+    imprimir(entradas, saidas, manha, tarde)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">5 0 [café] [café, lanche]</pre>
+<ul>
+<li><strong>Cada variável tem o próprio valor.</strong> Ele é calculado uma vez só, e cada uma recebe uma <a href="#listas-são-compartilhadas">cópia completa</a>: mudar a lista de uma não muda a da outra, nem a original.</li>
+<li><strong>O tipo é obrigatório</strong>, com <code>=</code>. <code>var a, b := 0</code> é recusado.</li>
+<li><strong>Tudo ou nada:</strong> se o valor não couber no tipo, nenhuma das variáveis é criada.</li>
+<li><strong><code>fixo a, b: inteiro = 1</code></strong> funciona do mesmo jeito.</li>
+<li><strong>Valores diferentes</strong> pedem declarações separadas. Funções, e tipos que as guardam, também.</li>
+</ul>
 <h3 id="valores-fixos">Valores fixos<a class="elo" href="#valores-fixos" aria-label="Link para esta seção">#</a></h3>
 <p><code>fixo</code> declara um valor que não pode ser alterado: a variável não recebe outro, e o que há dentro dela também não muda. Disponível a partir da v0.10.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> acrescentar(nomes: Lista&lt;texto&gt;):

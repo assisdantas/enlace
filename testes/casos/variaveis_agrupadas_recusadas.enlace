@@ -1,0 +1,22 @@
+// O que um grupo de variáveis recusa antes de executar.
+tipo Botao(nome: texto, acao: func())
+tipo Painel(botoes: Lista<Botao>, dentro: Lista<Painel>)
+tipo Ponto(x: inteiro)
+
+func nada():
+    imprimir("nada")
+
+func principal():
+    var a, b: inteiro = "x"
+    var c, d, c: inteiro = 0
+    var f, g: func() = nada
+    var p, q: Painel = Painel([], [])
+    var preço, preco: inteiro = 1
+    var Ponto, r: inteiro = 1
+    fixo m, n: inteiro = 1
+    n = 2
+    fixo xs, ys: Lista<inteiro> = [1]
+    adicionar(ys, 2)
+    b = "texto"
+    imprimir(z)
+    var z, w: inteiro = z

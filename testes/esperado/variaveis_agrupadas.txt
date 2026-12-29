@@ -1,0 +1,16 @@
+5 0 sem nome Bia sem nome falso verdadeiro 2026-01-31 2026-02-01
+[[0, 9], [0]] [[0], [7]] [1]
+Linha([Ponto(1, 99)]) Linha([Ponto(10, 2)]) Linha([Ponto(1, 2), Ponto(3, 4)])
+Algo([1, 2]) Algo([1])
+a c a
+linha 66: 3000000000 não cabe em inteiro32
+1.01 3 [1] [1]
+linha 74: 3000000000 não cabe em inteiro32 antes
+[seg] [seg]
+12 2
+1
+linha 93: o valor tem uma função, que não pode ser copiada para cada variável; declare uma de cada vez
+[[1, 0], [1], [2, 0], [2]]
+--- erros
+
+--- codigo 0

@@ -28,6 +28,8 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2009` | `uma interface só tem métodos sem corpo, como 'func nome() -> texto'` |
 | `E2010` | `um método de interface não tem '...' nem valor padrão` |
 | `E2011` | `um método de interface não tem corpo: ele é escrito em cada tipo` |
+| `E2012` | `para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'` |
+| `E2013` | `para dar o mesmo valor a várias variáveis, use '=' depois do tipo, e não ':='` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |
@@ -52,6 +54,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3022` | `'…' já é um parâmetro de '…', e vale neste método sem ser declarado` |
 | `E3023` | `'…' é uma interface, e não recebe métodos com 'em'` |
 | `E3024` | `método repetido em '…': '…'` |
+| `E3025` | `variável repetida na mesma declaração: '…'` |
 | `E4001` | `… precisa ser booleano, mas é …` |
 | `E4002` | `… precisa ser inteiro, mas é …` |
 | `E4003` | `a lista guarda …, mas recebeu ……` |
@@ -88,6 +91,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4034` | `'…' de '…' precisa cumprir …, e … não cumpre…` |
 | `E4035` | `'…' só pode exigir uma interface, e … não é uma` |
 | `E4036` | `… não pode ser usado em uma interface: o limite é de cada tipo que a cumpre` |
+| `E4037` | `… pode guardar uma função, que não pode ser copiada para cada variável; declare uma de cada vez` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu ……` |
 | `E5003` | `falta '…' na chamada de '…'` |

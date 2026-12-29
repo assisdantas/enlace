@@ -231,4 +231,5 @@ mudanças para quem escreve programas:
 - **Interfaces:** `interface Nome:` lista métodos, e qualquer `tipo` que os tenha serve onde ela é pedida. `func f<T: Nome>(x: T)`
   exige isso de um parâmetro de tipo. Quando um tipo não serve, a mensagem diz qual método falta.
 - **Cópia completa:** `copiar(x)` copia uma lista ou um `tipo` com tudo o que há dentro.
+- **Variáveis agrupadas:** `var a, b: inteiro64 = 0` dá o mesmo valor inicial a várias variáveis, e cada uma tem o seu.
 - **Mensagens:** ao criar um valor com o tipo já declarado, como em `var c: Caixa<texto> = Caixa(1)`, o erro aponta o argumento.

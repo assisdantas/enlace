@@ -493,6 +493,20 @@ static const char *porque(Enlace *en, Tipo *esperado, Tipo *real) {
     return en->texto_porque;
 }
 
+/* um valor do tipo 't' tem ou pode ter, em qualquer nível, uma função? Uma interface não diz: só ao executar */
+typedef struct Visitado { Node *decl; struct Visitado *ant; } Visitado;
+static int guarda_funcao(Enlace *en, Tipo *t, Visitado *abertos, int *passos) {
+    if (!t || ++*passos > MAX_PASSOS_TIPO) return 0;
+    if (t->base == TB_FUNCAO) return 1;
+    if (guarda_funcao(en, t->p1, abertos, passos) || guarda_funcao(en, t->p2, abertos, passos)) return 1;
+    for (int i = 0; i < t->n_args; i++) if (guarda_funcao(en, t->args[i], abertos, passos)) return 1;
+    Node *decl = t->base == TB_NOMEADO ? achar_tipo_decl(en, t->nome) : NULL;
+    int nivel = 0;
+    for (Visitado *a = abertos; a; a = a->ant) if (a->decl == decl || ++nivel > 100) return 0;
+    Visitado este = { decl, abertos };
+    for (int i = 0; decl && i < decl->names_len; i++) if (guarda_funcao(en, decl->tipos_lista[i], &este, passos)) return 1;
+    return 0;
+}
 static int eh_funcao(Tipo *t) { return t && t->base == TB_FUNCAO; }
 static int tipo_conhecido(Tipo *t) { return t && t->base != TB_DESCONHECIDO; }
 
@@ -1043,11 +1057,21 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
             Tipo *vt = checar_esperando(en, n->a, esc, n->tipo1);
             if (n->tipo1 && !tipos_compativeis(en, n->tipo1, vt))
                 erro_tipo(en, "E4019", n->onde, "'%s' declarada como %s, mas recebeu %s%s", n->str, tipo_nome_legivel(en, n->tipo1), tipo_nome_legivel(en, vt), porque(en, n->tipo1, vt));
-            declarar_variavel(en, esc, n->str, n->tipo1 ? n->tipo1 : tipo_refeito(en, vt, n->bval ? FIRMAR_FIXO : FIRMAR), n->onde, 0);
-            if (n->bval) {
-                *esc_fixo(esc, n->str) = 1;
-                int s = esc_simbolo(esc, n->str);
-                if (s) en->simbolos[s - 1].fixo = 1;
+            Tipo *t = n->tipo1 ? n->tipo1 : tipo_refeito(en, vt, n->bval ? FIRMAR_FIXO : FIRMAR);
+            int passos = 0;
+            if (n->names_len && guarda_funcao(en, t, NULL, &passos))
+                erro_tipo(en, "E4037", n->onde, "%s pode guardar uma função, que não pode ser copiada para cada variável; declare uma de cada vez", tipo_nome_legivel(en, t));
+            for (int i = 0; i < (n->names_len ? n->names_len : 1); i++) {
+                const char *nome = n->names_len ? n->names[i] : n->str;
+                int repetido = 0;
+                for (int k = 0; k < i; k++) repetido |= strcmp(n->names[k], nome) == 0;
+                if (repetido) { erro_tipo(en, "E3025", n->names_onde[i], "variável repetida na mesma declaração: '%s'", nome); continue; }
+                declarar_variavel(en, esc, nome, t, n->names_len ? n->names_onde[i] : n->onde, 0);
+                if (n->bval) {
+                    *esc_fixo(esc, nome) = 1;
+                    int s = esc_simbolo(esc, nome);
+                    if (s) en->simbolos[s - 1].fixo = 1;
+                }
             }
             return;
         }

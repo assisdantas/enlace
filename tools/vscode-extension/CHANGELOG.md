@@ -6,7 +6,7 @@
 - Cores de funções com parâmetro de tipo: `func primeiro<T>(itens: Lista<T>) -> T`.
 - Cores do tipo de função, `func(inteiro) -> texto`, e de `fixo`, que também aparece ao passar o mouse.
 - Interfaces: cores, sugestões, ir para a declaração e estrutura do arquivo com os métodos que elas pedem.
-- Cor da função `copiar`.
+- Cor da função `copiar` e de todas as variáveis de um grupo, como em `var a, b: inteiro = 0`.
 
 ## 0.2.1
 
