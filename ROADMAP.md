@@ -78,7 +78,7 @@ malformados não produzir nenhuma queda.
 - [x] Regras de cópia definidas para cada tipo, com cópia completa de listas e `tipo`s
 - [x] Variáveis agrupadas: `var a, b: inteiro64 = 0`, com qualquer tipo e valor. Cada variável tem o próprio valor: mudar a
   lista de uma não muda a da outra
-- [ ] ERP Lab adaptado para os recursos novos, e candidato aprovado nele
+- [x] ERP Lab adaptado para os recursos novos, e candidato aprovado nele
 
 Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam
 menos dependência entre os tipos.
