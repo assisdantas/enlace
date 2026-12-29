@@ -128,6 +128,18 @@ const comPasta: [string, () => Promise<void>][] = [
     const mapa = await pedir<vscode.DocumentSymbol[]>('executeDocumentSymbolProvider', d.uri);
     assert.deepEqual(mapa.map((s) => [s.name, s.range.end.line, s.children.map((c) => c.name)]), [['Cliente', 1, ['nome']], ['saudar', 4, []], ['principal', 8, []]]);
   }],
+  ['interfaces na estrutura do arquivo e nas sugestões', async () => {
+    const d = await abrir('forma.enlace', 'interface Forma:\n    func area() -> decimal\ntipo Lado(m: decimal)\nfunc area(self: Lado) -> decimal em Lado:\n    retornar self.m\nfunc ver(f: Forma):\n    imprimir(f.area())\nfunc principal():\n    ver(Lado(1.0))\n');
+    const mapa = await pedir<vscode.DocumentSymbol[]>('executeDocumentSymbolProvider', d.uri);
+    assert.deepEqual(mapa.map((s) => [s.name, s.kind, s.children.map((c) => c.name)]), [
+      ['Forma', vscode.SymbolKind.Interface, ['area']], ['Lado', vscode.SymbolKind.Struct, ['m']], ['area', vscode.SymbolKind.Method, []],
+      ['ver', vscode.SymbolKind.Function, []], ['principal', vscode.SymbolKind.Function, []]]);
+    const uso = new vscode.Position(6, 15);
+    const [destino] = await pedir<vscode.Location[]>('executeDefinitionProvider', d.uri, uso);
+    assert.equal(destino.range.start.line, 1);
+    const lista = await pedir<vscode.CompletionList>('executeCompletionItemProvider', d.uri, uso);
+    assert(lista.items.some((i) => (typeof i.label === 'string' ? i.label : i.label.label) === 'area'));
+  }],
   ['formata sem perder comentários, e não toca em programa com erro', async () => {
     const d = await abrir('torto.enlace', 'func principal():\n  // nota\n  imprimir( "é",1 )\n');
     await vscode.commands.executeCommand('editor.action.formatDocument');
