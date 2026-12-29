@@ -524,7 +524,31 @@ Misturar tipos é erro antes de executar: `numeros.empilhar("Ana")` é recusado,
 - **Um método pode servir a um caso só:** `func soma(self: Pilha<inteiro>) -> inteiro em Pilha` só pode ser chamado em uma pilha de inteiros.
 - **Sem `<` e `>`**, `Pilha` aceita uma pilha de qualquer coisa. Em um método com `self: Pilha`, o que ela guarda não é conferido.
 
-Disponível a partir da v0.10.
+### Funções com parâmetro de tipo
+
+Uma função também pode declarar parâmetros entre `<` e `>`, para dizer que o que ela devolve acompanha o que recebeu.
+
+```enlace
+func primeiro<T>(itens: Lista<T>, padrao: T) -> T:
+    se tamanho(itens) == 0:
+        retornar padrao
+    retornar itens[0]
+
+func principal():
+    var idade := primeiro([30, 25], 0)
+    imprimir(idade + 1, primeiro(["Ana"], "ninguém"))
+```
+
+```saida
+31 Ana
+```
+
+`primeiro([30, 25], "ninguém")` é recusado, porque o valor padrão não é do tipo dos itens. O tipo é sempre descoberto pelos
+argumentos: não há como escrevê-lo na chamada. Os métodos também aceitam os próprios parâmetros, além dos do tipo.
+
+Dentro da função, vale para `T` o mesmo que nos métodos: guardar, passar adiante, comparar com `==` e mostrar.
+
+Tipos conferidos e funções com parâmetro estão disponíveis a partir da v0.10.
 
 ## `Opcional` e `Resultado`
 
@@ -977,7 +1001,7 @@ arquivos estão fora do formato, e termina com o código 1 se houver algum.
 
 O que ainda não existe:
 
-- funções com parâmetro de tipo, interfaces e herança;
+- interfaces e herança;
 - hora e fuso junto com a data;
 - argumentos da linha de comando e leitura do teclado;
 - instrução para sair de um laço ou pular um item;

@@ -4,3 +4,5 @@ func empilhar(self: Pilha<T>, valor: T) em Pilha:
     adicionar(self.itens, valor)
 func nova() -> Pilha<inteiro>:
     retornar Pilha([])
+func primeiro<T>(itens: Lista<T>) -> T:
+    retornar itens[0]

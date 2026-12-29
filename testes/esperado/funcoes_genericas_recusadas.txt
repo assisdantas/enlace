@@ -1,0 +1,19 @@
+
+--- erros
+15 erro(s) de tipo -- o programa não foi executado:
+  linha 9: operador '+' não se aplica entre T e T
+  linha 11: 'retornar' devolve inteiro, mas a função declara -> T
+  linha 12: parâmetro de tipo repetido em 'repetido': 'T'
+  linha 14: 'Ponto' já é o nome de um tipo; escolha outro para o parâmetro
+  linha 16: 'T' só vale na declaração de 'Caixa' e nos métodos dele
+  linha 20: tipo não existe: 'U'
+  linha 27: 't' declarada como texto, mas recebeu inteiro
+  linha 28: 'b' de 'iguais' espera inteiro, recebeu texto
+  linha 29: 'b' de 'iguais' espera Lista<inteiro>, recebeu Lista<texto>
+  linha 30: 'c' declarada como Caixa<texto>, mas recebeu Caixa<decimal>
+  linha 31: 'n' declarada como inteiro, mas recebeu texto
+  linha 32: 'itens' de 'primeiro' espera Lista<...>, recebeu inteiro
+  linha 18: 'T' já é um parâmetro de 'Caixa', e vale neste método sem ser declarado
+  linha 23: 'v' declarada como T, mas recebeu U
+  linha 24: 'retornar' devolve T, mas a função declara -> U
+--- codigo 1

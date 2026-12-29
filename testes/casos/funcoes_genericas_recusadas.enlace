@@ -1,0 +1,32 @@
+// O que uma função com parâmetro de tipo recusa antes de executar.
+tipo Ponto(x, y: inteiro)
+tipo Caixa<T>(valor: T)
+func primeiro<T>(itens: Lista<T>) -> T:
+    retornar itens[0]
+func iguais<T>(a, b: T) -> booleano:
+    retornar a == b
+func soma<T>(a, b: T) -> T:
+    retornar a + b
+func fixa<T>(x: T) -> T:
+    retornar 1
+func repetido<T, T>(x: T):
+    imprimir(x)
+func nome<Ponto>(x: Ponto):
+    imprimir(x)
+func fora(x: T):
+    imprimir(x)
+func outra<T>(x: T) em Caixa:
+    imprimir(x)
+func depois(x: U):
+    imprimir(x)
+func com<U>(self: Caixa<T>, u: U) -> U em Caixa:
+    var v: T = u
+    retornar self.valor
+
+func principal():
+    var t: texto = primeiro([1])
+    iguais(1, "a")
+    iguais([1], ["a"])
+    var c: Caixa<texto> = Caixa(1.5)
+    var n: inteiro = Caixa(1).com("a")
+    primeiro(1)

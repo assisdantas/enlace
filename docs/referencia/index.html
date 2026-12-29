@@ -475,7 +475,20 @@ verdadeiro</pre>
 <li><strong>Um método pode servir a um caso só:</strong> <code>func soma(self: Pilha&lt;inteiro&gt;) -&gt; inteiro em Pilha</code> só pode ser chamado em uma pilha de inteiros.</li>
 <li><strong>Sem <code>&lt;</code> e <code>&gt;</code></strong>, <code>Pilha</code> aceita uma pilha de qualquer coisa. Em um método com <code>self: Pilha</code>, o que ela guarda não é conferido.</li>
 </ul>
-<p>Disponível a partir da v0.10.</p>
+<h3 id="funções-com-parâmetro-de-tipo">Funções com parâmetro de tipo<a class="elo" href="#funções-com-parâmetro-de-tipo" aria-label="Link para esta seção">#</a></h3>
+<p>Uma função também pode declarar parâmetros entre <code>&lt;</code> e <code>&gt;</code>, para dizer que o que ela devolve acompanha o que recebeu.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> primeiro&lt;T&gt;(itens: Lista&lt;T&gt;, padrao: T) -&gt; T:
+    <span class="p">se</span> tamanho(itens) == 0:
+        <span class="p">retornar</span> padrao
+    <span class="p">retornar</span> itens[0]
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> idade := primeiro([30, 25], 0)
+    imprimir(idade + 1, primeiro([<span class="t">"Ana"</span>], <span class="t">"ninguém"</span>))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">31 Ana</pre>
+<p><code>primeiro([30, 25], "ninguém")</code> é recusado, porque o valor padrão não é do tipo dos itens. O tipo é sempre descoberto pelos argumentos: não há como escrevê-lo na chamada. Os métodos também aceitam os próprios parâmetros, além dos do tipo.</p>
+<p>Dentro da função, vale para <code>T</code> o mesmo que nos métodos: guardar, passar adiante, comparar com <code>==</code> e mostrar.</p>
+<p>Tipos conferidos e funções com parâmetro estão disponíveis a partir da v0.10.</p>
 <h2 id="opcional-e-resultado"><code>Opcional</code> e <code>Resultado</code><a class="elo" href="#opcional-e-resultado" aria-label="Link para esta seção">#</a></h2>
 <p>Uma função que pode não ter resposta devolve <code>Opcional&lt;T&gt;</code>: <code>Algo(valor)</code> ou <code>Nada</code>. Uma função que pode falhar devolve <code>Resultado&lt;T, E&gt;</code>: <code>Ok(valor)</code> ou <code>Erro(motivo)</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dividir(a: inteiro, b: inteiro) -&gt; Resultado&lt;inteiro, texto&gt;:
@@ -785,7 +798,7 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <h2 id="limitações">Limitações<a class="elo" href="#limitações" aria-label="Link para esta seção">#</a></h2>
 <p>O que ainda não existe:</p>
 <ul>
-<li>funções com parâmetro de tipo, interfaces e herança;</li>
+<li>interfaces e herança;</li>
 <li>hora e fuso junto com a data;</li>
 <li>argumentos da linha de comando e leitura do teclado;</li>
 <li>instrução para sair de um laço ou pular um item;</li>

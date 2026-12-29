@@ -62,7 +62,7 @@ static void avancar(Formatador *f, TipoToken t) {
     int *lambda = topo ? &topo->lambda : &f->lambda_fora;
     int unario = t == T_MENOS && !termina_valor(f->ant), fatia = 0, generico = 0;
     switch (t) {
-        case T_FUNC: f->decl = 1; break;
+        case T_FUNC: f->decl = 1; f->em_tipo = 1; f->angulos = 0; break;
         case T_TIPO: f->decl = 1; f->em_tipo = 1; f->angulos = 0; break;
         case T_VAR: f->var = 1; break;
         case T_SETA: f->em_tipo = 1; f->angulos = 0; break;

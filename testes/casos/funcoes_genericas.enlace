@@ -1,0 +1,58 @@
+// Funções e métodos com parâmetro de tipo: o resultado acompanha o que entrou.
+importar "modulos/lib_pilha.enlace" como lib
+tipo Par<A, B>(a: A, b: B)
+func primeiro<T>(itens: Lista<T>) -> Opcional<T>:
+    se tamanho(itens) == 0:
+        retornar Nada
+    retornar Algo(itens[0])
+func par<A, B>(a: A, b: B) -> Par<A, B>:
+    retornar Par(a, b)
+func trocar<A, B>(p: Par<A, B>) -> Par<B, A>:
+    retornar par(p.b, p.a)          // os nomes daqui não se confundem com os de 'par'
+func mapear<T, U>(itens: Lista<T>, f: Funcao) -> Lista<U>:
+    var saida: Lista<U> = []
+    para cada x em itens:
+        adicionar(saida, f(x))
+    retornar saida
+func repetir<T>(valor: T, vezes: inteiro = 2) -> Lista<T>:
+    var saida: Lista<T> = []
+    var i := 0
+    enquanto i < vezes:
+        adicionar(saida, valor)
+        i = i + 1
+    retornar saida
+func juntar<T>(...listas: Lista<T>) -> Lista<T>:
+    var saida: Lista<T> = []
+    para cada l em listas:
+        para cada x em l:
+            adicionar(saida, x)
+    retornar saida
+func tudo_em_lista<T>(x: T, nivel: inteiro) -> inteiro:
+    se nivel == 0:
+        retornar 0
+    retornar 1 + tudo_em_lista([x], nivel - 1)
+func vazia<T>() -> Lista<T>:
+    retornar []
+
+tipo Caixa<T>(valor: T)
+func com<U>(self: Caixa<T>, outro: U) -> Par<T, U> em Caixa:
+    retornar Par(self.valor, outro)
+func aninhar<U>(self: Caixa<T>, outro: U) -> Par<Caixa<U>, T> em Caixa:
+    retornar Par(Caixa(outro).com(self.valor).b == self.valor, self.valor).b_de(Caixa(outro))
+func b_de<C>(self: Par<A, B>, c: C) -> Par<C, B> em Par:
+    retornar Par(c, self.b)
+
+func principal():
+    combinar primeiro([3, 4]):
+        caso Algo(n): imprimir(n + 1)
+        caso Nada: imprimir("nada")
+    imprimir(primeiro(["a"]), trocar(par(1, "x")).a + "!", trocar(par(1, "x")).b + 1)
+    var dobros: Lista<inteiro> = mapear([1, 2], func(n: inteiro) -> inteiro: n * 2)
+    imprimir(dobros, mapear(dobros, func(n: inteiro) -> texto: "<{n}>"))
+    imprimir(repetir("oi"), repetir(1.5, vezes: 3), juntar([1], [2, 3]))
+    imprimir(tudo_em_lista(1, 5))
+    var v := vazia()
+    adicionar(v, 1)
+    imprimir(v[0] + 1)
+    imprimir(Caixa(1).com("b").b + "c", Caixa(1).aninhar("z"))
+    imprimir(lib.primeiro([7, 8]))

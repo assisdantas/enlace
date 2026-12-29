@@ -143,12 +143,25 @@ Tipo *tipo_new(Enlace *en, TipoBase base) {
 }
 
 /* parâmetros genéricos ('T', 'U') do 'tipo Nome<T, U>(...)' sendo parseado no momento —
-   usados só enquanto os CAMPOS desse tipo são parseados (ver parse_tipo_decl), pra 'T'
-   virar TB_PARAM. Nos métodos, declarados à parte com 'em Nome', quem faz isso é o checador
-   (resolver_params), porque o tipo pode vir depois deles. */
+   ou de 'func nome<T>(...)', usados só enquanto os campos do tipo ou a função inteira são parseados,
+   pra 'T' virar TB_PARAM. O T do tipo, nos métodos declarados à parte com 'em Nome', quem resolve é o
+   checador (resolver_params), porque o tipo pode vir depois deles. */
 static void generic_param_ativar(Enlace *en, const char *nome) {
     CRESCER(en->generic_params_ativos, en->n_generic_params_ativos, en->cap_generic_params_ativos);
     en->generic_params_ativos[en->n_generic_params_ativos++] = xstrdup(en, nome);
+}
+/* '<T, U>' depois do nome em uma declaração. Quem chama os desativa, tirando n->n_genericos do fim da lista. */
+static void parse_genericos(Enlace *en, Parser *p, Node *n) {
+    if (!checa(p, T_MENOR)) return;
+    do {
+        avanca(p);
+        Token *t = espera(en, p, T_IDENT, "parâmetro genérico");
+        generic_param_ativar(en, t->texto);
+        n->genericos_onde = xrealloc(en, n->genericos_onde, (size_t)(n->n_genericos + 1) * sizeof(Lugar));
+        n->genericos_onde[n->n_genericos] = t->onde;
+        list_add(en, (Node ***)&n->genericos, &n->n_genericos, (Node *)xstrdup(en, t->texto));
+    } while (checa(p, T_VIRGULA));
+    espera(en, p, T_MAIOR, "'>' fechando parâmetros genéricos");
 }
 static int eh_generic_param_ativo(Enlace *en, const char *nome) {
     for (int i = 0; i < en->n_generic_params_ativos; i++) if (strcmp(en->generic_params_ativos[i], nome) == 0) return 1;
@@ -357,6 +370,7 @@ static Node *parse_funcao(Enlace *en, Parser *p) {
     Token *nome = espera(en, p, T_IDENT, "nome da função");
     Node *n = node_new(en, ND_FUNC_DECL, nome->onde);
     n->str = xstrdup(en, nome->texto);
+    parse_genericos(en, p, n);
     espera(en, p, T_ABRE_P, "'('");
     parse_parametros(en, p, n);
     espera(en, p, T_FECHA_P, "')'");
@@ -368,6 +382,7 @@ static Node *parse_funcao(Enlace *en, Parser *p) {
     espera(en, p, T_NEWLINE, "quebra de linha");
     n->list = parse_bloco(en, p, &n->list_len);
     n->fim = fim_do_corpo(p);
+    en->n_generic_params_ativos -= n->n_genericos;
     return n;
 }
 
@@ -407,26 +422,13 @@ static Node *parse_tipo_decl(Enlace *en, Parser *p) {
     Token *nome = espera(en, p, T_IDENT, "nome do tipo");
     Node *n = node_new(en, ND_TIPO_DECL, nome->onde);
     n->str = xstrdup(en, nome->texto);
-    int n_generics_deste_tipo = 0;
-    if (checa(p, T_MENOR)) {
-        /* parâmetros de tipo ('tipo Pilha<T>(...)'): ficam ativos enquanto os campos são lidos */
-        do {
-            avanca(p);
-            Token *t = espera(en, p, T_IDENT, "parâmetro genérico");
-            generic_param_ativar(en, t->texto);
-            n->genericos_onde = xrealloc(en, n->genericos_onde, (size_t)(n->n_genericos + 1) * sizeof(Lugar));
-            n->genericos_onde[n->n_genericos] = t->onde;
-            list_add(en, (Node ***)&n->genericos, &n->n_genericos, (Node *)xstrdup(en, t->texto));
-            n_generics_deste_tipo++;
-        } while (checa(p, T_VIRGULA));
-        espera(en, p, T_MAIOR, "'>' fechando parâmetros genéricos");
-    }
+    parse_genericos(en, p, n);
     espera(en, p, T_ABRE_P, "'('");
     parse_nomes_com_tipo(en, p, n, "campo");
     while (checa(p, T_VIRGULA)) { avanca(p); parse_nomes_com_tipo(en, p, n, "campo"); }
     espera(en, p, T_FECHA_P, "')'");
     espera(en, p, T_NEWLINE, "quebra de linha");
-    en->n_generic_params_ativos -= n_generics_deste_tipo;
+    en->n_generic_params_ativos -= n->n_genericos;
     return n;
 }
 

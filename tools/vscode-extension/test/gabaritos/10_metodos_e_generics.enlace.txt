@@ -140,11 +140,55 @@ linha 14
   ]  ->  punctuation.section.brackets.end
 linha 16
   func  ->  storage.type.function
+  ultimo  ->  entity.name.function
+  <  ->  punctuation.definition.typeparameters.begin
+  T  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
+  (  ->  punctuation.definition.parameters.begin
+  itens  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  Lista  ->  support.type
+  <  ->  punctuation.definition.typeparameters.begin
+  T  ->  entity.name.type
+  >  ->  punctuation.definition.typeparameters.end
+  ,  ->  punctuation.separator
+  padrao  ->  variable.parameter
+  :  ->  punctuation.separator.annotation
+  T  ->  entity.name.type
+  )  ->  punctuation.definition.parameters.end
+  ->  ->  keyword.operator.arrow
+  T  ->  entity.name.type
+  :  ->  punctuation.section.block.begin
+linha 17
+  se  ->  keyword.control
+  tamanho  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  itens  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  ==  ->  keyword.operator.comparison
+  0  ->  constant.numeric.integer
+  :  ->  punctuation.separator.colon
+linha 18
+  retornar  ->  keyword.control
+  padrao  ->  variable.other.readwrite
+linha 19
+  retornar  ->  keyword.control
+  itens  ->  variable.other.readwrite
+  [  ->  punctuation.section.brackets.begin
+  tamanho  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  itens  ->  variable.other.readwrite
+  )  ->  punctuation.section.parens.end
+  -  ->  keyword.operator.arithmetic
+  1  ->  constant.numeric.integer
+  ]  ->  punctuation.section.brackets.end
+linha 21
+  func  ->  storage.type.function
   principal  ->  entity.name.function
   (  ->  punctuation.definition.parameters.begin
   )  ->  punctuation.definition.parameters.end
   :  ->  punctuation.section.block.begin
-linha 17
+linha 22
   var  ->  storage.type
   a  ->  variable.other.declaration
   :=  ->  keyword.operator.assignment
@@ -154,7 +198,7 @@ linha 17
   ,  ->  punctuation.separator
   0  ->  constant.numeric.integer
   )  ->  punctuation.section.parens.end
-linha 18
+linha 23
   var  ->  storage.type
   b  ->  variable.other.declaration
   :=  ->  keyword.operator.assignment
@@ -164,7 +208,7 @@ linha 18
   ,  ->  punctuation.separator
   4  ->  constant.numeric.integer
   )  ->  punctuation.section.parens.end
-linha 19
+linha 24
   var  ->  storage.type
   c  ->  variable.other.declaration
   :=  ->  keyword.operator.assignment
@@ -174,7 +218,7 @@ linha 19
   (  ->  punctuation.section.parens.begin
   b  ->  variable.other.readwrite
   )  ->  punctuation.section.parens.end
-linha 20
+linha 25
   imprimir  ->  support.function.builtin
   (  ->  punctuation.section.parens.begin
   "  ->  string.quoted.double punctuation.definition.string.begin
@@ -193,7 +237,7 @@ linha 20
   )  ->  string.quoted.double
   "  ->  string.quoted.double punctuation.definition.string.end
   )  ->  punctuation.section.parens.end
-linha 21
+linha 26
   imprimir  ->  support.function.builtin
   (  ->  punctuation.section.parens.begin
   "  ->  string.quoted.double punctuation.definition.string.begin
@@ -208,7 +252,7 @@ linha 21
   }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
   "  ->  string.quoted.double punctuation.definition.string.end
   )  ->  punctuation.section.parens.end
-linha 23
+linha 28
   var  ->  storage.type
   p  ->  variable.other.declaration
   :=  ->  keyword.operator.assignment
@@ -222,7 +266,7 @@ linha 23
   30  ->  constant.numeric.integer
   ]  ->  punctuation.section.brackets.end
   )  ->  punctuation.section.parens.end
-linha 24
+linha 29
   imprimir  ->  support.function.builtin
   (  ->  punctuation.section.parens.begin
   "  ->  string.quoted.double punctuation.definition.string.begin
@@ -235,4 +279,28 @@ linha 24
   )  ->  string.quoted.double meta.interpolation meta.embedded.expression punctuation.section.parens.end
   }  ->  string.quoted.double meta.interpolation punctuation.section.interpolation.end
   "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
+linha 30
+  imprimir  ->  support.function.builtin
+  (  ->  punctuation.section.parens.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  último nome:  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  ,  ->  punctuation.separator
+  ultimo  ->  entity.name.function.call
+  (  ->  punctuation.section.parens.begin
+  [  ->  punctuation.section.brackets.begin
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Ana  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  ,  ->  punctuation.separator
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  Bia  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  ]  ->  punctuation.section.brackets.end
+  ,  ->  punctuation.separator
+  "  ->  string.quoted.double punctuation.definition.string.begin
+  ninguém  ->  string.quoted.double
+  "  ->  string.quoted.double punctuation.definition.string.end
+  )  ->  punctuation.section.parens.end
   )  ->  punctuation.section.parens.end

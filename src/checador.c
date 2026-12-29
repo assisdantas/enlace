@@ -230,18 +230,22 @@ static int tipos_compativeis(Tipo *esperado, Tipo *real) { int passos = 0; retur
 /* o mesmo, para comparações: 'p.topo() == 1' não diz o que a pilha guarda */
 static int tipos_comparaveis(Tipo *a, Tipo *b) { int passos = 0; return tipos_combinam(a, b, 0, &passos); }
 
-/* O tipo 't', escrito na declaração de 'decl' ou em um método dele, com os parâmetros trocados por 'args'.
-   args NULL: ninguém disse quais são. */
-static Tipo *trocar_params(Enlace *en, Tipo *t, Node *decl, Tipo **args) {
-    if (!t || !decl || !decl->n_genericos) return t;
+/* Quanto vale cada parâmetro em um uso: os do tipo e os da função ou do método, trocados de uma vez só, porque
+   o valor de um pode ter, no lugar da chamada, o mesmo nome de outro. args NULL: ninguém disse quais são. */
+typedef struct { Node *decl[2]; Tipo **args[2]; } Troca;
+
+/* O tipo 't', escrito na declaração de um tipo, função ou método, com os parâmetros trocados */
+static Tipo *trocar_params(Enlace *en, Tipo *t, const Troca *troca) {
+    if (!t) return t;
     if (t->base == TB_PARAM) {
-        for (int i = 0; i < decl->n_genericos; i++)
-            if (strcmp(decl->genericos[i], t->nome) == 0) return args ? args[i] : tipo_new(en, TB_DESCONHECIDO);
+        for (int k = 0; k < 2; k++)
+            for (int i = 0; troca->decl[k] && i < troca->decl[k]->n_genericos; i++)
+                if (strcmp(troca->decl[k]->genericos[i], t->nome) == 0) return troca->args[k] ? troca->args[k][i] : tipo_new(en, TB_DESCONHECIDO);
         return t;
     }
     Tipo *r = t;
     for (int i = 0; i < t->n_args; i++) {
-        Tipo *novo = trocar_params(en, t->args[i], decl, args);
+        Tipo *novo = trocar_params(en, t->args[i], troca);
         if (novo == t->args[i]) continue;
         if (r == t) {
             r = tipo_new(en, t->base);
@@ -257,6 +261,13 @@ static Tipo *trocar_params(Enlace *en, Tipo *t, Node *decl, Tipo **args) {
 }
 /* os parâmetros de um valor do tipo 't', declarado por 'decl', que falta se a declaração tem erro de escrita */
 static Tipo **args_do_tipo(Tipo *t, Node *decl) { return decl && t->n_args && t->n_args == decl->n_genericos ? t->args : NULL; }
+
+/* um tipo em aberto para cada parâmetro de 'decl', que os argumentos definem */
+static Tipo **params_abertos(Enlace *en, Node *decl) {
+    Tipo **args = NULL;
+    for (int i = 0, n = 0; i < decl->n_genericos; i++) list_add(en, (Node ***)&args, &n, (Node *)tipo_aberto(en));
+    return args;
+}
 
 /* em um método de 'decl', o nome 'T' é o parâmetro do tipo */
 static void resolver_params(Tipo *t, Node *decl) {
@@ -366,9 +377,8 @@ static void checar_tipo_existe(Enlace *en, Tipo *t) {
 
 /* Confere os argumentos de uma chamada contra os parâmetros de 'decl' (função, método ou
    campos de um 'tipo'), do mesmo jeito que chamar_funcao os distribui. 'pula' é 1 em método:
-   o primeiro parâmetro é a instância. 'tdecl' e 'targs': o tipo com parâmetros a que 'decl' pertence, e o
-   valor de cada um nesta chamada. */
-static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int pula, const char *oque, const char *nome, Node *tdecl, Tipo **targs) {
+   o primeiro parâmetro é a instância. */
+static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int pula, const char *oque, const char *nome, const Troca *troca) {
     int n_fixos = decl->variadico ? decl->names_len - 1 : decl->names_len;
     char *preenchido = xmalloc(en, n_fixos + 1);
     memset(preenchido, 0, n_fixos + 1);
@@ -392,7 +402,7 @@ static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int 
             if (preenchido[idx]) erro_tipo(en, "E5001", n->list[i]->onde, "'%s' de '%s' informado duas vezes", decl->names[idx], nome);
             preenchido[idx] = 1;
         }
-        Tipo *esperado = trocar_params(en, decl->tipos_lista[idx], tdecl, targs);
+        Tipo *esperado = trocar_params(en, decl->tipos_lista[idx], troca);
         if (!tipos_compativeis(esperado, args[i]))
             erro_tipo(en, "E5002", n->list[i]->onde, "'%s' de '%s' espera %s, recebeu %s",
                       decl->names[idx], nome, tipo_nome_legivel(en, esperado), tipo_nome_legivel(en, args[i]));
@@ -465,12 +475,12 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
             Node *m = alvo->base == TB_NOMEADO ? achar_metodo(en, alvo->nome, n->a->str) : NULL;
             if (m) {
                 usar_simbolo(en, m->simbolo, n->a->onde);
-                Tipo **targs = args_do_tipo(alvo, tdecl);
-                Tipo *self = m->names_len ? trocar_params(en, m->tipos_lista[0], tdecl, targs) : NULL;
+                Troca troca = { { tdecl, m }, { args_do_tipo(alvo, tdecl), params_abertos(en, m) } };
+                Tipo *self = m->names_len ? trocar_params(en, m->tipos_lista[0], &troca) : NULL;
                 if (self && self->n_args && self->base == TB_NOMEADO && strcmp(self->nome, alvo->nome) == 0 && !tipos_compativeis(self, alvo))
                     erro_tipo(en, "E5017", n->onde, "método '%s' é só de %s, não de %s", n->a->str, tipo_nome_legivel(en, self), tipo_nome_legivel(en, alvo));
-                checar_argumentos(en, n, args, m, 1, "método", n->a->str, tdecl, targs);
-                return m->tipo1 ? trocar_params(en, m->tipo1, tdecl, targs) : tipo_new(en, TB_DESCONHECIDO);
+                checar_argumentos(en, n, args, m, 1, "método", n->a->str, &troca);
+                return m->tipo1 ? trocar_params(en, m->tipo1, &troca) : tipo_new(en, TB_DESCONHECIDO);
             }
             const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
             for (int i = 0; tdecl && !certo && i < en->n_metodos_decls; i++)
@@ -498,8 +508,8 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
             usar_simbolo(en, decl->simbolo, n->a->onde);
             Tipo *r = tipo_new(en, TB_NOMEADO);
             r->nome = xstrdup(en, nome);
-            for (int i = 0; i < decl->n_genericos; i++) list_add(en, (Node ***)&r->args, &r->n_args, (Node *)tipo_aberto(en));
-            checar_argumentos(en, n, args, decl, 0, "tipo", nome, decl, r->args);
+            r->args = params_abertos(en, decl); r->n_args = decl->n_genericos;
+            checar_argumentos(en, n, args, decl, 0, "tipo", nome, &(Troca){ { decl }, { r->args } });
             return r;
         }
         usar_simbolo(en, esc_simbolo(esc, nome), n->a->onde);
@@ -507,8 +517,9 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
         if (!alvo) {
             if ((decl = achar_funcao_decl(en, nome))) {
                 usar_simbolo(en, decl->simbolo, n->a->onde);
-                checar_argumentos(en, n, args, decl, 0, "função", nome, NULL, NULL);
-                return decl->tipo1 ? decl->tipo1 : tipo_new(en, TB_DESCONHECIDO);
+                Troca troca = { { decl }, { params_abertos(en, decl) } };
+                checar_argumentos(en, n, args, decl, 0, "função", nome, &troca);
+                return decl->tipo1 ? trocar_params(en, decl->tipo1, &troca) : tipo_new(en, TB_DESCONHECIDO);
             }
             const BuiltinDef *b = achar_builtin(nome);
             if (b) return checar_builtin(en, n, args, b);
@@ -608,7 +619,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
                     for (int i = 0; i < tdecl->names_len; i++)
                         if (strcmp(tdecl->names[i], n->str) == 0) {
                             if (tdecl->simbolo_nomes) usar_simbolo(en, tdecl->simbolo_nomes + i, n->onde);
-                            return trocar_params(en, tdecl->tipos_lista[i], tdecl, args_do_tipo(alvo, tdecl));
+                            return trocar_params(en, tdecl->tipos_lista[i], &(Troca){ { tdecl }, { args_do_tipo(alvo, tdecl) } });
                         }
                     erro_tipo(en, "E3007", n->onde, "tipo '%s' não tem campo '%s'%s", alvo->nome, n->str,
                               voce_quis_dizer(en, parecido_em(tdecl->names, tdecl->names_len, n->str)));
@@ -888,8 +899,8 @@ static void checar_repetidos(Enlace *en, Node **decls, int n, const char *oque) 
     }
 }
 
-/* os nomes entre '<' e '>' na declaração de um tipo */
-static void checar_params_do_tipo(Enlace *en, Node *t) {
+/* os nomes entre '<' e '>' na declaração de um tipo, função ou método; 'dono' é o tipo do método */
+static void checar_params_de_tipo(Enlace *en, Node *t, Node *dono) {
     static const char *const DA_LINGUAGEM[] = {"inteiro", "inteiro32", "inteiro64", "decimal", "texto", "booleano", "data",
                                                "Lista", "Opcional", "Resultado", "Funcao", "Função"};
     for (int i = 0; i < t->n_genericos; i++) {
@@ -899,6 +910,8 @@ static void checar_params_do_tipo(Enlace *en, Node *t) {
         if (existe) erro_tipo(en, "E3019", t->genericos_onde[i], "'%s' já é o nome de um tipo; escolha outro para o parâmetro", nome);
         for (int k = 0; k < i; k++)
             if (strcmp(t->genericos[k], nome) == 0) { erro_tipo(en, "E3020", t->genericos_onde[i], "parâmetro de tipo repetido em '%s': '%s'", t->str, nome); break; }
+        for (int k = 0; dono && k < dono->n_genericos; k++)
+            if (strcmp(dono->genericos[k], nome) == 0) { erro_tipo(en, "E3022", t->genericos_onde[i], "'%s' já é um parâmetro de '%s', e vale neste método sem ser declarado", nome, dono->str); break; }
     }
 }
 
@@ -923,7 +936,7 @@ void checar_programa(Enlace *en, Node *programa) {
     for (int i = 0; i < en->n_decls_tipos; i++) {
         Node *t = en->decls_tipos[i];
         en->arquivo_atual = t->arquivo;
-        checar_params_do_tipo(en, t);
+        checar_params_de_tipo(en, t, NULL);
         for (int j = 0; j < t->names_len; j++) {
             checar_tipo_do_nome(en, t, j);
             if (t->simbolo_nomes) simbolo_tipo(en, t->simbolo_nomes + j, t->tipos_lista[j]);
@@ -936,6 +949,7 @@ void checar_programa(Enlace *en, Node *programa) {
         Node *f = en->funcoes_decls[i];
         en->arquivo_atual = f->arquivo;
         if (strcmp(f->str, "principal") == 0 && f->names_len > 0) erro_tipo(en, "E5014", f->onde, "'principal' não recebe parâmetros");
+        checar_params_de_tipo(en, f, NULL);
         checar_corpo(en, f, esc_new(en, NULL, f->fim));
     }
     /* métodos já foram coletados por main() */
@@ -946,6 +960,7 @@ void checar_programa(Enlace *en, Node *programa) {
             erro_tipo(en, "E3016", m->onde, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
         if (m->names_len == 0) erro_tipo(en, "E5015", m->onde, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
         en->tipo_do_metodo = achar_tipo_decl(en, m->dono);
+        checar_params_de_tipo(en, m, en->tipo_do_metodo);
         checar_corpo(en, m, esc_new(en, NULL, m->fim));
         en->tipo_do_metodo = NULL;
     }

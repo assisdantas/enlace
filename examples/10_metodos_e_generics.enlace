@@ -13,6 +13,11 @@ tipo Pilha<T>(itens: Lista<T>)
 func topo(self: Pilha<T>) -> T em Pilha:
     retornar self.itens[tamanho(self.itens) - 1]
 
+func ultimo<T>(itens: Lista<T>, padrao: T) -> T:
+    se tamanho(itens) == 0:
+        retornar padrao
+    retornar itens[tamanho(itens) - 1]
+
 func principal():
     var a := Ponto(0, 0)
     var b := Ponto(3, 4)
@@ -22,3 +27,4 @@ func principal():
 
     var p := Pilha([10, 20, 30])
     imprimir("topo da pilha: {p.topo()}")
+    imprimir("último nome:", ultimo(["Ana", "Bia"], "ninguém"))

@@ -265,7 +265,7 @@ typedef struct Node {
                                            paralelo a 'names'/'tipos_lista' em ND_FUNC_DECL/ND_FUNC_LIT */
     int variadico;                     /* 1 se o ÚLTIMO parâmetro é '...nome' (coleta o resto
                                            dos argumentos posicionais numa Lista<tipo_declarado>) */
-    char **genericos; Lugar *genericos_onde; int n_genericos;   /* em ND_TIPO_DECL, os nomes entre '<' e '>' */
+    char **genericos; Lugar *genericos_onde; int n_genericos;   /* em ND_TIPO_DECL e ND_FUNC_DECL, os nomes entre '<' e '>' */
     char *dono;                        /* nome do 'tipo' dono, em ND_FUNC_DECL declarada com
                                            'em TipoNome' — é método, não função livre; o primeiro
                                            parâmetro é a instância (por convenção chamado 'self',

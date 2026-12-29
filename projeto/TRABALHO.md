@@ -96,6 +96,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E23 | Lançar a v0.9 com a extensão 0.2.1 | Núcleo | Concluída em 28 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
 | E24 | Explicar o que fazer ao executar um módulo sem `principal` | Núcleo e ferramentas | Pendente, depois da v0.9 | A mensagem diz que o arquivo é um módulo, e a extensão indica o programa a executar |
 | E25 | Tipos com parâmetro conferidos (T9, D49) | Núcleo | Concluída no ramo `v0.10-tipos` | Misturar tipos em `Pilha<T>` é erro antes da execução; ERP Lab e casos antigos sem nenhuma mudança |
+| E26 | Funções e métodos com parâmetro de tipo (D50) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | O tipo do resultado acompanha o dos argumentos, também entre módulos; cores e formatador reconhecem a escrita |
 
 ## Riscos acompanhados
 

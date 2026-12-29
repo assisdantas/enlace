@@ -46,6 +46,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3019` | `'…' já é o nome de um tipo; escolha outro para o parâmetro` |
 | `E3020` | `parâmetro de tipo repetido em '…': '…'` |
 | `E3021` | `'…' só vale na declaração de '…' e nos métodos dele` |
+| `E3022` | `'…' já é um parâmetro de '…', e vale neste método sem ser declarado` |
 | `E4001` | `… precisa ser booleano, mas é …` |
 | `E4002` | `… precisa ser inteiro, mas é …` |
 | `E4003` | `a lista guarda …, mas recebeu …` |

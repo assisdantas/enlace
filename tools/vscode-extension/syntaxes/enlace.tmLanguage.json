@@ -72,13 +72,20 @@
       "patterns": [
         {
           "comment": "função ou método com nome",
-          "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(func|funcao|função)\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)\\s*(?=\\()",
+          "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(func|funcao|função)\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)\\s*(?:(<[^()]*>)\\s*)?(?=\\()",
           "beginCaptures": {
             "1": {
               "name": "storage.type.function.enlace"
             },
             "2": {
               "name": "entity.name.function.enlace"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#tipo"
+                }
+              ]
             }
           },
           "end": "(:)|$",

@@ -61,6 +61,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D47 | No ERP Lab, o valor é conferido antes de ser guardado | Em vigor |
 | D48 | O tamanho de `Value` e do quadro de `avaliar` é conferido a cada mudança | Em vigor |
 | D49 | Tipo com parâmetro é conferido, e o primeiro uso define o que ficou em aberto | Em vigor |
+| D50 | Funções e métodos também têm parâmetro de tipo | Aprovada, em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -501,6 +502,16 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Listas `[]` sem anotação** continuam aceitando qualquer item, como antes. Mudar isso atingiria programas que já existem.
 - **Limite:** um tipo que contém a si mesmo ou grande demais para conferir é aceito, em vez de acusado.
 - **Descartado:** `Pilha<inteiro>([])` na chamada, que se confunde com as comparações `<` e `>`.
+
+## D50 — Funções e métodos também têm parâmetro de tipo
+
+- **Quem decidiu:** Mantenedor, por proposta da coordenação técnica.
+- **Regra:** `func primeiro<T>(itens: Lista<T>) -> T`. O tipo é descoberto pelos argumentos em cada chamada. Um método pode ter os
+  próprios parâmetros, com nomes diferentes dos do tipo.
+- **Motivo:** Sem isso, uma função que serve a qualquer tipo perde a conferência do resultado. O tipo de função, da mesma versão, também
+  depende disso para conferir funções como `mapear`.
+- **Dentro da função, `T` só pode ser guardado, passado adiante, comparado com `==` e mostrado.** Exigir mais, como somar ou ordenar, é o papel das interfaces.
+- **Descartado:** Escrever o tipo na chamada, `primeiro<inteiro>(...)`, que se confunde com comparações.
 
 ## Em aberto
 
