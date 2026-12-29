@@ -92,8 +92,9 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E19 | Chamadas de função lentas no macOS: o `setjmp` de lá guarda também a máscara de sinais; medir com `sigsetjmp(…, 0)` | Núcleo | Na fila | Tempo de `D13_chamadas` medido antes e depois no macOS; suíte com 80 repetições nos oito ambientes |
 | E20 | Lançar a v0.8 com a extensão 0.2.0 | Núcleo | Concluída em 28 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
 | E21 | Decimal exato, limites, datas e conversões da v0.9 (D42 a D45) | Núcleo | Concluída no ramo `v0.9-numeros` | `0.1 + 0.2 == 0.3`; contas e datas iguais às do Python em mais de 1,5 milhão de sorteios, por `testes/numeros.py`; suíte com 80 repetições |
-| E22 | Adaptar o ERP Lab para `decimal` e `data`, e validar o candidato da v0.9 | Validação | Em andamento | ERP adaptado (D47): 659 testes sem reprovação em todos os ambientes. Falta a hora de malformados para o parecer final |
+| E22 | Adaptar o ERP Lab para `decimal` e `data`, e validar o candidato da v0.9 | Validação | Concluída: aprovada com ressalvas | ERP adaptado (D47); nenhum teste reprovado em nove ambientes e uma hora de programas malformados sem queda; [parecer](../enlace-erp-lab/RESULTADOS_V0_9.md) |
 | E23 | Preparar a v0.9 com a extensão 0.2.1 | Núcleo | Em andamento | Notas, site, pacotes e parecer prontos; publicação depende do responsável |
+| E24 | Explicar o que fazer ao executar um módulo sem `principal` | Núcleo e ferramentas | Pendente, depois da v0.9 | A mensagem diz que o arquivo é um módulo, e a extensão indica o programa a executar |
 
 ## Riscos acompanhados
 

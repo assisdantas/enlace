@@ -7,8 +7,8 @@ validar a linguagem.
 - **Suíte:** cada recurso da linguagem, recursos combinados, programas inválidos, defeitos já corrigidos e o próprio ERP.
 
 **Resultado:** a v0.7 foi [aprovada com ressalvas](RESULTADOS_VALIDACAO.md). O candidato
-da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 está
-[em validação](RESULTADOS_V0_9.md), com os testes do ERP Lab aprovados em todos os ambientes.
+da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 também foi
+[aprovado com ressalvas](RESULTADOS_V0_9.md).
 
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).

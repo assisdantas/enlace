@@ -1,11 +1,11 @@
 # Resultados da validação da v0.9
 
-**Situação: o ERP Lab foi aprovado em todos os ambientes; falta a hora de programas malformados.** O parecer final sai quando ela
-terminar.
+**Parecer: aprovada com ressalvas.** Nenhum teste do ERP Lab foi reprovado nos nove ambientes, e uma hora de programas malformados em
+cada um de quatro ambientes não produziu nenhuma queda. As ressalvas são os defeitos já conhecidos, listados no fim.
 
 | Item | Valor |
 |---|---|
-| Candidato | `src/` do commit `7e69b8b`, versão `0.9.0-dev` |
+| Candidato | `src/` do commit `7e69b8b`, versão `0.9.0-dev`. O commit `bfee888` só muda o número para `0.9.0`, e o ERP Lab foi repetido nele, com o mesmo resultado |
 | Máquina local | Windows 11 x64, Intel i7-13650HX, GCC 15.2.0 |
 | Data | 28 de dezembro de 2026 |
 
@@ -66,7 +66,16 @@ Execução no GitHub, com os mesmos 659 testes.
 | macOS x64 | 80 | 655 | 3 | 1 | 0 |
 | macOS ARM64 | 80 | 655 | 3 | 1 | 0 |
 
-A hora de programas malformados, em quatro ambientes, está em andamento.
+## Uma hora de programas malformados
+
+Programas estragados de propósito, durante uma hora em cada ambiente.
+
+| Ambiente | Programas | Pontos de falta de memória | Quedas |
+|---|---|---|---|
+| Linux ARM64 | 4.025.750 | 48.828 | 0 |
+| Windows x64 | 3.602.900 | 49.089 | 0 |
+| Linux x64, detector de comportamento indefinido | 2.932.550 | 49.133 | 0 |
+| Linux x64, detector de erros de memória | 486.000 | 48.876 | 0 |
 
 ## Defeitos encontrados
 

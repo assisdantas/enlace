@@ -64,7 +64,7 @@ malformados não produzir nenhuma queda.
 - [x] Erro, em vez de `nan` ou `inf`, em `raiz`, `log` e `potencia`
 - [x] Comparação exata entre `inteiro` e `decimal`, também com números muito grandes
 - [x] Cinco regras de arredondamento, com a quantidade de casas à escolha
-- [ ] ERP Lab adaptado para `decimal` e `data`, e candidato aprovado nele
+- [x] ERP Lab adaptado para `decimal` e `data`, e candidato aprovado nele
 
 **Pronta quando:** `0.1 + 0.2 == 0.3`, e cada regra de arredondamento estiver especificada e testada.
 
