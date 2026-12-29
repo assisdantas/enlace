@@ -84,7 +84,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E11 | Extensão do VS Code nos pacotes da versão, com instruções no site e no README | Núcleo | Concluída | Pacote montado pelo GitHub instala e executa um programa; textos prontos para o lançamento |
 | E12 | `importar` a partir da pasta do arquivo (L9, D25) | Núcleo | Concluída | Mesmo resultado de qualquer pasta, nos oito ambientes; documentos e extensão atualizados |
 | E13 | Parâmetros e campos agrupados por tipo (D26) | Núcleo | Concluída | Aceito em funções, métodos, funções anônimas e `tipo`, com testes; referência, exemplos e cores do editor atualizados |
-| E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Concluída no ramo `v0.10-tipos` (cópia na E30) | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |
+| E14 | Regras de cópia de cada tipo e, depois, variáveis agrupadas (D27) | Núcleo | Concluída (cópia na E30) | As cinco regras da D27 cobertas por testes, inclusive listas dentro de listas; referência, exemplos e cores do editor atualizados |
 | E17 | Erros, sugestões e formatação na extensão do VS Code, com `--analisar` e `--formatar` | Ferramentas | Concluída | O erro aparece no trecho certo com o arquivo ainda não salvo; formatar um arquivo com erro não muda nada |
 | E15 | Enlace ERP Lab: sistema de gestão escrito em Enlace e validação completa da v0.7 | Validação | Concluída: v0.7 aprovada com ressalvas | Aplicação funcionando e parecer de liberação com evidências, sem defeito impeditivo |
 | E16 | Corrigir os achados altos e médios da validação (T15 a T17, L10, B10, B12) | Núcleo | Concluída | Um teste para cada achado; oito ambientes aprovados |
@@ -95,15 +95,15 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E22 | Adaptar o ERP Lab para `decimal` e `data`, e validar o candidato da v0.9 | Validação | Concluída: aprovada com ressalvas | ERP adaptado (D47); nenhum teste reprovado em nove ambientes e uma hora de programas malformados sem queda; [parecer](../enlace-erp-lab/RESULTADOS_V0_9.md) |
 | E23 | Lançar a v0.9 com a extensão 0.2.1 | Núcleo | Concluída em 28 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
 | E24 | Explicar o que fazer ao executar um módulo sem `principal` | Núcleo e ferramentas | Pendente, depois da v0.9 | A mensagem diz que o arquivo é um módulo, e a extensão indica o programa a executar |
-| E25 | Tipos com parâmetro conferidos (T9, D49) | Núcleo | Concluída no ramo `v0.10-tipos` | Misturar tipos em `Pilha<T>` é erro antes da execução; ERP Lab e casos antigos sem nenhuma mudança |
-| E26 | Funções e métodos com parâmetro de tipo (D50) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | O tipo do resultado acompanha o dos argumentos, também entre módulos; cores e formatador reconhecem a escrita |
-| E27 | Limites dentro de listas e de tipos com parâmetro (D51) | Núcleo | Concluída no ramo `v0.10-tipos` | O limite vale por qualquer variável, em listas dentro de listas, campos e ciclos; nada muda quando um valor não cabe |
-| E28 | Tipo de função e valores fixos (D52, D53) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Função errada é recusada antes de executar; nenhum caminho altera um valor fixo; programas com `Funcao` não mudam |
-| E29 | Interfaces e exigência em parâmetro de tipo (D54) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Tipo sem o método é recusado antes de executar, com o motivo; lista de um tipo não vira lista da interface |
-| E30 | Regras de cópia e `copiar(x)` (D55), primeira parte da E14 | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | A cópia não divide nada alterável com a original, inclusive com repetição, círculo e listas longas |
-| E31 | Adaptar o ERP Lab aos recursos da v0.10 (D56) | Validação | Concluída no ramo `v0.10-tipos` | Sistema usando todos os recursos, com os mesmos arquivos e relatórios de antes; cada recurso com teste de uso e de recusa; falhas de propósito percebidas |
-| E32 | Preparar a v0.10 com a extensão 0.3.0 | Núcleo | Pronta, aguarda o aval para publicar | Notas, site, pacotes e parecer prontos; publicação depende do responsável |
-| E33 | Palavras contextuais `fixo` e `interface`: mensagens quando falta o nome e testes de cada contexto (D57) | Núcleo | Concluída no ramo `v0.10-tipos` | Os mesmos programas aceitos e recusados que no candidato anterior, em mais de 12 mil programas gerados; só mudam as mensagens dos casos sem nome |
+| E25 | Tipos com parâmetro conferidos (T9, D49) | Núcleo | Concluída | Misturar tipos em `Pilha<T>` é erro antes da execução; ERP Lab e casos antigos sem nenhuma mudança |
+| E26 | Funções e métodos com parâmetro de tipo (D50) | Núcleo e ferramentas | Concluída | O tipo do resultado acompanha o dos argumentos, também entre módulos; cores e formatador reconhecem a escrita |
+| E27 | Limites dentro de listas e de tipos com parâmetro (D51) | Núcleo | Concluída | O limite vale por qualquer variável, em listas dentro de listas, campos e ciclos; nada muda quando um valor não cabe |
+| E28 | Tipo de função e valores fixos (D52, D53) | Núcleo e ferramentas | Concluída | Função errada é recusada antes de executar; nenhum caminho altera um valor fixo; programas com `Funcao` não mudam |
+| E29 | Interfaces e exigência em parâmetro de tipo (D54) | Núcleo e ferramentas | Concluída | Tipo sem o método é recusado antes de executar, com o motivo; lista de um tipo não vira lista da interface |
+| E30 | Regras de cópia e `copiar(x)` (D55), primeira parte da E14 | Núcleo e ferramentas | Concluída | A cópia não divide nada alterável com a original, inclusive com repetição, círculo e listas longas |
+| E31 | Adaptar o ERP Lab aos recursos da v0.10 (D56) | Validação | Concluída | Sistema usando todos os recursos, com os mesmos arquivos e relatórios de antes; cada recurso com teste de uso e de recusa; falhas de propósito percebidas |
+| E32 | Lançar a v0.10 com a extensão 0.3.0 | Núcleo | Concluída em 29 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
+| E33 | Palavras contextuais `fixo` e `interface`: mensagens quando falta o nome e testes de cada contexto (D57) | Núcleo | Concluída | Os mesmos programas aceitos e recusados que no candidato anterior, em mais de 12 mil programas gerados; só mudam as mensagens dos casos sem nome |
 
 ## Riscos acompanhados
 

@@ -1,6 +1,6 @@
 # Extensão para o VS Code
 
-**Situação:** versão 0.3.0, com erros, sugestões, navegação e formatação, para sair com a v0.10. Fora da loja do VS Code. Código em
+**Situação:** versão 0.3.0, com erros, sugestões, navegação e formatação, publicada com a v0.10. Fora da loja do VS Code. Código em
 [`tools/vscode-extension`](../../tools/vscode-extension); como montar, em [BUILD.md](BUILD.md).
 
 ## Identificação
