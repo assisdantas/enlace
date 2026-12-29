@@ -1,5 +1,9 @@
 # Mudanças
 
+## Próxima versão
+
+- Reconhece o Enlace 0.10.
+
 ## 0.2.1
 
 - Cores do tipo `data` e das funções novas do Enlace 0.9.
