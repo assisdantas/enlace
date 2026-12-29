@@ -1,0 +1,28 @@
+// Declarações em que falta o nome. Cada uma dá um erro só, e a leitura continua.
+interface:
+    func a() -> inteiro
+    func b(x: texto)
+interface<T>:
+    func c(x: T) -> T
+privado interface:
+    func d()
+interface: func e_na_linha()
+interface:
+interface:
+    func com_corpo():
+interface Certa:
+    func f()
+func principal():
+    fixo := 5
+    fixo: inteiro = 5
+    fixo := func(x: inteiro): x
+    se verdadeiro: fixo := 1
+    enquanto falso:
+        fixo := [1,
+            2]
+    var fixo := 1
+    fixo := 2
+    combinar Algo(1):
+        caso Algo(n): fixo := n
+        caso Nada: imprimir(1)
+    imprimir(1

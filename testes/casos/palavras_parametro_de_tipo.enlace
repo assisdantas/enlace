@@ -1,0 +1,7 @@
+// 'fixo' e 'interface' como parâmetros de tipo.
+tipo Par<fixo, interface>(a: fixo, b: interface)
+func primeiro<interface>(itens: Lista<interface>) -> interface:
+    retornar itens[0]
+func principal():
+    var p: Par<texto, inteiro> = Par("a", 1)
+    imprimir(p.b, primeiro([8]))

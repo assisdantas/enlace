@@ -177,7 +177,15 @@ se  senao  senaose  enquanto  para  cada  em  combinar  caso  retornar
 tentar  capturar  relancar  tarefa  ceder
 verdadeiro  falso  e  ou  nao</pre>
 <p><code>func</code> e <code>funcao</code> são a mesma palavra. As formas com acento também valem: <code>função</code>, <code>senão</code>, <code>senãose</code>, <code>não</code> e <code>relançar</code>. A palavra <code>escopo</code>, aceita em <code>tipo escopo Nome(...)</code>, está reservada e não tem efeito.</p>
-<p><code>fixo</code> e <code>interface</code> só são especiais no começo de uma declaração, como em <code>fixo x := 1</code>. Fora dali, continuam servindo de nome.</p>
+<p><code>fixo</code> e <code>interface</code> não são reservadas. Só têm função especial antes de outro nome, como em <code>fixo x := 1</code> e <code>interface Nome:</code>. Nos outros lugares, servem de nome para campos, parâmetros, variáveis e o que mais você precisar:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Custo(<span class="p">fixo</span>, variavel: decimal)
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> custo := Custo(<span class="p">fixo</span>: 100.0, variavel: 25.5)
+    custo.<span class="p">fixo</span> = 110.0
+    imprimir(custo.<span class="p">fixo</span> + custo.variavel)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">135.5</pre>
+<p>Se faltar o nome depois delas, como em <code>fixo := 5</code>, a mensagem diz isso.</p>
 <h2 id="tipos-básicos">Tipos básicos<a class="elo" href="#tipos-básicos" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">Exemplos</th></tr></thead>

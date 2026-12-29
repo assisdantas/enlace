@@ -1,0 +1,17 @@
+11 Custo(11, 2.5) usb
+fixo de rede interface 2 de rede
+11 3 ab 2
+2 -2 -4 2 2
+0
+1 2 2 5 [6]
+5
+7 7
+1
+2
+3
+linha 63: índice fora dos limites
+8
+função fixo do módulo 2 3
+--- erros
+
+--- codigo 0

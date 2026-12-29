@@ -1,0 +1,4 @@
+4 4 fixo(4)
+--- erros
+
+--- codigo 0

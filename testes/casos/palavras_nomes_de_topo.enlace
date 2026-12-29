@@ -1,0 +1,12 @@
+// Tipos, interfaces e funções chamados 'fixo' e 'interface'.
+interface interface:
+    func valor() -> inteiro
+tipo fixo(valor_guardado: inteiro)
+func valor(self: fixo) -> inteiro em fixo:
+    retornar self.valor_guardado
+func ler(x: interface) -> inteiro:
+    retornar x.valor()
+func principal():
+    var x: fixo = fixo(4)
+    fixo y: interface = x
+    imprimir(ler(x), y.valor(), x)

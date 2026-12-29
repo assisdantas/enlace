@@ -234,4 +234,6 @@ mudanças para quem escreve programas:
 - **Variáveis agrupadas:** `var a, b: inteiro64 = 0` dá o mesmo valor inicial a várias variáveis, e cada uma tem o seu.
 - **Memória:** uma função anônima que não usa variáveis de fora não prende mais o lugar onde foi criada. Guardá-la em um `tipo` podia
   deixar memória presa até o fim do programa.
+- **`fixo` e `interface` continuam servindo de nome,** como em `tipo Custo(fixo, variavel: decimal)`. Se faltar o nome depois delas, a mensagem diz.
+- **Editor:** os parâmetros dos métodos de uma interface não aparecem mais nas sugestões do resto do arquivo.
 - **Mensagens:** ao criar um valor com o tipo já declarado, como em `var c: Caixa<texto> = Caixa(1)`, o erro aponta o argumento.

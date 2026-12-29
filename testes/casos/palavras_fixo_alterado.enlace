@@ -1,0 +1,12 @@
+// Chamar-se 'fixo' não muda a proteção: o que foi declarado com 'fixo' não muda, e o resto muda.
+tipo Custo(fixo: inteiro)
+func principal():
+    imprimir("não deve aparecer")
+    fixo fixo := 5
+    fixo = 6
+    fixo interface := [1]
+    adicionar(interface, 2)
+    fixo c := Custo(1)
+    c.fixo = 2
+    var livre := Custo(1)
+    livre.fixo = 2

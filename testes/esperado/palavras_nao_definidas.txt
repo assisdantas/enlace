@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 3: variável não definida: 'fixo'
+  linha 4: variável não definida: 'interface'
+  linha 5: função ou variável não definida: 'fixo'
+--- codigo 1

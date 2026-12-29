@@ -1,0 +1,80 @@
+// 'fixo' e 'interface' só são especiais antes de outro nome (D57). Nos outros lugares, são nomes como qualquer um.
+importar "modulos/palavras.enlace" como fixo
+importar "modulos/palavras.enlace" como interface
+
+// campos, também agrupados
+tipo Custo(fixo, variavel: decimal(10, 2))
+tipo Porta(interface: texto, fixo: booleano)
+
+// métodos com esses nomes, e o contrato que os pede
+interface Configuravel:
+    func fixo() -> texto
+    func interface(fixo: inteiro) -> texto
+
+tipo Placa(nome: texto)
+func fixo(self: Placa) -> texto em Placa:
+    retornar "fixo de " + self.nome
+func interface(self: Placa, fixo: inteiro) -> texto em Placa:
+    retornar "interface {fixo} de {self.nome}"
+
+func mostrar(c: Configuravel):
+    imprimir(c.fixo(), c.interface(2))
+
+// parâmetros, também com valor padrão, agrupados e variáveis
+func somar(fixo: inteiro, interface: inteiro = 10) -> inteiro:
+    retornar fixo + interface
+func juntar(fixo, interface: texto) -> texto:
+    retornar fixo + interface
+func contar(...fixo: inteiro) -> inteiro:
+    retornar tamanho(fixo)
+
+// variáveis: um nome igual ao do módulo esconde o módulo, como qualquer variável
+func variaveis():
+    var fixo := 1
+    var interface: inteiro = 2
+    fixo = fixo + 1
+    interface = -interface
+    imprimir(fixo, interface, fixo * interface, [fixo, interface][0], "{fixo}")
+    var lista := [fixo]
+    fixo = lista[0] + 1
+    se fixo == 3: fixo = 0
+    imprimir(fixo)
+
+func declaracoes():
+    fixo x := 1
+    fixo a, b: inteiro = 2
+    fixo fixo := 5
+    fixo interface: Lista<inteiro> = [6]
+    imprimir(x, a, b, fixo, interface)
+    fixo outro := fixo
+    imprimir(outro)
+
+func declaracoes_agrupadas():
+    fixo fixo, interface: inteiro = 7
+    imprimir(fixo, interface)
+
+func lacos_e_padroes():
+    para cada fixo em [1, 2]:
+        imprimir(fixo)
+    combinar Algo(3):
+        caso Algo(interface): imprimir(interface)
+        caso Nada: imprimir("nada")
+    tentar:
+        imprimir([1][5])
+    capturar fixo:
+        imprimir(fixo)
+    var f := func(fixo: inteiro): fixo * 2
+    imprimir(f(4))
+
+func principal():
+    var c := Custo(fixo: 10.0, variavel: 2.5)
+    c.fixo = c.fixo + 1.0
+    imprimir(c.fixo, c, Porta("usb", verdadeiro).interface)
+    mostrar(Placa("rede"))
+    imprimir(somar(1), somar(fixo: 1, interface: 2), juntar("a", "b"), contar(1, 2))
+    variaveis()
+    declaracoes()
+    declaracoes_agrupadas()
+    lacos_e_padroes()
+    // apelidos de módulo
+    imprimir(fixo.fixo(), interface.interface(1), interface.Fixo(3).fixo)

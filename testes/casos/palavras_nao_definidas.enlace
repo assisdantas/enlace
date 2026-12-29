@@ -1,0 +1,5 @@
+// Sem declaração, são nomes não definidos, e não palavras da linguagem.
+func principal():
+    fixo = 1
+    imprimir(interface)
+    fixo(1)

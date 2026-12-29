@@ -1,0 +1,19 @@
+// O que já era recusado continua recusado, com a mensagem de sempre.
+interface
+fixo x := 1
+interface Nome
+    func a()
+interface Outra: func b()
+interface 5:
+func principal():
+    fixo
+    fixo x 5
+    fixo x
+    fixo x, y := 1
+    fixo 5 := 1
+    var := 5
+    interface X:
+        func a()
+    interface := 1
+    interface: inteiro = 1
+    interface.x := 2

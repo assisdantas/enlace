@@ -1,0 +1,6 @@
+// Funções e campos com os nomes 'fixo' e 'interface', usados por palavras_livres.enlace.
+tipo Fixo(fixo: inteiro)
+func fixo() -> texto:
+    retornar "função fixo do módulo"
+func interface(interface: inteiro) -> inteiro:
+    retornar interface + 1

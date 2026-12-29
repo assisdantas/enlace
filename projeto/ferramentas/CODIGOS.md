@@ -30,6 +30,8 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2011` | `um método de interface não tem corpo: ele é escrito em cada tipo` |
 | `E2012` | `para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'` |
 | `E2013` | `para dar o mesmo valor a várias variáveis, use '=' depois do tipo, e não ':='` |
+| `E2014` | `falta o nome da variável, como em 'fixo x := 1'` |
+| `E2015` | `falta o nome da interface, como em 'interface Nome:'` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |

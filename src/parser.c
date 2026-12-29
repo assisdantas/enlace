@@ -473,13 +473,22 @@ static Node *parse_assinatura(Enlace *en, Parser *p) {
     n->fim = nome->onde.linha + 1;
     return n;
 }
-static int eh_interface(Parser *p) { return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_IDENT && strcmp(pk(p)->texto, "interface") == 0; }
+/* 'fixo' e 'interface' não são reservadas (D57): só abrem uma declaração quando vêm antes de outro nome */
+static int palavra_antes_de(Parser *p, const char *palavra, TipoToken seguinte) {
+    return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == seguinte && strcmp(pk(p)->texto, palavra) == 0;
+}
+static int eh_interface(Parser *p) { return palavra_antes_de(p, "interface", T_IDENT); }
+static int eh_interface_sem_nome(Parser *p) { return palavra_antes_de(p, "interface", T_DOISPONTOS) || palavra_antes_de(p, "interface", T_MENOR); }
+static _Noreturn void falta_nome_interface(Enlace *en, Lugar onde) { erro_fonte(en, "E2015", onde, "falta o nome da interface, como em 'interface Nome:'"); }
 static Node *parse_interface(Enlace *en, Parser *p) {
-    avanca(p); /* interface */
-    Token *nome = espera(en, p, T_IDENT, "nome da interface");
+    int sem_nome = eh_interface_sem_nome(p);
+    Token *nome = avanca(p); /* interface */
+    if (!sem_nome) nome = espera(en, p, T_IDENT, "nome da interface");
     Node *n = node_new(en, ND_INTERFACE_DECL, nome->onde);
     n->str = xstrdup(en, nome->texto);
     parse_genericos(en, p, n);
+    int tem_corpo = checa(p, T_DOISPONTOS) && p->t[p->pos + 1].tipo == T_NEWLINE && p->t[p->pos + 2].tipo == T_INDENT;
+    if (sem_nome && !tem_corpo) falta_nome_interface(en, nome->onde);
     espera(en, p, T_DOISPONTOS, "':'");
     espera(en, p, T_NEWLINE, "quebra de linha");
     espera(en, p, T_INDENT, "aumento de indentação");
@@ -490,6 +499,8 @@ static Node *parse_interface(Enlace *en, Parser *p) {
     espera(en, p, T_DEDENT, "fim de bloco");
     n->fim = fim_do_corpo(p);
     en->n_generic_params_ativos -= n->n_genericos;
+    /* só agora, para os métodos serem lidos como métodos e não virarem outros erros */
+    if (sem_nome) falta_nome_interface(en, nome->onde);
     return n;
 }
 
@@ -503,7 +514,7 @@ static Node *parse_declaracao_topo(Enlace *en, Parser *p) {
     Node *n;
     if (checa(p, T_FUNC)) n = parse_funcao(en, p);
     else if (checa(p, T_TIPO)) n = parse_tipo_decl(en, p);
-    else if (eh_interface(p)) n = parse_interface(en, p);
+    else if (eh_interface(p) || eh_interface_sem_nome(p)) n = parse_interface(en, p);
     else { erro_fonte(en, "E2004", pk(p)->onde, "declaração de topo inesperada"); }
     n->bval = privado;
     return n;
@@ -534,7 +545,7 @@ static Node **parse_bloco(Enlace *en, Parser *p, int *out_len) {
     return lst;
 }
 
-static int eh_fixo(Parser *p) { return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_IDENT && strcmp(pk(p)->texto, "fixo") == 0; }
+static int eh_fixo(Parser *p) { return palavra_antes_de(p, "fixo", T_IDENT); }
 static Node *parse_var_decl(Enlace *en, Parser *p) {
     int fixo = eh_fixo(p);
     avanca(p); /* var */
@@ -688,6 +699,9 @@ static Node *parse_para_cada(Enlace *en, Parser *p) {
 
 static Node *parse_instrucao(Enlace *en, Parser *p) {
     if (checa(p, T_VAR) || eh_fixo(p)) return parse_var_decl(en, p);
+    /* nenhuma instrução começa por um nome seguido de ':=' ou ':' */
+    if (palavra_antes_de(p, "fixo", T_DEFINE) || palavra_antes_de(p, "fixo", T_DOISPONTOS))
+        erro_fonte(en, "E2014", p->t[p->pos + 1].onde, "falta o nome da variável, como em 'fixo x := 1'");
     if (checa(p, T_SE)) return parse_se(en, p);
     if (checa(p, T_COMBINAR)) return parse_combinar(en, p);
     if (checa(p, T_RETORNAR)) return parse_retornar(en, p);

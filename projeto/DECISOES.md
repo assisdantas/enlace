@@ -68,6 +68,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D54 | Um tipo cumpre uma interface por ter os métodos, sem declarar | Em vigor |
 | D55 | `copiar(x)` faz uma cópia completa; atribuir continua compartilhando | Em vigor |
 | D56 | Função anônima só guarda as variáveis em volta quando usa alguma | Em vigor |
+| D57 | `fixo` e `interface` são palavras contextuais, não reservadas | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -576,6 +577,19 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Regra:** O checador anota se a função usa alguma variável de fora. Se não usa, ela não guarda nada, e o círculo não se forma.
 - **Continua aberto:** o círculo de uma função que usa variáveis de fora, e o de listas e `tipo`s que se referem uns aos outros. É a parte
   da M14 que fica para a v0.11.
+
+## D57 — `fixo` e `interface` são palavras contextuais, não reservadas
+
+- **Quem decidiu:** O responsável pelo projeto, em 29 de dezembro de 2026, a partir de um parecer da coordenação técnica.
+- **Regra:** As duas só abrem uma declaração quando vêm antes de outro nome: `fixo prazo := 30`, `interface Cobravel:`. Em qualquer outro
+  lugar são nomes comuns: campos, parâmetros, variáveis, funções, métodos, tipos, interfaces e apelidos de módulos.
+- **Motivo:** "custo fixo" e "valor fixo" são nomes comuns em sistemas empresariais, e reservar pararia programas da v0.9.
+- **Não há ambiguidade:** dois nomes seguidos sempre foram erro no Enlace, e o interpretador só precisa olhar o nome seguinte.
+- **`fixo fixo := 5` é válido:** é uma questão de legibilidade, e não um erro. A variável chamada `fixo` fica protegida como qualquer outra.
+- **Quando falta o nome, a mensagem diz isso:** `fixo := 5` e `fixo: inteiro = 5` (`E2014`), `interface:` e `interface<T>:` (`E2015`). Essas formas
+  já eram recusadas, com mensagens que não ajudavam.
+- **`tipo` continua reservada** em qualquer lugar, como antes.
+- **Descartado:** reservar as duas, que impediria `tipo Custo(fixo, variavel: decimal)`; reservar só `interface`, que deixaria duas regras.
 
 ## Em aberto
 

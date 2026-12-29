@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 6: 'fixo' é fixo e não pode receber outro valor
+  linha 8: 'interface' é fixo, e o que ele guarda não pode ser alterado; copiar(interface) cria outro, que pode
+  linha 10: 'c' é fixo, e o que ele guarda não pode ser alterado; copiar(c) cria outro, que pode
+--- codigo 1

@@ -1,0 +1,9 @@
+// 'tipo' é reservada em qualquer lugar; 'tipos' e 'tipo_de_custo' são nomes comuns.
+tipo Produto(tipo: texto)
+func ler(tipo: texto):
+    imprimir(tipo)
+func principal():
+    var tipo := 1
+    var tipos := 1
+    var tipo_de_custo := tipos
+    fixo tipo := 1

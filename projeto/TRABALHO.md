@@ -103,6 +103,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E30 | Regras de cópia e `copiar(x)` (D55), primeira parte da E14 | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | A cópia não divide nada alterável com a original, inclusive com repetição, círculo e listas longas |
 | E31 | Adaptar o ERP Lab aos recursos da v0.10 (D56) | Validação | Concluída no ramo `v0.10-tipos` | Sistema usando todos os recursos, com os mesmos arquivos e relatórios de antes; cada recurso com teste de uso e de recusa; falhas de propósito percebidas |
 | E32 | Preparar a v0.10 com a extensão 0.3.0 | Núcleo | Em andamento | Notas, site, pacotes e parecer prontos; publicação depende do responsável |
+| E33 | Palavras contextuais `fixo` e `interface`: mensagens quando falta o nome e testes de cada contexto (D57) | Núcleo | Concluída no ramo `v0.10-tipos` | Os mesmos programas aceitos e recusados que no candidato anterior, em mais de 12 mil programas gerados; só mudam as mensagens dos casos sem nome |
 
 ## Riscos acompanhados
 

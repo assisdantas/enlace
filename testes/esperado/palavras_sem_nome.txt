@@ -1,0 +1,19 @@
+
+--- erros
+15 erros de escrita -- o programa não foi executado:
+  linha 2: falta o nome da interface, como em 'interface Nome:'
+  linha 5: falta o nome da interface, como em 'interface Nome:'
+  linha 7: falta o nome da interface, como em 'interface Nome:'
+  linha 9: falta o nome da interface, como em 'interface Nome:'
+  linha 10: falta o nome da interface, como em 'interface Nome:'
+  linha 11: falta o nome da interface, como em 'interface Nome:'
+  linha 12: um método de interface não tem corpo: ele é escrito em cada tipo
+  linha 16: falta o nome da variável, como em 'fixo x := 1'
+  linha 17: falta o nome da variável, como em 'fixo x := 1'
+  linha 18: falta o nome da variável, como em 'fixo x := 1'
+  linha 19: falta o nome da variável, como em 'fixo x := 1'
+  linha 21: falta o nome da variável, como em 'fixo x := 1'
+  linha 24: falta o nome da variável, como em 'fixo x := 1'
+  linha 26: falta o nome da variável, como em 'fixo x := 1'
+  linha 28: esperado ')'
+--- codigo 1

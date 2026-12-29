@@ -1,0 +1,11 @@
+// Chamada no começo da linha: 'fixo(' e 'interface(' são funções, e não declarações.
+func fixo(x: inteiro) -> inteiro:
+    imprimir("chamou fixo", x)
+    retornar x
+func interface(x: inteiro):
+    imprimir("chamou interface", x)
+func principal():
+    fixo(1)
+    interface(fixo(2))
+    var f := fixo
+    imprimir(f(3))

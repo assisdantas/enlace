@@ -1,0 +1,8 @@
+chamou fixo 1
+chamou fixo 2
+chamou interface 2
+chamou fixo 3
+3
+--- erros
+
+--- codigo 0

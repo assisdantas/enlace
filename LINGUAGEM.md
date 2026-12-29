@@ -74,7 +74,23 @@ verdadeiro  falso  e  ou  nao
 `func` e `funcao` são a mesma palavra. As formas com acento também valem: `função`, `senão`, `senãose`,
 `não` e `relançar`. A palavra `escopo`, aceita em `tipo escopo Nome(...)`, está reservada e não tem efeito.
 
-`fixo` e `interface` só são especiais no começo de uma declaração, como em `fixo x := 1`. Fora dali, continuam servindo de nome.
+`fixo` e `interface` não são reservadas. Só têm função especial antes de outro nome, como em `fixo x := 1` e `interface Nome:`. Nos outros
+lugares, servem de nome para campos, parâmetros, variáveis e o que mais você precisar:
+
+```enlace
+tipo Custo(fixo, variavel: decimal)
+
+func principal():
+    var custo := Custo(fixo: 100.0, variavel: 25.5)
+    custo.fixo = 110.0
+    imprimir(custo.fixo + custo.variavel)
+```
+
+```saida
+135.5
+```
+
+Se faltar o nome depois delas, como em `fixo := 5`, a mensagem diz isso.
 
 ## Tipos básicos
 

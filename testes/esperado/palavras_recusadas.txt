@@ -1,0 +1,20 @@
+
+--- erros
+16 erros de escrita -- o programa não foi executado:
+  linha 2: declaração de topo inesperada
+  linha 3: declaração de topo inesperada
+  linha 4: esperado ':'
+  linha 5: esperado '('
+  linha 6: esperado quebra de linha
+  linha 7: declaração de topo inesperada
+  linha 10: esperado '=' ou ':='
+  linha 11: esperado '=' ou ':='
+  linha 12: para dar o mesmo valor a várias variáveis, declare o tipo, como em 'var a, b: inteiro = 0'
+  linha 13: esperado quebra de linha
+  linha 14: esperado nome de variável
+  linha 15: esperado quebra de linha
+  linha 16: esperado '('
+  linha 17: esperado quebra de linha
+  linha 18: esperado quebra de linha
+  linha 19: esperado quebra de linha
+--- codigo 1

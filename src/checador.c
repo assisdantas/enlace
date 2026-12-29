@@ -1194,7 +1194,8 @@ static void criar_simbolos_decl(Enlace *en, Node **decls, int n, const char *cla
         for (int k = 0; d->tipo == ND_INTERFACE_DECL && k < d->list_len; k++) {
             Node *m = d->list[k];
             m->simbolo = criar_simbolo(en, "metodo", m->str, m->onde, d->simbolo);
-            criar_simbolos_nomes(en, m, "parametro");
+            int s = criar_simbolos_nomes(en, m, "parametro");
+            for (int j = 0; j < m->names_len; j++) en->simbolos[s + j - 1].ate = m->fim;   /* sem corpo: só vale ali */
         }
         criar_simbolos_nomes(en, d, d->tipo == ND_TIPO_DECL ? "campo" : "parametro");
     }
