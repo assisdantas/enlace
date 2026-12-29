@@ -188,7 +188,7 @@ Se preferir não liberar o aviso, compile você mesmo.
 ### Usar no VS Code
 
 A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa.
-É uma versão prévia, que ainda não está na loja do VS Code.
+A extensão 0.3.0 acompanha o Enlace 0.10 e reconhece os recursos novos dele. É uma versão prévia, que ainda não está na loja do VS Code.
 
 1. Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o arquivo que começa com `enlace-vscode`.
 2. No VS Code, abra Extensões, clique nos três pontos e escolha **Instalar do VSIX...**

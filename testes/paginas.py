@@ -115,6 +115,18 @@ def conferir_versoes():
         falhas.append(f'docs/index.html: a lista de versões não bate com a tabela de ROADMAP.md\n--- site\n{inicio}\n--- ROADMAP.md\n{tabela}')
 
 
+def conferir_extensao():
+    """O site e o README dizem qual extensão acompanha qual versão do Enlace. As duas vêm do código."""
+    extensao = re.search(r'"version": "([^"]+)"', ler('tools/vscode-extension/package.json')).group(1)
+    enlace = '.'.join(VERSAO.split('.')[:2])
+    frase = f'A extensão {extensao} acompanha o Enlace {enlace} '
+    for arquivo in ('docs/index.html', 'README.md'):
+        if frase not in ler(arquivo):
+            falhas.append(f'{arquivo}: falta "{frase.strip()}"; o texto sobre o VS Code está desatualizado')
+    if f'Baixar a versão {enlace}<' not in ler('docs/index.html'):
+        falhas.append(f'docs/index.html: o botão deveria dizer "Baixar a versão {enlace}"')
+
+
 def conferir_auditoria():
     """A contagem de defeitos escrita na auditoria precisa ser a das tabelas."""
     texto = ler('projeto/AUDITORIA.md')
@@ -256,6 +268,7 @@ if os.name == 'nt' and enlace.suffix != '.exe':
 total = conferir_exemplos(str(enlace.resolve()))
 
 conferir_versoes()
+conferir_extensao()
 conferir_auditoria()
 
 docs = {origem: ler(origem) for origem in PAGINAS}
