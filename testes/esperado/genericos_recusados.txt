@@ -1,6 +1,6 @@
 
 --- erros
-23 erro(s) de tipo -- o programa não foi executado:
+24 erro(s) de tipo -- o programa não foi executado:
   linha 17: parâmetro de tipo repetido em 'Repetido': 'T'
   linha 18: 'Ponto' já é o nome de um tipo; escolha outro para o parâmetro
   linha 19: 'texto' já é o nome de um tipo; escolha outro para o parâmetro
@@ -19,8 +19,9 @@
   linha 44: 'Par' recebe 2 tipo(s) entre '<' e '>', mas há 1
   linha 45: 'Ponto' não recebe tipos entre '<' e '>'
   linha 46: 'Lista' recebe 1 tipo(s) entre '<' e '>', mas há 2
-  linha 47: 'g' declarada como Par<texto, inteiro>, mas recebeu Par<inteiro, texto>
-  linha 48: 'h' declarada como Pilha<Lista<texto>>, mas recebeu Pilha<Lista<inteiro>>
+  linha 47: 'a' de 'Par' espera texto, recebeu inteiro
+  linha 47: 'b' de 'Par' espera inteiro, recebeu texto
+  linha 48: 'itens' de 'Pilha' espera Lista<Lista<texto>>, recebeu Lista<Lista<inteiro>>
   linha 5: a lista guarda T, mas recebeu inteiro
   linha 11: operador '+' não se aplica entre T e T
   linha 13: 'retornar' devolve T, mas a função declara -> texto

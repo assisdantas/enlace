@@ -146,6 +146,7 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
     int marca = en->n_sombras;
     renomear_tipo(en, n->tipo1, r);
     for (int i = 0; i < n->tipos_lista_len; i++) renomear_tipo(en, n->tipos_lista[i], r);
+    for (int i = 0; i < n->n_genericos; i++) renomear_tipo(en, n->exigencias[i], r);
     switch (n->tipo) {
         case ND_IDENT:
             if (!eh_tag_construtora(n->str) && !eh_sombra(en, n->str)) trocar_nome(en, &n->str, r);

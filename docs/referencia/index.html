@@ -177,7 +177,7 @@ se  senao  senaose  enquanto  para  cada  em  combinar  caso  retornar
 tentar  capturar  relancar  tarefa  ceder
 verdadeiro  falso  e  ou  nao</pre>
 <p><code>func</code> e <code>funcao</code> são a mesma palavra. As formas com acento também valem: <code>função</code>, <code>senão</code>, <code>senãose</code>, <code>não</code> e <code>relançar</code>. A palavra <code>escopo</code>, aceita em <code>tipo escopo Nome(...)</code>, está reservada e não tem efeito.</p>
-<p><code>fixo</code> só é especial no começo de uma declaração, como em <code>fixo x := 1</code>. Fora dali, continua servindo de nome.</p>
+<p><code>fixo</code> e <code>interface</code> só são especiais no começo de uma declaração, como em <code>fixo x := 1</code>. Fora dali, continuam servindo de nome.</p>
 <h2 id="tipos-básicos">Tipos básicos<a class="elo" href="#tipos-básicos" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">Exemplos</th></tr></thead>
@@ -544,6 +544,76 @@ verdadeiro</pre>
 <p><code>primeiro([30, 25], "ninguém")</code> é recusado, porque o valor padrão não é do tipo dos itens. O tipo é sempre descoberto pelos argumentos: não há como escrevê-lo na chamada. Os métodos também aceitam os próprios parâmetros, além dos do tipo.</p>
 <p>Dentro da função, vale para <code>T</code> o mesmo que nos métodos: guardar, passar adiante, comparar com <code>==</code> e mostrar.</p>
 <p>Tipos conferidos e funções com parâmetro estão disponíveis a partir da v0.10.</p>
+<h3 id="interfaces">Interfaces<a class="elo" href="#interfaces" aria-label="Link para esta seção">#</a></h3>
+<p>Uma interface diz o que um valor precisa saber fazer, sem dizer de que tipo ele é. Um tipo a cumpre quando tem todos os métodos dela; não é preciso declarar isso em lugar nenhum. Disponível a partir da v0.10.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">interface</span> Cobravel:
+    <span class="p">func</span> descricao() -&gt; texto
+    <span class="p">func</span> total() -&gt; decimal
+
+<span class="p">tipo</span> Produto(nome: texto, preco: decimal)
+<span class="p">tipo</span> Servico(nome: texto, horas: decimal)
+
+<span class="p">func</span> descricao(self: Produto) -&gt; texto <span class="p">em</span> Produto:
+    <span class="p">retornar</span> self.nome
+<span class="p">func</span> total(self: Produto) -&gt; decimal <span class="p">em</span> Produto:
+    <span class="p">retornar</span> self.preco
+
+<span class="p">func</span> descricao(self: Servico) -&gt; texto <span class="p">em</span> Servico:
+    <span class="p">retornar</span> <span class="t">"{self.nome}, {self.horas} h"</span>
+<span class="p">func</span> total(self: Servico) -&gt; decimal <span class="p">em</span> Servico:
+    <span class="p">retornar</span> self.horas * 80.0
+
+<span class="p">func</span> somar(itens: Lista&lt;Cobravel&gt;) -&gt; decimal:
+    <span class="p">var</span> soma := 0.0
+    <span class="p">para</span> <span class="p">cada</span> item <span class="p">em</span> itens:
+        imprimir(item.descricao())
+        soma = soma + item.total()
+    <span class="p">retornar</span> soma
+
+<span class="p">func</span> principal():
+    imprimir(somar([Produto(<span class="t">"Caneta"</span>, 2.5), Servico(<span class="t">"Instalação"</span>, 1.5)]))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Caneta
+Instalação, 1.5 h
+122.5</pre>
+<p>Os métodos são escritos como são chamados: sem <code>self</code>, sem corpo e sem valor padrão. Se o tipo não cumpre, o erro aparece antes de executar e diz o que falta:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">interface</span> Cobravel:
+    <span class="p">func</span> total() -&gt; decimal
+
+<span class="p">tipo</span> Brinde(nome: texto)
+
+<span class="p">func</span> cobrar(x: Cobravel):
+    imprimir(x.total())
+
+<span class="p">func</span> principal():
+    cobrar(Brinde(<span class="t">"Chaveiro"</span>))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1 erro(s) de tipo -- o programa não foi executado:
+  linha 10: 'x' de 'cobrar' espera Cobravel, recebeu Brinde; falta o método 'total', que é func() -&gt; decimal</pre>
+<ul>
+<li><strong>Com um valor de interface</strong>, só se usam os métodos dela, sem argumentos com nome. Os campos e os outros métodos do tipo não aparecem.</li>
+<li><strong>O método do tipo pode ter mais parâmetros</strong>, se os que sobram tiverem valor padrão.</li>
+<li><strong><code>Lista&lt;Cobravel&gt;</code> guarda tipos diferentes.</strong> Uma <code>Lista&lt;Produto&gt;</code> não serve no lugar dela, porque nela alguém poderia pôr um <code>Servico</code>. Para aceitar as duas, declare a exigência em um parâmetro de tipo, como abaixo.</li>
+<li><strong>Números, textos, listas e datas</strong> não cumprem interfaces: só valores de um <code>tipo</code>.</li>
+<li><strong>Uma interface pode ter parâmetros</strong>, como <code>interface Comparavel&lt;T&gt;:</code>, e ser <code>privado</code>.</li>
+</ul>
+<p>Em uma função ou em um <code>tipo</code>, <code>T: Interface</code> exige que <code>T</code> a cumpra. O resultado continua sendo do tipo que entrou:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">interface</span> Comparavel&lt;T&gt;:
+    <span class="p">func</span> vem_antes(outro: T) -&gt; booleano
+
+<span class="p">tipo</span> Aluno(nome: texto, nota: decimal)
+
+<span class="p">func</span> vem_antes(self: Aluno, outro: Aluno) -&gt; booleano <span class="p">em</span> Aluno:
+    <span class="p">retornar</span> self.nota &gt; outro.nota
+
+<span class="p">func</span> primeiro_de&lt;T: Comparavel&lt;T&gt;&gt;(itens: Lista&lt;T&gt;) -&gt; T:
+    <span class="p">var</span> escolhido := itens[0]
+    <span class="p">para</span> <span class="p">cada</span> item <span class="p">em</span> itens:
+        <span class="p">se</span> item.vem_antes(escolhido): escolhido = item
+    <span class="p">retornar</span> escolhido
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> melhor := primeiro_de([Aluno(<span class="t">"Ana"</span>, 8.5), Aluno(<span class="t">"Bia"</span>, 9.0)])
+    imprimir(melhor.nome)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Bia</pre>
 <h2 id="opcional-e-resultado"><code>Opcional</code> e <code>Resultado</code><a class="elo" href="#opcional-e-resultado" aria-label="Link para esta seção">#</a></h2>
 <p>Uma função que pode não ter resposta devolve <code>Opcional&lt;T&gt;</code>: <code>Algo(valor)</code> ou <code>Nada</code>. Uma função que pode falhar devolve <code>Resultado&lt;T, E&gt;</code>: <code>Ok(valor)</code> ou <code>Erro(motivo)</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dividir(a: inteiro, b: inteiro) -&gt; Resultado&lt;inteiro, texto&gt;:
@@ -853,7 +923,7 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <h2 id="limitações">Limitações<a class="elo" href="#limitações" aria-label="Link para esta seção">#</a></h2>
 <p>O que ainda não existe:</p>
 <ul>
-<li>interfaces e herança;</li>
+<li>herança: use interfaces e guarde um valor dentro do outro;</li>
 <li>hora e fuso junto com a data;</li>
 <li>argumentos da linha de comando e leitura do teclado;</li>
 <li>instrução para sair de um laço ou pular um item;</li>

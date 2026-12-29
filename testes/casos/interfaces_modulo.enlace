@@ -1,0 +1,11 @@
+// Interface de outro arquivo, cumprida por tipos dos dois.
+importar "modulos/formas.enlace" como geo
+tipo Circulo(raio: decimal)
+func area(self: Circulo) -> decimal em Circulo:
+    retornar self.raio * self.raio * 3.0
+func soma<T: geo.Forma>(fs: Lista<T>) -> decimal:
+    var t := 0.0
+    para cada f em fs: t = t + geo.dobro(f)
+    retornar t
+func principal():
+    imprimir(geo.dobro(Circulo(1.0)), geo.dobro(geo.Quadrado(2.0)), soma([Circulo(2.0)]))

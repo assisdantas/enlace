@@ -1,0 +1,60 @@
+// Tudo aqui é recusado antes de executar.
+interface Forma:
+    func area() -> decimal
+    func escalar(n: decimal)
+
+interface Repetida:
+    func a()
+    func a()
+
+interface Limitada<T>:
+    func ler() -> T
+
+tipo Quadrado(lado: decimal)
+tipo Circulo(raio: decimal)
+tipo Campo(area: decimal)
+tipo Grupo<T: Forma>(itens: Lista<T>)
+tipo Errado<T: Quadrado>(x: T)
+
+func area(self: Quadrado) -> decimal em Quadrado:
+    retornar self.lado * self.lado
+func escalar(self: Quadrado, n: decimal) em Quadrado:
+    self.lado = self.lado * n
+func area(self: Circulo) -> inteiro em Circulo:
+    retornar 3
+func descrever(self: Forma) em Forma:
+    imprimir("nada")
+
+func medir(f: Forma) -> decimal:
+    retornar f.area()
+func medir_todas(fs: Lista<Forma>):
+    imprimir(tamanho(fs))
+func primeiro<T: Forma>(fs: Lista<T>) -> T:
+    imprimir(fs[0].lado)
+    retornar fs[0]
+func livre<T>(x: T):
+    x.area()
+    medir(x)
+func devolver() -> Forma:
+    retornar Campo(1.0)
+
+func principal():
+    medir(Circulo(1.0))
+    medir(Campo(1.0))
+    medir(3)
+    var quadrados := [Quadrado(1.0)]
+    medir_todas(quadrados)
+    var f: Forma = Quadrado(1.0)
+    imprimir(f.lado)
+    f.escalar("a")
+    f.escalar(n: 2.0)
+    f.areas()
+    var fs: Lista<Forma> = [Quadrado(1.0), Circulo(1.0)]
+    adicionar(fs, 3)
+    primeiro([Circulo(1.0)])
+    var g: Grupo<Circulo> = Grupo([])
+    Grupo([Campo(1.0)])
+    var q: Quadrado = f
+    Forma()
+    var l: Limitada<inteiro32> = 1
+    f = Circulo(2.0)

@@ -1,0 +1,112 @@
+// Interfaces: quem tem os métodos cumpre, sem declarar.
+interface Descritivel:
+    func descrever() -> texto
+
+interface Comparavel<T>:
+    // compara com outro do mesmo tipo
+    func maior_que(outro: T) -> booleano
+
+interface No:
+    func proximo() -> Opcional<No>
+    func nome() -> texto
+
+tipo Cliente(nome: texto, idade: inteiro)
+tipo Produto(titulo: texto, preco: decimal)
+tipo Caixa<T>(conteudo: T)
+tipo Elo(rotulo: texto, resto: Opcional<Elo>)
+tipo Ordenada<T: Comparavel<T>>(itens: Lista<T>)
+
+func descrever(self: Cliente) -> texto em Cliente:
+    retornar "{self.nome}, {self.idade}"
+
+func maior_que(self: Cliente, outro: Cliente) -> booleano em Cliente:
+    retornar self.idade > outro.idade
+
+// um parâmetro a mais, com valor padrão, não atrapalha
+func descrever(self: Produto, moeda: texto = "R$") -> texto em Produto:
+    retornar "{self.titulo}: {moeda} {self.preco}"
+
+func descrever(self: Caixa<T>) -> texto em Caixa:
+    retornar "caixa com {self.conteudo}"
+
+func proximo(self: Elo) -> Opcional<Elo> em Elo:
+    retornar self.resto
+
+func nome(self: Elo) -> texto em Elo:
+    retornar self.rotulo
+
+func maior(self: Ordenada<T>) -> T em Ordenada:
+    var m := self.itens[0]
+    para cada x em self.itens:
+        se x.maior_que(m): m = x
+    retornar m
+
+func mostrar(x: Descritivel):
+    imprimir(x.descrever())
+
+func escolher(cliente: booleano) -> Descritivel:
+    se cliente: retornar Cliente("Rui", 50)
+    retornar Produto("Lápis", 1.5)
+
+func buscar(n: inteiro) -> Opcional<Descritivel>:
+    se n == 0: retornar Nada
+    retornar Algo(Cliente("Eva", n))
+
+func tentar_buscar(n: inteiro) -> Resultado<Descritivel, texto>:
+    se n == 0: retornar Erro("nenhum")
+    retornar Ok(Produto("Borracha", 0.5))
+
+func maior<T: Comparavel<T>>(a, b: T) -> T:
+    se a.maior_que(b): retornar a
+    retornar b
+
+func todos<T: Descritivel>(itens: Lista<T>) -> Lista<texto>:
+    var saida: Lista<texto> = []
+    para cada item em itens:
+        adicionar(saida, item.descrever())
+        mostrar(item)
+    retornar saida
+
+func percorrer(inicio: No):
+    var atual := Algo(inicio)
+    var segue := verdadeiro
+    enquanto segue:
+        combinar atual:
+            caso Algo(n):
+                imprimir(n.nome())
+                atual = n.proximo()
+            caso Nada: segue = falso
+
+func principal():
+    var ana := Cliente("Ana", 30)
+    mostrar(ana)
+    mostrar(Produto("Caneta", 2.5))
+    mostrar(Caixa(7))
+    imprimir(escolher(verdadeiro), escolher(falso))
+    imprimir(buscar(0), buscar(9), tentar_buscar(0), tentar_buscar(1))
+
+    // uma lista da interface aceita tipos diferentes
+    var itens: Lista<Descritivel> = [ana, Produto("Régua", 4.0)]
+    adicionar(itens, Caixa("x"))
+    itens[1] = Cliente("Bia", 20)
+    para cada item em itens:
+        imprimir(item.descrever())
+    var d: Descritivel = ana
+    imprimir(d == ana)
+    d = Produto("Cola", 3.0)
+    imprimir(d)
+
+    // com a exigência em T, a lista guarda um tipo só, e o resultado o mantém
+    imprimir(maior(ana, Cliente("Caio", 41)).nome)
+    imprimir(todos([ana]), todos(itens))
+    imprimir(Ordenada([ana, Cliente("Davi", 8)]).maior().nome)
+    var c: Caixa<Descritivel> = Caixa(ana)
+    c.conteudo = Produto("Fita", 1.0)
+    imprimir(c.conteudo.descrever())
+
+    percorrer(Elo("a", Algo(Elo("b", Nada))))
+
+    // 'interface' não é reservada
+    var interface := 3
+    interface = interface + 1
+    imprimir(interface)

@@ -228,3 +228,6 @@ mudanças para quem escreve programas:
 - **Limites dentro de listas e tipos:** `Lista<decimal(10, 2)>` e `Pilha<inteiro32>`. O limite acompanha a lista por qualquer variável.
 - **Tipo de função:** `func(inteiro) -> texto` confere a função passada e cada chamada dela. `Funcao` continua aceitando qualquer uma.
 - **Valores fixos:** `fixo x := ...` declara um valor que não muda, nem por dentro.
+- **Interfaces:** `interface Nome:` lista métodos, e qualquer `tipo` que os tenha serve onde ela é pedida. `func f<T: Nome>(x: T)`
+  exige isso de um parâmetro de tipo. Quando um tipo não serve, a mensagem diz qual método falta.
+- **Mensagens:** ao criar um valor com o tipo já declarado, como em `var c: Caixa<texto> = Caixa(1)`, o erro aponta o argumento.

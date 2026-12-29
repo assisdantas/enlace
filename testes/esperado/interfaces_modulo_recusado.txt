@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 3: tipo não existe: 'geo.Interna'
+  linha 3: 'T' de 'geo.Colecao' precisa cumprir geo.Forma, e inteiro não cumpre
+  linha 4: tipo 'geo.Interna' não tem campo nem método 'x'
+--- codigo 1

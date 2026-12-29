@@ -74,7 +74,7 @@ verdadeiro  falso  e  ou  nao
 `func` e `funcao` são a mesma palavra. As formas com acento também valem: `função`, `senão`, `senãose`,
 `não` e `relançar`. A palavra `escopo`, aceita em `tipo escopo Nome(...)`, está reservada e não tem efeito.
 
-`fixo` só é especial no começo de uma declaração, como em `fixo x := 1`. Fora dali, continua servindo de nome.
+`fixo` e `interface` só são especiais no começo de uma declaração, como em `fixo x := 1`. Fora dali, continuam servindo de nome.
 
 ## Tipos básicos
 
@@ -630,6 +630,100 @@ Dentro da função, vale para `T` o mesmo que nos métodos: guardar, passar adia
 
 Tipos conferidos e funções com parâmetro estão disponíveis a partir da v0.10.
 
+### Interfaces
+
+Uma interface diz o que um valor precisa saber fazer, sem dizer de que tipo ele é. Um tipo a cumpre quando tem todos os
+métodos dela; não é preciso declarar isso em lugar nenhum. Disponível a partir da v0.10.
+
+```enlace
+interface Cobravel:
+    func descricao() -> texto
+    func total() -> decimal
+
+tipo Produto(nome: texto, preco: decimal)
+tipo Servico(nome: texto, horas: decimal)
+
+func descricao(self: Produto) -> texto em Produto:
+    retornar self.nome
+func total(self: Produto) -> decimal em Produto:
+    retornar self.preco
+
+func descricao(self: Servico) -> texto em Servico:
+    retornar "{self.nome}, {self.horas} h"
+func total(self: Servico) -> decimal em Servico:
+    retornar self.horas * 80.0
+
+func somar(itens: Lista<Cobravel>) -> decimal:
+    var soma := 0.0
+    para cada item em itens:
+        imprimir(item.descricao())
+        soma = soma + item.total()
+    retornar soma
+
+func principal():
+    imprimir(somar([Produto("Caneta", 2.5), Servico("Instalação", 1.5)]))
+```
+
+```saida
+Caneta
+Instalação, 1.5 h
+122.5
+```
+
+Os métodos são escritos como são chamados: sem `self`, sem corpo e sem valor padrão. Se o tipo não cumpre, o erro aparece antes de
+executar e diz o que falta:
+
+```enlace
+interface Cobravel:
+    func total() -> decimal
+
+tipo Brinde(nome: texto)
+
+func cobrar(x: Cobravel):
+    imprimir(x.total())
+
+func principal():
+    cobrar(Brinde("Chaveiro"))
+```
+
+```saida
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 10: 'x' de 'cobrar' espera Cobravel, recebeu Brinde; falta o método 'total', que é func() -> decimal
+```
+
+- **Com um valor de interface**, só se usam os métodos dela, sem argumentos com nome. Os campos e os outros métodos do tipo não aparecem.
+- **O método do tipo pode ter mais parâmetros**, se os que sobram tiverem valor padrão.
+- **`Lista<Cobravel>` guarda tipos diferentes.** Uma `Lista<Produto>` não serve no lugar dela, porque nela alguém poderia pôr um
+  `Servico`. Para aceitar as duas, declare a exigência em um parâmetro de tipo, como abaixo.
+- **Números, textos, listas e datas** não cumprem interfaces: só valores de um `tipo`.
+- **Uma interface pode ter parâmetros**, como `interface Comparavel<T>:`, e ser `privado`.
+
+Em uma função ou em um `tipo`, `T: Interface` exige que `T` a cumpra. O resultado continua sendo do tipo que entrou:
+
+```enlace
+interface Comparavel<T>:
+    func vem_antes(outro: T) -> booleano
+
+tipo Aluno(nome: texto, nota: decimal)
+
+func vem_antes(self: Aluno, outro: Aluno) -> booleano em Aluno:
+    retornar self.nota > outro.nota
+
+func primeiro_de<T: Comparavel<T>>(itens: Lista<T>) -> T:
+    var escolhido := itens[0]
+    para cada item em itens:
+        se item.vem_antes(escolhido): escolhido = item
+    retornar escolhido
+
+func principal():
+    var melhor := primeiro_de([Aluno("Ana", 8.5), Aluno("Bia", 9.0)])
+    imprimir(melhor.nome)
+```
+
+```saida
+Bia
+```
+
 ## `Opcional` e `Resultado`
 
 Uma função que pode não ter resposta devolve `Opcional<T>`: `Algo(valor)` ou `Nada`. Uma função que pode falhar
@@ -1081,7 +1175,7 @@ arquivos estão fora do formato, e termina com o código 1 se houver algum.
 
 O que ainda não existe:
 
-- interfaces e herança;
+- herança: use interfaces e guarde um valor dentro do outro;
 - hora e fuso junto com a data;
 - argumentos da linha de comando e leitura do teclado;
 - instrução para sair de um laço ou pular um item;

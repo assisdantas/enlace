@@ -48,7 +48,7 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada)
             Value f = {0}; f.tipo = V_FUNC; f.func_decl = d; f.closure = en->globais; env_retain(en->globais);
             env_definir(en, en->globais, d->str, f);
             if (strcmp(d->str, "principal") == 0) principal = d;
-        } else if (d->tipo == ND_TIPO_DECL) {
+        } else if (d->tipo == ND_TIPO_DECL || d->tipo == ND_INTERFACE_DECL) {
             CRESCER(en->decls_tipos, en->n_decls_tipos, en->cap_decls_tipos);
             en->decls_tipos[en->n_decls_tipos++] = d;
         }

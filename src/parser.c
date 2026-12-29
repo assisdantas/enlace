@@ -150,7 +150,8 @@ static void generic_param_ativar(Enlace *en, const char *nome) {
     CRESCER(en->generic_params_ativos, en->n_generic_params_ativos, en->cap_generic_params_ativos);
     en->generic_params_ativos[en->n_generic_params_ativos++] = xstrdup(en, nome);
 }
-/* '<T, U>' depois do nome em uma declaração. Quem chama os desativa, tirando n->n_genericos do fim da lista. */
+static Tipo *parse_tipo(Enlace *en, Parser *p);
+/* '<T, U: Interface>' depois do nome em uma declaração. Quem chama os desativa, tirando n->n_genericos do fim da lista. */
 static void parse_genericos(Enlace *en, Parser *p, Node *n) {
     if (!checa(p, T_MENOR)) return;
     do {
@@ -160,6 +161,9 @@ static void parse_genericos(Enlace *en, Parser *p, Node *n) {
         n->genericos_onde = xrealloc(en, n->genericos_onde, (size_t)(n->n_genericos + 1) * sizeof(Lugar));
         n->genericos_onde[n->n_genericos] = t->onde;
         list_add(en, (Node ***)&n->genericos, &n->n_genericos, (Node *)xstrdup(en, t->texto));
+        n->exigencias = xrealloc(en, n->exigencias, (size_t)n->n_genericos * sizeof(Tipo *));
+        n->exigencias[n->n_genericos - 1] = NULL;
+        if (checa(p, T_DOISPONTOS)) { avanca(p); n->exigencias[n->n_genericos - 1] = parse_tipo(en, p); }
     } while (checa(p, T_VIRGULA));
     espera(en, p, T_MAIOR, "'>' fechando parâmetros genéricos");
 }
@@ -451,6 +455,44 @@ static Node *parse_tipo_decl(Enlace *en, Parser *p) {
     return n;
 }
 
+/* 'func nome(a: tipo) -> tipo', como o método é chamado: sem a instância */
+static Node *parse_assinatura(Enlace *en, Parser *p) {
+    if (!checa(p, T_FUNC)) erro_fonte(en, "E2009", pk(p)->onde, "uma interface só tem métodos sem corpo, como 'func nome() -> texto'");
+    avanca(p);
+    Token *nome = espera(en, p, T_IDENT, "nome do método");
+    Node *n = node_new(en, ND_FUNC_DECL, nome->onde);
+    n->str = xstrdup(en, nome->texto);
+    espera(en, p, T_ABRE_P, "'('");
+    parse_parametros(en, p, n);
+    for (int i = 0; i < n->names_len; i++)
+        if (n->defaults[i] || n->variadico) erro_fonte(en, "E2010", nome->onde, "um método de interface não tem '...' nem valor padrão");
+    espera(en, p, T_FECHA_P, "')'");
+    if (checa(p, T_SETA)) { avanca(p); n->tipo1 = parse_tipo(en, p); }
+    if (checa(p, T_DOISPONTOS)) erro_fonte(en, "E2011", pk(p)->onde, "um método de interface não tem corpo: ele é escrito em cada tipo");
+    espera(en, p, T_NEWLINE, "quebra de linha");
+    n->fim = nome->onde.linha + 1;
+    return n;
+}
+static int eh_interface(Parser *p) { return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_IDENT && strcmp(pk(p)->texto, "interface") == 0; }
+static Node *parse_interface(Enlace *en, Parser *p) {
+    avanca(p); /* interface */
+    Token *nome = espera(en, p, T_IDENT, "nome da interface");
+    Node *n = node_new(en, ND_INTERFACE_DECL, nome->onde);
+    n->str = xstrdup(en, nome->texto);
+    parse_genericos(en, p, n);
+    espera(en, p, T_DOISPONTOS, "':'");
+    espera(en, p, T_NEWLINE, "quebra de linha");
+    espera(en, p, T_INDENT, "aumento de indentação");
+    while (!checa(p, T_DEDENT)) {
+        Node *m = tentar_ler(en, p, parse_assinatura);
+        if (m) list_add(en, &n->list, &n->list_len, m);
+    }
+    espera(en, p, T_DEDENT, "fim de bloco");
+    n->fim = fim_do_corpo(p);
+    en->n_generic_params_ativos -= n->n_genericos;
+    return n;
+}
+
 static Node *parse_declaracao_topo(Enlace *en, Parser *p) {
     /* 'privado' marca a declaração como não-exportável quando o arquivo é importado (ver
        'importar', mesclar_importado) — reaproveita 'bval' (não usado em ND_FUNC_DECL/
@@ -461,6 +503,7 @@ static Node *parse_declaracao_topo(Enlace *en, Parser *p) {
     Node *n;
     if (checa(p, T_FUNC)) n = parse_funcao(en, p);
     else if (checa(p, T_TIPO)) n = parse_tipo_decl(en, p);
+    else if (eh_interface(p)) n = parse_interface(en, p);
     else { erro_fonte(en, "E2004", pk(p)->onde, "declaração de topo inesperada"); }
     n->bval = privado;
     return n;

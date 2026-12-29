@@ -313,7 +313,7 @@
       ]
     },
     "declaracao-tipo": {
-      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(tipo)(?:\\s+(escopo))?\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(tipo|interface(?!\\s+(?:e|ou|em|se)(?![\\w\\x{80}-\\x{10FFFF}])))(?:\\s+(escopo))?\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.enlace"
@@ -344,6 +344,21 @@
             }
           },
           "patterns": [
+            {
+              "comment": "exigência: <T: Interface>",
+              "begin": ":",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.separator.enlace"
+                }
+              },
+              "end": "(?=[,>])|$",
+              "patterns": [
+                {
+                  "include": "#tipo"
+                }
+              ]
+            },
             {
               "match": "(?<![\\w\\x{80}-\\x{10FFFF}])[A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*",
               "name": "entity.name.type.parameter.enlace"

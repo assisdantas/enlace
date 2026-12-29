@@ -10,7 +10,7 @@ export interface Trecho { arquivo: number; inicio: Posicao; fim: Posicao }
 export interface Diagnostico extends Trecho { codigo: string; severidade: string; linha: number; mensagem: string }
 export interface Simbolo extends Trecho {
   id: number;
-  classe: 'funcao' | 'metodo' | 'tipo' | 'campo' | 'parametro' | 'variavel' | 'modulo';
+  classe: 'funcao' | 'metodo' | 'tipo' | 'interface' | 'campo' | 'parametro' | 'variavel' | 'modulo';
   nome: string; tipo?: string; simboloDoTipo?: number; dono?: number; ate?: number; modulo?: number;
   privado?: true; opcional?: true; variadico?: true; fixo?: true;
 }
@@ -116,7 +116,7 @@ export function membrosDe(a: Analise, caminho: string[], posicao: Posicao): Simb
   for (const nome of caminho) {
     const s = opcoes.find((o) => o.nome === nome);
     if (s?.classe === 'modulo') {
-      opcoes = s.modulo === undefined ? [] : a.simbolos.filter((m) => m.arquivo === s.modulo && !m.privado && (m.classe === 'funcao' || m.classe === 'tipo'));
+      opcoes = s.modulo === undefined ? [] : a.simbolos.filter((m) => m.arquivo === s.modulo && !m.privado && (m.classe === 'funcao' || m.classe === 'tipo' || m.classe === 'interface'));
     } else if (s?.simboloDoTipo !== undefined && s.classe !== 'funcao' && s.classe !== 'metodo') {
       opcoes = a.simbolos.filter((m) => m.dono === s.simboloDoTipo && (m.classe === 'campo' || m.classe === 'metodo') && (!m.privado || m.arquivo === 0));
     } else return [];
@@ -150,6 +150,7 @@ export function assinatura(a: Analise, s: Simbolo): string {
     case 'funcao': case 'metodo':
       return `func ${s.nome}(${partes('parametro')})${s.tipo ? ` -> ${s.tipo}` : ''}${s.classe === 'metodo' && dono ? ` em ${dono.nome}` : ''}`;
     case 'tipo': return `tipo ${s.nome}(${partes('campo')})`;
+    case 'interface': return `interface ${s.nome}`;
     case 'modulo': return `módulo ${s.nome}`;
     case 'variavel': return `${s.fixo ? 'fixo' : 'var'} ${tipado(s.nome, s.tipo)}`;
     case 'campo': return `campo ${dono ? `${dono.nome}.` : ''}${parte(s)}`;

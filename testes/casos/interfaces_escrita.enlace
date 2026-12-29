@@ -1,0 +1,8 @@
+// Formas que uma interface não aceita.
+interface Vazia:
+    func a(x: inteiro = 1)
+    func b():
+    tipo x
+    func c(...x: inteiro)
+func principal():
+    imprimir(1)

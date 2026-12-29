@@ -1,0 +1,29 @@
+
+--- erros
+25 erro(s) de tipo -- o programa não foi executado:
+  linha 8: método repetido em 'Repetida': 'a'
+  linha 17: 'T' só pode exigir uma interface, e Quadrado não é uma
+  linha 33: T não tem campo 'lado'
+  linha 36: tipo 'T' não tem campo nem método 'area'
+  linha 37: 'f' de 'medir' espera Forma, recebeu T
+  linha 39: 'retornar' devolve Campo, mas a função declara -> Forma; falta o método 'area', que é func() -> decimal
+  linha 42: 'f' de 'medir' espera Forma, recebeu Circulo; 'area' é func() -> inteiro, e precisa ser func() -> decimal
+  linha 43: 'f' de 'medir' espera Forma, recebeu Campo; falta o método 'area', que é func() -> decimal
+  linha 44: 'f' de 'medir' espera Forma, recebeu inteiro
+  linha 46: 'fs' de 'medir_todas' espera Lista<Forma>, recebeu Lista<Quadrado>; por ela, poderia entrar outro tipo. Uma função que declara <T: Forma> e recebe Lista<T> aceita as duas
+  linha 48: tipo 'Forma' não tem campo 'lado'
+  linha 49: 'n' de 'escalar' espera decimal, recebeu texto
+  linha 50: 'escalar' é chamado pela interface 'Forma', e não aceita argumento nomeado
+  linha 51: tipo 'Forma' não tem campo nem método 'areas'
+  linha 52: lista de Forma com um item Circulo; 'area' é func() -> inteiro, e precisa ser func() -> decimal
+  linha 53: a lista guarda Forma, mas recebeu inteiro
+  linha 54: 'T' de 'primeiro' precisa cumprir Forma, e Circulo não cumpre; 'area' é func() -> inteiro, e precisa ser func() -> decimal
+  linha 55: 'T' de 'Grupo' precisa cumprir Forma, e Circulo não cumpre; 'area' é func() -> inteiro, e precisa ser func() -> decimal
+  linha 56: 'T' de 'Grupo' precisa cumprir Forma, e Campo não cumpre; falta o método 'area', que é func() -> decimal
+  linha 57: 'q' declarada como Quadrado, mas recebeu Forma
+  linha 58: 'Forma' é uma interface, e não cria valores: chame um tipo que a cumpra
+  linha 59: inteiro32 não pode ser usado em uma interface: o limite é de cada tipo que a cumpre
+  linha 59: 'l' declarada como Limitada<inteiro32>, mas recebeu inteiro
+  linha 60: 'f' é Forma, mas recebeu Circulo; 'area' é func() -> inteiro, e precisa ser func() -> decimal
+  linha 25: 'Forma' é uma interface, e não recebe métodos com 'em'
+--- codigo 1

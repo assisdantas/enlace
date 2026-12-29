@@ -1,0 +1,48 @@
+// Interfaces: dizer o que um valor precisa saber fazer, sem dizer de que tipo ele é.
+// O tipo não declara nada: basta ter os métodos.
+
+interface Cobravel:
+    func descricao() -> texto
+    func total() -> decimal
+
+interface Comparavel<T>:
+    func vem_antes(outro: T) -> booleano
+
+tipo Produto(nome: texto, preco: decimal(10, 2), quantidade: inteiro)
+tipo Servico(nome: texto, horas: decimal(6, 2), valor_hora: decimal(10, 2))
+
+func descricao(self: Produto) -> texto em Produto:
+    retornar "{self.quantidade} x {self.nome}"
+
+func total(self: Produto) -> decimal em Produto:
+    retornar self.preco * decimal(self.quantidade)
+
+func vem_antes(self: Produto, outro: Produto) -> booleano em Produto:
+    retornar self.preco < outro.preco
+
+func descricao(self: Servico) -> texto em Servico:
+    retornar self.nome
+
+func total(self: Servico) -> decimal em Servico:
+    retornar arredondar(self.horas * self.valor_hora, 2)
+
+func emitir(itens: Lista<Cobravel>):
+    var soma := 0.0
+    para cada item em itens:
+        imprimir(item.descricao(), "R$ {item.total()}")
+        soma = soma + item.total()
+    imprimir("Total: R$ {soma}")
+
+// T: Comparavel<T> aceita qualquer tipo que saiba se comparar com outro igual
+func primeiro_de<T: Comparavel<T>>(itens: Lista<T>) -> T:
+    var escolhido := itens[0]
+    para cada item em itens:
+        se item.vem_antes(escolhido): escolhido = item
+    retornar escolhido
+
+func principal():
+    var caneta := Produto("Caneta", 2.5, 10)
+    emitir([caneta, Servico("Instalação", 1.5, 80.0)])
+
+    var barato := primeiro_de([Produto("Caderno", 18.9, 1), caneta])
+    imprimir("Mais barato: {barato.nome}")

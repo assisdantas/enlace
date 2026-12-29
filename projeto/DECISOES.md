@@ -65,6 +65,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D51 | O limite entre `<` e `>` pertence à lista ou ao valor, não à variável | Em vigor |
 | D52 | O tipo de uma função se escreve como ela é declarada | Em vigor |
 | D53 | `fixo` vale para o valor inteiro, não só para a variável | Em vigor |
+| D54 | Um tipo cumpre uma interface por ter os métodos, sem declarar | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -513,7 +514,7 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   próprios parâmetros, com nomes diferentes dos do tipo.
 - **Motivo:** Sem isso, uma função que serve a qualquer tipo perde a conferência do resultado. O tipo de função, da mesma versão, também
   depende disso para conferir funções como `mapear`.
-- **Dentro da função, `T` só pode ser guardado, passado adiante, comparado com `==` e mostrado.** Exigir mais, como somar ou ordenar, é o papel das interfaces.
+- **Dentro da função, `T` só pode ser guardado, passado adiante, comparado com `==` e mostrado.** Exigir mais, como somar ou ordenar, é o papel das interfaces (D54).
 - **Descartado:** Escrever o tipo na chamada, `primeiro<inteiro>(...)`, que se confunde com comparações.
 
 ## D51 — O limite entre `<` e `>` pertence à lista ou ao valor, não à variável
@@ -546,6 +547,20 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **`fixo` não é palavra reservada:** só vale antes de outro nome, escrita que antes era sempre erro. Nenhum programa muda.
 - **Limite conhecido:** as variáveis que uma função guardada usa continuam podendo mudar.
 - **Descartado:** `constante`, longa para uso frequente; campos e parâmetros fixos, sem demanda por enquanto.
+
+## D54 — Um tipo cumpre uma interface por ter os métodos, sem declarar
+
+- **Quem decidiu:** Coordenação técnica.
+- **Regra:** `interface Nome:` lista métodos como são chamados, sem a instância. A conferência acontece onde o valor é usado, antes de
+  executar, e a mensagem diz o método que falta ou como ele devia ser. `T: Interface` exige isso de um parâmetro de tipo.
+- **Motivo:** Funciona com tipos de outro arquivo, que não podem ser alterados, e não cria mais uma lista a manter em dia.
+- **`Lista<Produto>` não serve onde se pede `Lista<Cobravel>`:** as duas variáveis seriam a mesma lista, e por uma delas entraria
+  outro tipo. `Opcional` e `Resultado` servem, porque não mudam por dentro.
+- **O tipo esperado chega à lista escrita ali:** em `var xs: Lista<Cobravel> = [produto, servico]`, cada item é conferido com `Cobravel`.
+- **Não muda a execução:** a interface só existe na conferência; a chamada já encontrava o método pelo tipo do valor.
+- **`interface` não é palavra reservada:** só vale antes de outro nome, como `fixo`.
+- **Descartado:** herança de implementação; método com corpo na interface; `caso` por tipo, porque um método no contrato
+  resolve e continua funcionando com um tipo novo.
 
 ## Em aberto
 

@@ -157,13 +157,13 @@ async function descricao(): Promise<nucleo.Linguagem | undefined> {
 }
 
 const TIPOS_DE_ITEM: Record<nucleo.Simbolo['classe'], vscode.CompletionItemKind> = {
-  funcao: vscode.CompletionItemKind.Function, metodo: vscode.CompletionItemKind.Method, tipo: vscode.CompletionItemKind.Struct,
+  funcao: vscode.CompletionItemKind.Function, metodo: vscode.CompletionItemKind.Method, tipo: vscode.CompletionItemKind.Struct, interface: vscode.CompletionItemKind.Interface,
   campo: vscode.CompletionItemKind.Field, parametro: vscode.CompletionItemKind.Variable, variavel: vscode.CompletionItemKind.Variable,
   modulo: vscode.CompletionItemKind.Module,
 };
 const NOME = '[\\p{L}_][\\p{L}\\p{N}_]*';
 const DEPOIS_DE_PONTO = new RegExp(`(?:^|[^\\p{L}\\p{N}_.)\\]])((?:${NOME}\\.)+)(?:${NOME})?$`, 'u');
-const NOME_NOVO = new RegExp(`(?:^|\\s)(?:var|func|funcao|função|tipo|como|cada)\\s+(?:${NOME})?$`, 'u');
+const NOME_NOVO = new RegExp(`(?:^|\\s)(?:var|func|funcao|função|tipo|interface|fixo|como|cada)\\s+(?:${NOME})?$`, 'u');
 
 async function sugerir(d: vscode.TextDocument, p: vscode.Position): Promise<vscode.CompletionItem[]> {
   const linha = d.lineAt(p.line).text.slice(0, p.character);
@@ -249,9 +249,11 @@ async function estrutura(d: vscode.TextDocument): Promise<vscode.DocumentSymbol[
     if (bloco) for (let i = fim + 1; i < d.lineCount && !/^[^\s)\]]/.test(d.lineAt(i).text); i++) if (d.lineAt(i).text.trim()) fim = i;
     return new vscode.DocumentSymbol(s.nome, s.tipo ?? '', tipo, bloco ? new vscode.Range(nome.start.line, 0, fim, d.lineAt(fim).text.length) : nome, nome);
   };
-  return do_arquivo.filter((s) => s.classe === 'funcao' || s.classe === 'metodo' || s.classe === 'tipo').map((s) => {
-    const simbolo = criar(s, s.classe === 'tipo' ? vscode.SymbolKind.Struct : s.classe === 'metodo' ? vscode.SymbolKind.Method : vscode.SymbolKind.Function, true);
+  const interfaces = new Set(do_arquivo.filter((s) => s.classe === 'interface').map((s) => s.id));
+  return do_arquivo.filter((s) => s.classe === 'funcao' || (s.classe === 'metodo' && !interfaces.has(s.dono!)) || s.classe === 'tipo' || s.classe === 'interface').map((s) => {
+    const simbolo = criar(s, s.classe === 'tipo' ? vscode.SymbolKind.Struct : s.classe === 'interface' ? vscode.SymbolKind.Interface : s.classe === 'metodo' ? vscode.SymbolKind.Method : vscode.SymbolKind.Function, true);
     if (s.classe === 'tipo') simbolo.children = do_arquivo.filter((c) => c.classe === 'campo' && c.dono === s.id).map((c) => criar(c, vscode.SymbolKind.Field, false));
+    if (s.classe === 'interface') simbolo.children = do_arquivo.filter((c) => c.classe === 'metodo' && c.dono === s.id).map((c) => criar(c, vscode.SymbolKind.Method, false));
     return simbolo;
   });
 }

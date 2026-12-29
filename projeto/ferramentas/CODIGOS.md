@@ -25,6 +25,9 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2006` | `chamada com mais de … argumentos` |
 | `E2007` | `parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo` |
 | `E2008` | `decimal(P, E) precisa de P entre 1 e …, e de E entre 0 e P` |
+| `E2009` | `uma interface só tem métodos sem corpo, como 'func nome() -> texto'` |
+| `E2010` | `um método de interface não tem '...' nem valor padrão` |
+| `E2011` | `um método de interface não tem corpo: ele é escrito em cada tipo` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |
@@ -47,15 +50,17 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3020` | `parâmetro de tipo repetido em '…': '…'` |
 | `E3021` | `'…' só vale na declaração de '…' e nos métodos dele` |
 | `E3022` | `'…' já é um parâmetro de '…', e vale neste método sem ser declarado` |
+| `E3023` | `'…' é uma interface, e não recebe métodos com 'em'` |
+| `E3024` | `método repetido em '…': '…'` |
 | `E4001` | `… precisa ser booleano, mas é …` |
 | `E4002` | `… precisa ser inteiro, mas é …` |
-| `E4003` | `a lista guarda …, mas recebeu …` |
+| `E4003` | `a lista guarda …, mas recebeu ……` |
 | `E4004` | `'…' entre … e …: os tipos são diferentes` |
 | `E4005` | `'…' só compara números, textos ou datas entre si, não … e …` |
 | `E4006` | `'…' entre … e … sem conversão explícita — use decimal(x) ou trate um dos dois` |
 | `E4007` | `operador '…' não se aplica entre … e …` |
 | `E4008` | `'-' não se aplica a …` |
-| `E4009` | `lista de … com um item …` |
+| `E4009` | `lista de … com um item ……` |
 | `E4010` | `… não aceita índice, só lista` |
 | `E4011` | `… não aceita fatia, só lista` |
 | `E4012` | `operador '?' requer Opcional/Resultado, mas expressão é do tipo …` |
@@ -65,10 +70,10 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4016` | `caso … nunca casa com …` |
 | `E4017` | `caso '…' nunca casa com …` |
 | `E4018` | `'combinar' não exaustivo: faltam os casos '…' e/ou '…' (ou um curinga '_')` |
-| `E4019` | `'…' declarada como …, mas recebeu …` |
+| `E4019` | `'…' declarada como …, mas recebeu ……` |
 | `E4020` | `só é possível atribuir a uma variável, um campo ou um item de lista` |
-| `E4021` | `……… é …, mas recebeu …` |
-| `E4022` | `'retornar' devolve …, mas a função declara -> …` |
+| `E4021` | `……… é …, mas recebeu ……` |
+| `E4022` | `'retornar' devolve …, mas a função declara -> ……` |
 | `E4023` | `'retornar' sem valor, mas a função declara -> …` |
 | `E4024` | `'relancar' só pode ser usado dentro de um bloco 'capturar'` |
 | `E4025` | `valor padrão de '…' deveria ser …, mas é …` |
@@ -80,8 +85,11 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4031` | `'…' não recebe tipos entre '<' e '>'` |
 | `E4032` | `'…' é fixo e não pode receber outro valor` |
 | `E4033` | `'…' é fixo, e o que ele guarda não pode ser alterado; copiar(…) cria outro, que pode` |
+| `E4034` | `'…' de '…' precisa cumprir …, e … não cumpre…` |
+| `E4035` | `'…' só pode exigir uma interface, e … não é uma` |
+| `E4036` | `… não pode ser usado em uma interface: o limite é de cada tipo que a cumpre` |
 | `E5001` | `'…' de '…' informado duas vezes` |
-| `E5002` | `'…' de '…' espera …, recebeu …` |
+| `E5002` | `'…' de '…' espera …, recebeu ……` |
 | `E5003` | `falta '…' na chamada de '…'` |
 | `E5004` | `… '…' espera pelo menos … argumento(s), recebeu …` |
 | `E5005` | `… '…' espera … argumento(s), recebeu …` |
@@ -100,6 +108,8 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E5018` | `… não pode ser chamada com … argumento(s)` |
 | `E5019` | `o argumento … de … recebeu …` |
 | `E5020` | `uma função guardada como … não aceita argumento nomeado` |
+| `E5021` | `'…' é chamado pela interface '…', e não aceita argumento nomeado` |
+| `E5022` | `'…' é uma interface, e não cria valores: chame um tipo que a cumpra` |
 | `E6001` | `importação cíclica envolvendo '…'` |
 | `E6002` | `não foi possível abrir '…'` |
 | `E6003` | `falha ao ler '…'` |

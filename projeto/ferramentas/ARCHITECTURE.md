@@ -203,7 +203,7 @@ Esse formato dispensa um leitor de JSON no núcleo.
 
 | Campo do símbolo | Significado |
 |---|---|
-| `classe` | `funcao`, `metodo`, `tipo`, `campo`, `parametro`, `variavel` ou `modulo` (o apelido de `importar`) |
+| `classe` | `funcao`, `metodo`, `tipo`, `interface`, `campo`, `parametro`, `variavel` ou `modulo` (o apelido de `importar`) |
 | `tipo` | Tipo da variável, do campo ou do parâmetro, ou o que a função devolve; ausente se não se sabe |
 | `simboloDoTipo` | O `tipo` do programa que `tipo` nomeia: os campos e métodos dele são os que têm esse `dono` |
 | `dono` | De campo e método, o tipo; de parâmetro, a função, que também o usa como argumento com nome |

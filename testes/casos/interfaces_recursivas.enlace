@@ -1,0 +1,20 @@
+// Interfaces que falam uma da outra e de si mesmas.
+interface A<T: B>:
+    func a(x: T) -> A<T>
+interface B:
+    func b() -> B
+tipo P(x: inteiro)
+func a(self: P, x: P) -> P em P:
+    retornar x
+func b(self: P) -> P em P:
+    retornar self
+func f(x: A<P>, y: B) -> B:
+    imprimir(x.a(P(1)).a(P(2)))
+    retornar y
+func g(x: A<P>) -> A<P>:
+    var h := func(p: P) -> B: p.b()
+    var ap: func(P) -> B = h
+    imprimir(ap(P(7)))
+    retornar x.a(P(1))
+func principal():
+    imprimir(g(P(3)), f(P(4), P(5)))

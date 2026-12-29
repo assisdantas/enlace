@@ -1,0 +1,6 @@
+// Interface privada, e exigência de uma interface de outro arquivo.
+importar "modulos/formas.enlace" como geo
+func f(a: geo.Interna, b: geo.Colecao<inteiro>):
+    a.x()
+func principal():
+    imprimir(1)

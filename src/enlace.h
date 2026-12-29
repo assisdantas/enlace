@@ -133,11 +133,13 @@ struct Enlace {
 
     /* checador: a função cujo corpo está sendo conferido */
     struct Node *tipo_do_metodo;       /* o tipo dono do método em conferência: os parâmetros de tipo dele valem ali */
+    struct Node *funcao_atual;         /* a função ou o método em conferência */
     struct Tipo *retorno_atual;        /* tipo de retorno declarado; NULL = nenhum */
     struct Tipo *tipo_devolvido;       /* o do último 'retornar' conferido */
     int em_tarefa;                     /* a expressão atual é a de um 'tarefa', que roda fora de qualquer função */
     int em_capturar;                   /* dentro de um bloco 'capturar' da função atual */
     char texto_sugestao[300];          /* resultado de voce_quis_dizer() */
+    char texto_porque[600];            /* resultado de porque() */
     char textos_tipo[4][TAM_NOME_TIPO]; int vez_texto_tipo;   /* resultados de tipo_nome_legivel() */
 
     /* execução */
@@ -204,6 +206,7 @@ typedef struct {
 
 typedef enum {
     ND_PROGRAM, ND_FUNC_DECL, ND_TIPO_DECL,
+    ND_INTERFACE_DECL,      /* fica junto dos tipos; 'list' tem um ND_FUNC_DECL sem corpo para cada método */
     ND_VAR_DECL, ND_ASSIGN, ND_IF, ND_BLOCK,
     ND_MATCH, ND_MATCH_CASE,
     ND_PAT_CTOR, ND_PAT_LITERAL, ND_PAT_BIND, ND_PAT_WILDCARD,
@@ -274,6 +277,7 @@ typedef struct Node {
                                            dos argumentos posicionais numa Lista<tipo_declarado>) */
     char **genericos; Lugar *genericos_onde; int n_genericos;   /* em ND_TIPO_DECL e ND_FUNC_DECL, os nomes entre '<' e '>' */
     Tipo *tipo_variadico;              /* Lista<tipo_declarado>, se variadico */
+    Tipo **exigencias;                 /* paralelo a 'genericos': a interface de 'T: Interface', ou NULL */
     char *dono;                        /* nome do 'tipo' dono, em ND_FUNC_DECL declarada com
                                            'em TipoNome' — é método, não função livre; o primeiro
                                            parâmetro é a instância (por convenção chamado 'self',

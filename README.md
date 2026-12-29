@@ -324,6 +324,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
     através de 500 chamadas.
   - `16_dinheiro.enlace` — decimal exato, parcelas que somam o total, datas e valores no formato
     brasileiro.
+  - `17_interfaces.enlace` — `interface`, lista com tipos diferentes e exigência em parâmetro de tipo (`<T: Comparavel<T>>`).
 
 ## Contribuir
 

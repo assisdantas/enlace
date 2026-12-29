@@ -10,7 +10,7 @@
   linha 27: 't' declarada como texto, mas recebeu inteiro
   linha 28: 'b' de 'iguais' espera inteiro, recebeu texto
   linha 29: 'b' de 'iguais' espera Lista<inteiro>, recebeu Lista<texto>
-  linha 30: 'c' declarada como Caixa<texto>, mas recebeu Caixa<decimal>
+  linha 30: 'valor' de 'Caixa' espera texto, recebeu decimal
   linha 31: 'n' declarada como inteiro, mas recebeu texto
   linha 32: 'itens' de 'primeiro' espera Lista<...>, recebeu inteiro
   linha 18: 'T' já é um parâmetro de 'Caixa', e vale neste método sem ser declarado

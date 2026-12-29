@@ -1,0 +1,24 @@
+Ana, 30
+Caneta: R$ 2.5
+caixa com 7
+Cliente(Rui, 50) Produto(Lápis, 1.5)
+Nada Algo(Cliente(Eva, 9)) Erro(nenhum) Ok(Produto(Borracha, 0.5))
+Ana, 30
+Bia, 20
+caixa com x
+verdadeiro
+Produto(Cola, 3)
+Caio
+Ana, 30
+Ana, 30
+Bia, 20
+caixa com x
+[Ana, 30] [Ana, 30, Bia, 20, caixa com x]
+Ana
+Fita: R$ 1
+a
+b
+4
+--- erros
+
+--- codigo 0

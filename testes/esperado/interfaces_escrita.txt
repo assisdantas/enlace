@@ -1,0 +1,8 @@
+
+--- erros
+4 erros de escrita -- o programa não foi executado:
+  linha 3: um método de interface não tem '...' nem valor padrão
+  linha 4: um método de interface não tem corpo: ele é escrito em cada tipo
+  linha 5: uma interface só tem métodos sem corpo, como 'func nome() -> texto'
+  linha 6: um método de interface não tem '...' nem valor padrão
+--- codigo 1

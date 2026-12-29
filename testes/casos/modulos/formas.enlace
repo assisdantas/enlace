@@ -1,0 +1,11 @@
+interface Forma:
+    func area() -> decimal
+privado interface Interna:
+    func x()
+interface Colecao<T: Forma>:
+    func todas() -> Lista<T>
+func dobro(f: Forma) -> decimal:
+    retornar f.area() * 2.0
+tipo Quadrado(lado: decimal)
+func area(self: Quadrado) -> decimal em Quadrado:
+    retornar self.lado * self.lado

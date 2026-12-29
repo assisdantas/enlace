@@ -74,6 +74,7 @@ static void avancar(Formatador *f, TipoToken t) {
         case T_MAIOR: if (f->em_tipo) { f->angulos--; generico = 1; } break;
         case T_VIRGULA: if (f->angulos <= 0 && !(topo && topo->de_tipo)) f->em_tipo = 0; break;
         case T_DOISPONTOS:
+            if (f->em_tipo && f->angulos > 0) break;   /* <T: Interface> */
             f->em_tipo = 0;
             if (*lambda > 0) (*lambda)--;
             else if ((topo && topo->params) || (!topo && f->var)) { f->em_tipo = 1; f->angulos = 0; f->var = 0; }
@@ -184,7 +185,8 @@ static char *formatar(Enlace *en, const char *fonte) {
         if (t->tipo == T_STR)   /* pode ter várias linhas, que não mudam */
             for (fim = ini + 1; *fim++ != '"'; ) if (fim[-1] == '\\' && *fim) fim++;
         por(&f, ini, (size_t)(fim - ini));
-        avancar(&f, t->tipo == T_IDENT && strcmp(t->texto, "fixo") == 0 && toks.itens[i + 1].tipo == T_IDENT ? T_VAR : t->tipo);
+        int declara = t->tipo == T_IDENT && toks.itens[i + 1].tipo == T_IDENT;
+        avancar(&f, declara && strcmp(t->texto, "fixo") == 0 ? T_VAR : declara && strcmp(t->texto, "interface") == 0 ? T_TIPO : t->tipo);
         nivel_ant = nivel;
         pos = fim;
     }
