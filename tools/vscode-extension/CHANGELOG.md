@@ -4,6 +4,7 @@
 
 - Reconhece o Enlace 0.10.
 - Cores de funções com parâmetro de tipo: `func primeiro<T>(itens: Lista<T>) -> T`.
+- Cores do tipo de função, `func(inteiro) -> texto`, e de `fixo`, que também aparece ao passar o mouse.
 
 ## 0.2.1
 

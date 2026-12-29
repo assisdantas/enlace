@@ -48,6 +48,76 @@ Value rclist_remove_at(RcList *l, int idx) {
     return v;
 }
 
+/* As listas e os 'tipo's alcançados a partir de um valor. 'marca' é a posição de cada um em 'de'. Sem recursão:
+   uma estrutura encadeada pode ser longa. */
+typedef struct { RcList **de, **para; int n, cap_de, cap_para; } Copia;
+
+static int guarda_lista(Value v) { return (v.tipo == V_LIST || v.tipo == V_TAGGED || v.tipo == V_STRUCT) && v.list; }
+/* a cópia de 'l', com uma referência a mais */
+static RcList *copia_de(Enlace *en, Copia *c, RcList *l) {
+    if (!l->marca) {
+        CRESCER(c->de, c->n, c->cap_de);
+        CRESCER(c->para, c->n, c->cap_para);
+        c->de[c->n] = l;
+        c->para[c->n] = rclist_new(en);
+        c->para[c->n]->limite = l->limite;
+        c->para[c->n]->rc = 0;
+        l->marca = ++c->n;
+    }
+    return rclist_retain(c->para[l->marca - 1]);
+}
+/* Cópia completa, que não divide com 'v' nada que possa ser alterado. O que aparece duas vezes, ou contém a si
+   mesmo, continua assim na cópia. Uma função é a mesma: *tem_fecho diz se há uma que guarda variáveis. */
+Value copiar_valor(Enlace *en, Value v, int *tem_fecho) {
+    Copia c = {0};
+    if (v.tipo == V_FUNC && v.closure != en->globais) *tem_fecho = 1;
+    if (!guarda_lista(v)) { value_retain(v); return v; }
+    v.list = copia_de(en, &c, v.list);
+    for (int i = 0; i < c.n; i++)
+        for (int k = 0; k < c.de[i]->len; k++) {
+            Value item = *c.de[i]->itens[k];
+            if (item.tipo == V_FUNC && item.closure != en->globais) *tem_fecho = 1;
+            if (guarda_lista(item)) item.list = copia_de(en, &c, item.list); else value_retain(item);
+            rclist_push(en, c.para[i], item);
+        }
+    for (int i = 0; i < c.n; i++) c.de[i]->marca = 0;
+    xfree(c.de); xfree(c.para);
+    return v;
+}
+/* 'v', que é consumido, como um valor que ninguém pode alterar. Se outra variável também o usa, é uma cópia. */
+Value congelar(Enlace *en, Value v) {
+    if (!guarda_lista(v) || v.list->fixo) return v;
+    RcList **todas = NULL; int n = 0, cap = 0, dividido = v.list->rc > 1, ignorado = 0;
+    CRESCER(todas, n, cap);
+    todas[n++] = v.list; v.list->marca = 1;
+    for (int i = 0; i < n; i++)
+        for (int k = 0; k < todas[i]->len; k++) {
+            Value item = *todas[i]->itens[k];
+            if (!guarda_lista(item) || item.list->fixo || item.list->marca) continue;
+            if (item.list->rc > 1) dividido = 1;
+            CRESCER(todas, n, cap);
+            todas[n++] = item.list; item.list->marca = 1;
+        }
+    for (int i = 0; i < n; i++) { todas[i]->marca = 0; if (!dividido) todas[i]->fixo = 1; }
+    xfree(todas);
+    if (!dividido) return v;
+    Copia c = {0};
+    Value nova = copiar_valor(en, v, &ignorado);
+    value_release(en, v);
+    /* só há referências de dentro da cópia, mesmo que sejam várias */
+    CRESCER(c.de, c.n, c.cap_de);
+    c.de[c.n++] = nova.list; nova.list->fixo = 1;
+    for (int i = 0; i < c.n; i++)
+        for (int k = 0; k < c.de[i]->len; k++) {
+            Value item = *c.de[i]->itens[k];
+            if (!guarda_lista(item) || item.list->fixo) continue;
+            CRESCER(c.de, c.n, c.cap_de);
+            c.de[c.n++] = item.list; item.list->fixo = 1;
+        }
+    xfree(c.de);
+    return nova;
+}
+
 Env *env_new(Enlace *en, Env *pai) {
     Env *e = xmalloc(en, sizeof(Env));
     e->pai = pai; e->entradas = NULL; e->len = 0; e->cap = 0; e->rc = 1;

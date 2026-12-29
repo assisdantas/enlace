@@ -62,7 +62,9 @@ function tabela(inicio: string, linha: RegExp): string[] {
 test('toda palavra-chave do interpretador tem cor de palavra-chave', () => {
   const palavras = tabela('const Keyword KEYWORDS[]', /\{"([^"]+)", T_/g);
   assert(palavras.length >= 30);
-  for (const p of palavras) assert.match(escopo(`    ${p}`, p), /^(keyword|storage|constant\.language)/, p);
+  // as que não são reservadas só têm cor no começo de uma declaração
+  const soltas = new Set(tabela('const Keyword KEYWORDS[]', /\{"([^"]+)", T_IDENT/g));
+  for (const p of palavras) assert.match(escopo(soltas.has(p) ? `${p} nome` : `    ${p}`, p), /^(keyword|storage|constant\.language)/, p);
 });
 
 test('a gramática não inventa palavras-chave', () => {
@@ -108,6 +110,11 @@ const CASOS: [descricao: string, fonte: string, texto: string, escopo: string, n
   ['campos agrupados', 'tipo Ponto(eixo, y: decimal)', 'eixo', 'variable.other.property'],
   ['variádico', 'func f(...ns: inteiro64):', 'ns', 'variable.parameter'],
   ['variável', 'var total: inteiro64 = 1', 'total', 'variable.other.declaration'],
+  ['fixo', '    fixo total: inteiro64 = 1', 'total', 'variable.other.declaration'],
+  ['fixo como nome', '    imprimir(fixo e x)', 'fixo', 'variable.other.readwrite'],
+  ['tipo de função', 'func f(g: func(texto, data) -> booleano, y: texto):', 'data', 'support.type.primitive'],
+  ['func no tipo', 'func f(g: func(texto, data) -> booleano, y: texto):', 'func', 'storage.type.function', 1],
+  ['parâmetro após tipo de função', 'func f(g: func(texto, data) -> booleano, y: texto):', 'y', 'variable.parameter'],
   ['campo de tipo', 'tipo Pilha<T>(itens: Lista<T>)', 'itens', 'variable.other.property'],
   ['parâmetro genérico', 'tipo Pilha<T>(itens: Lista<T>)', 'T', 'entity.name.type.parameter'],
   ['argumento nomeado', '    Ponto(x: 3, y: 4)', 'y', 'variable.parameter'],

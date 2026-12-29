@@ -98,6 +98,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E25 | Tipos com parâmetro conferidos (T9, D49) | Núcleo | Concluída no ramo `v0.10-tipos` | Misturar tipos em `Pilha<T>` é erro antes da execução; ERP Lab e casos antigos sem nenhuma mudança |
 | E26 | Funções e métodos com parâmetro de tipo (D50) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | O tipo do resultado acompanha o dos argumentos, também entre módulos; cores e formatador reconhecem a escrita |
 | E27 | Limites dentro de listas e de tipos com parâmetro (D51) | Núcleo | Concluída no ramo `v0.10-tipos` | O limite vale por qualquer variável, em listas dentro de listas, campos e ciclos; nada muda quando um valor não cabe |
+| E28 | Tipo de função e valores fixos (D52, D53) | Núcleo e ferramentas | Concluída no ramo `v0.10-tipos` | Função errada é recusada antes de executar; nenhum caminho altera um valor fixo; programas com `Funcao` não mudam |
 
 ## Riscos acompanhados
 

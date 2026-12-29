@@ -65,6 +65,7 @@ static _Noreturn void erro_fatal_em(Enlace *en, const Node *n, const char *fmt, 
 }
 
 /* erro de quem foi chamado (função embutida, ou argumentos que não servem): o lugar é o da chamada */
+const char VALOR_FIXO[] = "o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode";
 _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...) {
     char buf[512];
     va_list ap; va_start(ap, fmt); vsnprintf(buf, sizeof buf, fmt, ap); va_end(ap);
@@ -160,6 +161,10 @@ static int limitar(Enlace *en, Tipo *t, Value *v, int muda, Percurso *p, char *m
     if (atual) {
         if (limites_iguais(atual, t)) return 1;
         snprintf(motivo, tam, "o valor já tem o limite de %s, e não pode ter o de %s", tipo_nome_legivel(en, atual), tipo_nome_legivel(en, t));
+        return 0;
+    }
+    if (v->list->fixo) {
+        snprintf(motivo, tam, "um valor fixo não pode receber o limite de %s; use uma cópia dele", tipo_nome_legivel(en, t));
         return 0;
     }
     CRESCER(p->listas, p->n, p->cap_listas);
@@ -604,6 +609,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
         case ND_VAR_DECL: {
             Value v = avaliar(en, n->a, env);
             no_limite(en, n->tipo1, &v, n);
+            if (n->bval) v = congelar(en, v);
             env_definir(en, env, n->str, v);
             return;
         }
@@ -618,6 +624,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 int achou = 0;
                 for (int i = 0; i < n_campos; i++)
                     if (strcmp(alvo.field_names[i], n->a->str) == 0) {
+                        if (alvo.list->fixo) { value_release(en, alvo); value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
                         no_limite(en, alvo.list->limite ? limite_de_dentro(en, alvo.list->limite, alvo.func_decl, i) : alvo.func_decl->tipos_lista[i], &v, n);
                         Value velho = *alvo.list->itens[i];
                         *alvo.list->itens[i] = v;
@@ -637,6 +644,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                     value_release(en, alvo); value_release(en, v);
                     lancar_erro(en, n, "índice fora dos limites");
                 }
+                if (alvo.list->fixo) { value_release(en, alvo); value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
                 if (alvo.list->limite) no_limite(en, alvo.list->limite->p1, &v, n);
                 Value velho = *alvo.list->itens[idx.ival];
                 *alvo.list->itens[idx.ival] = v;

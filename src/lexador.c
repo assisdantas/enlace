@@ -31,6 +31,8 @@ static const Keyword KEYWORDS[] = {
     /* as mesmas palavras, com a grafia correta */
     {"função", T_FUNC}, {"senão", T_SENAO}, {"senãose", T_SENAOSE}, {"não", T_NAO},
     {"relançar", T_RELANCAR},
+    /* só têm sentido especial onde o parser as espera, e continuam servindo de nome */
+    {"fixo", T_IDENT},
     {NULL, 0}
 };
 

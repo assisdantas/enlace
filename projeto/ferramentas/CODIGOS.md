@@ -74,9 +74,12 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4025` | `valor padrão de '…' deveria ser …, mas é …` |
 | `E4026` | `função '…' declara -> …, mas pode terminar sem 'retornar'` |
 | `E4027` | `'para cada' percorre uma lista, mas recebeu …` |
+| `E4028` | `… não pode ser usado em um tipo de função; use …` |
 | `E4029` | `uma data não pode ser alterada; crie outra com data(ano, mes, dia)` |
 | `E4030` | `'…' recebe … tipo(s) entre '<' e '>', mas há …` |
 | `E4031` | `'…' não recebe tipos entre '<' e '>'` |
+| `E4032` | `'…' é fixo e não pode receber outro valor` |
+| `E4033` | `'…' é fixo, e o que ele guarda não pode ser alterado; copiar(…) cria outro, que pode` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu …` |
 | `E5003` | `falta '…' na chamada de '…'` |
@@ -94,6 +97,9 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E5015` | `método '…' precisa receber a instância como primeiro parâmetro` |
 | `E5016` | `função '…' espera entre … e … argumentos, recebeu …` |
 | `E5017` | `método '…' é só de …, não de …` |
+| `E5018` | `… não pode ser chamada com … argumento(s)` |
+| `E5019` | `o argumento … de … recebeu …` |
+| `E5020` | `uma função guardada como … não aceita argumento nomeado` |
 | `E6001` | `importação cíclica envolvendo '…'` |
 | `E6002` | `não foi possível abrir '…'` |
 | `E6003` | `falha ao ler '…'` |

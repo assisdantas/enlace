@@ -88,7 +88,7 @@ typedef struct {
     int dono;                  /* de campo e método, o tipo; de parâmetro, a função */
     int ate;                   /* linha a partir da qual a variável não existe mais; 0 = vale no arquivo todo */
     int modulo;                /* arquivo que o apelido representa, ou -1 */
-    int privado, opcional, variadico;
+    int privado, opcional, variadico, fixo;
 } Simbolo;
 typedef struct { int simbolo, arquivo; Lugar onde; } Ocorrencia;
 typedef struct { const char *caminho, *texto; size_t tam; } Aberto;
@@ -134,6 +134,7 @@ struct Enlace {
     /* checador: a função cujo corpo está sendo conferido */
     struct Node *tipo_do_metodo;       /* o tipo dono do método em conferência: os parâmetros de tipo dele valem ali */
     struct Tipo *retorno_atual;        /* tipo de retorno declarado; NULL = nenhum */
+    struct Tipo *tipo_devolvido;       /* o do último 'retornar' conferido */
     int em_tarefa;                     /* a expressão atual é a de um 'tarefa', que roda fora de qualquer função */
     int em_capturar;                   /* dentro de um bloco 'capturar' da função atual */
     char texto_sugestao[300];          /* resultado de voce_quis_dizer() */
@@ -228,6 +229,7 @@ typedef enum { ARR_METADE, ARR_PAR, ARR_PISO, ARR_TETO, ARR_TRUNCAR } Arredondam
 typedef enum {
     TB_DESCONHECIDO, TB_INT, TB_DECIMAL, TB_TEXTO, TB_BOOLEANO,
     TB_DATA, TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO,
+    TB_FUNCAO,              /* 'args' tem o que ela devolve e, depois, os parâmetros; sem 'args', é 'Funcao', qualquer uma */
     TB_PARAM                /* o T de 'tipo Pilha<T>', dentro do tipo e dos métodos dele */
 } TipoBase;
 
@@ -240,6 +242,7 @@ typedef struct Tipo {
     int aberto;             /* TB_DESCONHECIDO que o primeiro uso define, ver fixar_tipo() */
     struct Tipo *iguais;    /* anel dos abertos que terão o mesmo tipo; NULL = só este */
     int precisao, escala;   /* limite escrito na anotação: decimal(P, E), ou 32 em inteiro32. 0 = sem limite */
+    int minimos, variadico; /* em TB_FUNCAO, quantos argumentos são obrigatórios, e se o último parâmetro é '...' */
     int limitado;           /* há um limite neste tipo ou dentro dele */
     int flexivel;           /* número sem limite de um valor recém-criado, que ainda pode receber um */
     struct Tipo *canonico, **campos;   /* em execução, ver limite_canonico() */
@@ -299,6 +302,7 @@ typedef struct RcList {
     int marca;                  /* posição em um percurso em andamento, a partir de 1; ver aplicar_limite() */
     Tipo *limite;               /* Lista<decimal(10, 2)>, por exemplo: vale para tudo que for guardado aqui, por
                                    qualquer variável que aponte para cá. NULL = sem limite */
+    int fixo;                   /* não pode ser alterado, nem o que está dentro: ver congelar() */
     struct RcList *prox_morta;  /* fila de liberação, ver enterrar() */
 } RcList;
 
@@ -477,6 +481,8 @@ Value v_str(Enlace *en, const char *s);
 RcList *rclist_new(Enlace *en);
 void rclist_release(Enlace *en, RcList *l);
 void rclist_push(Enlace *en, RcList *l, Value item);
+Value copiar_valor(Enlace *en, Value v, int *tem_fecho);
+Value congelar(Enlace *en, Value v);
 Value rclist_remove_at(RcList *l, int idx);
 Env *env_new(Enlace *en, Env *pai);
 void env_release(Enlace *en, Env *e);
@@ -494,6 +500,7 @@ char *valor_para_texto(Enlace *en, Value v);
 Env *abrir_escopo(Enlace *en, Env *pai);
 void aplicar_limite(Enlace *en, Tipo *t, Value *v, const Node *n);
 void soltar_vivos(Enlace *en, int marca);
+extern const char VALOR_FIXO[];
 _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...);
 /* formatador.c */
 int formatar_arquivo(Enlace *en, const char *arquivo, FILE *entrada);

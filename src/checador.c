@@ -15,8 +15,8 @@
 
 typedef struct EscopoTipo {
     struct EscopoTipo *pai;
-    char **nomes; Tipo **tipos; int *simbolos;
-    int len, cap_nomes, cap_tipos, cap_simbolos;
+    char **nomes; Tipo **tipos; int *simbolos, *fixos;
+    int len, cap_nomes, cap_tipos, cap_simbolos, cap_fixos;
     int fim;   /* primeira linha depois dele */
 } EscopoTipo;
 
@@ -35,10 +35,12 @@ static void esc_definir(Enlace *en, EscopoTipo *e, const char *nome, Tipo *t, in
     /* tipo NULL (ex.: item de uma lista criada com '[]') é "não sei", mas esc_buscar usa NULL
        pra "não existe" — sem isso, a variável era acusada de não definida */
     if (!t) t = tipo_new(en, TB_DESCONHECIDO);
-    for (int i = 0; i < e->len; i++) if (strcmp(e->nomes[i], nome) == 0) { e->tipos[i] = t; e->simbolos[i] = simbolo; return; }
+    for (int i = 0; i < e->len; i++) if (strcmp(e->nomes[i], nome) == 0) { e->tipos[i] = t; e->simbolos[i] = simbolo; e->fixos[i] = 0; return; }
     CRESCER(e->nomes, e->len, e->cap_nomes);
     CRESCER(e->tipos, e->len, e->cap_tipos);
     CRESCER(e->simbolos, e->len, e->cap_simbolos);
+    CRESCER(e->fixos, e->len, e->cap_fixos);
+    e->fixos[e->len] = 0;
     e->simbolos[e->len] = simbolo;
     e->nomes[e->len] = xstrdup(en, nome);
     e->tipos[e->len++] = t;
@@ -55,6 +57,14 @@ static int esc_simbolo(EscopoTipo *e, const char *nome) {
         for (int i = 0; i < a->len; i++)
             if (strcmp(a->nomes[i], nome) == 0) return a->simbolos[i];
     return 0;
+}
+
+/* onde está anotado se a variável é 'fixo'; NULL se ela não existe */
+static int *esc_fixo(EscopoTipo *e, const char *nome) {
+    for (; e; e = e->pai)
+        for (int i = 0; i < e->len; i++)
+            if (strcmp(e->nomes[i], nome) == 0) return &e->fixos[i];
+    return NULL;
 }
 
 static Node *achar_funcao_decl(Enlace *en, const char *nome) {
@@ -185,7 +195,7 @@ static int tipo_contem(Tipo *t, Tipo *aberto, int *passos) {
     if (++*passos > MAX_PASSOS_TIPO) return 1;
     if (t->aberto) return no_mesmo_anel(t, aberto);
     if (tipo_contem(t->p1, aberto, passos) || tipo_contem(t->p2, aberto, passos)) return 1;
-    for (int i = 0; t->base == TB_NOMEADO && i < t->n_args; i++) if (tipo_contem(t->args[i], aberto, passos)) return 1;
+    for (int i = 0; (t->base == TB_NOMEADO || t->base == TB_FUNCAO) && i < t->n_args; i++) if (tipo_contem(t->args[i], aberto, passos)) return 1;
     return 0;
 }
 /* O limite vem de uma anotação, e vale para o valor que passou por ela. Um valor recém-criado, que ninguém mais
@@ -194,16 +204,19 @@ typedef enum {
     AFROUXAR,         /* o que tem limite, ou é número, fica flexível: o tipo de T, descoberto por um uso */
     AFROUXAR_ITENS,   /* o mesmo, sem entrar em outra lista ou 'tipo', que continua dividida: uma fatia */
     AFROUXAR_LIVRES,  /* só o que não tem limite: uma cópia completa */
-    FIRMAR            /* nada flexível: o tipo de uma variável sem anotação */
+    FIRMAR,           /* nada flexível: o tipo de uma variável sem anotação. Ela pode receber depois uma função
+                         com outros parâmetros, então de uma função só se sabe que é uma, se o tipo não foi escrito */
+    FIRMAR_FIXO       /* o mesmo, para uma variável que nunca recebe outro valor */
 } Refeito;
 static Tipo *refazer(Enlace *en, Tipo *t, Refeito modo, int *passos) {
     if (!t || t->aberto || ++*passos > MAX_PASSOS_TIPO) return t;
+    if (t->base == TB_FUNCAO) return modo == AFROUXAR_LIVRES || modo == FIRMAR_FIXO || t->onde.linha || !t->n_args ? t : tipo_new(en, TB_FUNCAO);
     if (t->base == TB_INT || t->base == TB_DECIMAL) {
         if (modo == AFROUXAR_LIVRES && t->precisao) return t;
-        if (!t->precisao && t->flexivel == (modo != FIRMAR)) return t;
-        if (modo == FIRMAR && t->precisao) return t;
+        if (!t->precisao && t->flexivel == (modo < FIRMAR)) return t;
+        if (modo >= FIRMAR && t->precisao) return t;
         Tipo *r = tipo_new(en, t->base);
-        r->flexivel = modo != FIRMAR;
+        r->flexivel = modo < FIRMAR;
         return r;
     }
     if (modo == AFROUXAR_ITENS && (t->base == TB_LISTA || t->base == TB_NOMEADO)) return t;
@@ -268,6 +281,14 @@ static int tipos_combinam(Enlace *en, Tipo *esperado, Tipo *real, Encontro *e, i
         for (int i = 0; i < esperado->n_args && i < real->n_args; i++)
             if (!tipos_combinam(en, esperado->args[i], real->args[i], e, 1)) return 0;
         return 1;
+    }
+    if (esperado->base == TB_FUNCAO) {
+        if (!e->guarda || !esperado->n_args || !real->n_args) return 1;
+        int dados = esperado->n_args - 1, recebe = real->n_args - 1;
+        if (dados < real->minimos || (dados > recebe && !real->variadico)) return 0;
+        for (int i = 0; i < dados; i++)   /* ela vai receber o que 'esperado' promete */
+            if (!tipos_combinam(en, real->args[1 + (i < recebe ? i : recebe - 1)], esperado->args[1 + i], e, 0)) return 0;
+        return tipos_combinam(en, esperado->args[0], real->args[0], e, 0);
     }
     if (esperado->base == TB_LISTA) dentro = 1;
     return tipos_combinam(en, esperado->p1, real->p1, e, dentro) && tipos_combinam(en, esperado->p2, real->p2, e, dentro);
@@ -340,6 +361,20 @@ static void escrever_tipo(char *out, Tipo *t, int nivel) {
     char com_limite[24];
     const char *nome = "...";
     Tipo *p1 = NULL, *p2 = NULL;
+    if (t && nivel < 5 && t->base == TB_FUNCAO && t->n_args) {
+        size_t n = strlen(out);
+        snprintf(out + n, TAM_NOME_TIPO - n, "func(");
+        for (int i = 1; i < t->n_args; i++) {
+            n = strlen(out);
+            snprintf(out + n, TAM_NOME_TIPO - n, "%s%s", i > 1 ? ", " : "", t->variadico && i == t->n_args - 1 ? "..." : "");
+            escrever_tipo(out, t->args[i], nivel + 1);
+        }
+        n = strlen(out);
+        int devolve = t->args[0] && t->args[0]->base != TB_DESCONHECIDO;
+        snprintf(out + n, TAM_NOME_TIPO - n, devolve ? ") -> " : ")");
+        if (devolve) escrever_tipo(out, t->args[0], nivel + 1);
+        return;
+    }
     if (t && nivel < 5) switch (t->base) {
         case TB_INT: nome = t->precisao ? "inteiro32" : "inteiro"; break;
         case TB_DECIMAL:
@@ -352,6 +387,7 @@ static void escrever_tipo(char *out, Tipo *t, int nivel) {
         case TB_LISTA: nome = "Lista"; p1 = t->p1; break;
         case TB_OPCIONAL: nome = "Opcional"; p1 = t->p1; break;
         case TB_RESULTADO: nome = "Resultado"; p1 = t->p1; p2 = t->p2; break;
+        case TB_FUNCAO: nome = "Funcao"; break;
         case TB_NOMEADO: case TB_PARAM: nome = t->nome; break;
         default: break;
     }
@@ -371,7 +407,7 @@ static void escrever_tipo(char *out, Tipo *t, int nivel) {
     }
     len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ">");
 }
-/* o texto vale até a quarta chamada seguinte: uma mensagem cita no máximo dois tipos */
+/* o texto vale até a quarta chamada seguinte: uma mensagem cita no máximo três tipos */
 const char *tipo_nome_legivel(Enlace *en, Tipo *t) {
     if (!t || t->base == TB_DESCONHECIDO) return "desconhecido";
     char *out = en->textos_tipo[en->vez_texto_tipo = (en->vez_texto_tipo + 1) % 4];
@@ -380,7 +416,7 @@ const char *tipo_nome_legivel(Enlace *en, Tipo *t) {
     return out;
 }
 
-static int eh_funcao(Tipo *t) { return t && t->base == TB_NOMEADO && strcmp(t->nome, "Funcao") == 0; }
+static int eh_funcao(Tipo *t) { return t && t->base == TB_FUNCAO; }
 static int tipo_conhecido(Tipo *t) { return t && t->base != TB_DESCONHECIDO; }
 
 static void exigir_booleano(Enlace *en, Tipo *t, Lugar onde, const char *oque) {
@@ -404,9 +440,10 @@ static void checar_tipo_do_nome(Enlace *en, Node *decl, int j) {
 static void checar_tipo_existe(Enlace *en, Tipo *t) {
     if (!t) return;
     resolver_params(t, en->tipo_do_metodo);
-    Node *decl = t->base == TB_NOMEADO && !eh_funcao(t) ? achar_tipo_decl(en, t->nome) : NULL;
+    Node *decl = t->base == TB_NOMEADO ? achar_tipo_decl(en, t->nome) : NULL;
     if (decl) usar_simbolo(en, decl->simbolo, t->onde);
-    if (t->base == TB_NOMEADO && !eh_funcao(t) && !decl) {
+    int funcao = t->base == TB_NOMEADO && strcmp(t->nome, "Funcao") == 0;   /* escrito 'Funcao<...>' */
+    if (t->base == TB_NOMEADO && !funcao && !decl) {
         Node *dono = NULL;
         for (int i = 0; i < en->n_decls_tipos && !dono; i++)
             for (int k = 0; k < en->decls_tipos[i]->n_genericos; k++)
@@ -415,13 +452,18 @@ static void checar_tipo_existe(Enlace *en, Tipo *t) {
         else erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", t->nome,
                        voce_quis_dizer(en, parecido_decl(en->decls_tipos, en->n_decls_tipos, t->nome)));
     }
-    int cabem = decl ? decl->n_genericos : t->base == TB_RESULTADO ? 2 : t->base == TB_LISTA || t->base == TB_OPCIONAL ? 1 : t->n_args;
+    int cabem = decl ? decl->n_genericos : t->base == TB_RESULTADO ? 2 : t->base == TB_LISTA || t->base == TB_OPCIONAL ? 1 : funcao ? 0 : t->n_args;
     if (t->n_args > cabem || (decl && t->n_args && t->n_args < cabem)) {
         if (cabem) erro_tipo(en, "E4030", t->onde, "'%s' recebe %d tipo(s) entre '<' e '>', mas há %d", t->nome, cabem, t->n_args);
         else erro_tipo(en, "E4031", t->onde, "'%s' não recebe tipos entre '<' e '>'", t->nome);
     }
     Tipo **dentro = t->args;
-    for (int i = 0; i < t->n_args; i++) checar_tipo_existe(en, dentro[i]);
+    for (int i = 0; i < t->n_args; i++) {
+        checar_tipo_existe(en, dentro[i]);
+        if (t->base == TB_FUNCAO && dentro[i]->precisao)
+            erro_tipo(en, "E4028", dentro[i]->onde, "%s não pode ser usado em um tipo de função; use %s", tipo_nome_legivel(en, dentro[i]),
+                      dentro[i]->base == TB_INT ? "inteiro" : "decimal");
+    }
 }
 
 /* Confere os argumentos de uma chamada contra os parâmetros de 'decl' (função, método ou
@@ -476,7 +518,66 @@ static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int 
     xfree(preenchido);
 }
 
-static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *b) {
+/* ---------------- funções como valores ---------------- */
+
+/* o tipo de uma função declarada no programa. 'devolve' NULL: não se sabe */
+static Tipo *tipo_da_funcao(Enlace *en, Node *f, Tipo *devolve) {
+    Troca troca = { { f }, { params_abertos(en, f) } };
+    Tipo *r = tipo_new(en, TB_FUNCAO);
+    list_add(en, (Node ***)&r->args, &r->n_args, (Node *)(devolve ? trocar_params(en, sem_limite(en, devolve), &troca) : tipo_new(en, TB_DESCONHECIDO)));
+    for (int i = 0; i < f->names_len; i++) {
+        list_add(en, (Node ***)&r->args, &r->n_args, (Node *)trocar_params(en, sem_limite(en, f->tipos_lista[i]), &troca));
+        r->minimos += !(f->defaults && f->defaults[i]) && !(f->variadico && i == f->names_len - 1);
+    }
+    r->variadico = f->variadico;
+    return r;
+}
+static Tipo *tipo_da_embutida(Enlace *en, const BuiltinDef *b) {
+    Tipo *r = tipo_new(en, TB_FUNCAO), *nenhum[8] = {0};
+    if (b->params[0] == '*') return r;
+    int maximo = 0;
+    r->minimos = (int)strcspn(b->params, "|");
+    list_add(en, (Node ***)&r->args, &r->n_args, NULL);
+    for (const char *p = b->params; *p; p++) {
+        if (*p == '|') continue;
+        maximo++;
+        Tipo *t = *p == 'l' ? lista_de(en, NULL) : tipo_new(en, *p == 'i' ? TB_INT : *p == 't' ? TB_TEXTO : *p == 'd' ? TB_DATA : TB_DESCONHECIDO);
+        list_add(en, (Node ***)&r->args, &r->n_args, (Node *)t);
+    }
+    Tipo *menos = b->checar(en, nenhum, r->minimos), *mais = b->checar(en, nenhum, maximo);
+    r->args[0] = menos && mais && menos->base == mais->base ? menos : tipo_new(en, TB_DESCONHECIDO);
+    return r;
+}
+/* a chamada de um valor do tipo 'f'; devolve o tipo do resultado */
+static Tipo *checar_chamada_de_valor(Enlace *en, Node *n, Tipo **args, Tipo *f) {
+    if (!f->n_args) return tipo_new(en, TB_DESCONHECIDO);
+    for (int i = 0; i < n->list_len; i++)
+        if (n->names && n->names[i]) {
+            if (f->onde.linha) erro_tipo(en, "E5020", n->list[i]->onde, "uma função guardada como %s não aceita argumento nomeado", tipo_nome_legivel(en, f));
+            return f->args[0];
+        }
+    int recebe = f->n_args - 1;
+    if (n->list_len < f->minimos || (n->list_len > recebe && !f->variadico))
+        erro_tipo(en, "E5018", n->onde, "%s não pode ser chamada com %d argumento(s)", tipo_nome_legivel(en, f), n->list_len);
+    else for (int i = 0; i < n->list_len; i++) {
+        Tipo *quer = f->args[1 + (i < recebe ? i : recebe - 1)];
+        if (!tipos_compativeis(en, quer, args[i]))
+            erro_tipo(en, "E5019", n->list[i]->onde, "o argumento %d de %s recebeu %s", i + 1, tipo_nome_legivel(en, f), tipo_nome_legivel(en, args[i]));
+    }
+    return sem_limite(en, f->args[0]);
+}
+
+/* a variável de onde sai 'x', 'x.campo' ou 'x[i]', se ela é 'fixo'; senão, NULL */
+static const char *raiz_fixa(Node *n, EscopoTipo *esc) {
+    while (n->tipo == ND_FIELD || n->tipo == ND_INDEX) n = n->a;
+    int *fixo = n->tipo == ND_IDENT ? esc_fixo(esc, n->str) : NULL;
+    return fixo && *fixo ? n->str : NULL;
+}
+static void acusar_conteudo_fixo(Enlace *en, const char *nome, Lugar onde) {
+    erro_tipo(en, "E4033", onde, "'%s' é fixo, e o que ele guarda não pode ser alterado; copiar(%s) cria outro, que pode", nome, nome);
+}
+
+static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *b, EscopoTipo *esc) {
     int nargs = n->list_len;
     for (int i = 0; i < nargs; i++)
         if (n->names && n->names[i]) erro_tipo(en, "E5007", n->list[i]->onde, "'%s' não aceita argumento nomeado", b->nome);
@@ -502,6 +603,9 @@ static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *
         }
         if (quer) erro_tipo(en, "E5009", n->list[i]->onde, "argumento %d de '%s' espera %s, recebeu %s", i + 1, b->nome, quer, tipo_nome_legivel(en, args[i]));
     }
+    const char *altera = strcmp(b->nome, "adicionar") == 0 || strcmp(b->nome, "remover") == 0 || strcmp(b->nome, "ordenar") == 0 ||
+                         strcmp(b->nome, "inverter") == 0 ? raiz_fixa(n->list[0], esc) : NULL;
+    if (altera) acusar_conteudo_fixo(en, altera, n->onde);
     if (b->fn == builtin_adicionar && args[0] && args[0]->base == TB_LISTA && !tipos_compativeis(en, args[0]->p1, args[1]))
         erro_tipo(en, "E4003", n->onde, "a lista guarda %s, mas recebeu %s", tipo_nome_legivel(en, args[0]->p1), tipo_nome_legivel(en, args[1]));
     if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_comparaveis(en, args[0], args[1]))
@@ -513,14 +617,17 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
     if (n->a->tipo == ND_FIELD) {
         Tipo *alvo = checar_expr(en, n->a->a, esc);
         Node *tdecl = alvo && alvo->base == TB_NOMEADO ? achar_tipo_decl(en, alvo->nome) : NULL;
-        int eh_campo = 0;
+        Tipo *campo = NULL;
         if (tdecl) for (int i = 0; i < tdecl->names_len; i++) if (strcmp(tdecl->names[i], n->a->str) == 0) {
-            eh_campo = 1;
+            campo = trocar_params(en, tdecl->tipos_lista[i], &(Troca){ { tdecl }, { args_do_tipo(alvo, tdecl) } });
             if (tdecl->simbolo_nomes) usar_simbolo(en, tdecl->simbolo_nomes + i, n->a->onde);
         }
         Tipo **args = alloca((n->list_len + 1) * sizeof(Tipo *));
         for (int i = 0; i < n->list_len; i++) args[i] = checar_expr(en, n->list[i], esc);
-        if (!eh_campo && tipo_conhecido(alvo) && !eh_funcao(alvo)) {
+        if (campo) {
+            if (eh_funcao(campo)) return checar_chamada_de_valor(en, n, args, campo);
+            if (tipo_conhecido(campo)) erro_tipo(en, "E5012", n->onde, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(en, campo));
+        } else if (tipo_conhecido(alvo) && !eh_funcao(alvo)) {
             Node *m = alvo->base == TB_NOMEADO ? achar_metodo(en, alvo->nome, n->a->str) : NULL;
             if (m) {
                 usar_simbolo(en, m->simbolo, n->a->onde);
@@ -542,7 +649,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
                 if (strcmp(en->metodos_decls[i]->dono, alvo->nome) == 0) certo = parecido_decl(&en->metodos_decls[i], 1, n->a->str);
             erro_tipo(en, "E3004", n->onde, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(en, alvo), n->a->str, voce_quis_dizer(en, certo));
         }
-        return tipo_new(en, TB_DESCONHECIDO);   /* campo que guarda função, ou tipo desconhecido */
+        return tipo_new(en, TB_DESCONHECIDO);
     }
     Tipo *alvo = n->a->tipo == ND_IDENT ? NULL : checar_expr(en, n->a, esc);
     Tipo **args = alloca((n->list_len + 1) * sizeof(Tipo *));
@@ -577,13 +684,14 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
                 return decl->tipo1 ? trocar_params(en, decl->tipo1, &troca) : tipo_new(en, TB_DESCONHECIDO);
             }
             const BuiltinDef *b = achar_builtin(nome);
-            if (b) return checar_builtin(en, n, args, b);
+            if (b) return checar_builtin(en, n, args, b, esc);
             const char *certo = parecido_visivel(en, esc, nome);
             if (!certo) certo = parecido_decl(en->decls_tipos, en->n_decls_tipos, nome);
             erro_tipo(en, "E3005", n->onde, "função ou variável não definida: '%s'%s", nome, voce_quis_dizer(en, certo));
         }
     }
-    if (tipo_conhecido(alvo) && !eh_funcao(alvo)) erro_tipo(en, "E5012", n->onde, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(en, alvo));
+    if (eh_funcao(alvo)) return checar_chamada_de_valor(en, n, args, alvo);
+    if (tipo_conhecido(alvo)) erro_tipo(en, "E5012", n->onde, "valor do tipo %s não pode ser chamado como função", tipo_nome_legivel(en, alvo));
     return tipo_new(en, TB_DESCONHECIDO);
 }
 
@@ -603,9 +711,10 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
             Tipo *t = esc_buscar(esc, n->str);
             Node *f = t ? NULL : achar_funcao_decl(en, n->str);
             usar_simbolo(en, f ? f->simbolo : esc_simbolo(esc, n->str), n->onde);
-            if (!t && !f && !achar_builtin(n->str))
+            const BuiltinDef *b = t || f ? NULL : achar_builtin(n->str);
+            if (!t && !f && !b)
                 erro_tipo(en, "E3006", n->onde, "variável não definida: '%s'%s", n->str, voce_quis_dizer(en, parecido_visivel(en, esc, n->str)));
-            return t ? t : tipo_new(en, TB_DESCONHECIDO);
+            return t ? t : f ? tipo_da_funcao(en, f, f->tipo1) : b ? tipo_da_embutida(en, b) : tipo_new(en, TB_DESCONHECIDO);
         }
         case ND_BINARY: {
             Tipo *a = checar_expr(en, n->a, esc);
@@ -651,19 +760,18 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
             for (int i = 0; i < n->list_len; i++) {
                 Tipo *t = checar_expr(en, n->list[i], esc);
                 if (!elem) elem = t;
-                else if (!tipos_compativeis(en, elem, t))
-                    erro_tipo(en, "E4009", n->list[i]->onde, "lista de %s com um item %s", tipo_nome_legivel(en, elem), tipo_nome_legivel(en, t));
+                else if (tipos_compativeis(en, elem, t)) continue;
+                else if (eh_funcao(elem) && eh_funcao(t)) elem = tipo_new(en, TB_FUNCAO);
+                else erro_tipo(en, "E4009", n->list[i]->onde, "lista de %s com um item %s", tipo_nome_legivel(en, elem), tipo_nome_legivel(en, t));
             }
             return lista_de(en, tipo_refeito(en, elem, AFROUXAR_ITENS));
         }
         case ND_FUNC_LIT: {
             /* corrente com 'esc' (não esc_new(NULL)) porque a closure pode referenciar
-               variáveis do escopo que a envolve — checagem real do corpo, mas o tipo estático
-               da função-valor em si fica DESCONHECIDO (sem representação de "tipo função"
-               ainda, ver LINGUAGEM.md — evita falso positivo em vez de modelar tipo função) */
+               variáveis do escopo que a envolve */
             EscopoTipo *local = esc_new(en, esc, n->fim);
             checar_corpo(en, n, local);
-            return tipo_new(en, TB_DESCONHECIDO);
+            return tipo_da_funcao(en, n, n->tipo1 ? n->tipo1 : en->tipo_devolvido);
         }
         case ND_CALL: return checar_call(en, n, esc);
         case ND_FIELD: {
@@ -799,11 +907,17 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
             checar_tipo_existe(en, n->tipo1);
             if (n->tipo1 && !tipos_compativeis(en, n->tipo1, vt))
                 erro_tipo(en, "E4019", n->onde, "'%s' declarada como %s, mas recebeu %s", n->str, tipo_nome_legivel(en, n->tipo1), tipo_nome_legivel(en, vt));
-            declarar_variavel(en, esc, n->str, n->tipo1 ? n->tipo1 : tipo_refeito(en, vt, FIRMAR), n->onde, 0);
+            declarar_variavel(en, esc, n->str, n->tipo1 ? n->tipo1 : tipo_refeito(en, vt, n->bval ? FIRMAR_FIXO : FIRMAR), n->onde, 0);
+            if (n->bval) {
+                *esc_fixo(esc, n->str) = 1;
+                int s = esc_simbolo(esc, n->str);
+                if (s) en->simbolos[s - 1].fixo = 1;
+            }
             return;
         }
         case ND_ASSIGN: {
             Tipo *alvo = checar_expr(en, n->a, esc), *valor = checar_expr(en, n->b, esc);
+            const char *fixo = raiz_fixa(n->a, esc);
             if (n->a->tipo == ND_IDENT) n->tipo1 = esc_buscar(esc, n->a->str);   /* o avaliador aplica o limite */
             if (n->a->tipo != ND_IDENT && n->a->tipo != ND_FIELD && n->a->tipo != ND_INDEX)
                 erro_tipo(en, "E4020", n->onde, "só é possível atribuir a uma variável, um campo ou um item de lista");
@@ -811,6 +925,8 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
                 erro_tipo(en, "E4029", n->onde, "uma data não pode ser alterada; crie outra com data(ano, mes, dia)");
             else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(en, n->a->str) || achar_builtin(n->a->str)))
                 erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", n->a->str);
+            else if (fixo && n->a->tipo == ND_IDENT) erro_tipo(en, "E4032", n->onde, "'%s' é fixo e não pode receber outro valor", fixo);
+            else if (fixo) acusar_conteudo_fixo(en, fixo, n->onde);
             else if (!tipos_compativeis(en, alvo, valor))
                 erro_tipo(en, "E4021", n->onde, "%s%s%s é %s, mas recebeu %s", n->a->str ? "'" : "", n->a->str ? n->a->str : "o item", n->a->str ? "'" : "",
                           tipo_nome_legivel(en, alvo), tipo_nome_legivel(en, valor));
@@ -839,6 +955,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         }
         case ND_RETURN: {
             Tipo *rt = n->a ? checar_expr(en, n->a, esc) : tipo_new(en, TB_DESCONHECIDO);
+            en->tipo_devolvido = rt;
             n->tipo1 = retorno_esperado;   /* o avaliador aplica o limite */
             if (retorno_esperado && n->a && !tipos_compativeis(en, retorno_esperado, rt))
                 erro_tipo(en, "E4022", n->onde, "'retornar' devolve %s, mas a função declara -> %s", tipo_nome_legivel(en, rt), tipo_nome_legivel(en, retorno_esperado));

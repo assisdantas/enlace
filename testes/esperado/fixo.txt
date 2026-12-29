@@ -1,0 +1,21 @@
+10 2 [Ana, Bia] Ana!
+[1, 2, 3] [1, 2]
+linha 6: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+linha 25: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+linha 26: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+linha 28: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+[1, 2, 4] [1, 2]
+linha 4: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+linha 38: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+Item(Café, [1.5])
+verdadeiro
+9
+4
+1
+4
+outra variável
+1 1
+linha 65: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+--- erros
+
+--- codigo 0

@@ -1,0 +1,13 @@
+
+--- erros
+9 erro(s) de tipo -- o programa não foi executado:
+  linha 4: 'total' é fixo e não pode receber outro valor
+  linha 6: 'item' é fixo, e o que ele guarda não pode ser alterado; copiar(item) cria outro, que pode
+  linha 7: 'item' é fixo, e o que ele guarda não pode ser alterado; copiar(item) cria outro, que pode
+  linha 8: 'item' é fixo, e o que ele guarda não pode ser alterado; copiar(item) cria outro, que pode
+  linha 9: 'item' é fixo e não pode receber outro valor
+  linha 11: 'l' é fixo, e o que ele guarda não pode ser alterado; copiar(l) cria outro, que pode
+  linha 12: 'l' é fixo, e o que ele guarda não pode ser alterado; copiar(l) cria outro, que pode
+  linha 13: 'l' é fixo, e o que ele guarda não pode ser alterado; copiar(l) cria outro, que pode
+  linha 15: 'total' é fixo e não pode receber outro valor
+--- codigo 1

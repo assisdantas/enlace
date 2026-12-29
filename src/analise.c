@@ -56,6 +56,7 @@ void imprimir_simbolos(Enlace *en) {
         if (s->privado) fprintf(en->saida, ",\"privado\":true");
         if (s->opcional) fprintf(en->saida, ",\"opcional\":true");
         if (s->variadico) fprintf(en->saida, ",\"variadico\":true");
+        if (s->fixo) fprintf(en->saida, ",\"fixo\":true");
         fputc('}', en->saida);
     }
     fprintf(en->saida, "],\"ocorrencias\":[");

@@ -226,3 +226,5 @@ mudanças para quem escreve programas:
   Em `Pilha([])`, o primeiro uso define o que ela guarda.
 - **Funções e métodos com parâmetro de tipo:** `func primeiro<T>(itens: Lista<T>) -> T`.
 - **Limites dentro de listas e tipos:** `Lista<decimal(10, 2)>` e `Pilha<inteiro32>`. O limite acompanha a lista por qualquer variável.
+- **Tipo de função:** `func(inteiro) -> texto` confere a função passada e cada chamada dela. `Funcao` continua aceitando qualquer uma.
+- **Valores fixos:** `fixo x := ...` declara um valor que não muda, nem por dentro.

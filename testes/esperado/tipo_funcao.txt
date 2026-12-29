@@ -1,0 +1,15 @@
+<1>! [A, B] 5
+[1, 3]
+Olá, Ana!.
+ana
+16 7 8
+aviso
+2
+-6
+-2
+3
+Olá, Bia! verdadeiro
+3 falso
+--- erros
+
+--- codigo 0

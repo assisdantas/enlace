@@ -79,7 +79,8 @@ def programa(p):
         for m in re.finditer(r'(?<![\w.])[^\W\d]\w*', linha):
             # 'data' também é nome de tipo: em 'data: data', só o primeiro é uso da variável
             tipo = m[0] == 'data' and re.search(r'(:|->|<)\s?$', linha[:m.start()]) and not linha[:m.start()].endswith('< ')
-            if m[0] in nomes and not tipo:
+            declara = m[0] == 'fixo' and re.match(r'\s*fixo\s+[^\W\d]', linha)   # 'fixo x := 1'
+            if m[0] in nomes and not tipo and not declara:
                 conferir(nome, (0, l, len(linha[:m.start()].encode())) in lugares, f'linha {l}: uso de {m[0]} não informado')
 
 

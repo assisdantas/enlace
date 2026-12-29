@@ -74,6 +74,8 @@ verdadeiro  falso  e  ou  nao
 `func` e `funcao` são a mesma palavra. As formas com acento também valem: `função`, `senão`, `senãose`,
 `não` e `relançar`. A palavra `escopo`, aceita em `tipo escopo Nome(...)`, está reservada e não tem efeito.
 
+`fixo` só é especial no começo de uma declaração, como em `fixo x := 1`. Fora dali, continua servindo de nome.
+
 ## Tipos básicos
 
 | Tipo | Guarda | Exemplos |
@@ -213,6 +215,37 @@ um valor ao ser criada, e o tipo dela não muda depois.
 
 Uma variável existe até o fim do bloco em que foi criada. Repetir `var` com o mesmo nome cria outra variável, que
 pode ter outro tipo.
+
+### Valores fixos
+
+`fixo` declara um valor que não pode ser alterado: a variável não recebe outro, e o que há dentro dela também não muda. Disponível a
+partir da v0.10.
+
+```enlace
+func acrescentar(nomes: Lista<texto>):
+    adicionar(nomes, "Caio")
+
+func principal():
+    fixo taxa: decimal(5, 2) = 12.5
+    var equipe := ["Ana", "Bia"]
+    fixo inicial := equipe
+    adicionar(equipe, "Davi")
+    imprimir(taxa, equipe, inicial)
+    tentar:
+        acrescentar(inicial)
+    capturar erro:
+        imprimir(erro)
+```
+
+```saida
+12.5 [Ana, Bia, Davi] [Ana, Bia]
+linha 2: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+```
+
+- **Mudar pelo próprio nome**, como em `taxa = 1.0` ou `adicionar(inicial, "Eva")`, é recusado antes de executar. Por outro caminho,
+  como na função acima, é um erro que `tentar` captura.
+- **O valor não acompanha a origem:** se outra variável já usa a lista ou o `tipo`, `fixo` guarda uma cópia completa.
+- **Uma função** guardada em `fixo` não pode ser trocada, mas as variáveis em volta que ela usa continuam podendo mudar.
 
 ## Texto
 
@@ -386,11 +419,12 @@ Bom dia, Beto!
 
 ### Funções como valores
 
-Uma função pode ser guardada, passada adiante e criada no lugar. O tipo desse valor é `Funcao`.
+Uma função pode ser guardada, passada adiante e criada no lugar. O tipo dela diz o que recebe e o que devolve, como em
+`func(inteiro, texto) -> booleano`.
 
 ```enlace
-func aplicar(itens: Lista<inteiro>, f: Funcao) -> Lista<inteiro>:
-    var saida := []
+func aplicar(itens: Lista<inteiro>, f: func(inteiro) -> inteiro) -> Lista<inteiro>:
+    var saida: Lista<inteiro> = []
     para cada item em itens:
         adicionar(saida, f(item))
     retornar saida
@@ -412,8 +446,31 @@ func principal():
 A função criada no lugar é sempre uma única expressão, sem `retornar`. Ela enxerga as variáveis em volta e
 acompanha as mudanças delas, mesmo depois que a função de fora termina.
 
-O Enlace não confere os argumentos de uma `Funcao` antes de executar: se estiverem errados, o erro só aparece na
-hora da chamada.
+- **O que é conferido:** `aplicar([1], maiusculo)` é recusado antes de executar, porque `maiusculo` recebe texto. Também é
+  conferida cada chamada da função guardada.
+- **Sem `->`**, como em `func(texto)`, o que ela devolve não importa. Parâmetros com valor padrão podem sobrar.
+- **Argumentos com nome** não são aceitos em uma função guardada com esse tipo, porque ele não tem os nomes.
+- **`Funcao`** aceita qualquer função e não confere a chamada: se os argumentos estiverem errados, o erro só aparece na hora. É também
+  o tipo de `var f := triplo`, que pode receber depois uma função diferente. Em `fixo f := triplo`, a chamada é conferida.
+
+O tipo com parâmetros está disponível a partir da v0.10. Com [parâmetros de tipo](#funções-com-parâmetro-de-tipo), uma função como
+`mapear` serve para qualquer lista:
+
+```enlace
+func mapear<T, U>(itens: Lista<T>, f: func(T) -> U) -> Lista<U>:
+    var saida: Lista<U> = []
+    para cada item em itens:
+        adicionar(saida, f(item))
+    retornar saida
+
+func principal():
+    var precos := mapear([5, 8], func(n: inteiro): "R$ {n}")
+    imprimir(precos, mapear(precos, tamanho))
+```
+
+```saida
+[R$ 5, R$ 8] [4, 4]
+```
 
 ### Limite de chamadas
 

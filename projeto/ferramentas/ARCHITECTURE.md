@@ -209,7 +209,7 @@ Esse formato dispensa um leitor de JSON no núcleo.
 | `dono` | De campo e método, o tipo; de parâmetro, a função, que também o usa como argumento com nome |
 | `ate` | A variável vale da declaração até antes desta linha; ausente se vale no arquivo todo |
 | `modulo` | O arquivo que o apelido representa, ou ausente se ele não pôde ser lido |
-| `privado`, `opcional`, `variadico` | Presentes, com `true`, quando se aplicam |
+| `privado`, `opcional`, `variadico`, `fixo` | Presentes, com `true`, quando se aplicam |
 
 Regras do contrato:
 

@@ -170,6 +170,23 @@ static int eh_generic_param_ativo(Enlace *en, const char *nome) {
 
 static Tipo *parse_tipo(Enlace *en, Parser *p) {
     checar_aninhamento(en, pk(p)->onde);
+    if (checa(p, T_FUNC)) {   /* 'func(inteiro, texto) -> texto' */
+        Tipo *r = tipo_new(en, TB_FUNCAO);
+        r->onde = avanca(p)->onde;
+        espera(en, p, T_ABRE_P, "'('");
+        list_add(en, (Node ***)&r->args, &r->n_args, NULL);
+        while (!checa(p, T_FECHA_P)) {
+            list_add(en, (Node ***)&r->args, &r->n_args, (Node *)parse_tipo(en, p));
+            if (!checa(p, T_VIRGULA)) break;
+            avanca(p);
+        }
+        espera(en, p, T_FECHA_P, "')'");
+        if (checa(p, T_SETA)) { avanca(p); r->args[0] = parse_tipo(en, p); }
+        else r->args[0] = tipo_new(en, TB_DESCONHECIDO);
+        r->minimos = r->n_args - 1;
+        for (int i = 0; i < r->n_args; i++) r->limitado |= r->args[i]->limitado;
+        return r;
+    }
     Token *escrito = espera(en, p, T_IDENT, "nome de tipo");
     char *nome = xstrdup(en, escrito->texto);
     if (strcmp(nome, "Função") == 0) { xfree(nome); nome = xstrdup(en, "Funcao"); }
@@ -228,8 +245,8 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
         r->nome = nome; r->onde = escrito->onde;
         return r;
     }
-    /* tipo nomeado (struct definida pelo usuário) */
-    Tipo *r = tipo_new(en, TB_NOMEADO);
+    /* tipo nomeado (struct definida pelo usuário), ou qualquer função */
+    Tipo *r = tipo_new(en, strcmp(nome, "Funcao") == 0 ? TB_FUNCAO : TB_NOMEADO);
     r->nome = nome; r->onde = escrito->onde;
     return r;
 }
@@ -238,6 +255,7 @@ static Tipo *copiar_tipo(Enlace *en, const Tipo *t) {
     if (!t) return NULL;
     Tipo *r = tipo_new(en, t->base);
     r->onde = t->onde; r->precisao = t->precisao; r->escala = t->escala; r->limitado = t->limitado;
+    r->minimos = t->minimos; r->variadico = t->variadico;
     r->nome = t->nome ? xstrdup(en, t->nome) : NULL;
     for (int i = 0; i < t->n_args; i++) list_add(en, (Node ***)&r->args, &r->n_args, (Node *)copiar_tipo(en, t->args[i]));
     if (t->p1) r->p1 = r->args[0];
@@ -473,10 +491,13 @@ static Node **parse_bloco(Enlace *en, Parser *p, int *out_len) {
     return lst;
 }
 
+static int eh_fixo(Parser *p) { return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == T_IDENT && strcmp(pk(p)->texto, "fixo") == 0; }
 static Node *parse_var_decl(Enlace *en, Parser *p) {
+    int fixo = eh_fixo(p);
     avanca(p); /* var */
     Token *nome = espera(en, p, T_IDENT, "nome de variável");
     Node *n = node_new(en, ND_VAR_DECL, nome->onde);
+    n->bval = fixo;
     n->str = xstrdup(en, nome->texto);
     if (checa(p, T_DOISPONTOS)) { avanca(p); n->tipo1 = parse_tipo(en, p); }
     if (checa(p, T_DEFINE)) avanca(p); else espera(en, p, T_ATRIB, "'=' ou ':='");
@@ -617,7 +638,7 @@ static Node *parse_para_cada(Enlace *en, Parser *p) {
 }
 
 static Node *parse_instrucao(Enlace *en, Parser *p) {
-    if (checa(p, T_VAR)) return parse_var_decl(en, p);
+    if (checa(p, T_VAR) || eh_fixo(p)) return parse_var_decl(en, p);
     if (checa(p, T_SE)) return parse_se(en, p);
     if (checa(p, T_COMBINAR)) return parse_combinar(en, p);
     if (checa(p, T_RETORNAR)) return parse_retornar(en, p);

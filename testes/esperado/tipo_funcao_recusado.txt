@@ -1,0 +1,23 @@
+
+--- erros
+19 erro(s) de tipo -- o programa não foi executado:
+  linha 3: func(inteiro) -> inteiro não pode ser chamada com 2 argumento(s)
+  linha 7: o argumento 1 de func(T) -> U recebeu texto
+  linha 14: inteiro32 não pode ser usado em um tipo de função; use inteiro
+  linha 14: decimal(5, 1) não pode ser usado em um tipo de função; use decimal
+  linha 16: 'Funcao' não recebe tipos entre '<' e '>'
+  linha 20: 'f' de 'aplicar' espera func(inteiro) -> inteiro, recebeu func(texto) -> texto
+  linha 21: 'f' de 'aplicar' espera func(inteiro) -> inteiro, recebeu func(inteiro, inteiro) -> inteiro
+  linha 22: 'f' de 'aplicar' espera func(inteiro) -> inteiro, recebeu func(inteiro) -> texto
+  linha 23: 'f' de 'aplicar' espera func(inteiro) -> inteiro, recebeu inteiro
+  linha 24: 'f' de 'mapear' espera func(inteiro), recebeu func(texto) -> texto
+  linha 25: 'numeros' declarada como Lista<inteiro>, mas recebeu Lista<texto>
+  linha 26: 'acao' de 'Botao' espera func(texto) -> texto, recebeu func(inteiro, inteiro) -> inteiro
+  linha 27: o argumento 1 de func(texto) -> texto recebeu inteiro
+  linha 28: valor do tipo inteiro não pode ser chamado como função
+  linha 29: 'acao' é func(texto) -> texto, mas recebeu func(inteiro, inteiro) -> inteiro
+  linha 31: uma função guardada como func(texto) -> texto não aceita argumento nomeado
+  linha 32: func(texto) -> texto não pode ser chamada com 0 argumento(s)
+  linha 33: 'n' declarada como inteiro, mas recebeu texto
+  linha 35: o argumento 1 de func(inteiro, inteiro) -> inteiro recebeu texto
+--- codigo 1

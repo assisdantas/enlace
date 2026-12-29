@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 67 estão corrigidos, inclusive todos os críticos, e 8 estão
+**Situação atual:** dos 75 defeitos encontrados, 68 estão corrigidos, inclusive todos os críticos, e 7 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -93,7 +93,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | T11 | MÉDIO | Lista com elementos de tipos diferentes é aceita; índice de texto vale 0 | Corrigido |
 | T12 | MÉDIO | Nome de tipo inexistente é aceito em anotações | Corrigido |
 | T13 | MÉDIO | Métodos recusam valores padrão, argumentos nomeados e variáveis | Corrigido |
-| T14 | MÉDIO | Função passada como valor não tem tipo | Planejado: v0.10 |
+| T14 | MÉDIO | Função passada como valor não tem tipo | Corrigido |
 | T15 | MÉDIO | A mensagem de tipos diferentes não mostra a diferença: `Lista<...>` contra `Lista<...>` | Corrigido |
 | T16 | MÉDIO | `+` junta texto com número quando o tipo só é conhecido ao executar | Corrigido |
 | T17 | MÉDIO | `?` não confere o tipo do erro que pode devolver | Corrigido |

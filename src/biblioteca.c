@@ -31,6 +31,7 @@ static Value builtin_tamanho(Enlace *en, Value *args, int nargs) {
 }
 Value builtin_adicionar(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "adicionar() espera (lista, valor)");
+    if (args[0].list->fixo) lancar_erro_na_chamada(en, "%s", VALOR_FIXO);
     Value v = args[1];
     value_retain(v);
     if (args[0].list->limite) no_limite(en, args[0].list->limite->p1, &v, en->tarefa_atual->no_chamada);
@@ -39,6 +40,7 @@ Value builtin_adicionar(Enlace *en, Value *args, int nargs) {
 }
 static Value builtin_remover(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_LIST || args[1].tipo != V_INT) lancar_erro_na_chamada(en, "remover() espera (lista, indice)");
+    if (args[0].list->fixo) lancar_erro_na_chamada(en, "%s", VALOR_FIXO);
     int n = args[0].list ? args[0].list->len : 0;
     if (args[1].ival < 0 || args[1].ival >= n) lancar_erro_na_chamada(en, "remover(): índice fora dos limites");
     return rclist_remove_at(args[0].list, (int)args[1].ival);
@@ -196,6 +198,7 @@ static int cmp_value_asc(const void *a, const void *b) {
 }
 static Value builtin_ordenar(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "ordenar() espera 1 argumento lista");
+    if (args[0].list->fixo) lancar_erro_na_chamada(en, "%s", VALOR_FIXO);
     int n = args[0].list ? args[0].list->len : 0, textos = 0, numeros = 0, datas = 0;
     for (int i = 0; i < n; i++) {
         textos += args[0].list->itens[i]->tipo == V_STR;
@@ -208,6 +211,7 @@ static Value builtin_ordenar(Enlace *en, Value *args, int nargs) {
 }
 static Value builtin_inverter(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "inverter() espera 1 argumento lista");
+    if (args[0].list->fixo) lancar_erro_na_chamada(en, "%s", VALOR_FIXO);
     if (args[0].list) {
         Value **it = args[0].list->itens; int n = args[0].list->len;
         for (int i = 0; i < n / 2; i++) { Value *tmp = it[i]; it[i] = it[n - 1 - i]; it[n - 1 - i] = tmp; }

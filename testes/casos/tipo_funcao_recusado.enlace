@@ -1,0 +1,36 @@
+// O que o tipo de função recusa antes de executar.
+func aplicar(f: func(inteiro) -> inteiro, x: inteiro) -> inteiro:
+    retornar f(x, x)
+func mapear<T, U>(itens: Lista<T>, f: func(T) -> U) -> Lista<U>:
+    var saida: Lista<U> = []
+    para cada x em itens:
+        adicionar(saida, f("a"))
+    retornar saida
+func grito(t: texto) -> texto:
+    retornar t + "!"
+func dois(a, b: inteiro) -> inteiro:
+    retornar a + b
+tipo Botao(acao: func(texto) -> texto, largura: inteiro)
+func limitada(f: func(decimal(5, 1)) -> inteiro32):
+    imprimir(f(1.0))
+func demais(f: Funcao<inteiro>):
+    imprimir(f)
+
+func principal():
+    aplicar(grito, 1)
+    aplicar(dois, 1)
+    aplicar(func(n: inteiro): "a", 1)
+    aplicar(7, 1)
+    mapear([1, 2], grito)
+    var numeros: Lista<inteiro> = mapear(["a"], grito)
+    var b := Botao(dois, 1)
+    b.acao(1)
+    b.largura(1)
+    b.acao = dois
+    var g: func(texto) -> texto = maiusculo
+    g(t: "a")
+    g()
+    var n: inteiro = g("a")
+    fixo h := dois
+    h("a", 1)
+    imprimir(numeros, n)

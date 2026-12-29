@@ -12,7 +12,7 @@ export interface Simbolo extends Trecho {
   id: number;
   classe: 'funcao' | 'metodo' | 'tipo' | 'campo' | 'parametro' | 'variavel' | 'modulo';
   nome: string; tipo?: string; simboloDoTipo?: number; dono?: number; ate?: number; modulo?: number;
-  privado?: true; opcional?: true; variadico?: true;
+  privado?: true; opcional?: true; variadico?: true; fixo?: true;
 }
 export interface Analise { formato: number; arquivos: string[]; diagnosticos: Diagnostico[]; simbolos: Simbolo[]; ocorrencias: (Trecho & { simbolo: number })[] }
 export interface FuncaoEmbutida { nome: string; parametros?: string[]; tipo?: string; livre?: true; opcionais?: number }
@@ -151,7 +151,7 @@ export function assinatura(a: Analise, s: Simbolo): string {
       return `func ${s.nome}(${partes('parametro')})${s.tipo ? ` -> ${s.tipo}` : ''}${s.classe === 'metodo' && dono ? ` em ${dono.nome}` : ''}`;
     case 'tipo': return `tipo ${s.nome}(${partes('campo')})`;
     case 'modulo': return `módulo ${s.nome}`;
-    case 'variavel': return `var ${tipado(s.nome, s.tipo)}`;
+    case 'variavel': return `${s.fixo ? 'fixo' : 'var'} ${tipado(s.nome, s.tipo)}`;
     case 'campo': return `campo ${dono ? `${dono.nome}.` : ''}${parte(s)}`;
     case 'parametro': return `parâmetro ${parte(s)}`;
   }

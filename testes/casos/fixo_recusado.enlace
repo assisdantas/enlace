@@ -1,0 +1,17 @@
+tipo Item(nome: texto, precos: Lista<decimal>)
+func principal():
+    fixo total := 1
+    total = 2
+    fixo item: Item = Item("a", [1.0])
+    item.nome = "b"
+    item.precos[0] = 2.0
+    adicionar(item.precos, 3.0)
+    item = Item("c", [])
+    fixo l := [3, 1]
+    ordenar(l)
+    remover(l, 0)
+    inverter(l)
+    para cada x em l:
+        total = total + x
+    var total := 5
+    total = 6

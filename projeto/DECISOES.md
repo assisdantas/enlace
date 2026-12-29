@@ -63,6 +63,8 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D49 | Tipo com parâmetro é conferido, e o primeiro uso define o que ficou em aberto | Em vigor |
 | D50 | Funções e métodos também têm parâmetro de tipo | Aprovada, em vigor |
 | D51 | O limite entre `<` e `>` pertence à lista ou ao valor, não à variável | Em vigor |
+| D52 | O tipo de uma função se escreve como ela é declarada | Em vigor |
+| D53 | `fixo` vale para o valor inteiro, não só para a variável | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -523,6 +525,27 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Motivo:** Listas são compartilhadas. Conferir só pelo tipo da variável deixaria entrar um valor sem limite por outra variável, e
   arredondar a lista de quem chamou mudaria valores em silêncio.
 - **Descartado:** Conferir só ao ler; copiar a lista a cada anotação, o que separaria variáveis que deviam ver a mesma lista.
+
+## D52 — O tipo de uma função se escreve como ela é declarada
+
+- **Quem decidiu:** Coordenação técnica.
+- **Regra:** `func(inteiro, texto) -> booleano`, sem nomes. `Funcao` continua aceitando qualquer uma, sem conferir. Sem `->`, o que
+  a função devolve não importa.
+- **Função guardada em `var` sem tipo escrito é `Funcao`:** a variável pode receber depois outra com parâmetros diferentes, o que
+  sempre funcionou. Escrever o tipo, ou usar `fixo`, liga a conferência.
+- **Descartado:** `Funcao<inteiro, texto>`, em que não se sabe qual é o resultado; nomes no tipo, que não mudam nada na chamada.
+- **Consequência:** Corrige o T14 da auditoria.
+
+## D53 — `fixo` vale para o valor inteiro, não só para a variável
+
+- **Quem decidiu:** Coordenação técnica.
+- **Regra:** Nem a variável nem o que ela guarda, em qualquer nível, pode mudar. Mudar pelo próprio nome é erro antes de
+  executar; por outro caminho, erro que `tentar` captura. Um valor já usado por outra variável é copiado.
+- **Motivo:** Fixar só o nome deixaria a lista mudar por dentro, e quem lê `fixo` não espera isso. Congelar a lista original
+  impediria quem já a usava de alterá-la.
+- **`fixo` não é palavra reservada:** só vale antes de outro nome, escrita que antes era sempre erro. Nenhum programa muda.
+- **Limite conhecido:** as variáveis que uma função guardada usa continuam podendo mudar.
+- **Descartado:** `constante`, longa para uso frequente; campos e parâmetros fixos, sem demanda por enquanto.
 
 ## Em aberto
 

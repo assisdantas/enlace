@@ -1,0 +1,65 @@
+// 'fixo': nem a variável nem o que ela guarda pode mudar, por nenhum caminho.
+tipo Item(nome: texto, precos: Lista<decimal>)
+func renomear(self: Item, nome: texto) em Item:
+    self.nome = nome
+func acrescentar(l: Lista<inteiro>):
+    adicionar(l, 9)
+func tenta(f: func()):
+    tentar:
+        f()
+    capturar erro:
+        imprimir(erro)
+
+func principal():
+    fixo limite: inteiro = 10
+    fixo taxa: decimal(5, 2) = 1.999
+    fixo nomes := ["Ana", "Bia"]
+    imprimir(limite, taxa, nomes, nomes[0] + "!")
+
+    var original := [1, 2]
+    fixo copia := original
+    adicionar(original, 3)
+    imprimir(original, copia)               // 'copia' não acompanha
+    tenta(func(): acrescentar(copia))
+    var outro := copia
+    tenta(func(): adicionar(outro, 1))
+    tenta(func(): ordenar(outro))
+    tentar:
+        outro[0] = 5
+    capturar erro:
+        imprimir(erro)
+    var fatia := copia[:]
+    adicionar(fatia, 4)
+    imprimir(fatia, copia)
+
+    fixo item := Item("Café", [1.5])
+    tenta(func(): item.renomear("Chá"))
+    var dentro := item.precos
+    tenta(func(): remover(dentro, 0))
+    imprimir(item)
+    fixo aninhado := [[1], [2]]
+    fixo mesmo := aninhado
+    imprimir(aninhado == mesmo)
+
+    fixo dobro := func(n: inteiro): n * 2
+    imprimir(dobro(4) + 1)
+    var fixo := 3                           // continua servindo de nome
+    fixo = fixo + 1
+    imprimir(fixo)
+    para cada i em [1, 2]:
+        fixo quadrado := i * i
+        imprimir(quadrado)
+    var limite := "outra variável"
+    imprimir(limite)
+
+    var a: No = No(1, Nada)
+    a.proximo = Algo(a)                     // ciclo
+    fixo f := a
+    a.valor = 2
+    combinar f.proximo:
+        caso Algo(p): imprimir(f.valor, p.valor)
+        caso Nada: imprimir("nada")
+    tenta(func(): mudar(f))
+tipo No(valor: inteiro, proximo: Opcional<No>)
+func mudar(n: No):
+    n.valor = 7

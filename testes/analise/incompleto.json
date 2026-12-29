@@ -31,7 +31,7 @@
 {"id": 21, "classe": "variavel", "nome": "motivo", "arquivo": 0, "inicio": [9, 18], "fim": [9, 24], "tipo": "texto", "ate": 11},
 {"id": 22, "classe": "variavel", "nome": "i", "arquivo": 0, "inicio": [11, 14], "fim": [11, 15], "tipo": "inteiro", "ate": 14},
 {"id": 23, "classe": "parametro", "nome": "x", "arquivo": 0, "inicio": [12, 22], "fim": [12, 23], "tipo": "inteiro", "ate": 13},
-{"id": 24, "classe": "variavel", "nome": "f", "arquivo": 0, "inicio": [12, 12], "fim": [12, 13], "ate": 14},
+{"id": 24, "classe": "variavel", "nome": "f", "arquivo": 0, "inicio": [12, 12], "fim": [12, 13], "tipo": "Funcao", "ate": 14},
 {"id": 25, "classe": "variavel", "nome": "falha", "arquivo": 0, "inicio": [16, 13], "fim": [16, 18], "tipo": "texto", "ate": 18}
 ],
 "ocorrencias": [

@@ -11,6 +11,8 @@ typedef struct {
     int recuo;     /* da linha em que abriu */
     int params;    /* parâmetros ou campos: ':' começa um tipo */
     int indice;    /* a[i] ou a[i:j] */
+    int de_tipo;   /* parte de um tipo: decimal(10, 2) ou func(inteiro) */
+    int angulos;   /* em torno dele */
     int lambda;    /* funções anônimas cujo ':' ainda não apareceu */
 } Aberta;
 
@@ -62,15 +64,15 @@ static void avancar(Formatador *f, TipoToken t) {
     int *lambda = topo ? &topo->lambda : &f->lambda_fora;
     int unario = t == T_MENOS && !termina_valor(f->ant), fatia = 0, generico = 0;
     switch (t) {
-        case T_FUNC: f->decl = 1; f->em_tipo = 1; f->angulos = 0; break;
+        case T_FUNC: if (!f->em_tipo) { f->decl = f->em_tipo = 1; f->angulos = 0; } break;
         case T_TIPO: f->decl = 1; f->em_tipo = 1; f->angulos = 0; break;
         case T_VAR: f->var = 1; break;
-        case T_SETA: f->em_tipo = 1; f->angulos = 0; break;
+        case T_SETA: if (!f->em_tipo) f->angulos = 0; f->em_tipo = 1; break;
         case T_ATRIB: case T_DEFINE: f->var = f->em_tipo = 0; break;
         case T_EM: f->em_tipo = 0; break;
         case T_MENOR: if (f->em_tipo) f->angulos++; break;
         case T_MAIOR: if (f->em_tipo) { f->angulos--; generico = 1; } break;
-        case T_VIRGULA: if (f->angulos <= 0) f->em_tipo = 0; break;
+        case T_VIRGULA: if (f->angulos <= 0 && !(topo && topo->de_tipo)) f->em_tipo = 0; break;
         case T_DOISPONTOS:
             f->em_tipo = 0;
             if (*lambda > 0) (*lambda)--;
@@ -78,14 +80,18 @@ static void avancar(Formatador *f, TipoToken t) {
             else fatia = topo && topo->indice;
             break;
         case T_ABRE_P: case T_ABRE_C: {
-            if (t == T_ABRE_P && f->ant == T_FUNC) (*lambda)++;
+            int de_tipo = t == T_ABRE_P && f->em_tipo && !f->decl;
+            if (t == T_ABRE_P && f->ant == T_FUNC && !de_tipo) (*lambda)++;
             CRESCER(f->abertas, f->n, f->cap_abertas);
             f->abertas[f->n++] = (Aberta){ .tipo = t, .recuo = f->recuo, .params = t == T_ABRE_P && f->decl,
-                                           .indice = t == T_ABRE_C && termina_valor(f->ant) };
-            f->decl = f->em_tipo = 0;
+                                           .indice = t == T_ABRE_C && termina_valor(f->ant), .de_tipo = de_tipo, .angulos = f->angulos };
+            f->decl = 0; f->em_tipo = de_tipo; f->angulos = 0;
             break;
         }
-        case T_FECHA_P: case T_FECHA_C: if (f->n) f->n--; f->em_tipo = 0; break;
+        case T_FECHA_P: case T_FECHA_C: 
+            f->em_tipo = topo && topo->de_tipo;
+            if (topo) { f->angulos = topo->angulos; f->n--; }
+            break;
         default: break;
     }
     f->ant = t; f->ant_unario = unario; f->ant_fatia = fatia; f->ant_generico = generico;
@@ -178,7 +184,7 @@ static char *formatar(Enlace *en, const char *fonte) {
         if (t->tipo == T_STR)   /* pode ter várias linhas, que não mudam */
             for (fim = ini + 1; *fim++ != '"'; ) if (fim[-1] == '\\' && *fim) fim++;
         por(&f, ini, (size_t)(fim - ini));
-        avancar(&f, t->tipo);
+        avancar(&f, t->tipo == T_IDENT && strcmp(t->texto, "fixo") == 0 && toks.itens[i + 1].tipo == T_IDENT ? T_VAR : t->tipo);
         nivel_ant = nivel;
         pos = fim;
     }

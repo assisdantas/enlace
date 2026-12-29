@@ -177,6 +177,7 @@ se  senao  senaose  enquanto  para  cada  em  combinar  caso  retornar
 tentar  capturar  relancar  tarefa  ceder
 verdadeiro  falso  e  ou  nao</pre>
 <p><code>func</code> e <code>funcao</code> são a mesma palavra. As formas com acento também valem: <code>função</code>, <code>senão</code>, <code>senãose</code>, <code>não</code> e <code>relançar</code>. A palavra <code>escopo</code>, aceita em <code>tipo escopo Nome(...)</code>, está reservada e não tem efeito.</p>
+<p><code>fixo</code> só é especial no começo de uma declaração, como em <code>fixo x := 1</code>. Fora dali, continua servindo de nome.</p>
 <h2 id="tipos-básicos">Tipos básicos<a class="elo" href="#tipos-básicos" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">Exemplos</th></tr></thead>
@@ -270,6 +271,28 @@ verdadeiro 328
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Recife 5</pre>
 <p>O costume é usar <code>:=</code> sem tipo e <code>=</code> com tipo, mas os dois são aceitos em ambos os casos. Toda variável recebe um valor ao ser criada, e o tipo dela não muda depois.</p>
 <p>Uma variável existe até o fim do bloco em que foi criada. Repetir <code>var</code> com o mesmo nome cria outra variável, que pode ter outro tipo.</p>
+<h3 id="valores-fixos">Valores fixos<a class="elo" href="#valores-fixos" aria-label="Link para esta seção">#</a></h3>
+<p><code>fixo</code> declara um valor que não pode ser alterado: a variável não recebe outro, e o que há dentro dela também não muda. Disponível a partir da v0.10.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> acrescentar(nomes: Lista&lt;texto&gt;):
+    adicionar(nomes, <span class="t">"Caio"</span>)
+
+<span class="p">func</span> principal():
+    <span class="p">fixo</span> taxa: decimal(5, 2) = 12.5
+    <span class="p">var</span> equipe := [<span class="t">"Ana"</span>, <span class="t">"Bia"</span>]
+    <span class="p">fixo</span> inicial := equipe
+    adicionar(equipe, <span class="t">"Davi"</span>)
+    imprimir(taxa, equipe, inicial)
+    <span class="p">tentar</span>:
+        acrescentar(inicial)
+    <span class="p">capturar</span> erro:
+        imprimir(erro)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">12.5 [Ana, Bia, Davi] [Ana, Bia]
+linha 2: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode</pre>
+<ul>
+<li><strong>Mudar pelo próprio nome</strong>, como em <code>taxa = 1.0</code> ou <code>adicionar(inicial, "Eva")</code>, é recusado antes de executar. Por outro caminho, como na função acima, é um erro que <code>tentar</code> captura.</li>
+<li><strong>O valor não acompanha a origem:</strong> se outra variável já usa a lista ou o <code>tipo</code>, <code>fixo</code> guarda uma cópia completa.</li>
+<li><strong>Uma função</strong> guardada em <code>fixo</code> não pode ser trocada, mas as variáveis em volta que ela usa continuam podendo mudar.</li>
+</ul>
 <h2 id="texto">Texto<a class="elo" href="#texto" aria-label="Link para esta seção">#</a></h2>
 <p>Textos ficam entre aspas duplas e podem ocupar várias linhas. Dentro deles, <code>{...}</code> insere o valor de uma expressão.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
@@ -390,9 +413,9 @@ Bom dia, Beto!
 <li><strong><code>...</code> no último parâmetro</strong> aceita vários valores, que chegam como uma lista.</li>
 </ul>
 <h3 id="funções-como-valores">Funções como valores<a class="elo" href="#funções-como-valores" aria-label="Link para esta seção">#</a></h3>
-<p>Uma função pode ser guardada, passada adiante e criada no lugar. O tipo desse valor é <code>Funcao</code>.</p>
-<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> aplicar(itens: Lista&lt;inteiro&gt;, f: Funcao) -&gt; Lista&lt;inteiro&gt;:
-    <span class="p">var</span> saida := []
+<p>Uma função pode ser guardada, passada adiante e criada no lugar. O tipo dela diz o que recebe e o que devolve, como em <code>func(inteiro, texto) -&gt; booleano</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> aplicar(itens: Lista&lt;inteiro&gt;, f: <span class="p">func</span>(inteiro) -&gt; inteiro) -&gt; Lista&lt;inteiro&gt;:
+    <span class="p">var</span> saida: Lista&lt;inteiro&gt; = []
     <span class="p">para</span> <span class="p">cada</span> item <span class="p">em</span> itens:
         adicionar(saida, f(item))
     <span class="p">retornar</span> saida
@@ -407,7 +430,23 @@ Bom dia, Beto!
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[3, 6]
 [10, 20]</pre>
 <p>A função criada no lugar é sempre uma única expressão, sem <code>retornar</code>. Ela enxerga as variáveis em volta e acompanha as mudanças delas, mesmo depois que a função de fora termina.</p>
-<p>O Enlace não confere os argumentos de uma <code>Funcao</code> antes de executar: se estiverem errados, o erro só aparece na hora da chamada.</p>
+<ul>
+<li><strong>O que é conferido:</strong> <code>aplicar([1], maiusculo)</code> é recusado antes de executar, porque <code>maiusculo</code> recebe texto. Também é conferida cada chamada da função guardada.</li>
+<li><strong>Sem <code>-&gt;</code></strong>, como em <code>func(texto)</code>, o que ela devolve não importa. Parâmetros com valor padrão podem sobrar.</li>
+<li><strong>Argumentos com nome</strong> não são aceitos em uma função guardada com esse tipo, porque ele não tem os nomes.</li>
+<li><strong><code>Funcao</code></strong> aceita qualquer função e não confere a chamada: se os argumentos estiverem errados, o erro só aparece na hora. É também o tipo de <code>var f := triplo</code>, que pode receber depois uma função diferente. Em <code>fixo f := triplo</code>, a chamada é conferida.</li>
+</ul>
+<p>O tipo com parâmetros está disponível a partir da v0.10. Com <a href="#funções-com-parâmetro-de-tipo">parâmetros de tipo</a>, uma função como <code>mapear</code> serve para qualquer lista:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> mapear&lt;T, U&gt;(itens: Lista&lt;T&gt;, f: <span class="p">func</span>(T) -&gt; U) -&gt; Lista&lt;U&gt;:
+    <span class="p">var</span> saida: Lista&lt;U&gt; = []
+    <span class="p">para</span> <span class="p">cada</span> item <span class="p">em</span> itens:
+        adicionar(saida, f(item))
+    <span class="p">retornar</span> saida
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> precos := mapear([5, 8], <span class="p">func</span>(n: inteiro): <span class="t">"R$ {n}"</span>)
+    imprimir(precos, mapear(precos, tamanho))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[R$ 5, R$ 8] [4, 4]</pre>
 <h3 id="limite-de-chamadas">Limite de chamadas<a class="elo" href="#limite-de-chamadas" aria-label="Link para esta seção">#</a></h3>
 <p>Uma função pode chamar a si mesma. O limite é de 512 chamadas umas dentro das outras em cada tarefa, incluindo <code>principal</code>; passar dele encerra o programa. Uma chamada aceita até 1000 argumentos.</p>
 <h2 id="listas">Listas<a class="elo" href="#listas" aria-label="Link para esta seção">#</a></h2>

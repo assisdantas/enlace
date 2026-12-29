@@ -1,0 +1,57 @@
+// Tipo de função com os parâmetros conferidos, e o que continua aceito.
+tipo Botao(rotulo: texto, acao: func(texto) -> texto)
+func mapear<T, U>(itens: Lista<T>, f: func(T) -> U) -> Lista<U>:
+    var saida: Lista<U> = []
+    para cada x em itens:
+        adicionar(saida, f(x))
+    retornar saida
+func filtrar<T>(itens: Lista<T>, serve: func(T) -> booleano) -> Lista<T>:
+    var saida: Lista<T> = []
+    para cada x em itens:
+        se serve(x):
+            adicionar(saida, x)
+    retornar saida
+func dobro(n: inteiro) -> inteiro:
+    retornar n * 2
+func saudar(nome: texto, fim: texto = "!") -> texto:
+    retornar "Olá, " + nome + fim
+func somar(...n: inteiro) -> inteiro:
+    var t := 0
+    para cada x em n:
+        t = t + x
+    retornar t
+func somador(base: inteiro) -> func(inteiro) -> inteiro:
+    retornar func(n: inteiro): n + base
+func avisar(f: func(texto)):
+    f("aviso")
+func mostrar(x: texto):
+    imprimir(x)
+func identidade<T>(x: T) -> T:
+    retornar x
+func usa_dois(f: func(inteiro, inteiro) -> inteiro) -> inteiro:
+    retornar f(3, 4)
+func vezes(f: Funcao, x: inteiro) -> inteiro:
+    retornar f(x)
+
+func principal():
+    var textos := mapear([1, 2], func(n: inteiro): "<{n}>")
+    imprimir(textos[0] + "!", mapear(["a", "b"], maiusculo), mapear([1, 2], dobro)[1] + 1)
+    imprimir(filtrar([1, 2, 3], func(n: inteiro): n % 2 == 1))
+    var b := Botao("ok", saudar)
+    imprimir(b.acao("Ana") + ".")
+    b.acao = minusculo
+    imprimir(b.acao("ANA"))
+    imprimir(somador(10)(5) + 1, usa_dois(somar), vezes(dobro, 4))
+    avisar(mostrar)
+    avisar(saudar)                          // o que ela devolve é ignorado
+    imprimir(mapear([1], identidade)[0] + 1)
+    var fs: Lista<func(inteiro) -> inteiro> = [dobro, somador(1), abs]
+    para cada f em fs:
+        imprimir(f(-3))
+    // funções diferentes na mesma variável ou lista, como antes
+    var qualquer := dobro
+    qualquer = saudar
+    imprimir(qualquer(nome: "Bia"), dobro == dobro)
+    var mistas := [dobro, saudar]
+    adicionar(mistas, maiusculo)
+    imprimir(tamanho(mistas), [[dobro], [saudar]] == [])
