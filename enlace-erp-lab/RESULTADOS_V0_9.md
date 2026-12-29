@@ -1,7 +1,7 @@
 # Resultados da validação da v0.9
 
-**Situação: aprovada no Linux e no Windows; faltam o macOS e a hora de programas malformados.** O parecer final sai quando as duas
-rodadas terminarem.
+**Situação: o ERP Lab foi aprovado em todos os ambientes; falta a hora de programas malformados.** O parecer final sai quando ela
+terminar.
 
 | Item | Valor |
 |---|---|
@@ -63,9 +63,10 @@ Execução no GitHub, com os mesmos 659 testes.
 | Linux x64, detector de erros de memória | 3 | 656 | 3 | 0 | 0 |
 | Linux x64, detector de comportamento indefinido | 3 | 656 | 3 | 0 | 0 |
 | Windows x64 | 80 | 654 | 3 | 2 | 0 |
-| macOS x64 e ARM64 | 80 | em andamento | | | |
+| macOS x64 | 80 | 655 | 3 | 1 | 0 |
+| macOS ARM64 | 80 | 655 | 3 | 1 | 0 |
 
-A hora de programas malformados, em quatro ambientes, também está em andamento.
+A hora de programas malformados, em quatro ambientes, está em andamento.
 
 ## Defeitos encontrados
 
