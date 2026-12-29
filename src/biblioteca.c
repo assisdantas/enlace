@@ -31,8 +31,10 @@ static Value builtin_tamanho(Enlace *en, Value *args, int nargs) {
 }
 Value builtin_adicionar(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "adicionar() espera (lista, valor)");
-    value_retain(args[1]);
-    rclist_push(en, args[0].list, args[1]);
+    Value v = args[1];
+    value_retain(v);
+    if (args[0].list->limite) no_limite(en, args[0].list->limite->p1, &v, en->tarefa_atual->no_chamada);
+    rclist_push(en, args[0].list, v);
     return v_nulo();
 }
 static Value builtin_remover(Enlace *en, Value *args, int nargs) {

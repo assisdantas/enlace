@@ -229,7 +229,23 @@ linha 9: 3000000000 não cabe em inteiro32</pre>
 <ul>
 <li><strong>O limite vale sempre que algo é guardado ali</strong>, não só na criação. Valor que não cabe é erro, e o anterior continua lá.</li>
 <li><strong>O limite não acompanha o valor.</strong> As contas usam 38 dígitos ou 64 bits, e só o que é guardado se ajusta. Em <code>var x := i.preco</code>, <code>x</code> é um <code>decimal</code> sem limite.</li>
-<li><strong>Entre <code>&lt;</code> e <code>&gt;</code></strong> ele ainda não é aceito: escreva <code>Lista&lt;decimal&gt;</code>, e não <code>Lista&lt;decimal(10, 2)&gt;</code>.</li>
+</ul>
+<p>O limite também pode ficar entre <code>&lt;</code> e <code>&gt;</code>, a partir da v0.10. Ele passa a ser da lista, e vale para tudo que entrar nela, mesmo por outra variável:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> total(itens: Lista&lt;decimal&gt;) -&gt; decimal:
+    <span class="p">var</span> soma := 0.0
+    <span class="p">para</span> <span class="p">cada</span> x <span class="p">em</span> itens:
+        soma = soma + x
+    <span class="p">retornar</span> soma
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> precos: Lista&lt;decimal(10, 2)&gt; = [19.999, 5.0]
+    adicionar(precos, 10.0 / 3.0)
+    imprimir(precos, total(precos))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[20, 5, 3.33] 28.33</pre>
+<ul>
+<li><strong>Uma lista com limite</strong> pode ser usada onde se pede <code>Lista&lt;decimal&gt;</code>, como em <code>total</code>.</li>
+<li><strong>Uma lista sem limite</strong> não pode ser usada onde se pede <code>Lista&lt;decimal(10, 2)&gt;</code>, porque os valores dela mudariam para quem já a usa. Passe uma nova, com <code>precos[:]</code>: ela não herda o limite e recebe o de onde for guardada.</li>
+<li><strong>Vale o mesmo</strong> para os <a href="#tipos-com-parâmetro">tipos com parâmetro</a>: em <code>Pilha&lt;decimal(10, 2)&gt;</code>, todo <code>T</code> tem o limite.</li>
 </ul>
 <h3 id="data">Data<a class="elo" href="#data" aria-label="Link para esta seção">#</a></h3>
 <p>Uma <code>data</code> é um dia, sem hora, dos anos 1 a 9999. <code>d.ano</code>, <code>d.mes</code>, <code>d.dia</code> e <code>d.dia_semana</code> são inteiros, e a semana vai de 1, segunda-feira, a 7, domingo.</p>

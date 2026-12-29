@@ -1,0 +1,18 @@
+// Uma lista sem limite não vira uma com limite: quem já a usa veria os valores mudarem.
+tipo Caixa<T>(valor: T)
+func recebe(l: Lista<decimal(10, 2)>):
+    imprimir(l)
+func principal():
+    var soltos := [1.999]
+    recebe(soltos)
+    recebe(soltos[:])
+    var a: Lista<decimal(10, 2)> = [1.0]
+    var b: Lista<decimal(5, 1)> = a
+    var c: Lista<Lista<decimal(10, 2)>> = [a, [2.0]]
+    var d: Lista<Lista<decimal(10, 2)>> = [soltos]
+    var e1: Lista<decimal> = a
+    var x := Caixa(1.5)
+    var y: Caixa<decimal(10, 2)> = x
+    var z: Caixa<decimal(10, 2)> = Caixa(1.5)
+    var n: Lista<inteiro32> = ["a"]
+    imprimir(a == soltos, b, c, d, e1, y, z, n)

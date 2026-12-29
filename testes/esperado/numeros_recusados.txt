@@ -1,9 +1,6 @@
 
 --- erros
-18 erro(s) de tipo -- o programa não foi executado:
-  linha 3: decimal(5, 1) não pode ser usado entre '<' e '>'; use decimal
-  linha 3: inteiro32 não pode ser usado entre '<' e '>'; use inteiro
-  linha 3: decimal(10, 2) não pode ser usado entre '<' e '>'; use decimal
+15 erro(s) de tipo -- o programa não foi executado:
   linha 9: uma data não pode ser alterada; crie outra com data(ano, mes, dia)
   linha 10: data não tem campo 'hora'
   linha 10: operador '+' não se aplica entre data e inteiro

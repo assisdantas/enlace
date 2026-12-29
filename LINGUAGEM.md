@@ -143,7 +143,30 @@ linha 9: 3000000000 não cabe em inteiro32
 - **O limite vale sempre que algo é guardado ali**, não só na criação. Valor que não cabe é erro, e o anterior continua lá.
 - **O limite não acompanha o valor.** As contas usam 38 dígitos ou 64 bits, e só o que é guardado se ajusta. Em
   `var x := i.preco`, `x` é um `decimal` sem limite.
-- **Entre `<` e `>`** ele ainda não é aceito: escreva `Lista<decimal>`, e não `Lista<decimal(10, 2)>`.
+
+O limite também pode ficar entre `<` e `>`, a partir da v0.10. Ele passa a ser da lista, e vale para tudo que entrar nela, mesmo por outra variável:
+
+```enlace
+func total(itens: Lista<decimal>) -> decimal:
+    var soma := 0.0
+    para cada x em itens:
+        soma = soma + x
+    retornar soma
+
+func principal():
+    var precos: Lista<decimal(10, 2)> = [19.999, 5.0]
+    adicionar(precos, 10.0 / 3.0)
+    imprimir(precos, total(precos))
+```
+
+```saida
+[20, 5, 3.33] 28.33
+```
+
+- **Uma lista com limite** pode ser usada onde se pede `Lista<decimal>`, como em `total`.
+- **Uma lista sem limite** não pode ser usada onde se pede `Lista<decimal(10, 2)>`, porque os valores dela mudariam para quem já a usa.
+  Passe uma nova, com `precos[:]`: ela não herda o limite e recebe o de onde for guardada.
+- **Vale o mesmo** para os [tipos com parâmetro](#tipos-com-parâmetro): em `Pilha<decimal(10, 2)>`, todo `T` tem o limite.
 
 ### Data
 

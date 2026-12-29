@@ -225,3 +225,4 @@ mudanças para quem escreve programas:
 - **Tipos com parâmetro conferidos:** o `T` de `tipo Pilha<T>(...)` vale nos campos e nos métodos, e misturar tipos é erro antes de executar.
   Em `Pilha([])`, o primeiro uso define o que ela guarda.
 - **Funções e métodos com parâmetro de tipo:** `func primeiro<T>(itens: Lista<T>) -> T`.
+- **Limites dentro de listas e tipos:** `Lista<decimal(10, 2)>` e `Pilha<inteiro32>`. O limite acompanha a lista por qualquer variável.

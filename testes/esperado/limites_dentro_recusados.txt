@@ -1,0 +1,9 @@
+
+--- erros
+5 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'l' de 'recebe' espera Lista<decimal(10, 2)>, recebeu Lista<decimal>
+  linha 10: 'b' declarada como Lista<decimal(5, 1)>, mas recebeu Lista<decimal(10, 2)>
+  linha 12: 'd' declarada como Lista<Lista<decimal(10, 2)>>, mas recebeu Lista<Lista<decimal>>
+  linha 15: 'y' declarada como Caixa<decimal(10, 2)>, mas recebeu Caixa<decimal>
+  linha 17: 'n' declarada como Lista<inteiro32>, mas recebeu Lista<texto>
+--- codigo 1

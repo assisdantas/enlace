@@ -89,21 +89,106 @@ int eh_tag_construtora(const char *nome) {
            strcmp(nome, "Ok") == 0 || strcmp(nome, "Erro") == 0;
 }
 
-/* o valor como o tipo escrito na anotação o guarda: decimal(P, E) arredonda para E casas, e um valor
-   que não cabe é erro. Sem limite escrito, o valor fica como está. */
-static __attribute__((noinline)) void aplicar_limite(Enlace *en, const Tipo *t, Value *v, const Node *n) {
-    char antes[DEC_TEXTO];
-    if (t->base == TB_INT && v->tipo == V_INT && (v->ival < INT32_MIN || v->ival > INT32_MAX))
-        lancar_erro(en, n, "%lld não cabe em inteiro32", v->ival);
-    if (t->base == TB_DECIMAL && v->tipo == V_DEC) {
-        dec_texto(v->dec, antes);
-        if (!dec_ajustar(&v->dec, t->precisao, t->escala))
-            lancar_erro(en, n, "%s não cabe em decimal(%d, %d)", antes, t->precisao, t->escala);
-    }
+/* ---------------- limites ----------------
+   decimal(P, E) arredonda para E casas, e um valor que não cabe é erro. Um número se ajusta ao ser guardado. Uma
+   lista ou um 'tipo' guarda o próprio limite, e tudo que entra ali depois passa por ele. */
+
+/* os dois impõem os mesmos limites? O que não tem limite não conta: o T de um método serve para qualquer tipo. */
+static int limites_iguais(const Tipo *a, const Tipo *b) {
+    if (a == b || (!a->limitado && !b->limitado)) return 1;
+    if (a->limitado != b->limitado || a->base != b->base || a->precisao != b->precisao || a->escala != b->escala || a->n_args != b->n_args) return 0;
+    if (a->base == TB_NOMEADO && strcmp(a->nome, b->nome) != 0) return 0;
+    for (int i = 0; i < a->n_args; i++) if (!limites_iguais(a->args[i], b->args[i])) return 0;
+    return 1;
 }
-/* por ponteiro: um Value passado por cópia engorda o quadro de quem chama, que é recursivo */
-static inline void no_limite(Enlace *en, const Tipo *t, Value *v, const Node *n) {
-    if (t && t->precisao) aplicar_limite(en, t, v, n);
+/* um só Tipo para cada limite do programa, onde ficam os tipos dos campos já calculados */
+static Tipo *limite_canonico(Enlace *en, Tipo *t) {
+    for (int i = 0; !t->canonico && i < en->n_limites; i++) if (limites_iguais(en->limites[i], t)) t->canonico = en->limites[i];
+    if (!t->canonico) {
+        CRESCER(en->limites, en->n_limites, en->cap_limites);
+        t->canonico = en->limites[en->n_limites++] = t;
+    }
+    return t->canonico;
+}
+/* o que o limite diz do item ou campo 'i' */
+static Tipo *limite_de_dentro(Enlace *en, Tipo *limite, Node *decl, int i) {
+    if (limite->base == TB_LISTA) return limite->p1;
+    if (!limite->campos) {
+        limite->campos = xmalloc(en, (size_t)(decl->names_len + 1) * sizeof(Tipo *));
+        for (int k = 0; k < decl->names_len; k++) limite->campos[k] = tipo_do_campo(en, decl, k, limite);
+    }
+    return limite->campos[i];
+}
+
+/* Listas e 'tipo's alcançados a partir de um valor que passa a ter limite. Sem recursão: uma estrutura
+   encadeada pode ser longa. */
+typedef struct { RcList **listas; Tipo **limites; Node **decls; int n, cap_listas, cap_limites, cap_decls; } Percurso;
+
+/* 'muda' 0: só confere se cabe, e anota em 'p' o que mais há para conferir. Se não cabe, devolve 0 e o motivo. */
+static int limitar(Enlace *en, Tipo *t, Value *v, int muda, Percurso *p, char *motivo, size_t tam) {
+    char antes[DEC_TEXTO];
+    if (!t || !t->limitado) return 1;
+    if (t->base == TB_INT && v->tipo == V_INT && (v->ival < INT32_MIN || v->ival > INT32_MAX)) {
+        snprintf(motivo, tam, "%lld não cabe em inteiro32", v->ival);
+        return 0;
+    }
+    if (t->base == TB_DECIMAL && v->tipo == V_DEC) {
+        Decimal d = v->dec;
+        if (!dec_ajustar(&d, t->precisao, t->escala)) {
+            dec_texto(v->dec, antes);
+            snprintf(motivo, tam, "%s não cabe em decimal(%d, %d)", antes, t->precisao, t->escala);
+            return 0;
+        }
+        if (muda) v->dec = d;
+        return 1;
+    }
+    if ((t->base == TB_OPCIONAL || t->base == TB_RESULTADO) && v->tipo == V_TAGGED && v->list) {
+        Tipo *dentro = strcmp(v->str, "Erro") == 0 ? t->p2 : t->p1;
+        if (!dentro || !dentro->limitado) return 1;
+        if (muda && v->list->rc > 1) {   /* o conteúdo não pode ser trocado por ninguém, e outra variável não deve ver a mudança */
+            RcList *outra = rclist_new(en);
+            value_retain(*v->list->itens[0]);
+            rclist_push(en, outra, *v->list->itens[0]);
+            rclist_release(en, v->list);
+            v->list = outra;
+        }
+        return limitar(en, dentro, v->list->itens[0], muda, p, motivo, tam);
+    }
+    int lista = t->base == TB_LISTA && v->tipo == V_LIST;
+    if (muda || !v->list || !(lista || (t->base == TB_NOMEADO && v->tipo == V_STRUCT && strcmp(t->nome, v->str) == 0))) return 1;
+    Tipo *atual = v->list->marca ? p->limites[v->list->marca - 1] : v->list->limite;
+    if (atual) {
+        if (limites_iguais(atual, t)) return 1;
+        snprintf(motivo, tam, "o valor já tem o limite de %s, e não pode ter o de %s", tipo_nome_legivel(en, atual), tipo_nome_legivel(en, t));
+        return 0;
+    }
+    CRESCER(p->listas, p->n, p->cap_listas);
+    CRESCER(p->limites, p->n, p->cap_limites);
+    CRESCER(p->decls, p->n, p->cap_decls);
+    p->listas[p->n] = v->list;
+    p->limites[p->n] = limite_canonico(en, t);
+    p->decls[p->n++] = v->func_decl;
+    v->list->marca = p->n;
+    return 1;
+}
+__attribute__((noinline)) void aplicar_limite(Enlace *en, Tipo *t, Value *v, const Node *n) {
+    char motivo[2 * TAM_NOME_TIPO + 100];
+    Percurso p = {0};
+    int cabe = limitar(en, t, v, 0, &p, motivo, sizeof motivo);
+    for (int i = 0; cabe && i < p.n; i++)
+        for (int k = 0; cabe && k < p.listas[i]->len; k++)
+            cabe = limitar(en, limite_de_dentro(en, p.limites[i], p.decls[i], k), p.listas[i]->itens[k], 0, &p, motivo, sizeof motivo);
+    /* nada muda se algum valor não couber */
+    if (cabe) limitar(en, t, v, 1, &p, motivo, sizeof motivo);
+    for (int i = 0; i < p.n; i++) {
+        p.listas[i]->marca = 0;
+        if (!cabe) continue;
+        p.listas[i]->limite = p.limites[i];
+        for (int k = 0; k < p.listas[i]->len; k++)
+            limitar(en, limite_de_dentro(en, p.limites[i], p.decls[i], k), p.listas[i]->itens[k], 1, &p, motivo, sizeof motivo);
+    }
+    xfree(p.listas); xfree(p.limites); xfree(p.decls);
+    if (!cabe) lancar_erro(en, n, "%s", motivo);
 }
 
 /* Liga 'args'/'arg_nomes' (paralelos — arg_nomes[j] é o nome usado em 'f(nome: valor)', ou
@@ -145,7 +230,6 @@ Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **ar
             if (preenchido[pos_fixo]) lancar_erro_na_chamada(en, "parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
             resolved[pos_fixo] = args[j]; preenchido[pos_fixo] = 1; pos_fixo++;
         } else if (decl->variadico) {
-            no_limite(en, decl->tipos_lista[n_fixos], &args[j], no_chamada);
             rclist_push(en, extra, args[j]);
         } else lancar_erro_na_chamada(en, "função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
     }
@@ -160,6 +244,7 @@ Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **ar
     }
     if (decl->variadico) {
         Value v = {0}; v.tipo = V_LIST; v.list = extra;
+        no_limite(en, decl->tipo_variadico, &v, no_chamada);
         env_definir(en, local, decl->names[decl->names_len - 1], v);
     }
 
@@ -495,6 +580,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
             }
             /* Erro/Nada: propaga como retorno imediato da função atual — 'v' é consumido pelo mecanismo de retorno */
             if (en->tarefa_atual->profundidade == 0) { value_release(en, v); lancar_erro(en, n, "'?' só pode ser usado dentro de uma função"); }
+            no_limite(en, n->tipo1, &v, n);
             en->tarefa_atual->valor_retorno[en->tarefa_atual->profundidade - 1] = v;
             longjmp(en->tarefa_atual->pilha_retorno[en->tarefa_atual->profundidade - 1], 1);
         }
@@ -532,7 +618,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 int achou = 0;
                 for (int i = 0; i < n_campos; i++)
                     if (strcmp(alvo.field_names[i], n->a->str) == 0) {
-                        no_limite(en, alvo.func_decl->tipos_lista[i], &v, n);
+                        no_limite(en, alvo.list->limite ? limite_de_dentro(en, alvo.list->limite, alvo.func_decl, i) : alvo.func_decl->tipos_lista[i], &v, n);
                         Value velho = *alvo.list->itens[i];
                         *alvo.list->itens[i] = v;
                         value_release(en, velho);
@@ -551,6 +637,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                     value_release(en, alvo); value_release(en, v);
                     lancar_erro(en, n, "índice fora dos limites");
                 }
+                if (alvo.list->limite) no_limite(en, alvo.list->limite->p1, &v, n);
                 Value velho = *alvo.list->itens[idx.ival];
                 *alvo.list->itens[idx.ival] = v;
                 value_release(en, velho);

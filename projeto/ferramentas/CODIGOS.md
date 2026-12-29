@@ -74,7 +74,6 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4025` | `valor padrão de '…' deveria ser …, mas é …` |
 | `E4026` | `função '…' declara -> …, mas pode terminar sem 'retornar'` |
 | `E4027` | `'para cada' percorre uma lista, mas recebeu …` |
-| `E4028` | `… não pode ser usado entre '<' e '>'; use …` |
 | `E4029` | `uma data não pode ser alterada; crie outra com data(ano, mes, dia)` |
 | `E4030` | `'…' recebe … tipo(s) entre '<' e '>', mas há …` |
 | `E4031` | `'…' não recebe tipos entre '<' e '>'` |

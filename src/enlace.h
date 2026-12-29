@@ -140,6 +140,7 @@ struct Enlace {
     char textos_tipo[4][TAM_NOME_TIPO]; int vez_texto_tipo;   /* resultados de tipo_nome_legivel() */
 
     /* execução */
+    struct Tipo **limites; int n_limites, cap_limites;   /* ver limite_canonico() */
     struct Env *globais;
     struct RcList *listas_mortas; struct Env *envs_mortos; int enterrando;   /* ver enterrar() */
     uint64_t estado_aleatorio;
@@ -239,6 +240,9 @@ typedef struct Tipo {
     int aberto;             /* TB_DESCONHECIDO que o primeiro uso define, ver fixar_tipo() */
     struct Tipo *iguais;    /* anel dos abertos que terão o mesmo tipo; NULL = só este */
     int precisao, escala;   /* limite escrito na anotação: decimal(P, E), ou 32 em inteiro32. 0 = sem limite */
+    int limitado;           /* há um limite neste tipo ou dentro dele */
+    int flexivel;           /* número sem limite de um valor recém-criado, que ainda pode receber um */
+    struct Tipo *canonico, **campos;   /* em execução, ver limite_canonico() */
     char *nome;              /* nome do tipo 'tipo Nome(...)' quando base == TB_NOMEADO, ou do parâmetro */
     Lugar onde;              /* em uma anotação, onde o nome está escrito */
 } Tipo;
@@ -266,6 +270,7 @@ typedef struct Node {
     int variadico;                     /* 1 se o ÚLTIMO parâmetro é '...nome' (coleta o resto
                                            dos argumentos posicionais numa Lista<tipo_declarado>) */
     char **genericos; Lugar *genericos_onde; int n_genericos;   /* em ND_TIPO_DECL e ND_FUNC_DECL, os nomes entre '<' e '>' */
+    Tipo *tipo_variadico;              /* Lista<tipo_declarado>, se variadico */
     char *dono;                        /* nome do 'tipo' dono, em ND_FUNC_DECL declarada com
                                            'em TipoNome' — é método, não função livre; o primeiro
                                            parâmetro é a instância (por convenção chamado 'self',
@@ -291,6 +296,9 @@ typedef struct RcList {
     int rc, len, cap;
     int visitando;              /* sendo convertida em texto agora: evita laço numa lista que contém a si mesma */
     struct Value **itens;
+    int marca;                  /* posição em um percurso em andamento, a partir de 1; ver aplicar_limite() */
+    Tipo *limite;               /* Lista<decimal(10, 2)>, por exemplo: vale para tudo que for guardado aqui, por
+                                   qualquer variável que aponte para cá. NULL = sem limite */
     struct RcList *prox_morta;  /* fila de liberação, ver enterrar() */
 } RcList;
 
@@ -484,6 +492,7 @@ char *valor_para_texto(Enlace *en, Value v);
 
 /* avaliador.c */
 Env *abrir_escopo(Enlace *en, Env *pai);
+void aplicar_limite(Enlace *en, Tipo *t, Value *v, const Node *n);
 void soltar_vivos(Enlace *en, int marca);
 _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...);
 /* formatador.c */
@@ -514,6 +523,7 @@ const BuiltinDef *achar_builtin(const char *nome);
 
 /* checador.c */
 void checar_programa(Enlace *en, Node *programa);
+Tipo *tipo_do_campo(Enlace *en, Node *decl, int i, Tipo *t);
 
 /* tarefas.c */
 void trocar_para_escalonador(Enlace *en);
@@ -562,6 +572,11 @@ static inline void value_release(Enlace *en, Value v) {
 static inline void checar_pilha(Enlace *en) {
     if (AQUI_NA_PILHA < en->tarefa_atual->limite_pilha)
         erro_fatal(en, "pilha de chamadas excedida (recursão profunda demais)");
+}
+/* 'v' como o tipo escrito na anotação o guarda. Por ponteiro: um Value passado por cópia engorda o quadro de
+   quem chama, que é recursivo. */
+static inline void no_limite(Enlace *en, Tipo *t, Value *v, const Node *n) {
+    if (t && t->limitado) aplicar_limite(en, t, v, n);
 }
 static inline Decimal em_decimal(Value v) { return v.tipo == V_DEC ? v.dec : dec_de_int(v.ival); }
 static inline int eh_numerico(Value v) { return v.tipo == V_INT || v.tipo == V_DEC; }

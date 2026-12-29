@@ -188,8 +188,51 @@ static int tipo_contem(Tipo *t, Tipo *aberto, int *passos) {
     for (int i = 0; t->base == TB_NOMEADO && i < t->n_args; i++) if (tipo_contem(t->args[i], aberto, passos)) return 1;
     return 0;
 }
+/* O limite vem de uma anotação, e vale para o valor que passou por ela. Um valor recém-criado, que ninguém mais
+   usa, é flexível: pode ser guardado onde há limite, e se ajusta. */
+typedef enum {
+    AFROUXAR,         /* o que tem limite, ou é número, fica flexível: o tipo de T, descoberto por um uso */
+    AFROUXAR_ITENS,   /* o mesmo, sem entrar em outra lista ou 'tipo', que continua dividida: uma fatia */
+    AFROUXAR_LIVRES,  /* só o que não tem limite: uma cópia completa */
+    FIRMAR            /* nada flexível: o tipo de uma variável sem anotação */
+} Refeito;
+static Tipo *refazer(Enlace *en, Tipo *t, Refeito modo, int *passos) {
+    if (!t || t->aberto || ++*passos > MAX_PASSOS_TIPO) return t;
+    if (t->base == TB_INT || t->base == TB_DECIMAL) {
+        if (modo == AFROUXAR_LIVRES && t->precisao) return t;
+        if (!t->precisao && t->flexivel == (modo != FIRMAR)) return t;
+        if (modo == FIRMAR && t->precisao) return t;
+        Tipo *r = tipo_new(en, t->base);
+        r->flexivel = modo != FIRMAR;
+        return r;
+    }
+    if (modo == AFROUXAR_ITENS && (t->base == TB_LISTA || t->base == TB_NOMEADO)) return t;
+    Tipo *p1 = t->n_args ? NULL : refazer(en, t->p1, modo, passos), *p2 = t->n_args ? NULL : refazer(en, t->p2, modo, passos);
+    Tipo **args = NULL; int n = 0, mudou = !t->n_args && (p1 != t->p1 || p2 != t->p2);
+    for (int i = 0; i < t->n_args; i++) {
+        list_add(en, (Node ***)&args, &n, (Node *)refazer(en, t->args[i], modo, passos));
+        if (args[i] != t->args[i]) mudou = 1;
+    }
+    if (!mudou) { xfree(args); return t; }
+    Tipo *r = tipo_new(en, t->base);
+    *r = *t;
+    r->args = args; r->canonico = NULL; r->campos = NULL;
+    r->p1 = t->n_args ? (t->p1 ? args[0] : NULL) : p1;
+    r->p2 = t->n_args ? (t->p2 ? args[1] : NULL) : p2;
+    r->limitado = modo == AFROUXAR ? 0 : t->limitado;
+    return r;
+}
+/* Lista<item>; item NULL: não se sabe */
+static Tipo *lista_de(Enlace *en, Tipo *item) {
+    Tipo *r = tipo_new(en, TB_LISTA);
+    r->p1 = item;
+    if (item) { list_add(en, (Node ***)&r->args, &r->n_args, (Node *)item); r->limitado = item->limitado; }
+    return r;
+}
+static Tipo *tipo_refeito(Enlace *en, Tipo *t, Refeito modo) { int passos = 0; return refazer(en, t, modo, &passos); }
+
 /* a e b precisam ser iguais, e um dos dois não é conhecido */
-static void fixar_tipo(Tipo *a, Tipo *b) {
+static void fixar_tipo(Enlace *en, Tipo *a, Tipo *b) {
     if (!a->aberto) { Tipo *t = a; a = b; b = t; }
     if (!a->aberto || (b->base == TB_DESCONHECIDO && !b->aberto)) return;
     if (b->aberto) {
@@ -201,34 +244,39 @@ static void fixar_tipo(Tipo *a, Tipo *b) {
     }
     int passos = 0;
     if (tipo_contem(b, a, &passos)) return;   /* uma pilha dentro dela mesma: sem tipo que se possa escrever */
+    b = tipo_refeito(en, b, AFROUXAR);
     for (Tipo *t = a, *proximo; t; t = proximo) {
         proximo = t->iguais;
         *t = *b;
-        t->precisao = t->escala = 0;
     }
 }
-/* 'fixa': o encontro define os tipos em aberto */
-static int tipos_combinam(Tipo *esperado, Tipo *real, int fixa, int *passos) {
-    if (!esperado || !real || esperado == real || ++*passos > MAX_PASSOS_TIPO) return 1;
+/* 'guarda': o valor passa a ser usado como 'esperado'. Os tipos em aberto se definem, e os limites contam.
+   'dentro': é o que uma lista ou um 'tipo' contém, que outra variável pode alterar. */
+typedef struct { int guarda, passos; } Encontro;
+static int tipos_combinam(Enlace *en, Tipo *esperado, Tipo *real, Encontro *e, int dentro) {
+    if (!esperado || !real || esperado == real || ++e->passos > MAX_PASSOS_TIPO) return 1;
     if (esperado->base == TB_DESCONHECIDO || real->base == TB_DESCONHECIDO) {
-        if (fixa) fixar_tipo(esperado, real);
+        if (e->guarda) fixar_tipo(en, esperado, real);
         return 1;
     }
     if (esperado->base != real->base) return 0;
+    if (esperado->precisao && e->guarda && dentro && !real->flexivel)
+        return esperado->precisao == real->precisao && esperado->escala == real->escala;
     if (esperado->base == TB_PARAM) return strcmp(esperado->nome, real->nome) == 0;
     if (esperado->base == TB_NOMEADO) {
         if (strcmp(esperado->nome, real->nome) != 0) return 0;
         for (int i = 0; i < esperado->n_args && i < real->n_args; i++)
-            if (!tipos_combinam(esperado->args[i], real->args[i], fixa, passos)) return 0;
+            if (!tipos_combinam(en, esperado->args[i], real->args[i], e, 1)) return 0;
         return 1;
     }
-    return tipos_combinam(esperado->p1, real->p1, fixa, passos) && tipos_combinam(esperado->p2, real->p2, fixa, passos);
+    if (esperado->base == TB_LISTA) dentro = 1;
+    return tipos_combinam(en, esperado->p1, real->p1, e, dentro) && tipos_combinam(en, esperado->p2, real->p2, e, dentro);
 }
 /* compatibilidade "frouxa": DESCONHECIDO casa com qualquer coisa (não bloqueia
    quando a inferência não sabe o tipo exato — evita falsos positivos) */
-static int tipos_compativeis(Tipo *esperado, Tipo *real) { int passos = 0; return tipos_combinam(esperado, real, 1, &passos); }
+static int tipos_compativeis(Enlace *en, Tipo *esperado, Tipo *real) { return tipos_combinam(en, esperado, real, &(Encontro){ .guarda = 1 }, 0); }
 /* o mesmo, para comparações: 'p.topo() == 1' não diz o que a pilha guarda */
-static int tipos_comparaveis(Tipo *a, Tipo *b) { int passos = 0; return tipos_combinam(a, b, 0, &passos); }
+static int tipos_comparaveis(Enlace *en, Tipo *a, Tipo *b) { return tipos_combinam(en, a, b, &(Encontro){0}, 0); }
 
 /* Quanto vale cada parâmetro em um uso: os do tipo e os da função ou do método, trocados de uma vez só, porque
    o valor de um pode ter, no lugar da chamada, o mesmo nome de outro. args NULL: ninguém disse quais são. */
@@ -252,12 +300,18 @@ static Tipo *trocar_params(Enlace *en, Tipo *t, const Troca *troca) {
             *r = *t;
             r->args = xmalloc(en, (size_t)t->n_args * sizeof(Tipo *));
             memcpy(r->args, t->args, (size_t)t->n_args * sizeof(Tipo *));
+            r->canonico = NULL; r->campos = NULL;
         }
         r->args[i] = novo;
         if (i == 0 && t->p1) r->p1 = novo;
         if (i == 1 && t->p2) r->p2 = novo;
+        r->limitado |= novo->limitado;
     }
     return r;
+}
+/* em execução: o tipo do campo 'i' de um valor do tipo 't', declarado por 'decl' */
+Tipo *tipo_do_campo(Enlace *en, Node *decl, int i, Tipo *t) {
+    return trocar_params(en, decl->tipos_lista[i], &(Troca){ { decl }, { t->n_args == decl->n_genericos ? t->args : NULL } });
 }
 /* os parâmetros de um valor do tipo 't', declarado por 'decl', que falta se a declaração tem erro de escrita */
 static Tipo **args_do_tipo(Tipo *t, Node *decl) { return decl && t->n_args && t->n_args == decl->n_genericos ? t->args : NULL; }
@@ -367,12 +421,7 @@ static void checar_tipo_existe(Enlace *en, Tipo *t) {
         else erro_tipo(en, "E4031", t->onde, "'%s' não recebe tipos entre '<' e '>'", t->nome);
     }
     Tipo **dentro = t->args;
-    for (int i = 0; i < t->n_args; i++) {
-        checar_tipo_existe(en, dentro[i]);
-        if (dentro[i]->precisao)
-            erro_tipo(en, "E4028", dentro[i]->onde, "%s não pode ser usado entre '<' e '>'; use %s", tipo_nome_legivel(en, dentro[i]),
-                      dentro[i]->base == TB_INT ? "inteiro" : "decimal");
-    }
+    for (int i = 0; i < t->n_args; i++) checar_tipo_existe(en, dentro[i]);
 }
 
 /* Confere os argumentos de uma chamada contra os parâmetros de 'decl' (função, método ou
@@ -403,7 +452,7 @@ static void checar_argumentos(Enlace *en, Node *n, Tipo **args, Node *decl, int 
             preenchido[idx] = 1;
         }
         Tipo *esperado = trocar_params(en, decl->tipos_lista[idx], troca);
-        if (!tipos_compativeis(esperado, args[i]))
+        if (!tipos_compativeis(en, esperado, args[i]))
             erro_tipo(en, "E5002", n->list[i]->onde, "'%s' de '%s' espera %s, recebeu %s",
                       decl->names[idx], nome, tipo_nome_legivel(en, esperado), tipo_nome_legivel(en, args[i]));
     }
@@ -453,9 +502,9 @@ static Tipo *checar_builtin(Enlace *en, Node *n, Tipo **args, const BuiltinDef *
         }
         if (quer) erro_tipo(en, "E5009", n->list[i]->onde, "argumento %d de '%s' espera %s, recebeu %s", i + 1, b->nome, quer, tipo_nome_legivel(en, args[i]));
     }
-    if (b->fn == builtin_adicionar && args[0] && args[0]->base == TB_LISTA && !tipos_compativeis(args[0]->p1, args[1]))
+    if (b->fn == builtin_adicionar && args[0] && args[0]->base == TB_LISTA && !tipos_compativeis(en, args[0]->p1, args[1]))
         erro_tipo(en, "E4003", n->onde, "a lista guarda %s, mas recebeu %s", tipo_nome_legivel(en, args[0]->p1), tipo_nome_legivel(en, args[1]));
-    if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_comparaveis(args[0], args[1]))
+    if ((b->fn == builtin_minimo || b->fn == builtin_maximo) && !tipos_comparaveis(en, args[0], args[1]))
         erro_tipo(en, "E5010", n->onde, "'%s' precisa de dois números do mesmo tipo — use decimal(x)", b->nome);
     return b->checar(en, args, nargs);
 }
@@ -477,9 +526,15 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
                 usar_simbolo(en, m->simbolo, n->a->onde);
                 Troca troca = { { tdecl, m }, { args_do_tipo(alvo, tdecl), params_abertos(en, m) } };
                 Tipo *self = m->names_len ? trocar_params(en, m->tipos_lista[0], &troca) : NULL;
-                if (self && self->n_args && self->base == TB_NOMEADO && strcmp(self->nome, alvo->nome) == 0 && !tipos_compativeis(self, alvo))
+                if (self && self->n_args && self->base == TB_NOMEADO && strcmp(self->nome, alvo->nome) == 0 && !tipos_compativeis(en, self, alvo))
                     erro_tipo(en, "E5017", n->onde, "método '%s' é só de %s, não de %s", n->a->str, tipo_nome_legivel(en, self), tipo_nome_legivel(en, alvo));
                 checar_argumentos(en, n, args, m, 1, "método", n->a->str, &troca);
+                /* o que o método cria com T não passou por anotação nenhuma que tenha limite */
+                if (troca.args[0]) {
+                    Tipo **soltos = xmalloc(en, (size_t)tdecl->n_genericos * sizeof(Tipo *));
+                    for (int k = 0; k < tdecl->n_genericos; k++) soltos[k] = tipo_refeito(en, troca.args[0][k], AFROUXAR);
+                    troca.args[0] = soltos;
+                }
                 return m->tipo1 ? trocar_params(en, m->tipo1, &troca) : tipo_new(en, TB_DESCONHECIDO);
             }
             const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
@@ -499,7 +554,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc) {
             int maximo = strcmp(nome, "Nada") != 0;
             if (n->list_len > maximo) erro_tipo(en, "E5011", n->onde, "'%s' aceita no máximo %d valor(es), recebeu %d", nome, maximo, n->list_len);
             Tipo *r = tipo_new(en, opcional ? TB_OPCIONAL : TB_RESULTADO);
-            Tipo *conteudo = n->list_len ? args[0] : NULL;
+            Tipo *conteudo = n->list_len ? tipo_refeito(en, args[0], AFROUXAR_ITENS) : NULL;
             if (strcmp(nome, "Erro") == 0) r->p2 = conteudo; else r->p1 = conteudo;
             return r;
         }
@@ -562,7 +617,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
                 return tipo_new(en, TB_BOOLEANO);
             }
             if (strcmp(op, "==") == 0 || strcmp(op, "!=") == 0) {
-                if (!(tipo_eh_numerico(a) && tipo_eh_numerico(b)) && !tipos_comparaveis(a, b))
+                if (!(tipo_eh_numerico(a) && tipo_eh_numerico(b)) && !tipos_comparaveis(en, a, b))
                     erro_tipo(en, "E4004", n->onde, "'%s' entre %s e %s: os tipos são diferentes", op, tipo_nome_legivel(en, a), tipo_nome_legivel(en, b));
                 return tipo_new(en, TB_BOOLEANO);
             }
@@ -596,10 +651,10 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
             for (int i = 0; i < n->list_len; i++) {
                 Tipo *t = checar_expr(en, n->list[i], esc);
                 if (!elem) elem = t;
-                else if (!tipos_compativeis(elem, t))
+                else if (!tipos_compativeis(en, elem, t))
                     erro_tipo(en, "E4009", n->list[i]->onde, "lista de %s com um item %s", tipo_nome_legivel(en, elem), tipo_nome_legivel(en, t));
             }
-            Tipo *r = tipo_new(en, TB_LISTA); r->p1 = elem; return r;
+            return lista_de(en, tipo_refeito(en, elem, AFROUXAR_ITENS));
         }
         case ND_FUNC_LIT: {
             /* corrente com 'esc' (não esc_new(NULL)) porque a closure pode referenciar
@@ -643,10 +698,12 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
             if (n->b) exigir_inteiro(en, checar_expr(en, n->b, esc), n->onde, "o início da fatia");
             if (n->list_len) exigir_inteiro(en, checar_expr(en, n->list[0], esc), n->onde, "o fim da fatia");
             if (tipo_conhecido(alvo) && alvo->base != TB_LISTA) erro_tipo(en, "E4011", n->onde, "%s não aceita fatia, só lista", tipo_nome_legivel(en, alvo));
-            return (alvo && alvo->base == TB_LISTA) ? alvo : tipo_new(en, TB_DESCONHECIDO);
+            if (!alvo || alvo->base != TB_LISTA) return tipo_new(en, TB_DESCONHECIDO);
+            return lista_de(en, tipo_refeito(en, alvo->p1, AFROUXAR_ITENS));
         }
         case ND_PROPAGATE: {
             Tipo *alvo = checar_expr(en, n->a, esc);
+            n->tipo1 = en->retorno_atual;   /* o avaliador aplica o limite */
             if (alvo && alvo->base != TB_DESCONHECIDO && alvo->base != TB_OPCIONAL && alvo->base != TB_RESULTADO) {
                 erro_tipo(en, "E4012", n->onde, "operador '?' requer Opcional/Resultado, mas expressão é do tipo %s", tipo_nome_legivel(en, alvo));
                 return tipo_new(en, TB_DESCONHECIDO);
@@ -655,7 +712,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc) {
             else if (tipo_conhecido(en->retorno_atual) && en->retorno_atual->base != TB_OPCIONAL && en->retorno_atual->base != TB_RESULTADO)
                 erro_tipo(en, "E4014", n->onde, "'?' exige que a função devolva Opcional ou Resultado, mas ela declara -> %s", tipo_nome_legivel(en, en->retorno_atual));
             else if (tipo_conhecido(en->retorno_atual) && tipo_conhecido(alvo) &&
-                     (en->retorno_atual->base != alvo->base || !tipos_comparaveis(en->retorno_atual->p2, alvo->p2)))
+                     (en->retorno_atual->base != alvo->base || !tipos_comparaveis(en, en->retorno_atual->p2, alvo->p2)))
                 erro_tipo(en, "E4015", n->onde, "'?' sobre %s numa função que devolve %s", tipo_nome_legivel(en, alvo), tipo_nome_legivel(en, en->retorno_atual));
             return alvo && alvo->p1 ? alvo->p1 : tipo_new(en, TB_DESCONHECIDO);
         }
@@ -670,10 +727,10 @@ static int padrao_aceita_tudo(Node *pat) { return pat->tipo == ND_PAT_WILDCARD |
 
 /* confere os construtores de um padrão e define as variáveis que ele cria */
 static void checar_padrao(Enlace *en, Node *pat, Tipo *alvo, EscopoTipo *esc) {
-    if (pat->tipo == ND_PAT_BIND) { declarar_variavel(en, esc, pat->str, alvo, pat->onde, 0); return; }
+    if (pat->tipo == ND_PAT_BIND) { declarar_variavel(en, esc, pat->str, sem_limite(en, alvo), pat->onde, 0); return; }
     if (pat->tipo == ND_PAT_LITERAL) {
         Tipo *t = checar_expr(en, pat->a, esc);
-        if (!tipos_comparaveis(alvo, t)) erro_tipo(en, "E4016", pat->onde, "caso %s nunca casa com %s", tipo_nome_legivel(en, t), tipo_nome_legivel(en, alvo));
+        if (!tipos_comparaveis(en, alvo, t)) erro_tipo(en, "E4016", pat->onde, "caso %s nunca casa com %s", tipo_nome_legivel(en, t), tipo_nome_legivel(en, alvo));
         return;
     }
     if (pat->tipo != ND_PAT_CTOR) return;
@@ -740,9 +797,9 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         case ND_VAR_DECL: {
             Tipo *vt = checar_expr(en, n->a, esc);
             checar_tipo_existe(en, n->tipo1);
-            if (n->tipo1 && !tipos_compativeis(n->tipo1, vt))
+            if (n->tipo1 && !tipos_compativeis(en, n->tipo1, vt))
                 erro_tipo(en, "E4019", n->onde, "'%s' declarada como %s, mas recebeu %s", n->str, tipo_nome_legivel(en, n->tipo1), tipo_nome_legivel(en, vt));
-            declarar_variavel(en, esc, n->str, n->tipo1 ? n->tipo1 : vt, n->onde, 0);
+            declarar_variavel(en, esc, n->str, n->tipo1 ? n->tipo1 : tipo_refeito(en, vt, FIRMAR), n->onde, 0);
             return;
         }
         case ND_ASSIGN: {
@@ -754,7 +811,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
                 erro_tipo(en, "E4029", n->onde, "uma data não pode ser alterada; crie outra com data(ano, mes, dia)");
             else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(en, n->a->str) || achar_builtin(n->a->str)))
                 erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", n->a->str);
-            else if (!tipos_compativeis(alvo, valor))
+            else if (!tipos_compativeis(en, alvo, valor))
                 erro_tipo(en, "E4021", n->onde, "%s%s%s é %s, mas recebeu %s", n->a->str ? "'" : "", n->a->str ? n->a->str : "o item", n->a->str ? "'" : "",
                           tipo_nome_legivel(en, alvo), tipo_nome_legivel(en, valor));
             return;
@@ -783,7 +840,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         case ND_RETURN: {
             Tipo *rt = n->a ? checar_expr(en, n->a, esc) : tipo_new(en, TB_DESCONHECIDO);
             n->tipo1 = retorno_esperado;   /* o avaliador aplica o limite */
-            if (retorno_esperado && n->a && !tipos_compativeis(retorno_esperado, rt))
+            if (retorno_esperado && n->a && !tipos_compativeis(en, retorno_esperado, rt))
                 erro_tipo(en, "E4022", n->onde, "'retornar' devolve %s, mas a função declara -> %s", tipo_nome_legivel(en, rt), tipo_nome_legivel(en, retorno_esperado));
             if (retorno_esperado && !n->a)
                 erro_tipo(en, "E4023", n->onde, "'retornar' sem valor, mas a função declara -> %s", tipo_nome_legivel(en, retorno_esperado));
@@ -797,7 +854,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
             Tipo *it = checar_expr(en, n->a, esc);
             if (tipo_conhecido(it) && it->base != TB_LISTA) erro_tipo(en, "E4027", n->onde, "'para cada' percorre uma lista, mas recebeu %s", tipo_nome_legivel(en, it));
             EscopoTipo *local = esc_new(en, esc, n->fim);
-            declarar_variavel(en, local, n->str, it && it->base == TB_LISTA ? it->p1 : tipo_new(en, TB_DESCONHECIDO), n->onde_nome, 0);
+            declarar_variavel(en, local, n->str, it && it->base == TB_LISTA ? sem_limite(en, it->p1) : tipo_new(en, TB_DESCONHECIDO), n->onde_nome, 0);
             checar_stmt_lista(en, n->list, n->list_len, local, retorno_esperado);
             return;
         }
@@ -856,11 +913,11 @@ static void esc_definir_parametros(Enlace *en, EscopoTipo *esc, Node *decl) {
             if (strcmp(decl->names[k], decl->names[j]) == 0) erro_tipo(en, "E3011", decl->onde, "parâmetro repetido: '%s'", decl->names[j]);
         if (decl->defaults && decl->defaults[j]) {
             Tipo *t = checar_expr(en, decl->defaults[j], esc);
-            if (!tipos_compativeis(decl->tipos_lista[j], t))
+            if (!tipos_compativeis(en, decl->tipos_lista[j], t))
                 erro_tipo(en, "E4025", decl->onde, "valor padrão de '%s' deveria ser %s, mas é %s", decl->names[j], tipo_nome_legivel(en, decl->tipos_lista[j]), tipo_nome_legivel(en, t));
         }
         Tipo *t = decl->tipos_lista[j];
-        if (decl->variadico && j == decl->names_len - 1) { t = tipo_new(en, TB_LISTA); t->p1 = decl->tipos_lista[j]; }
+        if (decl->variadico && j == decl->names_len - 1) { t = decl->tipo_variadico = lista_de(en, t); }
         declarar_variavel(en, esc, decl->names[j], t, decl->names_onde[j], simbolos ? simbolos + j : 0);
     }
 }

@@ -1,0 +1,99 @@
+// decimal(P, E) e inteiro32 dentro de listas e de tipos com parâmetro: vale para tudo que entra ali.
+tipo Pilha<T>(itens: Lista<T>)
+func empilhar(self: Pilha<T>, x: T) em Pilha:
+    adicionar(self.itens, x)
+func todos(self: Pilha<T>) -> Lista<T> em Pilha:
+    var saida: Lista<T> = []
+    para cada x em self.itens:
+        adicionar(saida, x)
+    retornar saida
+tipo Caixa<T>(valor: T)
+tipo Pedido(precos: Lista<decimal(10, 2)>, pesos: Pilha<decimal(6, 1)>)
+tipo No<T>(valor: T, proximo: Opcional<No<T>>)
+func total(itens: Lista<decimal>) -> decimal:
+    var t := 0.0
+    para cada x em itens:
+        t = t + x
+    retornar t
+func sem_tipo(l: Lista<decimal>):
+    adicionar(l, 9.999)
+func variadica(...v: decimal(5, 1)) -> Lista<decimal(5, 1)>:
+    adicionar(v, 0.26)
+    retornar v
+func criar() -> Lista<decimal(10, 2)>:
+    var saida := []
+    adicionar(saida, 1.111)
+    retornar saida
+func talvez(x: decimal) -> Opcional<decimal(4, 1)>:
+    retornar Algo(x)
+func erra() -> Resultado<inteiro, decimal(4, 1)>:
+    retornar Erro(2.55)
+func repassa() -> Resultado<texto, decimal(4, 1)>:
+    var n := erra()?
+    retornar Ok("{n}")
+
+func principal():
+    var precos: Lista<decimal(10, 2)> = [19.999, 10.0 / 3.0]
+    adicionar(precos, 0.005)
+    precos[0] = 7.777
+    imprimir(precos, total(precos))
+    sem_tipo(precos)                      // por outro nome, o limite continua
+    imprimir(precos)
+    var matriz: Lista<Lista<inteiro32>> = [[1], []]
+    adicionar(matriz[1], 5)
+    tentar:
+        adicionar(matriz[1], 3000000000)
+    capturar erro:
+        imprimir(erro)
+    imprimir(matriz)
+    tentar:
+        var l: Lista<inteiro32> = [1, 3000000000]
+    capturar erro:
+        imprimir(erro)
+
+    var p: Pilha<decimal(10, 2)> = Pilha([1.239])
+    p.empilhar(2.999)
+    p.itens = [4.444]
+    p.empilhar(5.555)
+    imprimir(p, p.todos())
+    var livres := p.todos()
+    adicionar(livres, 1.23456)            // lista nova: sem limite
+    imprimir(livres)
+    var c: Caixa<inteiro32> = Caixa(7)
+    tentar:
+        c.valor = 3000000000
+    capturar erro:
+        imprimir(erro, c)
+    var pedido := Pedido([1.005], Pilha([]))
+    adicionar(pedido.precos, 2.005)
+    pedido.pesos.empilhar(0.25)
+    imprimir(pedido)
+    imprimir(variadica(1.25, 2.0), criar(), talvez(1.25), repassa())
+
+    var bruto := Algo(1.25)
+    var curto: Opcional<decimal(4, 1)> = bruto
+    imprimir(bruto, curto)                // o de fora não muda
+    var fatia := precos[:]
+    adicionar(fatia, 0.12345)             // cópia: sem limite, a não ser que seja escrito
+    imprimir(fatia)
+    var cem: Lista<decimal(10, 1)> = fatia[:]
+    imprimir(cem, fatia)
+
+    // nada muda se um dos valores não couber
+    var varios := []
+    adicionar(varios, 1.25)
+    adicionar(varios, 100000.0)
+    tentar:
+        var curtos: Lista<decimal(3, 1)> = varios
+    capturar erro:
+        imprimir(erro, varios)
+    // uma estrutura encadeada longa e um ciclo
+    var lista: No<decimal(8, 1)> = No(0.05, Nada)
+    var i := 0
+    enquanto i < 5000:
+        lista = No(decimal(i) + 0.05, Algo(lista))
+        i = i + 1
+    imprimir(lista.valor)
+    lista.proximo = Algo(lista)
+    lista.valor = 3.33
+    imprimir(lista.valor)

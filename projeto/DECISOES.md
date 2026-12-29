@@ -62,6 +62,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D48 | O tamanho de `Value` e do quadro de `avaliar` é conferido a cada mudança | Em vigor |
 | D49 | Tipo com parâmetro é conferido, e o primeiro uso define o que ficou em aberto | Em vigor |
 | D50 | Funções e métodos também têm parâmetro de tipo | Aprovada, em vigor |
+| D51 | O limite entre `<` e `>` pertence à lista ou ao valor, não à variável | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -512,6 +513,16 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   depende disso para conferir funções como `mapear`.
 - **Dentro da função, `T` só pode ser guardado, passado adiante, comparado com `==` e mostrado.** Exigir mais, como somar ou ordenar, é o papel das interfaces.
 - **Descartado:** Escrever o tipo na chamada, `primeiro<inteiro>(...)`, que se confunde com comparações.
+
+## D51 — O limite entre `<` e `>` pertence à lista ou ao valor, não à variável
+
+- **Quem decidiu:** Coordenação técnica.
+- **Regra:** Uma lista que passa por uma anotação como `Lista<decimal(10, 2)>` guarda o limite, e tudo que entra nela o respeita.
+  Se algum valor não couber, nada muda. `Lista<decimal>` não é aceita onde se pede limite, a não ser que seja nova (escrita ali, ou uma
+  fatia); o contrário é aceito.
+- **Motivo:** Listas são compartilhadas. Conferir só pelo tipo da variável deixaria entrar um valor sem limite por outra variável, e
+  arredondar a lista de quem chamou mudaria valores em silêncio.
+- **Descartado:** Conferir só ao ler; copiar a lista a cada anotação, o que separaria variáveis que deviam ver a mesma lista.
 
 ## Em aberto
 

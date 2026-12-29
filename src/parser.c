@@ -193,6 +193,7 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
                        : TB_NOMEADO;
         Tipo *r = tipo_new(en, base);
         r->args = args; r->n_args = n_args; r->nome = nome; r->onde = escrito->onde;
+        for (int i = 0; i < n_args; i++) r->limitado |= args[i]->limitado;
         if (base != TB_NOMEADO) { r->p1 = args[0]; r->p2 = n_args > 1 ? args[1] : NULL; }
         return r;
     }
@@ -208,14 +209,14 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
             espera(en, p, T_FECHA_P, "')'");
             if (precisao < 1 || precisao > DEC_DIGITOS || escala > precisao)
                 erro_fonte(en, "E2008", r->onde, "decimal(P, E) precisa de P entre 1 e %d, e de E entre 0 e P", DEC_DIGITOS);
-            r->precisao = (int)precisao; r->escala = (int)escala;
+            r->precisao = (int)precisao; r->escala = (int)escala; r->limitado = 1;
         }
         return r;
     }
     if (strcmp(nome, "inteiro") == 0 || strcmp(nome, "inteiro32") == 0 || strcmp(nome, "inteiro64") == 0) {
         Tipo *r = tipo_new(en, TB_INT);
         r->onde = escrito->onde;
-        if (nome[7] == '3') r->precisao = 32;
+        if (nome[7] == '3') { r->precisao = 32; r->limitado = 1; }
         xfree(nome);
         return r;
     }
@@ -236,7 +237,7 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
 static Tipo *copiar_tipo(Enlace *en, const Tipo *t) {
     if (!t) return NULL;
     Tipo *r = tipo_new(en, t->base);
-    r->onde = t->onde; r->precisao = t->precisao; r->escala = t->escala;
+    r->onde = t->onde; r->precisao = t->precisao; r->escala = t->escala; r->limitado = t->limitado;
     r->nome = t->nome ? xstrdup(en, t->nome) : NULL;
     for (int i = 0; i < t->n_args; i++) list_add(en, (Node ***)&r->args, &r->n_args, (Node *)copiar_tipo(en, t->args[i]));
     if (t->p1) r->p1 = r->args[0];
