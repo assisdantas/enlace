@@ -162,7 +162,8 @@ detectores de erro de memória.
 - toda palavra reservada e função embutida do interpretador está documentada;
 - a lista de versões da página inicial é igual à tabela de `ROADMAP.md`;
 - a contagem de defeitos da auditoria é a das tabelas;
-- os links entre documentos existem, e as páginas estão em dia.
+- os links entre documentos existem, e as páginas estão em dia;
+- que o site e o README citam a versão atual do Enlace e da extensão do VS Code.
 
 ## Limites da arquitetura atual
 
