@@ -224,7 +224,8 @@ func total&lt;T: Cobravel&gt;(itens: Lista&lt;T&gt;) -&gt; decimal:
 
 func principal():
     fixo conta: Lista&lt;Cobravel&gt; = [
-        Produto("Teclado", 120.0), Servico(1.5, 80.0)]
+        Produto("Teclado", 120.0),
+        Servico(1.5, 80.0)]
     imprimir("Total:", formatar(total(conta), 2))</pre>
       <pre class="saida">Total: 240,00</pre>
     </div>
@@ -238,26 +239,26 @@ func principal():
     </ul>
   </div>
   <div class="velocidade">
-    <h3>Um sistema de gestão em metade do tempo</h3>
+    <h3>Mais conferência, quase a mesma velocidade</h3>
     <p class="intro">Tempo para fazer o mesmo trabalho nas duas versões. Quanto menor, melhor.</p>
     <table>
-      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.8</th><th scope="col"><span class="barra"></span>Versão 0.9</th></tr></thead>
+      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.9</th><th scope="col"><span class="barra"></span>Versão 0.10</th></tr></thead>
       <tbody>
+        <tr><th scope="row">100.000 clientes: cadastrar, buscar, gravar e ler</th>
+          <td><span class="barra antiga" style="width:100.0%"></span><span class="oculto">Versão 0.9: </span>24.485 ms</td>
+          <td><span class="barra" style="width:90.0%"></span><span class="oculto">Versão 0.10: </span>22.030 ms</td></tr>
         <tr><th scope="row">5.000 pedidos: lançar, receber, gravar e ler</th>
-          <td><span class="barra antiga" style="width:100.0%"></span><span class="oculto">Versão 0.8: </span>7.791 ms</td>
-          <td><span class="barra" style="width:51.4%"></span><span class="oculto">Versão 0.9: </span>4.002 ms</td></tr>
-        <tr><th scope="row">10.000 clientes: cadastrar, buscar, gravar e ler</th>
-          <td><span class="barra antiga" style="width:40.7%"></span><span class="oculto">Versão 0.8: </span>3.168 ms</td>
-          <td><span class="barra" style="width:17.1%"></span><span class="oculto">Versão 0.9: </span>1.335 ms</td></tr>
+          <td><span class="barra antiga" style="width:20.6%"></span><span class="oculto">Versão 0.9: </span>5.041 ms</td>
+          <td><span class="barra" style="width:22.9%"></span><span class="oculto">Versão 0.10: </span>5.600 ms</td></tr>
         <tr><th scope="row">1 milhão de chamadas de função</th>
-          <td><span class="barra antiga" style="width:6.6%"></span><span class="oculto">Versão 0.8: </span>512 ms</td>
-          <td><span class="barra" style="width:6.8%"></span><span class="oculto">Versão 0.9: </span>529 ms</td></tr>
+          <td><span class="barra antiga" style="width:2.8%"></span><span class="oculto">Versão 0.9: </span>676 ms</td>
+          <td><span class="barra" style="width:2.6%"></span><span class="oculto">Versão 0.10: </span>647 ms</td></tr>
         <tr><th scope="row">Lista com 1 milhão de números</th>
-          <td><span class="barra antiga" style="width:5.7%"></span><span class="oculto">Versão 0.8: </span>447 ms</td>
-          <td><span class="barra" style="width:5.2%"></span><span class="oculto">Versão 0.9: </span>407 ms</td></tr>
+          <td><span class="barra antiga" style="width:1.8%"></span><span class="oculto">Versão 0.9: </span>452 ms</td>
+          <td><span class="barra" style="width:1.9%"></span><span class="oculto">Versão 0.10: </span>472 ms</td></tr>
       </tbody>
     </table>
-    <p class="nota">O ganho vem de ler números direto de um texto, o que antes o programa fazia dígito a dígito. Cada versão rodou o <a href="https://github.com/assisdantas/enlace/tree/main/enlace-erp-lab">sistema de gestão de exemplo</a> escrito para ela. Chamadas de função e recursão ficaram de 3% a 9% mais lentas. Medianas de três execuções no Windows, em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_9.md#desempenho-em-relação-à-v08">Veja todas as medidas</a>.</p>
+    <p class="nota">Os tipos são conferidos antes de o programa rodar, por isso quase não pesam na execução. Nos dois primeiros casos, cada versão rodou o <a href="https://github.com/assisdantas/enlace/tree/main/enlace-erp-lab">sistema de gestão de exemplo</a> escrito para ela: o novo procura clientes mais rápido, mas lança pedidos 11% mais devagar, porque usa funções genéricas. Nos outros dois, a diferença fica dentro da variação entre medidas. Medianas de 3 a 9 execuções alternadas no Windows, em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_10.md#desempenho-em-relação-à-v09">Veja todas as medidas</a>.</p>
   </div>
 </section>
 
@@ -440,9 +441,9 @@ gcc -std=c11 -O2 -o enlace.exe src/*.c
 // Cores do código: palavras-chave, textos e comentários
 const PALAVRAS = 'func funcao var tipo escopo se senao senaose combinar caso retornar enquanto para cada em tarefa verdadeiro falso e ou nao importar como tentar capturar ceder relancar privado função senão senãose não relançar'.split(' ');
 const escapar = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const colorir = s => s.replace(/("(?:\\.|[^"\\])*")|(\/\/.*)|([\p{L}_][\p{L}\p{N}_]*)|[^"\/\p{L}_]+|./gu, (m, texto, coment, nome) =>
+const colorir = s => s.replace(/("(?:\\.|[^"\\])*")|(\/\/.*)|([\p{L}_][\p{L}\p{N}_]*)|[^"\/\p{L}_]+|./gu, (m, texto, coment, nome, onde, tudo) =>
   texto ? `<span class="t">${escapar(m)}</span>` : coment ? `<span class="c">${escapar(m)}</span>` :
-  nome && PALAVRAS.includes(nome) ? `<span class="p">${m}</span>` : escapar(m));
+  nome && (PALAVRAS.includes(nome) || /^(fixo|interface)$/.test(nome) && /(^|\n) *$/.test(tudo.slice(0, onde)) && /^ +[\p{L}_]/u.test(tudo.slice(onde + m.length))) ? `<span class="p">${m}</span>` : escapar(m));
 document.querySelectorAll('.codigo').forEach(p => p.innerHTML = colorir(p.textContent));
 
 // Programa com erro e corrigido (as duas saídas são as do interpretador)

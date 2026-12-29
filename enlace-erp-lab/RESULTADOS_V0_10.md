@@ -31,24 +31,25 @@ O que mudou no ERP e nos testes está na [seção 12 do plano](PLANO.md#12-adapt
 
 ## Desempenho em relação à v0.9
 
-No Windows, na máquina local. Mediana de três medidas, com cada versão executando o ERP da sua época; `D06` da v0.10 foi medido uma vez.
+No Windows, na máquina local, na tomada e nos núcleos rápidos do processador. As duas versões rodaram alternadas, cada uma com o ERP da sua
+época, e a tabela traz a mediana, com o menor tempo entre parênteses.
 
-| Programa | v0.9 (ms) | v0.10 (ms) | v0.9 (MB) | v0.10 (MB) |
-|---|---|---|---|---|
-| `D04_clientes_1000` | 213 | 228 | 16,4 | 17,8 |
-| `D05_clientes_10000` | 1.337 | 1.387 | 54,9 | 60,4 |
-| `D06_clientes_100000` | 24.501 | 19.734 | 439,5 | 485,3 |
-| `D09_muitos_pedidos` | 4.054 | 4.443 | 140,2 | 148,1 |
-| `D10_muitos_itens` | 1.080 | 1.285 | 24,9 | 26,7 |
-| `D12_lotes` | 226 | 171 | 19,8 | 21,2 |
-| `D11_recursao` | 135 | 126 | 6,5 | 6,6 |
-| `D13_chamadas` | 631 | 674 | 6,5 | 6,5 |
+| Programa | Medidas | v0.9 (ms) | v0.10 (ms) | v0.9 (MB) | v0.10 (MB) |
+|---|---|---|---|---|---|
+| `D05_clientes_10000` | 7 | 1.721 (1.404) | 2.035 (1.464) | 54,9 | 60,4 |
+| `D06_clientes_100000` | 3 | 24.485 (23.872) | 22.030 (20.993) | 439,5 | 485,5 |
+| `D07_lista_extensa` | 7 | 452 (434) | 472 (444) | 106,0 | 106,1 |
+| `D09_muitos_pedidos` | 5 | 5.041 (4.156) | 5.600 (4.448) | 140,2 | 147,8 |
+| `D10_muitos_itens` | 7 | 1.288 (1.234) | 1.373 (1.262) | 24,9 | 27,0 |
+| `D11_recursao` | 9 | 110 (104) | 109 (105) | 6,5 | 6,6 |
+| `D13_chamadas` | 9 | 676 (638) | 647 (584) | 6,5 | 6,5 |
 
-- **Com 100 mil clientes, o ERP leva 19% menos tempo,** porque o índice novo guarda a chave de cada registro. Ele usa 10% mais memória.
-- **Com muitos pedidos e itens, leva de 10% a 19% mais.** Com o mesmo ERP nas duas versões, a linguagem ficou 2% mais rápida em `D09` e 10%
-  mais lenta em `D10`; o resto vem das funções genéricas no lugar de laços escritos à mão.
+- **Com 100 mil clientes, o ERP leva 10% menos tempo,** porque o índice novo guarda a chave de cada registro. Ele usa 10% mais memória.
+- **Com muitos pedidos, leva cerca de 10% mais.** Com o mesmo ERP nas duas versões, `D09` levou 2% menos: a diferença vem das funções
+  genéricas no lugar de laços escritos à mão.
+- **`D05` variou demais para uma conclusão:** o maior tempo foi o dobro do menor nas duas versões. Pelos menores tempos, a v0.10 leva 4% mais.
 - **Copiar o estado inteiro** do ERP, com 10.000 clientes e 1.000 pedidos, leva cerca de 17 ms. É o custo de cada `tudo_ou_nada`.
-- Nos programas que não usam o ERP, as diferenças ficaram perto da variação entre medidas.
+- Nos programas que não usam o ERP, as diferenças ficaram dentro da variação entre medidas.
 
 ## Defeitos encontrados
 
