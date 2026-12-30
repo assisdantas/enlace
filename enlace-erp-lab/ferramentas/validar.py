@@ -161,7 +161,7 @@ def testar(arq, raiz, binario, repeticoes):
             codigo, _, e, _, pico8 = executar([binario, *opcoes, maior.as_posix()], pasta, limite * 8, ambiente, True)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
-            # o AddressSanitizer guarda cerca de 200 bytes por tarefa criada, até o fim do programa
+            # o AddressSanitizer guarda cerca de 200 bytes por tarefa criada e reservas que crescem até uns 4 MB e param
             folga = 0 if "limitacao" in h else float(os.environ.get("ERPLAB_FOLGA_MB", 0))
             if codigo != 0 or cresceu > float(h["memoria"]) + folga:
                 return fim("limitação conhecida" if "limitacao" in h and codigo == 0 else "reprovado",

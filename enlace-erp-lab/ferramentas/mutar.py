@@ -2,7 +2,8 @@
 
 Uso: python mutar.py INTERPRETADOR [-n QUANTIDADE] [--semente S] [--parte I/N] [--processos P]
 
-Aprovado: código 0 ou 1, alguma mensagem quando o código é 1 e fim dentro do tempo.
+Aprovado: código 0, 1 ou 3, alguma mensagem quando o código não é 0 e fim dentro do tempo. Cada programa roda com --memoria e --tempo,
+e o código 3 é o de quem passa deles.
 A mesma semente gera as mesmas mutações. --parte I/N executa só uma fatia delas, para dividir o trabalho.
 Os casos que fogem disso ficam em relatorio/mutacoes/, para análise, e a diferença para o original é mostrada.
 Quando o tempo acaba, um erro de tipo é acrescentado ao arquivo: se ele é relatado logo, a leitura e a checagem
@@ -50,7 +51,7 @@ def main():
     a.add_argument('--tempo', type=float, default=10)
     o = a.parse_args()
     parte, partes = map(int, o.parte.split('/'))
-    interp = str(pathlib.Path(o.interpretador).resolve())
+    interp = [str(pathlib.Path(o.interpretador).resolve()), '--memoria', '500', '--tempo', str(max(1, int(o.tempo / 3)))]
 
     raiz = LAB.parent
     pastas = [raiz / 'examples', raiz / 'testes' / 'casos', LAB / 'app', LAB / 'cenarios', LAB / 'testes']
@@ -68,13 +69,13 @@ def main():
             fonte = caso / 'm.enlace'
             fonte.write_bytes(texto)
             try:
-                p = subprocess.run([interp, str(fonte)], stdin=subprocess.DEVNULL, capture_output=True, timeout=o.tempo, cwd=caso)
-                codigo, limpo = p.returncode, p.returncode == 0 or (p.returncode == 1 and bool(p.stderr.strip()))
+                p = subprocess.run([*interp, str(fonte)], stdin=subprocess.DEVNULL, capture_output=True, timeout=o.tempo, cwd=caso)
+                codigo, limpo = p.returncode, p.returncode == 0 or (p.returncode in (1, 3) and bool(p.stderr.strip()))
             except subprocess.TimeoutExpired:
                 codigo, limpo = 'tempo', False
                 fonte.write_bytes(texto + SONDA)
                 try:
-                    p = subprocess.run([interp, str(fonte)], stdin=subprocess.DEVNULL, capture_output=True, timeout=o.tempo, cwd=caso)
+                    p = subprocess.run([*interp, str(fonte)], stdin=subprocess.DEVNULL, capture_output=True, timeout=o.tempo, cwd=caso)
                     if p.returncode == 1 and 'a função declara -> inteiro'.encode() in p.stderr:
                         codigo = 'tempo na execução'
                 except subprocess.TimeoutExpired:

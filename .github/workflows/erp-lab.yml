@@ -52,7 +52,7 @@ jobs:
       CC: ${{ matrix.cc || 'gcc' }}
       OPCOES: ${{ matrix.opcoes || '-O2' }}
       ASAN_OPTIONS: detect_leaks=0
-      ERPLAB_FOLGA_MB: ${{ matrix.nome == 'linux-sanitizadores' && 3 || 0 }}
+      ERPLAB_FOLGA_MB: ${{ matrix.nome == 'linux-sanitizadores' && 5 || 0 }}
       PYTHONUTF8: "1"
     defaults:
       run:
