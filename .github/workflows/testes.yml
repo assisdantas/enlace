@@ -75,7 +75,9 @@ jobs:
         if: matrix.nome == 'windows-x64'
         run: |
           choco install freepascal -y --no-progress
-          cygpath -u "$(ls -d /c/tools/freepascal/bin/i386-win32 /c/FPC/*/bin/i386-win32 2>/dev/null | head -1)" >> "$GITHUB_PATH"
+          # sem pôr no PATH: a pasta tem um gcc antigo, que tomaria o lugar do certo
+          echo "FPC=$(find /c/tools/freepascal -name fpc.exe | head -1)" >> "$GITHUB_ENV"
+          find /c/tools/freepascal -name 'ppc*.exe'
       - name: Rodar os exemplos de integração
         if: matrix.nome != 'linux-sanitizadores'
         run: testes/integracao.sh ${{ (matrix.nome == 'linux-x64' || matrix.nome == 'windows-x64') && '-p' || '' }} ${{ matrix.biblioteca || matrix.flags }}

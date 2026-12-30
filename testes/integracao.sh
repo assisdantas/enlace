@@ -3,6 +3,7 @@
 #
 #   testes/integracao.sh [-p] [opções do compilador...]
 #
+# FPC diz onde está o Free Pascal: no Windows, a pasta dele tem um gcc antigo e não pode entrar no PATH.
 # -p: exige o Free Pascal; sem ele, os exemplos em Pascal são pulados se não houver 'fpc'. Não há compilador do Delphi aqui: o
 # exemplo dele é compilado pelo Free Pascal, em modo Delphi, sem as linhas que só existem no Delphi.
 cd "$(dirname "$0")/.." || exit 2
@@ -42,8 +43,8 @@ bloco() { tr -d '\r' < "$raiz/INTEGRACAO.md" | awk -v t="\`\`\`$1" '$0 == t { de
 bloco enlace > desconto.enlace; bloco c > guia.c; bloco saida > guia.txt
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -I"$raiz/src" -o guia.exe guia.c "$lib" && [ "$(./guia.exe | tr -d '\r')" = "$(cat guia.txt)" ] && echo "ok guia" || { echo "FALHOU guia"; falhas=1; }
 conferir Python "$(command -v python3 || command -v python)" exemplo.py
-if command -v fpc > /dev/null; then
-    pascal() { fpc $FPC_OPCOES -Fl. "$1" > fpc.txt 2>&1 || { cat fpc.txt; falhas=1; }; }
+if command -v "${FPC:-fpc}" > /dev/null; then
+    pascal() { "${FPC:-fpc}" $FPC_OPCOES -Fl. "$1" > fpc.txt 2>&1 || { cat fpc.txt; falhas=1; }; }
     pascal exemplo_lazarus.lpr; conferir Lazarus ./exemplo_lazarus
     sed -e 's/Winapi.Windows, System.SysUtils/SysUtils/; /SetConsoleOutputCP/d' -e 's/^{$APPTYPE.*/{$MODE DELPHI}{$H+}{$IFDEF UNIX}{$LINKLIB c}{$ENDIF}/' exemplo_delphi.dpr > exemplo_delphi_fpc.dpr
     sed -i.antes 's/^program exemplo_delphi;/program exemplo_delphi_fpc;/' exemplo_delphi_fpc.dpr
