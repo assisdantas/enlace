@@ -342,6 +342,8 @@ static Node *parse_importar(Enlace *en, Parser *p) {
     espera(en, p, T_COMO, "'como'");
     Token *apelido_tok = espera(en, p, T_IDENT, "apelido do módulo");
     espera(en, p, T_NEWLINE, "quebra de linha");
+    if (en->modo != FORMATAR && en->modo != CONFERIR_FORMATO && eh_alias_importado(en, apelido_tok->texto))
+        erro_fonte(en, "E6008", apelido_tok->onde, "já existe um módulo com o apelido '%s' neste arquivo", apelido_tok->texto);
     return ler_modulo(en, caminho_tok, apelido_tok);
 }
 /* uma declaração, com 'apelido.nome' já resolvido */

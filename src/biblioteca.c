@@ -504,6 +504,7 @@ const BuiltinDef BUILTINS[] = {
     {NULL, NULL, NULL, NULL}
 };
 const BuiltinDef *achar_builtin(const char *nome) {
+    if (strncmp(nome, "::", 2) == 0) nome += 2;   /* ver separar_embutidas */
     for (const BuiltinDef *b = BUILTINS; b->nome; b++) if (strcmp(b->nome, nome) == 0) return b;
     return NULL;
 }

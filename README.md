@@ -249,7 +249,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Controle de fluxo** | `se`, `enquanto`, `para cada`, `combinar` com guardas, propagação de erro com `?` |
 | **Listas** | Alteração no lugar, ordenação, fatias (`lista[1:3]`) |
 | **Erros** | `tentar`, `capturar`, `relancar` |
-| **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
+| **Módulos** | `importar "arquivo.enlace" como apelido`, declarações e métodos `privado`; um módulo só enxerga o que declara e importa |
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder`; `esperar` dá o resultado ou o erro, e `cancelar` interrompe |
 | **Funções embutidas** | 46, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |

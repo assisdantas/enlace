@@ -1,0 +1,33 @@
+// Cada arquivo só enxerga o que declara e o que importa. Funções daqui com nome de embutida não mudam as dos módulos
+importar "modulos/isolados/embutidas.enlace" como emb
+importar "modulos/isolados/pessoas.enlace" como pes
+
+tipo Conta(numero: inteiro)
+tipo hoje(x: inteiro)
+
+func tamanho(x: Lista<inteiro>) -> inteiro:
+    retornar 99
+func maximo(a, b: inteiro) -> inteiro:
+    retornar 0 - 1
+func maiusculo(t: texto) -> texto:
+    retornar "daqui"
+func esperar(x: inteiro) -> inteiro:
+    retornar x
+
+func principal():
+    var l := [7, 5, 3]
+    imprimir(tamanho(l), maximo(1, 2), maiusculo("a"), esperar(4), hoje(6).x)
+    imprimir(emb.medir(l))
+    imprimir(emb.Caixa(l).maior(), emb.por_parametro(func(x: inteiro): x + 1), emb.por_tarefa(l), emb.dia())
+
+    var p := pes.Pessoa("Ana")
+    imprimir(pes.apresentar(p), pes.nomes([p, p]))
+    imprimir(pes.aplicar(func(x: inteiro): x * 2), Conta(5).numero)
+
+    // sem saber o tipo antes, a recusa do método privado é na execução
+    var qualquer := []
+    adicionar(qualquer, p)
+    tentar:
+        imprimir(qualquer[0].nome())
+    capturar erro:
+        imprimir(erro)

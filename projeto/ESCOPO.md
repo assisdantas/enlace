@@ -18,7 +18,7 @@ Três diferenciais decidem as prioridades:
 
 | Área | Hoje | Ainda falta |
 |---|---|---|
-| Linguagem | Tipos, `Opcional`, `Resultado`, closures, métodos, módulos, exceções, genéricos conferidos, interfaces, valores fixos | Módulos isolados entre si |
+| Linguagem | Tipos, `Opcional`, `Resultado`, closures, métodos, módulos, exceções, genéricos conferidos, interfaces, valores fixos, módulos isolados | – |
 | Números | Inteiro de 32 e 64 bits com limite conferido, decimal exato, datas | Hora e fuso junto com a data |
 | Memória | Contagem de referências, procura de círculos e limite escolhido por quem executa | – |
 | Concorrência | Tarefas cooperativas com resultado, espera, cancelamento e erro tratável | Uso de vários núcleos, limpeza garantida ao cancelar |

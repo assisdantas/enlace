@@ -25,7 +25,9 @@
    caminho não serem deduplicadas (só reparseia de novo) e, num "diamante" de verdade (B e C
    deveriam enxergar o MESMO tipo de A), os tipos de cada cópia não são intercambiáveis — ver
    LINGUAGEM.md. Pilha de importação em andamento detecta CICLO de verdade (A importa B
-   importa A), que é sempre um erro em qualquer estratégia de cache. */
+   importa A), que é sempre um erro em qualquer estratégia de cache.
+
+   Um módulo não enxerga os nomes de quem o importa (D63): ver Renomeacao e visivel(). */
 void pilha_importacao_push(Enlace *en, const char *caminho) {
     CRESCER(en->pilha_importacao, en->n_pilha_importacao, en->cap_pilha_importacao);
     en->pilha_importacao[en->n_pilha_importacao++] = xstrdup(en, caminho);
@@ -116,9 +118,19 @@ static const char *nome_novo(const Renomeacao *r, const char *nome) {
     for (int i = 0; i < r->n; i++) if (strcmp(r->de[i], nome) == 0) return r->para[i];
     return NULL;
 }
+static int composto(const char *nome) { return strpbrk(nome, ".:") != NULL; }
 static void trocar_nome(Enlace *en, char **nome, const Renomeacao *r) {
-    const char *novo = *nome ? nome_novo(r, *nome) : NULL;
-    if (novo) { xfree(en, *nome); *nome = xstrdup(en, novo); }
+    if (!*nome || (r->so_compostos && !composto(*nome))) return;
+    const char *novo = nome_novo(r, *nome);
+    char *outro = novo ? xstrdup(en, novo) : r->apelido && composto(*nome) ? nome_qualificado(en, r->apelido, *nome) : NULL;
+    if (outro) { xfree(en, *nome); *nome = outro; }
+}
+/* um nome que não foi encontrado, como está no código: sem os apelidos que a junção pôs na frente */
+const char *como_escrito(const char *nome) {
+    const char *p = strrchr(nome, '.');
+    if (!p) return strncmp(nome, "::", 2) == 0 ? nome + 2 : nome;
+    while (p > nome && p[-1] != '.' && p[-1] != ':') p--;
+    return p;
 }
 /* troca, num Tipo e nos seus parâmetros, os nomes do arquivo importado pelos novos */
 static void renomear_tipo(Enlace *en, Tipo *t, const Renomeacao *r) {
@@ -234,7 +246,7 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *
 
     /* métodos ficam de fora: são acessados pela instância, nunca por nome livre. Os nomes são
        cópias, porque o laço seguinte troca os originais. */
-    Renomeacao r = {0};
+    Renomeacao r = { .apelido = apelido };
     for (int i = 0; i < sub->list_len; i++) {
         Node *d = sub->list[i];
         if (d->tipo == ND_FUNC_DECL && d->dono) continue;
@@ -245,11 +257,31 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *
     }
     for (int i = 0; i < sub->list_len; i++) {
         Node *d = sub->list[i];
+        r.so_compostos = d->arquivo != arquivo;
         renomear_nos(en, d, &r);
         if (d->tipo == ND_FUNC_DECL && d->dono) trocar_nome(en, &d->dono, &r);
         else trocar_nome(en, &d->str, &r);
         list_add(en, &prog->list, &prog->list_len, d);
     }
+    for (int i = 0; i < r.n; i++) { xfree(en, r.de[i]); xfree(en, r.para[i]); }
+    xfree(en, r.de); xfree(en, r.para);
+}
+
+/* Uma função ou um tipo do programa com nome de função embutida vale só no arquivo dele. O resto do programa passa a chamar a
+   embutida de "::nome", que não pode ser escrito no código. Quase sempre não há nenhum, e nada muda. */
+void separar_embutidas(Enlace *en, Node *programa) {
+    Renomeacao r = {0};
+    for (int i = 0; i < programa->list_len; i++) {
+        Node *d = programa->list[i];
+        if (d->arquivo || !d->str || (d->tipo == ND_FUNC_DECL && d->dono) || !achar_builtin(d->str)) continue;
+        CRESCER(r.de, r.n, r.cap_de);
+        CRESCER(r.para, r.n, r.cap_para);
+        r.de[r.n] = xstrdup(en, d->str);
+        r.para[r.n++] = nome_privado(en, "", d->str);
+        Value f = {0}; f.tipo = V_BUILTIN; f.builtin = achar_builtin(d->str)->fn;
+        env_definir(en, en->globais, r.para[r.n - 1], f);
+    }
+    for (int i = 0; r.n && i < programa->list_len; i++) if (programa->list[i]->arquivo) renomear_nos(en, programa->list[i], &r);
     for (int i = 0; i < r.n; i++) { xfree(en, r.de[i]); xfree(en, r.para[i]); }
     xfree(en, r.de); xfree(en, r.para);
 }

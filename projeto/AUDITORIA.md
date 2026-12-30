@@ -16,9 +16,9 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 74 estão corrigidos, inclusive todos os críticos, e 1 está
-planejado para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
-T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
+**Situação atual:** dos 77 defeitos encontrados, 76 estão corrigidos, inclusive todos os críticos, e 1 está
+planejado para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 17 (M17, N13, N14,
+T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.
 
 ## Conclusão
 
@@ -116,6 +116,8 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | L11 | BAIXO | Número negativo não é aceito como padrão em `caso` | Corrigido |
 | L12 | BAIXO | Arquivo que não está em UTF-8 é aceito, e os textos saem estragados | Corrigido |
 | L13 | BAIXO | Variável com o nome de um `tipo` não o esconde ao ser chamada: `Q(1)` cria o tipo | Corrigido |
+| L14 | ALTO | Um módulo enxerga funções e tipos de quem o importa: o que falta nele funciona por acaso, e uma função do programa troca a embutida que ele usa | Corrigido |
+| L15 | MÉDIO | `privado` em um método não tem efeito | Corrigido |
 
 ### Biblioteca, tarefas e segurança
 

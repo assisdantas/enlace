@@ -92,7 +92,7 @@ programas corretos.
 - [x] Liberar também o que sobra de uma expressão interrompida por um erro
 - [x] Limites de memória e de tempo, escolhidos por quem executa (`--memoria` e `--tempo`)
 - [x] Comparar e imprimir estruturas com qualquer número de níveis, sem encerrar o programa
-- [ ] Módulos isolados entre si
+- [x] Módulos isolados: cada arquivo só enxerga o que declara e o que importa, e `privado` vale também para métodos
 - [x] Esperar uma tarefa, receber seu resultado e cancelá-la
 - [x] Tratar o erro de uma tarefa sem encerrar o programa inteiro
 

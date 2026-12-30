@@ -38,6 +38,8 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada)
         env_definir(en, en->globais, b->nome, f);
     }
 
+    separar_embutidas(en, programa);
+
     Node *principal = NULL;
     for (int i = 0; i < programa->list_len; i++) {
         Node *d = programa->list[i];

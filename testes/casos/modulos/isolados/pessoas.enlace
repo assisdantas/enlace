@@ -1,0 +1,20 @@
+// 'nome' é privado: só este arquivo pode chamá-lo
+tipo Pessoa(apelido: texto)
+
+privado func nome(self: Pessoa) -> texto em Pessoa:
+    retornar "pessoa {self.apelido}"
+
+func apresentar(p: Pessoa) -> texto:
+    retornar p.nome()
+
+func nomes(ps: Lista<Pessoa>) -> Lista<texto>:
+    var r: Lista<texto> = []
+    var f := func(p: Pessoa): p.nome()
+    para cada p em ps:
+        adicionar(r, f(p))
+    retornar r
+
+// aqui 'Conta' é o parâmetro, mesmo que quem importa tenha um tipo com esse nome
+func aplicar(Conta: func(inteiro) -> inteiro) -> inteiro:
+    var t := tarefa Conta(20)
+    retornar Conta(1) + esperar(t)

@@ -1,0 +1,22 @@
+// Um módulo que conta com nomes de quem o importa é recusado, e não funciona por acaso
+importar "modulos/isolados/intruso.enlace" como i
+importar "modulos/isolados/meio.enlace" como m
+importar "modulos/isolados/vizinho.enlace" como v
+importar "modulos/isolados/pessoas.enlace" como pes
+
+tipo Cliente(nome: texto)
+interface Nomeado:
+    func nome() -> texto
+
+func segredo() -> inteiro:
+    retornar 7
+
+func mostrar(n: Nomeado):
+    imprimir(n.nome())
+
+func principal():
+    imprimir(i.chama(), m.usa(), v.outra())
+    var p := pes.Pessoa("Ana")
+    imprimir(p.nome())
+    mostrar(p)
+    imprimir(i.v.outra())

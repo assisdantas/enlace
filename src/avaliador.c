@@ -91,6 +91,13 @@ Node *achar_tipo_decl(Enlace *en, const char *nome) {
         if (strcmp(en->decls_tipos[i]->str, nome) == 0) return en->decls_tipos[i];
     return NULL;
 }
+/* Um arquivo só enxerga o que ele declara e o que importou, que tem nome composto ("apelido.nome") */
+int visivel(Node *decl, int arquivo) { return decl->arquivo == arquivo || strpbrk(decl->str, ".:") != NULL; }
+/* o tipo que um nome escrito em 'arquivo' indica */
+Node *achar_tipo_escrito(Enlace *en, const char *nome, int arquivo) {
+    Node *d = achar_tipo_decl(en, nome);
+    return d && visivel(d, arquivo) ? d : NULL;
+}
 /* método de 'tipo_nome' chamado 'metodo_nome' (declarado com 'func ... em tipo_nome:') */
 Node *achar_metodo(Enlace *en, const char *tipo_nome, const char *metodo_nome) {
     for (int i = 0; i < en->n_metodos_decls; i++)
@@ -533,7 +540,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     largar(en, marca);
                     return v;
                 }
-                Node *tdecl = achar_tipo_decl(en, nome);
+                Node *tdecl = achar_tipo_escrito(en, nome, n->arquivo);
                 if (tdecl) {
                     Value v = {0}; v.tipo = V_STRUCT; v.str = tdecl->str;
                     v.field_names = tdecl->names; v.func_decl = tdecl;
@@ -580,6 +587,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     if (idx_campo < 0) {
                         Node *m = achar_metodo(en, alvo.str, n->a->str);
                         if (!m) { value_release(en, alvo); lancar_erro(en, n, "'%s' não tem campo nem método '%s'", alvo.str, n->a->str); }
+                        if (m->bval && m->arquivo != n->arquivo) { value_release(en, alvo); lancar_erro(en, n, "o método '%s' de '%s' é privado", m->str, m->dono); }
                         int nargs = n->list_len;
                         Value *args = alloca((nargs + 1) * sizeof(Value));
                         char **arg_nomes = alloca((nargs + 1) * sizeof(char *));

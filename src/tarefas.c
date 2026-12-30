@@ -313,7 +313,7 @@ static Node *ident_oculto(Enlace *en, int i, Lugar onde) {
 Value agendar_tarefa(Enlace *en, Node *n, Env *env) {
     Node *c = n->a;
     if (c->tipo != ND_CALL) return tarefa_criar(en, n, c, env);
-    int construtor = c->a->tipo == ND_IDENT && (eh_tag_construtora(c->a->str) || achar_tipo_decl(en, c->a->str));
+    int construtor = c->a->tipo == ND_IDENT && (eh_tag_construtora(c->a->str) || achar_tipo_escrito(en, c->a->str, c->arquivo));
     int metodo = c->a->tipo == ND_FIELD;
     if (!n->b) {
         en->arquivo_atual = c->arquivo;   /* os nós novos ficam no lugar da chamada */

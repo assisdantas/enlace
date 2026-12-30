@@ -1,0 +1,2 @@
+func usa() -> inteiro:
+    retornar segredo()

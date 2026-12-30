@@ -1,0 +1,6 @@
+// Aqui a função é a deste arquivo, e não a embutida nem a de quem importa
+func tamanho(itens: Lista<inteiro>) -> inteiro:
+    retornar 1000
+
+func medir(itens: Lista<inteiro>) -> inteiro:
+    retornar tamanho(itens) + maximo(1, 2)

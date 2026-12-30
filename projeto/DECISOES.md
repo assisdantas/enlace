@@ -74,6 +74,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D60 | Limites de memória e de tempo são de quem executa, e o programa não os captura | Em vigor |
 | D61 | Estruturas em círculo são iguais se percorrê-las nunca mostra diferença | Em vigor |
 | D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Em vigor |
+| D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -721,7 +722,24 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **`tarefa` em mais de uma linha:** dentro de parênteses ou colchetes, uma linha que começa com `tarefa` não indica mais um parêntese esquecido, porque pode ser um item.
 - **Conferência:** `testes/tarefas.py` sorteia programas e compara saída, relatos e código de saída com um modelo escrito à parte.
 - **Lacuna encontrada:** uma função do programa com nome de função embutida vale também dentro dos módulos que ele importa. Já era assim com as outras
-  funções; `esperar` e `cancelar` tornam o encontro mais provável. Fica para os módulos isolados.
+  funções; `esperar` e `cancelar` tornam o encontro mais provável. Corrigida em D63.
+
+## D63 — Módulos isolados: cada arquivo só enxerga o que declara e importa
+
+- **Contexto:** a junção dos módulos na leitura deixava visível, dentro de um módulo, tudo o que o programa e os arquivos no meio do caminho declaravam.
+  Um nome que faltava funcionava por acaso, e o mesmo módulo dava erro em outro programa. Uma função do programa com nome de embutida
+  trocava a embutida dentro dos módulos, sem aviso.
+- **Decisão:**
+  - Um nome simples vale só no arquivo que o declara; `apelido.nome`, só no arquivo que faz o `importar`. As embutidas valem em todos.
+  - `privado` vale também para métodos. Ele era aceito neles sem efeito. Um método privado não cumpre interface, porque ela pode estar em qualquer arquivo.
+    Se o tipo do valor não é conhecido antes, a recusa é um erro capturável na execução.
+  - Dois `importar` com o mesmo apelido no mesmo arquivo são erro.
+  - `em` só aceita um tipo do próprio arquivo. A sintaxe já não permitia `em apelido.Tipo`; faltava recusar o tipo de quem importa.
+- **O que não mudou:** cada `importar` continua fazendo a própria cópia, e os tipos de duas cópias são diferentes. Compartilhar uma cópia mudaria a
+  linguagem, e não é preciso para isolar.
+- **Compatibilidade:** só deixa de funcionar o programa que dependia do vazamento, de um método privado ou de um apelido repetido. A mensagem diz o arquivo,
+  a linha e o nome.
+- **Alternativa recusada:** uma tabela de nomes por módulo na execução. Custaria uma busca a mais em cada chamada; a conferência antes de executar dá a mesma garantia sem custo.
 
 ## Em aberto
 

@@ -81,7 +81,7 @@ static int *esc_fixo(EscopoTipo *e, const char *nome) {
 }
 
 static Node *achar_funcao_decl(Enlace *en, const char *nome) {
-    for (int i = 0; i < en->n_funcoes_decls; i++) if (strcmp(en->funcoes_decls[i]->str, nome) == 0) return en->funcoes_decls[i];
+    for (int i = 0; i < en->n_funcoes_decls; i++) if (strcmp(en->funcoes_decls[i]->str, nome) == 0) return visivel(en->funcoes_decls[i], en->arquivo_atual) ? en->funcoes_decls[i] : NULL;
     return NULL;
 }
 
@@ -125,8 +125,8 @@ static const char *parecido_em(char **nomes, int n, const char *nome) {
     for (int i = 0; i < n; i++) if (so_muda_acento(nomes[i], nome)) return nomes[i];
     return NULL;
 }
-static const char *parecido_decl(Node **decls, int n, const char *nome) {
-    for (int i = 0; i < n; i++) if (so_muda_acento(decls[i]->str, nome)) return decls[i]->str;
+static const char *parecido_decl(Enlace *en, Node **decls, int n, const char *nome) {
+    for (int i = 0; i < n; i++) if (so_muda_acento(decls[i]->str, nome) && visivel(decls[i], en->arquivo_atual)) return decls[i]->str;
     return NULL;
 }
 static const char *parecido_no_escopo(EscopoTipo *e, const char *nome) {
@@ -139,7 +139,7 @@ static const char *parecido_no_escopo(EscopoTipo *e, const char *nome) {
 /* variável, função ou função embutida visível em 'esc' */
 static const char *parecido_visivel(Enlace *en, EscopoTipo *esc, const char *nome) {
     const char *achado = parecido_no_escopo(esc, nome);
-    if (!achado) achado = parecido_decl(en->funcoes_decls, en->n_funcoes_decls, nome);
+    if (!achado) achado = parecido_decl(en, en->funcoes_decls, en->n_funcoes_decls, nome);
     for (const BuiltinDef *b = BUILTINS; !achado && b->nome; b++) if (so_muda_acento(b->nome, nome)) achado = b->nome;
     return achado;
 }
@@ -382,6 +382,8 @@ static Tipo **args_do_tipo(Tipo *t, Node *decl);
 static Tipo *sem_limite(Enlace *en, Tipo *t);
 static Tipo *tipo_da_funcao(Enlace *en, Node *f, int pula, const Troca *troca, Tipo *devolve);
 
+/* o que é 'privado' de um arquivo não conta para uma interface, que pode estar em qualquer outro */
+static Node *metodo_publico(Enlace *en, const char *tipo, const char *nome) { Node *m = achar_metodo(en, tipo, nome); return m && m->bval ? NULL : m; }
 /* O tipo 'real' tem todos os métodos da interface? Se não, *falta é o primeiro que não serve; *tem, como ele é em
    'real', ou NULL; e *pede, como devia ser. */
 static int cumpre(Enlace *en, Tipo *contrato, Node *di, Tipo *real, Encontro *e, Node **falta, Tipo **tem, Tipo **pede) {
@@ -399,7 +401,7 @@ static int cumpre(Enlace *en, Tipo *contrato, Node *di, Tipo *real, Encontro *e,
         Node *quer = di->list[i], *m = NULL;
         Tipo *mt = NULL, *qt = tipo_da_funcao(en, quer, 0, &da_interface, quer->tipo1);
         for (int k = 0; dr->tipo == ND_INTERFACE_DECL && k < dr->list_len; k++) if (strcmp(dr->list[k]->str, quer->str) == 0) m = dr->list[k];
-        if (dr->tipo != ND_INTERFACE_DECL) m = achar_metodo(en, real->nome, quer->str);
+        if (dr->tipo != ND_INTERFACE_DECL) m = metodo_publico(en, real->nome, quer->str);
         for (int k = 0; k < dr->names_len; k++) if (strcmp(dr->names[k], quer->str) == 0) m = NULL;   /* na chamada, vale o campo */
         if (m && (dr->tipo == ND_INTERFACE_DECL || m->names_len)) {
             int pula = dr->tipo != ND_INTERFACE_DECL;
@@ -514,6 +516,8 @@ static const char *porque(Enlace *en, Tipo *esperado, Tipo *real) {
     if (di && real && real->base == TB_NOMEADO) {
         cumpre(en, esperado, di, real, &(Encontro){ .guarda = 1 }, &falta, &tem, &pede);
         if (falta && tem) snprintf(en->texto_porque, sizeof en->texto_porque, "; '%s' é %s, e precisa ser %s", falta->str, tipo_nome_legivel(en, tem), tipo_nome_legivel(en, pede));
+        else if (falta && achar_metodo(en, real->nome, falta->str) && !metodo_publico(en, real->nome, falta->str))
+            snprintf(en->texto_porque, sizeof en->texto_porque, "; o método '%s' é privado", falta->str);
         else if (falta) snprintf(en->texto_porque, sizeof en->texto_porque, "; falta o método '%s', que é %s", falta->str, tipo_nome_legivel(en, pede));
     } else if (esperado && real && esperado->base == TB_LISTA && real->base == TB_LISTA && achar_interface(en, esperado->p1) && real->p1 && tipos_compativeis(en, esperado->p1, real->p1))
         snprintf(en->texto_porque, sizeof en->texto_porque, "; por ela, poderia entrar outro tipo. Uma função que declara <T: %s> e recebe Lista<T> aceita as duas", esperado->p1->nome);
@@ -571,17 +575,17 @@ static void checar_exigencias(Enlace *en, Node *decl, const Troca *troca, Tipo *
 static void checar_tipo_existe(Enlace *en, Tipo *t) {
     if (!t) return;
     resolver_nomes(en, t, en->tipo_do_metodo);
-    Node *decl = t->base == TB_NOMEADO ? achar_tipo_decl(en, t->nome) : NULL;
+    Node *decl = t->base == TB_NOMEADO ? achar_tipo_escrito(en, t->nome, en->arquivo_atual) : NULL;
     if (decl) usar_simbolo(en, decl->simbolo, t->onde);
     int funcao = t->base == TB_NOMEADO && strcmp(t->nome, "Funcao") == 0;   /* escrito 'Funcao<...>' */
     if (t->base == TB_NOMEADO && !funcao && !decl) {
         Node *dono = NULL;
         for (int i = 0; i < en->n_decls_tipos && !dono; i++)
-            for (int k = 0; k < en->decls_tipos[i]->n_genericos; k++)
+            for (int k = 0; en->decls_tipos[i]->arquivo == en->arquivo_atual && k < en->decls_tipos[i]->n_genericos; k++)
                 if (strcmp(en->decls_tipos[i]->genericos[k], t->nome) == 0) dono = en->decls_tipos[i];
         if (dono) erro_tipo(en, "E3021", t->onde, "'%s' só vale na declaração de '%s' e nos métodos dele", t->nome, dono->str);
-        else erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", t->nome,
-                       voce_quis_dizer(en, parecido_decl(en->decls_tipos, en->n_decls_tipos, t->nome)));
+        else erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", como_escrito(t->nome),
+                       voce_quis_dizer(en, parecido_decl(en, en->decls_tipos, en->n_decls_tipos, t->nome)));
     }
     int cabem = decl ? decl->n_genericos : t->base == TB_RESULTADO ? 2 : t->base == TB_LISTA || t->base == TB_OPCIONAL || t->base == TB_TAREFA ? 1 : funcao ? 0 : t->n_args;
     if (t->n_args > cabem || (decl && t->n_args && t->n_args < cabem)) {
@@ -782,6 +786,8 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
                 return quer->tipo1 ? trocar_params(en, quer->tipo1, &troca) : tipo_new(en, TB_DESCONHECIDO);
             }
             if (m) {
+                if (m->bval && m->arquivo != en->arquivo_atual)
+                    erro_tipo(en, "E3026", n->onde, "o método '%s' de '%s' é privado: só pode ser usado no arquivo dele", m->str, alvo->nome);
                 usar_simbolo(en, m->simbolo, n->a->onde);
                 Troca troca = { { tdecl, m }, { args_do_tipo(alvo, tdecl), params_abertos(en, m) } };
                 Tipo *self = m->names_len ? trocar_params(en, m->tipos_lista[0], &troca) : NULL;
@@ -799,8 +805,8 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
             }
             const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
             for (int i = 0; tdecl && !certo && i < en->n_metodos_decls; i++)
-                if (strcmp(en->metodos_decls[i]->dono, alvo->nome) == 0) certo = parecido_decl(&en->metodos_decls[i], 1, n->a->str);
-            if (tdecl && !certo && tdecl->tipo == ND_INTERFACE_DECL) certo = parecido_decl(tdecl->list, tdecl->list_len, n->a->str);
+                if (strcmp(en->metodos_decls[i]->dono, alvo->nome) == 0) certo = parecido_decl(en, &en->metodos_decls[i], 1, n->a->str);
+            if (tdecl && !certo && tdecl->tipo == ND_INTERFACE_DECL) certo = parecido_decl(en, tdecl->list, tdecl->list_len, n->a->str);
             checar_args(en, n, esc, args);
             erro_tipo(en, "E3004", n->onde, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(en, alvo), n->a->str, voce_quis_dizer(en, certo));
         } else checar_args(en, n, esc, args);
@@ -823,7 +829,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
             if (erro) r->p2 = conteudo; else r->p1 = conteudo;
             return r;
         }
-        Node *decl = achar_tipo_decl(en, nome);
+        Node *decl = achar_tipo_escrito(en, nome, en->arquivo_atual);
         if (decl) {
             usar_simbolo(en, decl->simbolo, n->a->onde);
             if (decl->tipo == ND_INTERFACE_DECL) {
@@ -862,8 +868,8 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
             } else checar_args(en, n, esc, args);
             if (b) return checar_builtin(en, n, args, b, esc);
             const char *certo = parecido_visivel(en, esc, nome);
-            if (!certo) certo = parecido_decl(en->decls_tipos, en->n_decls_tipos, nome);
-            erro_tipo(en, "E3005", n->onde, "função ou variável não definida: '%s'%s", nome, voce_quis_dizer(en, certo));
+            if (!certo) certo = parecido_decl(en, en->decls_tipos, en->n_decls_tipos, nome);
+            erro_tipo(en, "E3005", n->onde, "função ou variável não definida: '%s'%s", como_escrito(nome), voce_quis_dizer(en, certo));
             return tipo_new(en, TB_DESCONHECIDO);
         }
     }
@@ -892,7 +898,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *
             usar_simbolo(en, f ? f->simbolo : esc_simbolo(esc, n->str), n->onde);
             const BuiltinDef *b = t || f ? NULL : achar_builtin(n->str);
             if (!t && !f && !b)
-                erro_tipo(en, "E3006", n->onde, "variável não definida: '%s'%s", n->str, voce_quis_dizer(en, parecido_visivel(en, esc, n->str)));
+                erro_tipo(en, "E3006", n->onde, "variável não definida: '%s'%s", como_escrito(n->str), voce_quis_dizer(en, parecido_visivel(en, esc, n->str)));
             return t ? t : f ? tipo_da_funcao(en, f, 0, &(Troca){ { f }, { params_abertos(en, f) } }, f->tipo1) : b ? tipo_da_embutida(en, b) : tipo_new(en, TB_DESCONHECIDO);
         }
         case ND_BINARY: {
@@ -1129,7 +1135,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
             else if (n->a->tipo == ND_FIELD && n->a->bval)
                 erro_tipo(en, "E4029", n->onde, "uma data não pode ser alterada; crie outra com data(ano, mes, dia)");
             else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(en, n->a->str) || achar_builtin(n->a->str)))
-                erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", n->a->str);
+                erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", como_escrito(n->a->str));
             else if (fixo && n->a->tipo == ND_IDENT) erro_tipo(en, "E4032", n->onde, "'%s' é fixo e não pode receber outro valor", fixo);
             else if (fixo) acusar_conteudo_fixo(en, fixo, n->onde);
             else if (!tipos_compativeis(en, alvo, valor))
@@ -1215,7 +1221,7 @@ static int criar_simbolos_nomes(Enlace *en, Node *decl, const char *classe) {
 }
 static void criar_simbolos_decl(Enlace *en, Node **decls, int n, const char *classe) {
     for (int i = 0; en->modo == ANALISAR && i < n; i++) {
-        Node *d = decls[i], *dono = d->dono ? achar_tipo_decl(en, d->dono) : NULL;
+        Node *d = decls[i], *dono = d->dono ? achar_tipo_escrito(en, d->dono, d->arquivo) : NULL;
         en->arquivo_atual = d->arquivo;
         d->simbolo = criar_simbolo(en, d->tipo == ND_INTERFACE_DECL ? "interface" : classe, d->str, d->onde, dono ? dono->simbolo : 0);
         en->simbolos[d->simbolo - 1].privado = d->bval;
@@ -1331,7 +1337,7 @@ void checar_programa(Enlace *en, Node *programa) {
             en->funcoes_decls[en->n_funcoes_decls++] = programa->list[i];
         }
     /* antes de qualquer chamada */
-    for (int i = 0; i < en->n_metodos_decls; i++) resolver_assinatura(en, en->metodos_decls[i], achar_tipo_decl(en, en->metodos_decls[i]->dono));
+    for (int i = 0; i < en->n_metodos_decls; i++) resolver_assinatura(en, en->metodos_decls[i], achar_tipo_escrito(en, en->metodos_decls[i]->dono, en->metodos_decls[i]->arquivo));
     for (int i = 0; i < en->n_funcoes_decls; i++) resolver_assinatura(en, en->funcoes_decls[i], NULL);
     for (int i = 0; i < en->n_decls_tipos; i++) {
         Node *t = en->decls_tipos[i];
@@ -1372,10 +1378,10 @@ void checar_programa(Enlace *en, Node *programa) {
     for (int i = 0; i < en->n_metodos_decls; i++) {
         Node *m = en->metodos_decls[i];
         en->arquivo_atual = m->arquivo;
-        if (!achar_tipo_decl(en, m->dono))
+        if (!achar_tipo_escrito(en, m->dono, m->arquivo))
             erro_tipo(en, "E3016", m->onde, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
         if (m->names_len == 0) erro_tipo(en, "E5015", m->onde, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
-        en->tipo_do_metodo = achar_tipo_decl(en, m->dono);
+        en->tipo_do_metodo = achar_tipo_escrito(en, m->dono, m->arquivo);
         en->funcao_atual = m;
         if (en->tipo_do_metodo && en->tipo_do_metodo->tipo == ND_INTERFACE_DECL)
             erro_tipo(en, "E3023", m->onde, "'%s' é uma interface, e não recebe métodos com 'em'", m->dono);

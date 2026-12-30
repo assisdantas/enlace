@@ -27,7 +27,7 @@ jobs:
     if: ${{ !github.event.repository.private }}
     name: ${{ matrix.nome }}
     runs-on: ${{ matrix.sistema }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:

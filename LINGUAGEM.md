@@ -946,10 +946,44 @@ func principal():
   em uma pasta e `..` para voltar: `importar "../comum/datas.enlace" como datas`.
 - **Só o `importar` funciona assim.** Os arquivos que o programa lê e grava partem da pasta em que ele é executado.
 - **O apelido** vale só no arquivo que faz o `importar`. Uma variável local com o mesmo nome o esconde.
-- **`privado`** impede o uso de uma função ou tipo fora do próprio arquivo.
+- **`privado`** impede o uso de uma função, tipo, interface ou método fora do próprio arquivo. Um método privado também não conta para
+  cumprir uma [interface](#interfaces).
 - **Dois arquivos não podem se importar** um ao outro, nem em círculo.
 - **Cada importação é independente:** se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são
   diferentes entre si.
+- **Cada apelido é de um módulo só** no arquivo. Repetir um é erro.
+
+### O que um módulo enxerga
+
+A partir da v0.11, um arquivo enxerga só o que ele declara, o que ele importa e as [funções embutidas](#funções-embutidas). Nunca o que
+está em quem o importa:
+
+```enlace
+// arquivo: calculo.enlace
+func total(valor: decimal) -> decimal:
+    retornar valor + frete()
+```
+
+```enlace
+importar "calculo.enlace" como calculo
+
+func frete() -> decimal:
+    retornar 10.0
+
+func principal():
+    imprimir(calculo.total(50.0))
+```
+
+```saida
+1 erro(s) de tipo -- o programa não foi executado:
+  calculo.enlace, linha 3: função ou variável não definida: 'frete'
+```
+
+Assim o módulo funciona igual em qualquer programa. O que ele precisa de fora chega por argumento, que pode ser um valor, uma função ou
+um valor que cumpra uma interface.
+
+- **Funções com nome de embutida** valem só no arquivo que as declara. Se o seu programa tem uma função `tamanho`, os módulos continuam usando a embutida.
+- **Um módulo não acrescenta métodos** a um tipo de outro arquivo: `em` só aceita um tipo do próprio arquivo.
 
 ## Tarefas
 

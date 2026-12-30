@@ -437,9 +437,13 @@ extern const BuiltinDef BUILTINS[];   /* termina com um nome NULL */
 /* Nomes declarados no topo de um arquivo importado e o nome que cada um passa a ter no
    programa: "apelido.nome" pros públicos e "apelido::nome" pros 'privado'. '::' não existe na
    sintaxe, então quem importa não consegue escrever o nome de um privado, e privados iguais de
-   módulos diferentes não colidem. */
+   módulos diferentes não colidem.
+   O que vem de um módulo importado por esse arquivo já tem nomes compostos ("b.nome"): só eles são trocados ali, e um que não
+   existe também recebe o apelido, para não coincidir com o de outro arquivo (D63). */
 typedef struct {
     char **de, **para; int n, cap_de, cap_para;
+    const char *apelido;   /* do arquivo importado; NULL nos outros usos */
+    int so_compostos;
     int apelidos;   /* 1 = trocar 'apelido.nome' pelo nome qualificado, em vez de renomear */
 } Renomeacao;
 
@@ -487,6 +491,8 @@ void registrar_apelido(Enlace *en, const Token *apelido, int arquivo);
 void usar_apelido(Enlace *en, const char *nome, Lugar onde);
 int eh_alias_importado(Enlace *en, const char *nome);
 char *nome_qualificado(Enlace *en, const char *apelido, const char *nome);
+const char *como_escrito(const char *nome);
+void separar_embutidas(Enlace *en, Node *programa);
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);
 void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *apelido, Lugar onde);
 
@@ -576,6 +582,8 @@ const char *palavra_chave(int i);
 const char *tipo_nome_legivel(Enlace *en, Tipo *t);
 
 Node *achar_tipo_decl(Enlace *en, const char *nome);
+int visivel(Node *decl, int arquivo);
+Node *achar_tipo_escrito(Enlace *en, const char *nome, int arquivo);
 Node *achar_metodo(Enlace *en, const char *tipo_nome, const char *metodo_nome);
 int eh_tag_construtora(const char *nome);
 Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **arg_nomes, int nargs);

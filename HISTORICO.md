@@ -252,4 +252,9 @@ mudanças para quem escreve programas:
 - **Um erro em uma tarefa não encerra mais o programa.** Ele chega a quem usar `esperar`. Se ninguém o recebeu, aparece como
   `erro na tarefa da linha 12: ...`, e o código de saída continua sendo 1.
 - **Uma tarefa não prende mais as variáveis de quem a criou**, só os próprios argumentos.
+- **Módulos isolados:** um módulo não enxerga mais as funções e os tipos de quem o importa. Antes, um nome que faltava nele funcionava por acaso, se
+  existisse no programa. Agora é erro antes de executar, e o módulo precisa declarar, importar ou receber por argumento o que usa.
+- **Uma função sua com nome de embutida**, como `tamanho`, não muda mais o que os módulos importados chamam.
+- **`privado` vale para métodos:** antes não tinha efeito neles. Um método privado só é chamado no próprio arquivo, e não conta para uma interface.
+- **Apelido repetido** no mesmo arquivo é erro: os dois módulos se misturavam.
 - **`ordenar` igual em todos os sistemas**, inclusive na posição de valores que empatam.

@@ -1,0 +1,6 @@
+// Dois módulos com o mesmo apelido: não dá para saber de qual é 'x.outra'
+importar "modulos/isolados/vizinho.enlace" como x
+importar "modulos/isolados/fundo.enlace" como x
+
+func principal():
+    imprimir(x.outra())

@@ -1,0 +1,8 @@
+// O que este arquivo declara também não vale no que ele importa
+importar "fundo.enlace" como f
+
+func segredo() -> inteiro:
+    retornar 8
+
+func usa() -> inteiro:
+    retornar f.usa()

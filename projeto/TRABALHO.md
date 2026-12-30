@@ -110,6 +110,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E37 | Comparar e imprimir com qualquer número de níveis (M17, D61) | Núcleo | Concluída no ramo `v0.11-memoria` | Correntes de 200 mil níveis comparadas e impressas; 1.800 pares sorteados com o mesmo resultado que em Python; mesma velocidade |
 | E38 | Adaptar o ERP Lab aos recursos da v0.11 | Validação | Pendente, no fim da v0.11 | O validador executa com `--memoria` e `--tempo`; o sistema do ERP roda igual com limites folgados; estruturas de produto e plano de contas com muitos níveis; tarefas e módulos isolados |
 | E39 | Esperar, receber o resultado, cancelar e tratar o erro de uma tarefa (B4, B5) | Núcleo | Concluída no ramo `v0.11-memoria` (D62) | Os 25 testes pedidos, a suíte, os testes de memória e os cenários de falha; semântica na referência |
+| E40 | Módulos isolados (L14, L15, D63) | Núcleo | Concluída no ramo `v0.11-memoria` | Nomes de quem importa recusados em função, tipo, interface, método e módulo no meio do caminho; ERP Lab sem mudança; mesma velocidade |
 
 ## Riscos acompanhados
 

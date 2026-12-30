@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 3: já existe um módulo com o apelido 'x' neste arquivo
+--- codigo 1

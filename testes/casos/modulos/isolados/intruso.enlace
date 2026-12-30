@@ -1,0 +1,30 @@
+// Usa nomes que só existem em quem o importa: cada um é um erro daqui
+importar "vizinho.enlace" como v
+
+func chama() -> inteiro:
+    retornar segredo()
+
+func guarda() -> inteiro:
+    var f := segredo
+    retornar f()
+
+func recebe(c: Cliente) -> texto:
+    retornar c.nome
+
+func cria() -> texto:
+    retornar Cliente("x").nome
+
+func extra(self: Cliente) -> inteiro em Cliente:
+    retornar 5
+
+func exige<T: Nomeado>(x: T) -> T:
+    retornar x
+
+func do_vizinho() -> inteiro:
+    retornar v.segredo()
+
+func do_vizinho_tipo(c: v.Cliente) -> inteiro:
+    retornar 1
+
+func sugestao() -> inteiro:
+    retornar segrêdo()

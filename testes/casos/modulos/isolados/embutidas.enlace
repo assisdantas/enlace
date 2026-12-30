@@ -1,0 +1,20 @@
+// Usa funções embutidas que quem importa declara com o mesmo nome
+importar "mais_embutidas.enlace" como m
+tipo Caixa(itens: Lista<inteiro>)
+
+func medir(itens: Lista<inteiro>, porque: texto = maiusculo("lista")) -> texto:
+    var conta := tamanho
+    retornar "{porque} {tamanho(itens)} {conta(itens)} {m.medir(itens)}"
+
+func maior(self: Caixa) -> inteiro em Caixa:
+    retornar maximo(self.itens[0], self.itens[1])
+
+func por_parametro(tamanho: func(inteiro) -> inteiro) -> inteiro:
+    retornar tamanho(1)
+
+func por_tarefa(itens: Lista<inteiro>) -> inteiro:
+    var t := tarefa tamanho(itens)
+    retornar esperar(t)
+
+func dia() -> booleano:
+    retornar hoje() == hoje()

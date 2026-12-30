@@ -58,6 +58,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3023` | `'…' é uma interface, e não recebe métodos com 'em'` |
 | `E3024` | `método repetido em '…': '…'` |
 | `E3025` | `variável repetida na mesma declaração: '…'` |
+| `E3026` | `o método '…' de '…' é privado: só pode ser usado no arquivo dele` |
 | `E4001` | `… precisa ser booleano, mas é …` |
 | `E4002` | `… precisa ser inteiro, mas é …` |
 | `E4003` | `a lista guarda …, mas recebeu ……` |
@@ -124,3 +125,4 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E6005` | `função 'principal' não encontrada` |
 | `E6006` | `não foi possível abrir '…' para gravar` |
 | `E6007` | `falha ao gravar '…'` |
+| `E6008` | `já existe um módulo com o apelido '…' neste arquivo` |

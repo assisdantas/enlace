@@ -160,6 +160,11 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 - **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa, que não alcança o de quem a criou.
 - **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
   forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
+- **Isolamento dos módulos** ([D63](DECISOES.md)): depois da junção, um nome composto (`a.b`) só pode ter vindo de um `importar`, e um nome simples só vale
+  no arquivo da declaração. `visivel` confere isso, comparando `decl->arquivo` com o arquivo em que o nome está escrito. Para procurar um tipo por um nome
+  **escrito**, use `achar_tipo_escrito`; `achar_tipo_decl` é para um tipo já resolvido. Um nome composto que não existe recebe o apelido assim mesmo, e
+  `como_escrito` o mostra nas mensagens como está no código. Se o programa declara um nome de função embutida, `separar_embutidas` faz os módulos
+  chamarem `::nome`.
 - **Caminho de um módulo:** parte da pasta do arquivo que importa, que é o topo de `pilha_importacao`. `.` e `..` são
   resolvidos no texto, para que o mesmo arquivo tenha um nome só e uma importação em círculo seja sempre reconhecida.
 - **Tipo desconhecido** (`TB_DESCONHECIDO`) é compatível com qualquer outro. É o caso do `T` de um `tipo` com

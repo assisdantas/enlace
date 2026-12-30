@@ -759,9 +759,29 @@ por fora: linha 4: divisão por zero</pre>
 <li><strong>O caminho</strong> parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use <code>/</code> para entrar em uma pasta e <code>..</code> para voltar: <code>importar "../comum/datas.enlace" como datas</code>.</li>
 <li><strong>Só o <code>importar</code> funciona assim.</strong> Os arquivos que o programa lê e grava partem da pasta em que ele é executado.</li>
 <li><strong>O apelido</strong> vale só no arquivo que faz o <code>importar</code>. Uma variável local com o mesmo nome o esconde.</li>
-<li><strong><code>privado</code></strong> impede o uso de uma função ou tipo fora do próprio arquivo.</li>
+<li><strong><code>privado</code></strong> impede o uso de uma função, tipo, interface ou método fora do próprio arquivo. Um método privado também não conta para cumprir uma <a href="#interfaces">interface</a>.</li>
 <li><strong>Dois arquivos não podem se importar</strong> um ao outro, nem em círculo.</li>
 <li><strong>Cada importação é independente:</strong> se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são diferentes entre si.</li>
+<li><strong>Cada apelido é de um módulo só</strong> no arquivo. Repetir um é erro.</li>
+</ul>
+<h3 id="o-que-um-módulo-enxerga">O que um módulo enxerga<a class="elo" href="#o-que-um-módulo-enxerga" aria-label="Link para esta seção">#</a></h3>
+<p>A partir da v0.11, um arquivo enxerga só o que ele declara, o que ele importa e as <a href="#funções-embutidas">funções embutidas</a>. Nunca o que está em quem o importa:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: calculo.enlace</span>
+<span class="p">func</span> total(valor: decimal) -&gt; decimal:
+    <span class="p">retornar</span> valor + frete()</pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">importar</span> <span class="t">"calculo.enlace"</span> <span class="p">como</span> calculo
+
+<span class="p">func</span> frete() -&gt; decimal:
+    <span class="p">retornar</span> 10.0
+
+<span class="p">func</span> principal():
+    imprimir(calculo.total(50.0))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1 erro(s) de tipo -- o programa não foi executado:
+  calculo.enlace, linha 3: função ou variável não definida: 'frete'</pre>
+<p>Assim o módulo funciona igual em qualquer programa. O que ele precisa de fora chega por argumento, que pode ser um valor, uma função ou um valor que cumpra uma interface.</p>
+<ul>
+<li><strong>Funções com nome de embutida</strong> valem só no arquivo que as declara. Se o seu programa tem uma função <code>tamanho</code>, os módulos continuam usando a embutida.</li>
+<li><strong>Um módulo não acrescenta métodos</strong> a um tipo de outro arquivo: <code>em</code> só aceita um tipo do próprio arquivo.</li>
 </ul>
 <h2 id="tarefas">Tarefas<a class="elo" href="#tarefas" aria-label="Link para esta seção">#</a></h2>
 <p><code>tarefa</code> agenda uma chamada, e <code>ceder</code> passa a vez. As tarefas se revezam: só uma roda por vez, e a troca acontece apenas em <code>ceder</code>, em <code>esperar</code> ou quando uma tarefa termina.</p>
