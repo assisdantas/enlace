@@ -73,6 +73,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D59 | Uma expressão registra o que já calculou antes de avaliar o resto | Em vigor |
 | D60 | Limites de memória e de tempo são de quem executa, e o programa não os captura | Em vigor |
 | D61 | Estruturas em círculo são iguais se percorrê-las nunca mostra diferença | Em vigor |
+| D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Aprovada; projeto em análise |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -643,6 +644,73 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   comparado duas vezes: isso encerra os círculos, e evita repetir partes que aparecem muitas vezes.
 - **Descartado:** Comparar círculos pela identidade, que faria uma cópia ser diferente do original; dar um erro ao encontrar um círculo, que
   obrigaria a saber de antemão se existe um.
+
+## D62 — Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar`
+
+- **Quem decidiu:** Responsável pelo projeto, que aprovou a proposta com regras adicionais. O projeto abaixo ainda não foi implementado.
+- **O que muda:** `tarefa f(x)` também vale como expressão, do tipo `Tarefa<T>`, em que `T` é o que `f` devolve. `esperar(t)` devolve o resultado ou
+  repete o erro, e `cancelar(t)` impede que a tarefa continue. A concorrência continua cooperativa. Nenhum nome novo é reservado.
+
+**Estados**
+
+| Estado | Sai quando | Vai para |
+|---|---|---|
+| Agendada | Chega a vez dela | Rodando |
+| Rodando | Executa `ceder` | Suspensa |
+| Rodando | Executa `esperar` em uma tarefa que não terminou | Esperando |
+| Rodando | A função termina | Concluída |
+| Rodando | Um erro sai da função | Falhou |
+| Suspensa | Chega a vez dela | Rodando |
+| Esperando | A tarefa esperada termina, falha ou é cancelada | Suspensa |
+| Agendada, Suspensa, Esperando | Outra tarefa a cancela, ou `principal` termina | Cancelada |
+
+Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por vez.
+
+**Escalonamento**
+
+- Uma fila única, na ordem de chegada. Entram no fim dela a tarefa agendada, a que executa `ceder` e a que deixa de esperar.
+- `esperar` em uma tarefa já final responde na hora, sem passar a vez. Quem espera fica fora da fila e não gasta tempo.
+- Quando uma tarefa termina, quem a esperava volta para a fila na ordem em que começou a esperar.
+- Cada tarefa espera por no máximo uma. Antes de esperar, segue-se essa corrente; se ela chega a quem está chamando, é um erro capturável.
+  Como nenhum círculo se forma, sempre há uma tarefa pronta.
+
+**Resultado e identidade**
+
+- A referência aponta para um registro pequeno, com contador, estado e resultado ou erro. A pilha e o escopo da execução ficam fora dele, e são
+  liberados assim que a tarefa chega a um estado final.
+- Copiar a variável, passar como argumento, guardar em lista ou usar `copiar(t)` dá a mesma execução. `==` compara a identidade.
+- `esperar` devolve sempre o mesmo valor. Uma lista devolvida é a mesma em todas as esperas, como em qualquer variável.
+- O registro entra na procura de círculos, porque um resultado pode conter a própria tarefa.
+- `var a, b: Tarefa<T> = tarefa f()` é recusado: seriam duas variáveis para uma execução só, e a declaração múltipla promete valores separados (D27).
+
+**Erros**
+
+- Um erro que sai da função fica no registro, com a linha original. `esperar` o lança de novo em quem espera.
+- **A falha passa a ser observada** quando `esperar` a entrega, mesmo que ninguém a capture. Se quem esperava também falhar por isso, a falha a
+  relatar é a dele. Assim cada erro aparece uma vez.
+- **Relato:** a falha não observada é relatada quando não há mais nenhuma referência à tarefa, na próxima troca de tarefa, ou no fim de
+  `principal`, na ordem em que ocorreram. O texto é `erro na tarefa da linha 12: linha 3: ...`, na saída de erros.
+- **Código de saída:** 1 se alguma falha não foi observada, mesmo que `principal` termine bem. O 3, dos limites de uso, tem prioridade.
+- Devolver `Erro(...)` não é falhar: é um resultado como outro.
+- Recursão profunda demais e limites de uso continuam encerrando o programa inteiro.
+
+**Cancelamento**
+
+- Só alcança uma tarefa que não está rodando, e por isso nunca interrompe uma instrução. Em tarefa final, não faz nada.
+- Uma tarefa que cancela a si mesma recebe um erro capturável.
+- Nenhuma instrução dela roda depois, nem `capturar`. Quem a esperava recebe o erro "a tarefa foi cancelada". A tarefa que ela esperava continua.
+- Ser cancelada não é falhar: não há relato, e o código de saída não muda.
+- **Liberação:** na hora, por um único ponto do interpretador, que solta os valores em uso, do mais novo ao mais antigo, e depois o escopo e a pilha.
+  O fim de `principal` cancela as que sobraram pelo mesmo ponto.
+- **Limpeza garantida, no futuro:** um bloco de limpeza da linguagem seria chamado a partir desse mesmo ponto, e não poderia executar `ceder` nem
+  `esperar`. A palavra não é reservada agora: pode ser contextual, como em D57.
+
+**Tipos**
+
+- Medido antes do projeto: `Lista<Opcional<T>>`, parâmetros, campos e funções com parâmetro de tipo já são conferidos. `Tarefa<T>` usa o mesmo caminho.
+- `Tarefa` só é o tipo embutido se o programa não declarar outro com esse nome, inclusive com parâmetro. Quem decide é o checador.
+- **Lacunas que já existem, e não mudam agora:** o checador não sabe o que devolve uma função guardada em variável, nem acusa o uso do valor de uma
+  função sem retorno. Nesses casos `esperar` se comporta como a chamada direta.
 
 ## Em aberto
 
