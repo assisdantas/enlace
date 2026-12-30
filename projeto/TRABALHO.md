@@ -108,6 +108,8 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E35 | Liberar o que sobra de uma expressão interrompida (M15, D59) | Núcleo | Concluída no ramo `v0.11-memoria` | Nenhum bloco de memória a mais em 26 formas de interrupção; mesmas mensagens e mesma profundidade de recursão que na v0.10 |
 | E36 | Limites de memória e de tempo (M16, D60) | Núcleo | Concluída no ramo `v0.11-memoria` | Laços, comparações, impressões e buscas param em até 0,2 s depois do limite; um programa que cria círculos cabe em 1 MB |
 | E37 | Comparar e imprimir com qualquer número de níveis (M17, D61) | Núcleo | Concluída no ramo `v0.11-memoria` | Correntes de 200 mil níveis comparadas e impressas; 1.800 pares sorteados com o mesmo resultado que em Python; mesma velocidade |
+| E38 | Adaptar o ERP Lab aos recursos da v0.11 | Validação | Pendente, no fim da v0.11 | O validador executa com `--memoria` e `--tempo`; o sistema do ERP roda igual com limites folgados; estruturas de produto e plano de contas com muitos níveis; tarefas e módulos isolados |
+| E39 | Esperar, receber o resultado, cancelar e tratar o erro de uma tarefa (B4, B5) | Núcleo | Proposta em análise | – |
 
 ## Riscos acompanhados
 
