@@ -71,6 +71,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D57 | `fixo` e `interface` são palavras contextuais, não reservadas | Em vigor |
 | D58 | Círculos são achados pela contagem de referências, sem procurar raízes | Em vigor |
 | D59 | Uma expressão registra o que já calculou antes de avaliar o resto | Em vigor |
+| D60 | Limites de memória e de tempo são de quem executa, e o programa não os captura | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -615,6 +616,21 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Custo:** Só paga quem ocupa memória própria: textos, listas, `tipo`s e funções que guardam variáveis. Contas com números não mudam.
 - **Descartado:** Devolver o erro por retorno, no lugar de `longjmp`, que mudaria todas as funções do avaliador e custaria um teste em cada nível;
   deixar para a procura de círculos, que não sabe quais valores a pilha do C abandonou.
+
+## D60 — Limites de memória e de tempo são de quem executa, e o programa não os captura
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.11 já previa.
+- **O que muda:** `--memoria MB` e `--tempo SEGUNDOS`, antes do arquivo. Nada muda na linguagem. Sem as opções, não há limite.
+- **Por que `tentar` não captura:** Um programa que captura o próprio limite continua rodando, e o limite deixa de proteger quem o pôs.
+- **Código de saída 3:** Separa "o programa falhou" (1) de "passou do que eu permiti". O 2 já era de opção errada.
+- **Memória:** Conta o que o programa pediu e ainda guarda, e não o que o sistema mostra, que muda de um para outro. Perto do limite, a procura de
+  círculos fica mais frequente, para que lixo não conte como uso.
+- **Tempo:** De relógio, e não de processador, porque quem espera o resultado conta assim. É conferido também dentro de comparações,
+  impressões, ordenação e buscas em texto, que podem levar anos em uma só instrução.
+- **Custo:** Menos de 1% sem limites, medido com o mesmo alinhamento de código.
+- **`ordenar`:** Deixou o `qsort` do sistema, que não pode ser interrompido e deixa valores iguais em ordem diferente em cada sistema.
+- **Descartado:** Limites do sistema operacional, que valem para o processo todo e não servem a várias instâncias; uma linha de execução só
+  para o relógio, que traria concorrência real ao interpretador; um limite por padrão, que quebraria programas que hoje funcionam.
 
 ## Em aberto
 

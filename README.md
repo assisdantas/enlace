@@ -237,6 +237,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
 | **Funções embutidas** | 44, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
+| **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
 
 ### Limitações de hoje
 

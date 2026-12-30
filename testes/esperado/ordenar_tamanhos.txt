@@ -1,0 +1,6 @@
+listas fora de ordem: 0
+[, Zeca, ana, ana, bia, élcio]
+[-3.25, 1, 1.5, 1.5, 2]
+--- erros
+
+--- codigo 0

@@ -244,3 +244,5 @@ mudanças para quem escreve programas:
   ocupa 20 MB, no mesmo tempo.
 - **Um erro não deixa mais memória para trás:** o que uma expressão já tinha calculado é liberado quando um erro ou `?` a interrompe.
 - **Textos com valores dentro**, como `"{nome}: {total}"`, são montados com menos cópias.
+- **Limites de uso:** `enlace --memoria 256 --tempo 10 programa.enlace` encerra o programa que passar de 256 MB ou de 10 segundos, com o código 3.
+- **`ordenar` igual em todos os sistemas**, inclusive na posição de valores que empatam.

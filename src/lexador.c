@@ -50,7 +50,7 @@ static void tokens_push_numero(Enlace *en, Tokens *t, TipoToken tipo, const char
     for (size_t i = 0; i < n; i++) if (ini[i] != '_') txt[k++] = ini[i];
     txt[k] = 0;
     tokens_push(en, t, tipo, txt, onde);
-    xfree(txt);
+    xfree(en, txt);
 }
 
 /* Um arquivo salvo em outra codificação (comum no Windows) teria os textos estragados na saída. */
@@ -169,7 +169,7 @@ Tokens lexar(Enlace *en, const char *fonte, int linha, int coluna, int interpola
                 p++;
                 if (linha == onde.linha) onde.fim = AQUI(p).fim;
                 tokens_push(en, &toks, T_STR, txt, onde);
-                xfree(txt);
+                xfree(en, txt);
                 continue;
             }
             if (isalpha((unsigned char)*p) || *p == '_' || (unsigned char)*p >= 0x80) {
@@ -181,7 +181,7 @@ Tokens lexar(Enlace *en, const char *fonte, int linha, int coluna, int interpola
                     if (strcmp(k->palavra, txt) == 0) { kw = k->tipo; break; }
                 }
                 tokens_push(en, &toks, kw, kw == T_IDENT ? txt : NULL, AQUI(ini));
-                xfree(txt);
+                xfree(en, txt);
                 continue;
             }
             /* operadores (multi-char primeiro) */

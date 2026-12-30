@@ -1230,6 +1230,33 @@ São quatro espaços por nível, um espaço em volta dos operadores e no máximo
 onde você as colocou. Um arquivo com erro de escrita não é alterado. Com `--formatar --conferir`, nada é gravado: o Enlace só diz quais
 arquivos estão fora do formato, e termina com o código 1 se houver algum.
 
+### Limitar memória e tempo
+
+A partir da v0.11, quem executa um programa pode dizer o máximo que ele gasta. É útil para um programa que você não escreveu, ou que
+pode ter um laço sem fim:
+
+```bash
+./enlace --memoria 256 --tempo 10 vendas.enlace
+```
+
+| Opção | Limite |
+|---|---|
+| `--memoria` | Em MB, do que o programa guarda ao mesmo tempo |
+| `--tempo` | Em segundos de relógio, desde que o Enlace começa a ler o arquivo |
+
+As duas são opcionais, vêm antes do arquivo e aceitam números inteiros de 1 a 999999. Sem elas, não há limite. Ao passar de um deles, o
+programa é encerrado na hora, com o código de saída 3:
+
+```text
+erro: linha 7: o programa passou do limite de 10 segundos
+```
+
+- **`tentar` não captura** esses erros: o limite é de quem executa, não do programa.
+- **A linha** é a da instrução em andamento, que pode ser qualquer uma do laço. No limite de memória ela não aparece.
+- **O que já foi feito continua feito:** um arquivo gravado antes do limite fica como está.
+- **O processo ocupa um pouco mais** do que o limite de memória, porque o próprio Enlace e a pilha de cada tarefa não entram na conta.
+- **O tempo não interrompe a espera por um arquivo**, como um que está em uma rede sem resposta.
+
 ## Limitações
 
 O que ainda não existe:

@@ -99,5 +99,11 @@ void liberar_ciclos(Enlace *en) {
         while (lixo.prox != &lixo) { Elo *e = lixo.prox; if (e->eh_env) env_release(en, (Env *)e); else rclist_release(en, (RcList *)e); }
     }
     uint64_t espera = trabalho * BYTES_POR_REFERENCIA;
-    en->procurar_em = en->alocado + (espera > ESPERA_MINIMA ? espera : ESPERA_MINIMA);
+    espera = espera > ESPERA_MINIMA ? espera : ESPERA_MINIMA;
+    if (en->uso.memoria_mb) {   /* antes de chegar ao limite, mas sem passar o tempo todo procurando */
+        uint64_t limite = en->uso.memoria_mb << 20, metade = en->em_uso < limite ? (limite - en->em_uso) / 2 : 0;
+        uint64_t minimo = 4096 + trabalho * (BYTES_POR_REFERENCIA / 10);
+        if (metade < espera) espera = metade > minimo ? metade : minimo;
+    }
+    en->procurar_em = en->alocado + espera;
 }

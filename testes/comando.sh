@@ -61,6 +61,77 @@ cp "$temp/saida.txt" "$temp/antes_do_fim.txt"   # encerrar o processo também so
 kill "$processo" 2>/dev/null; wait "$processo" 2>/dev/null
 conferir saida_na_hora 0 "primeira linha" cat "$temp/antes_do_fim.txt"
 
+# limites de memória e de tempo: 'tentar' não os captura, e o código de saída é 3
+cat >"$temp/laco.enlace" <<'FIM'
+func principal():
+    tentar:
+        enquanto verdadeiro:
+            ceder
+    capturar erro:
+        imprimir("capturou")
+FIM
+cat >"$temp/cresce.enlace" <<'FIM'
+func principal():
+    var l: Lista<texto> = []
+    tentar:
+        enquanto verdadeiro:
+            adicionar(l, "abc")
+    capturar erro:
+        imprimir("capturou")
+FIM
+cat >"$temp/dobra.enlace" <<'FIM'
+func principal():
+    var a := "abc"
+    enquanto verdadeiro:
+        a = a + a
+FIM
+# comparar dois valores assim, ou imprimir um, dá 2 elevado a 48 passos dentro de uma só instrução
+cat >"$temp/igual.enlace" <<'FIM'
+tipo No(a: Lista<No>, b: Lista<No>)
+func montar() -> Lista<No>:
+    var l: Lista<No> = []
+    var i := 0
+    enquanto i < 48:
+        l = [No(l, l)]
+        i = i + 1
+    retornar l
+func principal():
+    imprimir(montar() == montar())
+FIM
+sed 's/montar() == montar()/tamanho("{montar()}")/' "$temp/igual.enlace" >"$temp/imprime.enlace"
+cat >"$temp/procura.enlace" <<'FIM'
+func principal():
+    var a := "aaaaaaaaaaaaaaaa"
+    var i := 0
+    enquanto i < 17:
+        a = a + a
+        i = i + 1
+    imprimir(contem(a + a, a + "b"))
+FIM
+cat >"$temp/circulos.enlace" <<'FIM'
+tipo No(nome: texto, outros: Lista<No>)
+func principal():
+    var i := 0
+    enquanto i < 40000:
+        var a := No("a{i}", [])
+        adicionar(a.outros, a)
+        i = i + 1
+    imprimir("fim")
+FIM
+# junto com o processo inteiro, que não pode demorar muito mais que o limite
+no_tempo() { local ini=$SECONDS codigo; "$@"; codigo=$?; [ $((SECONDS - ini)) -le 20 ] || echo "demorou $((SECONDS - ini)) s"; return $codigo; }
+conferir tempo_laco 3 "erro: linha 4: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/laco.enlace"
+conferir tempo_comparacao 3 "erro: linha 10: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/igual.enlace"
+conferir tempo_procura 3 "erro: linha 7: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/procura.enlace"
+conferir tempo_folgado 0 "Olá" "$bin" --tempo 600 examples/01_ola.enlace
+for p in cresce dobra imprime; do conferir "memoria_$p" 3 "erro: o programa passou do limite de 32 MB de memória" "$bin" --memoria 32 "$temp/$p.enlace"; done
+conferir memoria_com_circulos 0 fim "$bin" --memoria 2 "$temp/circulos.enlace"
+conferir memoria_com_acento 0 fim "$bin" --tempo 600 --memória 2 "$temp/circulos.enlace"
+for v in 0 -1 1.5 abc 1000000 ""; do conferir "limite_invalido_'$v'" 2 "--memoria espera um número inteiro de MB, de 1 a 999999" "$bin" --memoria "$v" examples/01_ola.enlace; done
+conferir limite_sem_valor 2 "--tempo espera um número inteiro de segundos" "$bin" --tempo
+conferir limite_depois_do_arquivo 1 "uso:" "$bin" examples/01_ola.enlace --tempo 1
+conferir opcao_desconhecida 2 "uso:" "$bin" --nada examples/01_ola.enlace
+
 if [ "$(uname)" = Linux ]; then
     printf 'func principal():\n    escrever_arquivo_texto("/dev/full", "abc")\n' >"$temp/cheio.enlace"
     conferir disco_cheio 1 "falha ao gravar" "$bin" "$temp/cheio.enlace"

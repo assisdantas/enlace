@@ -76,6 +76,9 @@ processo, uma depois da outra ou em threads diferentes ao mesmo tempo ([D34](DEC
   fora de `main`. Dentro de uma tarefa, a volta passa pelo escalonador, porque a pilha é outra.
 - **Memória:** todo bloco de `xmalloc` fica numa lista da instância. `fechar` devolve o que sobrou, inclusive ciclos e o que um
   erro abandonou. `free` direto não serve para esses blocos: use `xfree`.
+- **Limites de uso** ([D60](DECISOES.md)): `enlace_rodar` recebe `LimitesDeUso`. Com limite de memória, cada bloco guarda antes dele o
+  próprio tamanho, por um caminho separado em `base.c`. Para o tempo, `passo` conta instruções e olha o relógio a cada 64. Todo laço em C
+  cujo tamanho depende dos dados, e não só do que já está na memória, precisa chamar `passo`.
 - **O que continua dividido** é do processo: pasta de trabalho e arquivos em disco.
 
 `testes/instancias.sh` roda a suíte em sequência e em oito threads, e confere os resultados e a memória devolvida.

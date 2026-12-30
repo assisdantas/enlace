@@ -29,7 +29,7 @@ static void argumentos_utf8(int argc, char **argv) {
 #endif
 
 static int uso(const char *programa, int codigo) {
-    fprintf(stderr, "uso: %s <arquivo.enlace>\n"
+    fprintf(stderr, "uso: %s [--memoria MB] [--tempo SEGUNDOS] <arquivo.enlace>\n"
                     "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
                     "     %s --formatar [--conferir] <arquivos>\n"
                     "     %s --formatar --entrada\n"
@@ -46,16 +46,23 @@ static int formatar(int argc, char **argv) {
         _setmode(_fileno(stdin), _O_BINARY);
         _setmode(_fileno(stdout), _O_BINARY);
 #endif
-        return enlace_rodar("entrada", FORMATAR, 1, stdin, stdout, stderr);
+        return enlace_rodar("entrada", FORMATAR, 1, NULL, stdin, stdout, stderr);
     }
     int conferir = argc > 2 && strcmp(argv[2], "--conferir") == 0, primeiro = conferir ? 3 : 2, codigo = 0;
     if (primeiro >= argc) return uso(argv[0], 2);
     for (int i = primeiro; i < argc; i++) if (strncmp(argv[i], "--", 2) == 0) return uso(argv[0], 2);
     for (int i = primeiro; i < argc; i++) {
-        int c = enlace_rodar(argv[i], conferir ? CONFERIR_FORMATO : FORMATAR, 1, NULL, stdout, stderr);
+        int c = enlace_rodar(argv[i], conferir ? CONFERIR_FORMATO : FORMATAR, 1, NULL, NULL, stdout, stderr);
         if (c > codigo) codigo = c;
     }
     return codigo;
+}
+
+/* O valor de '--memoria' ou '--tempo', a partir de 1. O teto, de cerca de um milhão, evita que a conversão para bytes ou milissegundos dê a volta. */
+static int ler_limite(const char *s, uint64_t *limite) {
+    size_t n = strspn(s, "0123456789");
+    *limite = n && n < 7 && !s[n] ? strtoull(s, NULL, 10) : 0;
+    return *limite > 0;
 }
 
 int main(int argc, char **argv) {
@@ -67,11 +74,12 @@ int main(int argc, char **argv) {
     argumentos_utf8(argc, argv);
 #endif
     Modo modo = EXECUTAR;
-    const char *arquivo = argc == 2 ? argv[1] : NULL;
+    const char *arquivo = NULL;
+    LimitesDeUso limites = {0};
     int biblioteca = 0;   /* conferir um módulo, que não precisa de 'principal' */
     FILE *abertos = NULL;
     if (argc == 2 && (strcmp(argv[1], "--versao") == 0 || strcmp(argv[1], "--versão") == 0)) { printf("Enlace " ENLACE_VERSAO "\n"); return 0; }
-    if (argc == 2 && strcmp(argv[1], "--descrever-linguagem") == 0) return enlace_rodar(NULL, DESCREVER, 0, NULL, stdout, stderr);
+    if (argc == 2 && strcmp(argv[1], "--descrever-linguagem") == 0) return enlace_rodar(NULL, DESCREVER, 0, NULL, NULL, stdout, stderr);
     if (argc >= 2 && strcmp(argv[1], "--formatar") == 0) return formatar(argc, argv);
     if (argc >= 2 && (strcmp(argv[1], "--verificar") == 0 || strcmp(argv[1], "--analisar") == 0)) {
         modo = argv[1][2] == 'v' ? VERIFICAR_TEXTO : ANALISAR;
@@ -84,9 +92,21 @@ int main(int argc, char **argv) {
             else arquivo = argv[i];
         }
     }
+    if (modo == EXECUTAR) {
+        int i = 1;
+        for (; i < argc && strncmp(argv[i], "--", 2) == 0; i += 2) {
+            int memoria = strcmp(argv[i], "--memoria") == 0 || strcmp(argv[i], "--memória") == 0;
+            if (!memoria && strcmp(argv[i], "--tempo") != 0) return uso(argv[0], 2);
+            if (i + 1 >= argc || !ler_limite(argv[i + 1], memoria ? &limites.memoria_mb : &limites.segundos)) {
+                fprintf(stderr, "erro: %s espera um número inteiro de %s, de 1 a 999999\n", argv[i], memoria ? "MB" : "segundos");
+                return 2;
+            }
+        }
+        if (i == argc - 1) arquivo = argv[i];
+    }
     if (!arquivo) return uso(argv[0], modo == EXECUTAR ? 1 : 2);
 #ifdef _WIN32
     if (abertos) _setmode(_fileno(stdin), _O_BINARY);   /* o tamanho informado conta cada byte */
 #endif
-    return enlace_rodar(arquivo, modo, biblioteca, abertos, stdout, stderr);
+    return enlace_rodar(arquivo, modo, biblioteca, modo == EXECUTAR ? &limites : NULL, abertos, stdout, stderr);
 }

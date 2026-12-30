@@ -239,7 +239,7 @@ static Tipo *refazer(Enlace *en, Tipo *t, Refeito modo, int *passos) {
         list_add(en, (Node ***)&args, &n, (Node *)refazer(en, t->args[i], modo, passos));
         if (args[i] != t->args[i]) mudou = 1;
     }
-    if (!mudou) { xfree(args); return t; }
+    if (!mudou) { xfree(en, args); return t; }
     Tipo *r = tipo_new(en, t->base);
     *r = *t;
     r->args = args; r->canonico = NULL; r->campos = NULL;
@@ -633,7 +633,7 @@ static void checar_argumentos(Enlace *en, Node *n, EscopoTipo *esc, Node *decl, 
         else
             erro_tipo(en, "E5006", n->onde, "%s '%s' espera entre %d e %d argumentos, recebeu %d", oque, nome, minimo, maximo, n->list_len);
     }
-    xfree(preenchido);
+    xfree(en, preenchido);
 }
 
 /* ---------------- funções como valores ---------------- */

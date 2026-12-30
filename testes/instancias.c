@@ -6,7 +6,7 @@
 
    Uso: instancias <pasta temporária> < lista de programas   (testes/instancias.sh compila e chama)
 
-   Roda todos os programas em sequência e depois em várias threads ao mesmo tempo, cada uma começando
+   Roda todos os programas em sequência e depois em várias threads ao mesmo tempo, metade delas com limites folgados, cada uma começando
    por um programa diferente. Cada resultado precisa ser igual ao esperado, que veio de um processo só para
    aquele programa e fica ao lado dele, no ERP Lab, ou em testes/esperado/. No fim, toda a memória pedida precisa ter sido devolvida. */
 #ifndef _WIN32
@@ -77,7 +77,7 @@ static void conferir_programa(const char *programa, int id) {
     if (!f) { snprintf(caminho, sizeof caminho, "testes/esperado/%s.txt", nome); f = fopen(caminho, "rb"); }
     if (!obtido || !esperado || !saida || !erros || !f) { fprintf(stderr, "não foi possível preparar '%s'\n", nome); exit(2); }
     esperado[juntar(esperado, 0, f)] = 0;
-    int codigo = enlace_rodar(programa, EXECUTAR, 0, NULL, saida, erros);
+    int codigo = enlace_rodar(programa, EXECUTAR, 0, id % 2 ? &(LimitesDeUso){ .memoria_mb = 4096, .segundos = 600 } : NULL, NULL, saida, erros);
     size_t len = juntar(obtido, 0, saida);
     len += (size_t)sprintf(obtido + len, "\n--- erros\n");
     len = juntar(obtido, len, erros);

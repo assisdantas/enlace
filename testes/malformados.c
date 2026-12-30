@@ -103,10 +103,11 @@ static FILE *saida, *erros;
 static char texto_erros[64 * 1024];
 static long falhas;
 
+static LimitesDeUso limites;   /* só ao executar */
 static int rodar_programa(const char *arquivo, Modo modo) {
     rewind(saida); rewind(erros);
     pedidos = bytes_pedidos = 0;
-    int codigo = enlace_rodar(arquivo, modo, modo != EXECUTAR, NULL, saida, erros);
+    int codigo = enlace_rodar(arquivo, modo, modo != EXECUTAR, modo == EXECUTAR ? &limites : NULL, NULL, saida, erros);
     long n = ftell(erros);
     if (n > (long)sizeof texto_erros - 1) n = (long)sizeof texto_erros - 1;
     rewind(erros);
@@ -276,13 +277,14 @@ int main(int argc, char **argv) {
             if (atomic_load(&blocos_vivos) != 0 || (analisado != conferido && !acabou && !strstr(texto_erros, "sem memória"))) falhou("ao analisar", "atual.enlace", analisado);
             int formatado = rodar_programa("atual.enlace", CONFERIR_FORMATO);
             if (atomic_load(&blocos_vivos) != 0 || strstr(texto_erros, "avise o projeto") || (conferido == 0 && formatado > 1 && !strstr(texto_erros, "sem memória"))) falhou("ao formatar", "atual.enlace", formatado);
-            int codigo = rodar_programa("atual.enlace", EXECUTAR);
-            if (atomic_load(&blocos_vivos) != 0 || (codigo != 0 && codigo != 1)) falhou("ao executar", "atual.enlace", codigo);
+            limites.memoria_mb = acaso(2) ? 1 + acaso(4) : 0;
+            int codigo = rodar_programa("atual.enlace", EXECUTAR), limitado = strstr(texto_erros, "MB de memória\n") != NULL;
+            if (atomic_load(&blocos_vivos) != 0 || (codigo != 0 && codigo != 1 && codigo != CODIGO_LIMITE) || limitado != (codigo == CODIGO_LIMITE)) falhou("ao executar", "atual.enlace", codigo);
             int recusado_antes = strstr(texto_erros, "o programa não foi executado") != NULL;
             if (!acabou && conferido == 0 && recusado_antes) falhou("a conferência aceitou, e a execução recusou", "atual.enlace", codigo);
             if (falhas) { printf("semente %llu\n", (unsigned long long)estado); return 1; }
             aceitos += conferido == 0;
-            interrompidos += strstr(texto_erros, "erro: sem memória\n") != NULL;
+            interrompidos += limitado || strstr(texto_erros, "erro: sem memória\n") != NULL;
         }
     }
     printf("malformados: %ld programas, %ld ainda válidos, %ld parados pelo limite, %ld falha(s)\n", feitos, aceitos, interrompidos, falhas);

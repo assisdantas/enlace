@@ -118,7 +118,7 @@ static const char *nome_novo(const Renomeacao *r, const char *nome) {
 }
 static void trocar_nome(Enlace *en, char **nome, const Renomeacao *r) {
     const char *novo = *nome ? nome_novo(r, *nome) : NULL;
-    if (novo) { xfree(*nome); *nome = xstrdup(en, novo); }
+    if (novo) { xfree(en, *nome); *nome = xstrdup(en, novo); }
 }
 /* troca, num Tipo e nos seus parâmetros, os nomes do arquivo importado pelos novos */
 static void renomear_tipo(Enlace *en, Tipo *t, const Renomeacao *r) {
@@ -158,7 +158,7 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
             if (r->apelidos && n->a->tipo == ND_IDENT && eh_alias_importado(en, n->a->str) && !eh_sombra(en, n->a->str)) {
                 usar_apelido(en, n->a->str, n->a->onde);
                 char *q = nome_qualificado(en, n->a->str, n->str);
-                xfree(n->str);
+                xfree(en, n->str);
                 n->str = q;
                 n->tipo = ND_IDENT;
                 n->a = NULL;
@@ -219,14 +219,14 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *
     pilha_importacao_push(en, caminho);
     int arquivo_de_quem_importa = en->arquivo_atual;
     int arquivo = en->arquivo_atual = registrar_arquivo(en, caminho);
-    xfree(caminho);
+    xfree(en, caminho);
     conferir_utf8(en, fonte);
     Tokens toks = lexar(en, fonte, 1, 0, 0);
-    xfree(fonte);
+    xfree(en, fonte);
     int inicio_de_quem_importa = en->inicio_aliases;
     en->inicio_aliases = en->n_aliases_importados;
     Node *sub = parse(en, toks);
-    while (en->n_aliases_importados > en->inicio_aliases) xfree(en->aliases_importados[--en->n_aliases_importados]);
+    while (en->n_aliases_importados > en->inicio_aliases) xfree(en, en->aliases_importados[--en->n_aliases_importados]);
     en->inicio_aliases = inicio_de_quem_importa;
     en->arquivo_atual = arquivo_de_quem_importa;
     registrar_apelido(en, tok_apelido, arquivo);
@@ -250,6 +250,6 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *
         else trocar_nome(en, &d->str, &r);
         list_add(en, &prog->list, &prog->list_len, d);
     }
-    for (int i = 0; i < r.n; i++) { xfree(r.de[i]); xfree(r.para[i]); }
-    xfree(r.de); xfree(r.para);
+    for (int i = 0; i < r.n; i++) { xfree(en, r.de[i]); xfree(en, r.para[i]); }
+    xfree(en, r.de); xfree(en, r.para);
 }

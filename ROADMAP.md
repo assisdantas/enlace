@@ -90,7 +90,7 @@ programas corretos.
 
 - [x] Liberar da memória valores que se referem uns aos outros em círculo
 - [x] Liberar também o que sobra de uma expressão interrompida por um erro
-- [ ] Limites de memória e de tempo configuráveis
+- [x] Limites de memória e de tempo, escolhidos por quem executa (`--memoria` e `--tempo`)
 - [ ] Comparar e imprimir estruturas com qualquer número de níveis, sem encerrar o programa
 - [ ] Módulos isolados entre si
 - [ ] Esperar uma tarefa, receber seu resultado e cancelá-la

@@ -16,7 +16,7 @@ static Value builtin_imprimir(Enlace *en, Value *args, int nargs) {
     sb_append(en, &buf, &len, &cap, "\n");
     fwrite(buf, 1, len, en->saida);   /* de uma vez: outra instância pode usar a mesma saída */
     fflush(en->saida);   /* quem lê a saída vê a linha na hora, e um programa interrompido não a perde */
-    xfree(buf);
+    xfree(en, buf);
     return v_nulo();
 }
 static Value builtin_tamanho(Enlace *en, Value *args, int nargs) {
@@ -43,7 +43,7 @@ static Value builtin_remover(Enlace *en, Value *args, int nargs) {
     if (args[0].list->fixo) lancar_erro_na_chamada(en, "%s", VALOR_FIXO);
     int n = args[0].list ? args[0].list->len : 0;
     if (args[1].ival < 0 || args[1].ival >= n) lancar_erro_na_chamada(en, "remover(): índice fora dos limites");
-    return rclist_remove_at(args[0].list, (int)args[1].ival);
+    return rclist_remove_at(en, args[0].list, (int)args[1].ival);
 }
 
 /* ---- stdlib básica: texto ---- */
@@ -63,13 +63,13 @@ static Value builtin_maiusculo(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "maiusculo() espera 1 argumento texto");
     char *buf = xstrdup(en, args[0].str);
     trocar_caixa((unsigned char *)buf, 1);
-    Value r = v_str(en, buf); xfree(buf); return r;
+    Value r = v_str(en, buf); xfree(en, buf); return r;
 }
 static Value builtin_minusculo(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "minusculo() espera 1 argumento texto");
     char *buf = xstrdup(en, args[0].str);
     trocar_caixa((unsigned char *)buf, 0);
-    Value r = v_str(en, buf); xfree(buf); return r;
+    Value r = v_str(en, buf); xfree(en, buf); return r;
 }
 static Value builtin_aparar(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "aparar() espera 1 argumento texto");
@@ -78,11 +78,14 @@ static Value builtin_aparar(Enlace *en, Value *args, int nargs) {
     size_t n = strlen(s);
     while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\n' || s[n - 1] == '\r')) n--;
     char *buf = xstrndup(en, s, n);
-    Value r = v_str(en, buf); xfree(buf); return r;
+    Value r = v_str(en, buf); xfree(en, buf); return r;
 }
 static Value builtin_contem(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) lancar_erro_na_chamada(en, "contem() espera (texto, texto)");
-    return v_bool(strstr(args[0].str, args[1].str) != NULL);
+    const char *s = args[0].str, *parte = args[1].str;
+    if (!en->uso.segundos) return v_bool(strstr(s, parte) != NULL);
+    for (size_t n = strlen(parte); s && strncmp(s, parte, n) != 0; ) { passo(en, NULL); s = *s ? strchr(s + 1, *parte) : NULL; }
+    return v_bool(s != NULL);
 }
 static Value builtin_substituir(Enlace *en, Value *args, int nargs) {
     if (nargs != 3 || args[0].tipo != V_STR || args[1].tipo != V_STR || args[2].tipo != V_STR)
@@ -93,6 +96,7 @@ static Value builtin_substituir(Enlace *en, Value *args, int nargs) {
     size_t cap = strlen(s) + 1, out_len = 0;
     char *buf = xmalloc(en, cap);
     for (const char *p = s; *p; ) {
+        passo(en, NULL);
         if (strncmp(p, de, de_len) == 0) {
             if (out_len + para_len + 1 > cap) { cap = (out_len + para_len + 1) * 2; buf = xrealloc(en, buf, cap); }
             memcpy(buf + out_len, para, para_len); out_len += para_len; p += de_len;
@@ -102,7 +106,7 @@ static Value builtin_substituir(Enlace *en, Value *args, int nargs) {
         }
     }
     buf[out_len] = 0;
-    Value r = v_str(en, buf); xfree(buf); return r;
+    Value r = v_str(en, buf); xfree(en, buf); return r;
 }
 static Value builtin_dividir_texto(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) lancar_erro_na_chamada(en, "dividir_texto() espera (texto, separador)");
@@ -112,14 +116,15 @@ static Value builtin_dividir_texto(Enlace *en, Value *args, int nargs) {
     if (sep_len == 0) { rclist_push(en, r.list, v_str(en, s)); return r; }
     const char *ini = s;
     for (const char *p = s; *p; ) {
+        passo(en, NULL);
         if (strncmp(p, sep, sep_len) == 0) {
             char *parte = xstrndup(en, ini, (size_t)(p - ini));
-            rclist_push(en, r.list, v_str(en, parte)); xfree(parte);
+            rclist_push(en, r.list, v_str(en, parte)); xfree(en, parte);
             p += sep_len; ini = p;
         } else p++;
     }
     char *parte = xstrndup(en, ini, (size_t)(s + strlen(s) - ini));
-    rclist_push(en, r.list, v_str(en, parte)); xfree(parte);
+    rclist_push(en, r.list, v_str(en, parte)); xfree(en, parte);
     return r;
 }
 static Value builtin_unir_texto(Enlace *en, Value *args, int nargs) {
@@ -133,9 +138,9 @@ static Value builtin_unir_texto(Enlace *en, Value *args, int nargs) {
         if (len + add + 1 > cap) { cap = (len + add + 1) * 2; buf = xrealloc(en, buf, cap); }
         if (i > 0) { strcpy(buf + len, args[1].str); len += strlen(args[1].str); }
         strcpy(buf + len, texto); len += strlen(texto);
-        xfree(texto);
+        xfree(en, texto);
     }
-    Value r = v_str(en, buf); xfree(buf); return r;
+    Value r = v_str(en, buf); xfree(en, buf); return r;
 }
 
 /* ---- stdlib básica: matemática ---- */
@@ -192,9 +197,21 @@ Value builtin_maximo(Enlace *en, Value *args, int nargs) {
 }
 
 /* ---- stdlib básica: lista (complementa adicionar/remover) ---- */
-static int cmp_value_asc(const void *a, const void *b) {
-    Value *va = *(Value *const *)a, *vb = *(Value *const *)b;
-    return comparar_valores(*va, *vb);
+/* Junta trechos já em ordem, cada vez maiores. O qsort de cada sistema deixa os iguais em uma ordem, e não dá para interromper. */
+static void ordenar_itens(Enlace *en, Value **itens, int n) {
+    Value **de = itens, **para = xmalloc(en, (size_t)n * sizeof *para), **outro = para;
+    for (size_t t = 1, total = (size_t)n; t < total; t *= 2) {
+        for (size_t i = 0; i < total; i += 2 * t) {
+            size_t meio = i + t < total ? i + t : total, fim = i + 2 * t < total ? i + 2 * t : total, a = i, b = meio;
+            for (size_t k = i; k < fim; k++) {
+                passo(en, NULL);
+                para[k] = a < meio && (b == fim || comparar_valores(*de[a], *de[b]) <= 0) ? de[a++] : de[b++];
+            }
+        }
+        Value **troca = de; de = para; para = troca;
+    }
+    if (de != itens) memcpy(itens, de, (size_t)n * sizeof *itens);
+    xfree(en, outro);
 }
 static Value builtin_ordenar(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "ordenar() espera 1 argumento lista");
@@ -206,7 +223,7 @@ static Value builtin_ordenar(Enlace *en, Value *args, int nargs) {
         datas += args[0].list->itens[i]->tipo == V_DATA;
     }
     if (textos != n && numeros != n && datas != n) lancar_erro_na_chamada(en, "ordenar(): a lista precisa ter só números, só textos ou só datas");
-    if (n > 1) qsort(args[0].list->itens, args[0].list->len, sizeof(Value *), cmp_value_asc);
+    if (n > 1) ordenar_itens(en, args[0].list->itens, n);
     return v_nulo();
 }
 static Value builtin_inverter(Enlace *en, Value *args, int nargs) {
@@ -234,9 +251,9 @@ static Value builtin_ler_arquivo_texto(Enlace *en, Value *args, int nargs) {
     char *buf = ler_tudo(en, f, &n);
     fechar_arquivo(en);
     if (!buf) lancar_erro_na_chamada(en, "falha ao ler '%s'", args[0].str);
-    if (memchr(buf, 0, n)) { xfree(buf); lancar_erro_na_chamada(en, "'%s' não é um arquivo de texto", args[0].str); }
+    if (memchr(buf, 0, n)) { xfree(en, buf); lancar_erro_na_chamada(en, "'%s' não é um arquivo de texto", args[0].str); }
     Value r = v_str(en, buf);
-    xfree(buf);
+    xfree(en, buf);
     return r;
 }
 static Value builtin_escrever_arquivo_texto(Enlace *en, Value *args, int nargs) {
@@ -358,7 +375,7 @@ static Value builtin_formatar(Enlace *en, Value *args, int nargs) {
         sb_append(en, &buf, &len, &cap, letra);
     }
     Value r = v_str(en, buf);
-    xfree(buf);
+    xfree(en, buf);
     return r;
 }
 
@@ -413,7 +430,7 @@ static Value builtin_formatar_data(Enlace *en, Value *args, int nargs) {
         sb_append(en, &buf, &len, &cap, parte);
     }
     Value r = v_str(en, buf);
-    xfree(buf);
+    xfree(en, buf);
     return r;
 }
 

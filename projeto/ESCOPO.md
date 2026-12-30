@@ -20,9 +20,9 @@ Três diferenciais decidem as prioridades:
 |---|---|---|
 | Linguagem | Tipos, `Opcional`, `Resultado`, closures, métodos, módulos, exceções, genéricos conferidos, interfaces, valores fixos | Módulos isolados entre si |
 | Números | Inteiro de 32 e 64 bits com limite conferido, decimal exato, datas | Hora e fuso junto com a data |
-| Memória | Contagem de referências, e procura de círculos | Limites configuráveis |
+| Memória | Contagem de referências, procura de círculos e limite escolhido por quem executa | – |
 | Concorrência | Tarefas cooperativas | Esperar, receber resultado e cancelar |
-| Segurança | Checagem antes de executar | Permissões e limites de execução |
+| Segurança | Checagem antes de executar, limites de memória e de tempo | Permissões |
 | Biblioteca | Texto, matemática, listas, arquivos de texto | Mapas, datas, JSON, rede e bancos de dados |
 | Integração | – | API em C, com exemplos em Python, Delphi e Lazarus |
 | Ferramentas | Verificador, análise para editores, formatador e extensão do VS Code | Erros e sugestões no editor, Enlace Studio e depurador |

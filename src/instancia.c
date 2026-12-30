@@ -89,20 +89,21 @@ static void fechar(Enlace *en) {
     if (en->arquivo_aberto) fclose(en->arquivo_aberto);
     for (Bloco *b = en->blocos.prox; b != &en->blocos; ) {
         Bloco *prox = b->prox;
-        free(b);
+        free((char *)b - en->antes_do_bloco);
         b = prox;
     }
     free(en);
 }
 
 /* Executa ou confere um arquivo numa instância nova e devolve o código de saída. Erros vão para
-   'erros'; nenhum encerra o processo. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
+   'erros'; nenhum encerra o processo. 'uso': os limites, ou NULL. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
    arquivos abertos em um editor (ver ler_abertos), ou NULL; ao formatar, o próprio programa. */
-int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, FILE *saida, FILE *erros) {
+int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, const LimitesDeUso *uso, FILE *abertos, FILE *saida, FILE *erros) {
     Enlace *en = calloc(1, sizeof *en);
     if (!en) { fprintf(erros, "erro: sem memória\n"); return modo == EXECUTAR ? 1 : 2; }
     en->modo = modo; en->saida = saida; en->erros = erros;
     en->blocos.ant = en->blocos.prox = &en->blocos;
+    aplicar_limites_de_uso(en, uso);
     en->base_pilha_analise = AQUI_NA_PILHA;
     if (setjmp(en->fim) == 0) {
         if (abertos && modo == ANALISAR) ler_abertos(en, abertos);

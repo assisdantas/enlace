@@ -193,13 +193,13 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
     }
     Token *escrito = espera(en, p, T_IDENT, "nome de tipo");
     char *nome = xstrdup(en, escrito->texto);
-    if (strcmp(nome, "Função") == 0) { xfree(nome); nome = xstrdup(en, "Funcao"); }
+    if (strcmp(nome, "Função") == 0) { xfree(en, nome); nome = xstrdup(en, "Funcao"); }
     if (checa(p, T_PONTO) && eh_alias_importado(en, nome)) {   /* 'apelido.Tipo' */
         avanca(p);
         usar_apelido(en, nome, escrito->onde);
         escrito = espera(en, p, T_IDENT, "nome de tipo");
         char *q = nome_qualificado(en, nome, escrito->texto);
-        xfree(nome); nome = q;
+        xfree(en, nome); nome = q;
     }
 
     if (checa(p, T_MENOR)) {
@@ -221,7 +221,7 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
     if (strcmp(nome, "decimal") == 0) {
         Tipo *r = tipo_new(en, TB_DECIMAL);
         r->onde = escrito->onde;
-        xfree(nome);
+        xfree(en, nome);
         if (checa(p, T_ABRE_P)) {
             avanca(p);
             long long precisao = strtoll(espera(en, p, T_INT, "precisão do decimal")->texto, NULL, 10);
@@ -238,12 +238,12 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
         Tipo *r = tipo_new(en, TB_INT);
         r->onde = escrito->onde;
         if (nome[7] == '3') { r->precisao = 32; r->limitado = 1; }
-        xfree(nome);
+        xfree(en, nome);
         return r;
     }
-    if (strcmp(nome, "texto") == 0) { xfree(nome); return tipo_new(en, TB_TEXTO); }
-    if (strcmp(nome, "booleano") == 0) { xfree(nome); return tipo_new(en, TB_BOOLEANO); }
-    if (strcmp(nome, "data") == 0) { xfree(nome); return tipo_new(en, TB_DATA); }
+    if (strcmp(nome, "texto") == 0) { xfree(en, nome); return tipo_new(en, TB_TEXTO); }
+    if (strcmp(nome, "booleano") == 0) { xfree(en, nome); return tipo_new(en, TB_BOOLEANO); }
+    if (strcmp(nome, "data") == 0) { xfree(en, nome); return tipo_new(en, TB_DATA); }
     if (eh_generic_param_ativo(en, nome)) {
         Tipo *r = tipo_new(en, TB_PARAM);
         r->nome = nome; r->onde = escrito->onde;
@@ -871,13 +871,13 @@ static Node *parse_texto_interpolado(Enlace *en, const char *bruto, Lugar onde) 
             pula_newlines(&sub_p);
             if (!checa(&sub_p, T_EOF)) erro_fonte(en, "E1008", TRECHO(i, i + 1), "só uma expressão é aceita entre '{' e '}'");
             for (size_t j = i; j < fim; j++) if (bruto[j] == '\n') { linha++; comeco = j + 1; coluna = 0; }
-            xfree(sub);
+            xfree(en, sub);
             i = fim;
             continue;
         }
         lit[lit_len++] = c;
     }
-    xfree(lit);
+    xfree(en, lit);
     return n;
 #undef TRECHO
 }

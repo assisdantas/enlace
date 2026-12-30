@@ -70,6 +70,11 @@ typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON, ANALISAR, DESCREVER, F
 
 /* Todo bloco de memória de uma instância fica numa lista, para ser devolvido quando ela termina: um
    erro fatal abandona a leitura ou a execução no meio, e ciclos de referência nunca são soltos. */
+/* O que o programa pode gastar; 0 = sem limite. Vale para a instância inteira, e só ao executar. */
+typedef struct { uint64_t memoria_mb, segundos; } LimitesDeUso;
+#define CODIGO_LIMITE 3                /* código de saída de quem passou de um deles */
+#define PASSOS_ENTRE_CONFERENCIAS 64   /* olhar o relógio custa quase o mesmo que uma instrução */
+
 typedef struct Bloco { _Alignas(max_align_t) struct Bloco *ant; struct Bloco *prox; } Bloco;
 
 /* Um trecho de uma linha do programa. Linhas contam de 1; colunas, de 0, em bytes; 'fim' fica depois do último. */
@@ -102,6 +107,11 @@ struct Enlace {
     FILE *saida, *erros;
     FILE *arquivo_aberto;              /* no máximo um por vez; ver abrir_arquivo() */
     Bloco blocos;                      /* cabeça da lista de blocos, que é circular */
+    LimitesDeUso uso;
+    size_t antes_do_bloco;             /* espaço antes de cada bloco, para o tamanho dele; 0 = sem limite de memória */
+    uint64_t em_uso;                   /* bytes pedidos e ainda não soltos; só conta quando há limite de memória */
+    int64_t passos;                    /* quantos faltam para olhar o relógio */
+    uint64_t acaba_em;                 /* no relógio de relogio_ms() */
     jmp_buf fim;                       /* onde encerrar() cai fora de uma tarefa */
     int codigo, encerrando;            /* código de saída; se uma tarefa pediu para encerrar */
 
@@ -414,7 +424,10 @@ typedef struct {
 
 /* base.c */
 void *xmalloc(Enlace *en, size_t n);
-void xfree(void *p);
+void *xmalloc_pilha(Enlace *en, size_t n);
+void xfree(Enlace *en, void *p);
+void aplicar_limites_de_uso(Enlace *en, const LimitesDeUso *l);
+void conferir_tempo(Enlace *en, const Node *n);
 void *xrealloc(Enlace *en, void *p, size_t n);
 char *xstrdup(Enlace *en, const char *s);
 char *xstrndup(Enlace *en, const char *s, size_t n);
@@ -496,7 +509,7 @@ void rclist_release(Enlace *en, RcList *l);
 void rclist_push(Enlace *en, RcList *l, Value item);
 Value copiar_valor(Enlace *en, Value v, int *tem_fecho);
 Value congelar(Enlace *en, Value v);
-Value rclist_remove_at(RcList *l, int idx);
+Value rclist_remove_at(Enlace *en, RcList *l, int idx);
 void rclist_trocar(Enlace *en, RcList *l, int idx, Value v);
 void esvaziar_lista(Enlace *en, RcList *l);
 void esvaziar_env(Enlace *en, Env *e);
@@ -565,12 +578,12 @@ void escalonador_rodar(Enlace *en, Tarefa *principal);
 
 /* instancia.c */
 _Noreturn void encerrar(Enlace *en, int codigo_saida);
-int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, FILE *abertos, FILE *saida, FILE *erros);
+int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, const LimitesDeUso *uso, FILE *abertos, FILE *saida, FILE *erros);
 
 /* ---------------- pequenas e chamadas o tempo todo ---------------- */
 
 static inline char *rcstr_retain(char *s) { if (s) STR_HDR(s)->rc++; return s; }
-static inline void rcstr_release(char *s) { if (!s) return; StrHdr *h = STR_HDR(s); if (--h->rc <= 0) xfree(h); }
+static inline void rcstr_release(Enlace *en, char *s) { if (!s) return; StrHdr *h = STR_HDR(s); if (--h->rc <= 0) xfree(en, h); }
 static inline Value v_nulo(void) { return (Value){ .tipo = V_NULO }; }
 static inline Value v_int(long long i) { return (Value){ .tipo = V_INT, .ival = i }; }
 static inline Value v_dec(Decimal d) { return (Value){ .tipo = V_DEC, .dec = d }; }
@@ -588,7 +601,7 @@ static inline void value_retain(Value v) {
 }
 static inline void value_release(Enlace *en, Value v) {
     switch (v.tipo) {
-        case V_STR: rcstr_release(v.str); break;
+        case V_STR: rcstr_release(en, v.str); break;
         case V_LIST: case V_TAGGED: case V_STRUCT: rclist_release(en, v.list); break;
         case V_FUNC: env_release(en, v.closure); break;
         default: break;
@@ -607,6 +620,8 @@ static inline void checar_pilha(Enlace *en) {
 static inline void no_limite(Enlace *en, Tipo *t, Value *v, const Node *n) {
     if (t && t->limitado) aplicar_limite(en, t, v, n);
 }
+/* Um passo do programa. Também em cada volta de um laço em C que pode demorar por causa dos dados. 'n' é a instrução, ou NULL. */
+static inline void passo(Enlace *en, const Node *n) { if (--en->passos <= 0) conferir_tempo(en, n); }
 /* Chamada a cada instrução: ali nada está pela metade. */
 static inline void talvez_liberar_ciclos(Enlace *en) { if (en->alocado >= en->procurar_em) liberar_ciclos(en); }
 static inline Decimal em_decimal(Value v) { return v.tipo == V_DEC ? v.dec : dec_de_int(v.ival); }

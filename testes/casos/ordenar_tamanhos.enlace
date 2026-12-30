@@ -1,0 +1,36 @@
+// ordenar() com listas de todo tamanho pequeno, e com um valor repetido muitas vezes
+func em_ordem(l: Lista<inteiro>) -> booleano:
+    var i := 1
+    enquanto i < tamanho(l):
+        se l[i - 1] > l[i]:
+            retornar falso
+        i = i + 1
+    retornar verdadeiro
+
+func soma(l: Lista<inteiro>) -> inteiro:
+    var total := 0
+    para cada n em l:
+        total = total + n * n
+    retornar total
+
+func principal():
+    var erros := 0
+    var n := 0
+    enquanto n < 70:
+        var l: Lista<inteiro> = []
+        var semente := n
+        enquanto tamanho(l) < n:
+            semente = (semente * 1103 + 12345) % 65536
+            adicionar(l, semente % 23 - 11)
+        var antes := soma(l)
+        ordenar(l)
+        se nao em_ordem(l) ou soma(l) != antes:
+            erros = erros + 1
+        n = n + 1
+    imprimir("listas fora de ordem: {erros}")
+    var nomes := ["bia", "ana", "", "ana", "Zeca", "élcio"]
+    ordenar(nomes)
+    imprimir(nomes)
+    var misturados: Lista<decimal> = [2.0, 1.5, 1.0, -3.25, 1.50]
+    ordenar(misturados)
+    imprimir(misturados)

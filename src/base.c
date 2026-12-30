@@ -11,28 +11,96 @@ static _Noreturn void sem_memoria(Enlace *en) {
     fprintf(en->erros, "erro: sem memória\n");
     encerrar(en, en->modo == EXECUTAR ? 1 : 2);
 }
+/* o programa passou de um limite dado por quem o executa, que 'tentar' não captura */
+static _Noreturn void passou_do_limite(Enlace *en, const char *lugar, uint64_t limite, const char *unidade) {
+    fprintf(en->erros, "erro: %so programa passou do limite de %llu %s\n", lugar, (unsigned long long)limite, unidade);
+    encerrar(en, CODIGO_LIMITE);
+}
+static uint64_t relogio_ms(void) {
+#ifdef _WIN32
+    return GetTickCount64();
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000;
+#endif
+}
+void aplicar_limites_de_uso(Enlace *en, const LimitesDeUso *l) {
+    en->passos = INT64_MAX;
+    if (!l) return;
+    en->uso = *l;
+    if (l->memoria_mb) en->antes_do_bloco = sizeof(Bloco);
+    if (l->segundos) { en->passos = PASSOS_ENTRE_CONFERENCIAS; en->acaba_em = relogio_ms() + l->segundos * 1000; }
+}
+__attribute__((noinline)) void conferir_tempo(Enlace *en, const Node *n) {
+    char lugar[1200] = "";
+    if (!en->uso.segundos) { en->passos = INT64_MAX; return; }
+    en->passos = PASSOS_ENTRE_CONFERENCIAS;
+    if (relogio_ms() < en->acaba_em) return;
+    if (!n && en->tarefa_atual) n = en->tarefa_atual->no_chamada;   /* a última chamada iniciada: perto o bastante */
+    if (n) escrever_lugar(en, lugar, sizeof lugar, n->arquivo, n->onde.linha, "");
+    passou_do_limite(en, lugar, en->uso.segundos, en->uso.segundos == 1 ? "segundo" : "segundos");
+}
+
 static void ligar_bloco(Enlace *en, Bloco *b) {
     Bloco *cabeca = &en->blocos;
     b->ant = cabeca; b->prox = cabeca->prox;
     b->prox->ant = b; cabeca->prox = b;
 }
+static void desligar_bloco(Bloco *b) { b->ant->prox = b->prox; b->prox->ant = b->ant; }
+
+/* Com limite de memória, o tamanho de cada bloco fica antes dele, para ser descontado quando for solto. É um caminho à parte:
+   sem limite, nada disso é gasto. */
+static size_t *medida(Enlace *en, Bloco *b) { return (size_t *)(void *)((char *)b - en->antes_do_bloco); }
+/* muda para 'n' bytes o bloco 'b', ou cria um, se ele for NULL */
+static __attribute__((noinline)) void *pedir_medido(Enlace *en, Bloco *b, size_t n) {
+    size_t antigo = b ? *medida(en, b) : 0, total = n + sizeof(Bloco) + en->antes_do_bloco;
+    if (total < n) sem_memoria(en);
+    if (en->em_uso - antigo + total > en->uso.memoria_mb << 20) passou_do_limite(en, "", en->uso.memoria_mb, "MB de memória");
+    if (b) desligar_bloco(b);
+    char *p = b ? realloc(medida(en, b), total) : malloc(total);
+    if (!p) { if (b) ligar_bloco(en, b); sem_memoria(en); }
+    b = (Bloco *)(void *)(p + en->antes_do_bloco);
+    *medida(en, b) = total;
+    en->em_uso += total - antigo;
+    en->alocado += n;
+    ligar_bloco(en, b);
+    return b + 1;
+}
+static __attribute__((noinline)) void soltar_medido(Enlace *en, Bloco *b) {
+    en->em_uso -= *medida(en, b);
+    desligar_bloco(b);
+    free(medida(en, b));
+}
 void *xmalloc(Enlace *en, size_t n) {
+    if (en->antes_do_bloco) return pedir_medido(en, NULL, n);
     Bloco *b = n > SIZE_MAX - sizeof(Bloco) ? NULL : malloc(sizeof(Bloco) + n);
     if (!b) sem_memoria(en);
     ligar_bloco(en, b);
     en->alocado += n;
     return b + 1;
 }
-void xfree(void *p) {
+/* espaço que quase não será ocupado, e por isso não conta para o limite */
+void *xmalloc_pilha(Enlace *en, size_t n) {
+    char *p = malloc(n + sizeof(Bloco) + en->antes_do_bloco);
+    if (!p) sem_memoria(en);
+    Bloco *b = (Bloco *)(void *)(p + en->antes_do_bloco);
+    if (en->antes_do_bloco) *medida(en, b) = 0;
+    ligar_bloco(en, b);
+    return b + 1;
+}
+void xfree(Enlace *en, void *p) {
     if (!p) return;
     Bloco *b = (Bloco *)p - 1;
-    b->ant->prox = b->prox; b->prox->ant = b->ant;
+    if (en->antes_do_bloco) { soltar_medido(en, b); return; }
+    desligar_bloco(b);
     free(b);
 }
 void *xrealloc(Enlace *en, void *p, size_t n) {
     if (!p) return xmalloc(en, n);
     Bloco *b = (Bloco *)p - 1;
-    b->ant->prox = b->prox; b->prox->ant = b->ant;
+    if (en->antes_do_bloco) return pedir_medido(en, b, n);
+    desligar_bloco(b);
     Bloco *novo = n > SIZE_MAX - sizeof(Bloco) ? NULL : realloc(b, sizeof(Bloco) + n);
     ligar_bloco(en, novo ? novo : b);
     if (!novo) sem_memoria(en);
@@ -212,7 +280,7 @@ char *ler_tudo(Enlace *en, FILE *f, size_t *n) {
         lido = fread(buf + len, 1, cap - len - 1, f);
         len += lido;
     } while (lido > 0);
-    if (ferror(f)) { xfree(buf); return NULL; }
+    if (ferror(f)) { xfree(en, buf); return NULL; }
     buf[len] = 0;
     *n = len;
     return buf;
@@ -227,7 +295,7 @@ FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso) {
     wchar_t *wcaminho = xmalloc(en, (size_t)n * sizeof(wchar_t));
     MultiByteToWideChar(CP_UTF8, 0, caminho, -1, wcaminho, n);
     en->arquivo_aberto = _wfopen(wcaminho, wmodo);
-    xfree(wcaminho);
+    xfree(en, wcaminho);
 #else
     en->arquivo_aberto = fopen(caminho, acesso);
 #endif

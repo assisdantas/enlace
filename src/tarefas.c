@@ -20,7 +20,11 @@
    sem 'sync.WaitGroup': nada espera por elas por padrão).
    ============================================================ */
 /* Espaço RESERVADO por tarefa; memória física só é ocupada conforme a pilha é usada. */
+#ifdef __SANITIZE_ADDRESS__
+#define TAREFA_TAM_PILHA (32 * 1024 * 1024)   /* o detector de erros de memória multiplica o gasto de cada chamada */
+#else
 #define TAREFA_TAM_PILHA (8 * 1024 * 1024)
+#endif
 #define TAREFA_PILHA_INICIAL (64 * 1024)   /* parte já comprometida na criação (só Windows) */
 #define TAREFA_FOLGA_PILHA (128 * 1024)    /* sobra pra builtins, libc e pro próprio erro */
 
@@ -165,7 +169,7 @@ static void tarefa_entrada(Enlace *en) {
     for (;;) trocar_para_escalonador(en);   /* não há pra onde retornar */
 }
 static void contexto_criar(Enlace *en, Tarefa *t) {
-    t->pilha_c = xmalloc(en, TAREFA_TAM_PILHA);
+    t->pilha_c = xmalloc_pilha(en, TAREFA_TAM_PILHA);
     uintptr_t topo = ((uintptr_t)t->pilha_c + TAREFA_TAM_PILHA) & ~(uintptr_t)15;
     uint64_t *quadro = (uint64_t *)topo - QUADRO_PALAVRAS;
     memset(quadro, 0, QUADRO_PALAVRAS * sizeof *quadro);
@@ -180,7 +184,7 @@ static void contexto_criar(Enlace *en, Tarefa *t) {
     quadro[QUADRO_FUNCAO] = (uint64_t)(uintptr_t)tarefa_entrada;
     t->ctx = quadro;
 }
-void contexto_liberar(Enlace *en, Tarefa *t) { (void)en; xfree(t->pilha_c); }
+void contexto_liberar(Enlace *en, Tarefa *t) { (void)en; xfree(en, t->pilha_c); }
 void escalonador_preparar(Enlace *en) { (void)en; }
 void escalonador_desfazer(Enlace *en) { (void)en; }
 
@@ -244,7 +248,7 @@ void contexto_liberar(Enlace *en, Tarefa *t) {
     pthread_mutex_unlock(&en->trava_vez);
     pthread_join(tt->thread, NULL);
     pthread_cond_destroy(&tt->acorda);
-    xfree(tt);
+    xfree(en, tt);
 }
 void escalonador_preparar(Enlace *en) {
     pthread_mutex_init(&en->trava_vez, NULL);
@@ -333,12 +337,12 @@ Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal) {
 static void tarefa_liberar(Enlace *en, Tarefa *t) {
     if (t->anterior) t->anterior->seguinte = t->seguinte; else en->tarefas = t->seguinte;
     if (t->seguinte) t->seguinte->anterior = t->anterior;
-    xfree(t->pilha_retorno); xfree(t->valor_retorno);
-    xfree(t->pilha_excecao); xfree(t->valor_excecao); xfree(t->capturando);
-    xfree(t->vivos);
+    xfree(en, t->pilha_retorno); xfree(en, t->valor_retorno);
+    xfree(en, t->pilha_excecao); xfree(en, t->valor_excecao); xfree(en, t->capturando);
+    xfree(en, t->vivos);
     env_release(en, t->env);
     contexto_liberar(en, t);
-    xfree(t);
+    xfree(en, t);
 }
 
 /* laço principal do escalonador: roda até a tarefa 'principal' terminar. Tarefas que cedem

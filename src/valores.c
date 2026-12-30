@@ -59,9 +59,9 @@ void rclist_trocar(Enlace *en, RcList *l, int idx, Value v) {
     value_release(en, velho);
 }
 /* remove e devolve o item — posse transferida pra quem chamou, a lista libera só o slot interno */
-Value rclist_remove_at(RcList *l, int idx) {
+Value rclist_remove_at(Enlace *en, RcList *l, int idx) {
     Value v = *l->itens[idx];
-    xfree(l->itens[idx]);
+    xfree(en, l->itens[idx]);
     for (int i = idx; i < l->len - 1; i++) l->itens[i] = l->itens[i + 1];
     l->len--;
     return v;
@@ -99,7 +99,7 @@ Value copiar_valor(Enlace *en, Value v, int *tem_fecho) {
             rclist_push(en, c.para[i], item);
         }
     for (int i = 0; i < c.n; i++) c.de[i]->marca = 0;
-    xfree(c.de); xfree(c.para);
+    xfree(en, c.de); xfree(en, c.para);
     return v;
 }
 /* 'v', que é consumido, como um valor que ninguém pode alterar. Se outra variável também o usa, é uma cópia. */
@@ -117,7 +117,7 @@ Value congelar(Enlace *en, Value v) {
             todas[n++] = item.list; item.list->marca = 1;
         }
     for (int i = 0; i < n; i++) { todas[i]->marca = 0; if (!dividido) todas[i]->fixo = 1; }
-    xfree(todas);
+    xfree(en, todas);
     if (!dividido) return v;
     Copia c = {0};
     Value nova = copiar_valor(en, v, &ignorado);
@@ -132,7 +132,7 @@ Value congelar(Enlace *en, Value v) {
             CRESCER(c.de, c.n, c.cap_de);
             c.de[c.n++] = item.list; item.list->fixo = 1;
         }
-    xfree(c.de);
+    xfree(en, c.de);
     return nova;
 }
 
@@ -163,13 +163,13 @@ void env_release(Enlace *en, Env *e) {
     morrer(en, &e->elo);
 }
 void esvaziar_lista(Enlace *en, RcList *l) {
-    for (int i = 0; i < l->len; i++) { value_release(en, *l->itens[i]); xfree(l->itens[i]); }
-    xfree(l->itens);
+    for (int i = 0; i < l->len; i++) { value_release(en, *l->itens[i]); xfree(en, l->itens[i]); }
+    xfree(en, l->itens);
     l->itens = NULL; l->len = l->cap = 0;
 }
 void esvaziar_env(Enlace *en, Env *e) {
-    for (int i = 0; i < e->len; i++) { soltar_slot(en, e, e->entradas[i].valor); xfree(e->entradas[i].nome); }
-    xfree(e->entradas);
+    for (int i = 0; i < e->len; i++) { soltar_slot(en, e, e->entradas[i].valor); xfree(en, e->entradas[i].nome); }
+    xfree(en, e->entradas);
     env_release(en, e->pai);
     e->entradas = NULL; e->len = e->cap = 0; e->pai = NULL;
 }
@@ -180,7 +180,7 @@ static void enterrar(Enlace *en) {
         Elo *e = en->mortos; en->mortos = e->prox;
         e->ant = NULL;
         if (e->eh_env) esvaziar_env(en, (Env *)e); else esvaziar_lista(en, (RcList *)e);
-        xfree(e);
+        xfree(en, e);
     }
     en->enterrando = 0;
 }
@@ -230,6 +230,7 @@ int comparar_valores(Value a, Value b) {
 }
 int valores_iguais(Enlace *en, Value a, Value b) {
     checar_pilha(en);
+    passo(en, NULL);
     if (eh_numerico(a) && eh_numerico(b)) return comparar_numeros(a, b) == 0;
     if (a.tipo != b.tipo) return 0;
     switch (a.tipo) {
@@ -258,6 +259,7 @@ void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s) 
 void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap) {
     char tmp[64];
     checar_pilha(en);
+    passo(en, NULL);
     switch (v.tipo) {
         case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(en, buf, len, cap, tmp); return;
         case V_DEC: dec_texto(v.dec, tmp); sb_append(en, buf, len, cap, tmp); return;

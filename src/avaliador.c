@@ -199,7 +199,7 @@ __attribute__((noinline)) void aplicar_limite(Enlace *en, Tipo *t, Value *v, con
         for (int k = 0; k < p.listas[i]->len; k++)
             limitar(en, limite_de_dentro(en, p.limites[i], p.decls[i], k), p.listas[i]->itens[k], 1, &p, motivo, sizeof motivo);
     }
-    xfree(p.listas); xfree(p.limites); xfree(p.decls);
+    xfree(en, p.listas); xfree(en, p.limites); xfree(en, p.decls);
     if (!cabe) { value_release(en, *v); lancar_erro(en, n, "%s", motivo); }
 }
 
@@ -481,7 +481,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                 size_t na = strlen(sa), nb = strlen(sb);
                 sa = xrealloc(en, sa, na + nb + 1);
                 memcpy(sa + na, sb, nb + 1);
-                r = v_str(en, sa); xfree(sa); xfree(sb);
+                r = v_str(en, sa); xfree(en, sa); xfree(en, sb);
             }
             else return aritmetica(en, op[0], a, b, n);
             value_release(en, a); value_release(en, b);
@@ -663,6 +663,7 @@ static void executar_bloco(Enlace *en, Node **stmts, int len, Env *env) {
    os solta (ver Vivo). */
 static void executar(Enlace *en, Node *n, Env *env) {
     checar_pilha(en);
+    passo(en, n);
     talvez_liberar_ciclos(en);
     switch (n->tipo) {
         case ND_VAR_DECL: {
