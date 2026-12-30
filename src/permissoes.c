@@ -15,7 +15,6 @@
 
 #ifdef _WIN32
 #define SEPARADOR '\\'
-#define MENOR_RAIZ 3   /* "C:\" */
 static wchar_t *para_utf16(Enlace *en, const char *s) {
     int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, NULL, 0);
     if (n <= 0) return NULL;
@@ -107,7 +106,6 @@ static int pode_tocar(const Permissoes *p, const char *completo) {
 }
 #else
 #define SEPARADOR '/'
-#define MENOR_RAIZ 0   /* um caminho relativo parte de "." */
 static char *caminho_completo(Enlace *en, const char *caminho) { return *caminho ? xstrdup(en, caminho) : NULL; }
 static char *caminho_real(Enlace *en, const char *completo) {
     char real[PATH_MAX];
@@ -137,8 +135,10 @@ static char *resolver(Enlace *en, const Permissoes *p, const char *caminho) {
         resto = completo + fim;
         size_t pasta = fim;
         while (pasta > 1 && completo[pasta - 1] == SEPARADOR && completo[pasta - 2] != ':') pasta--;
-        if ((int64_t)pasta < MENOR_RAIZ) break;   /* uma unidade ou um servidor que não existe */
-        if (pasta == 0) { if (parte[0] == '.' && !parte[1]) break; strcpy(parte, "."); }   /* 'parte' não está vazia: cabe */
+#ifdef _WIN32
+        if (pasta < strlen("C:\\")) break;   /* uma unidade ou um servidor que não existe */
+#endif
+        if (pasta == 0) { if (parte[0] == '.' && !parte[1]) break; strcpy(parte, "."); }   /* um caminho relativo parte de "."; 'parte' não está vazia: cabe */
         else { memcpy(parte, completo, pasta); parte[pasta] = 0; }
         fim = pasta;
     }
