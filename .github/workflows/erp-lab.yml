@@ -8,6 +8,7 @@ on:
     paths: &caminhos
       - "src/**"
       - "enlace-erp-lab/**"
+      - "examples/integracao/enlace.py"
       - "!enlace-erp-lab/**.md"
       - ".github/workflows/erp-lab.yml"
   pull_request:

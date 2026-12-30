@@ -1,0 +1,133 @@
+importar "fretes.enlace" como fretes
+
+interface Descontavel:
+    func desconto() -> decimal
+
+tipo Item(nome: texto, quantidade: inteiro, preco: decimal(10, 2))
+tipo Pedido(cliente: texto, itens: Lista<Item>, entrega: Opcional<data>)
+tipo Cupom(valor: decimal)
+tipo Caixa<T>(conteudo: T, outros: Lista<T>)
+tipo Elo(proximo: Opcional<Elo>)
+
+func desconto(c: Cupom) -> decimal em Cupom:
+    retornar c.valor
+
+func total(p: Pedido) -> decimal:
+    var soma: decimal = 0.0
+    para cada item em p.itens:
+        soma = soma + item.preco * decimal_de(item.quantidade)
+    retornar soma
+
+func decimal_de(n: inteiro) -> decimal:
+    retornar decimal(n)
+
+func com_frete(p: Pedido, peso: decimal = 2.0) -> decimal:
+    retornar total(p) + fretes.frete(peso)
+
+func aprovar(p: Pedido) -> Resultado<decimal, texto>:
+    se tamanho(p.itens) == 0:
+        retornar Erro("pedido de {p.cliente} sem itens")
+    retornar Ok(total(p))
+
+func montar(cliente: texto) -> Pedido:
+    retornar Pedido(cliente, [Item("caneta", 3, 1.5)], Algo(data(2026, 12, 31)))
+
+func falhar(divisor: inteiro) -> inteiro:
+    imprimir("antes de dividir")
+    retornar 10 / divisor
+
+func juntar(separador: texto, ...partes: texto) -> texto:
+    var r: texto = ""
+    para cada p em partes:
+        r = r + p + separador
+    retornar r
+
+func primeiro<T>(itens: Lista<T>) -> T:
+    retornar itens[0]
+
+func maior_desconto(d: Descontavel) -> decimal:
+    retornar d.desconto()
+
+func descontar<T: Descontavel>(d: T) -> decimal:
+    retornar d.desconto()
+
+func guardar(c: Caixa<inteiro>) -> inteiro:
+    retornar c.conteudo + tamanho(c.outros)
+
+func acrescentar(lista: Lista<inteiro>):
+    adicionar(lista, 99)
+
+func precos(lista: Lista<decimal(5, 2)>) -> Lista<decimal(5, 2)>:
+    retornar lista
+
+func numeros(n: inteiro) -> Lista<inteiro>:
+    var l: Lista<inteiro> = []
+    enquanto tamanho(l) < n:
+        adicionar(l, 0)
+    retornar l
+
+func corrente(n: inteiro) -> Elo:
+    var elo: Elo = Elo(Nada)
+    para cada i em numeros(n):
+        elo = Elo(Algo(elo))
+    retornar elo
+
+func usar_corrente(elo: Elo) -> booleano:
+    combinar elo.proximo:
+        caso Algo(x):
+            retornar verdadeiro
+        caso Nada:
+            retornar falso
+
+func sem_fim() -> inteiro:
+    var n: inteiro = 0
+    enquanto verdadeiro:
+        n = n + 1
+    retornar n
+
+func encher() -> inteiro:
+    var l: Lista<texto> = []
+    enquanto verdadeiro:
+        adicionar(l, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+    retornar 0
+
+func fundo(n: inteiro) -> inteiro:
+    retornar fundo(n + 1) + 1
+
+func trabalho(n: inteiro) -> inteiro:
+    ceder
+    se n < 0:
+        relancar_negativo(n)
+    imprimir("tarefa", n)
+    retornar n * 2
+
+func relancar_negativo(n: inteiro):
+    var l: Lista<inteiro> = []
+    imprimir(l[n])
+
+func com_tarefas(a: inteiro, b: inteiro) -> inteiro:
+    var x: Tarefa<inteiro> = tarefa trabalho(a)
+    var y: Tarefa<inteiro> = tarefa trabalho(b)
+    retornar esperar(x) + esperar(y)
+
+func esquecer(n: inteiro) -> Tarefa<inteiro>:
+    var t: Tarefa<inteiro> = tarefa trabalho(n)
+    ceder
+    ceder
+    retornar t
+
+func dobrador() -> func(inteiro) -> inteiro:
+    var fator: inteiro = 2
+    retornar func(x: inteiro) -> inteiro: x * fator
+
+func aplicar(f: func(inteiro) -> inteiro, x: inteiro) -> inteiro:
+    retornar f(x)
+
+func ler(caminho: texto) -> texto:
+    retornar ler_arquivo_texto(caminho)
+
+privado func escondida() -> inteiro:
+    retornar 1
+
+func nada():
+    imprimir("olá, ação")

@@ -415,6 +415,11 @@ static int cumpre(Enlace *en, Tipo *contrato, Node *di, Tipo *real, Encontro *e,
     e->supostos = este.ant;
     return ok;
 }
+/* em execução: 'contrato' é uma interface que o tipo chamado 'nome' cumpre? */
+int tipo_cumpre(Enlace *en, Tipo *contrato, char *nome) {
+    Node *di = achar_interface(en, contrato);
+    return di && cumpre(en, contrato, di, &(Tipo){ .base = TB_NOMEADO, .nome = nome }, &(Encontro){ .guarda = 1 }, NULL, NULL, NULL);
+}
 /* em execução: o tipo do campo 'i' de um valor do tipo 't', declarado por 'decl' */
 Tipo *tipo_do_campo(Enlace *en, Node *decl, int i, Tipo *t) {
     return trocar_params(en, decl->tipos_lista[i], &(Troca){ { decl }, { t->n_args == decl->n_genericos ? t->args : NULL } });

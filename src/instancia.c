@@ -14,15 +14,15 @@ _Noreturn void encerrar(Enlace *en, int codigo_saida) {
     for (;;) trocar_para_escalonador(en);
 }
 
-/* do arquivo ao código de saída */
-static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada) {
+/* Lê e confere o programa, e deixa a instância pronta para executar. Devolve o código de saída, que não é 0 se ele tem erros. */
+int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada, Node **principal) {
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
     pilha_importacao_push(en, arquivo);
     normalizar_caminho(en->pilha_importacao[0]);
     en->arquivo_atual = registrar_arquivo(en, en->pilha_importacao[0]);
-    if (en->modo == FORMATAR || en->modo == CONFERIR_FORMATO) return formatar_arquivo(en, arquivo, entrada);
+    if (en->modo == FORMATAR || en->modo == CONFERIR_FORMATO) encerrar(en, formatar_arquivo(en, arquivo, entrada));
     char *fonte = ler_arquivo(en, achar_aberto(en, en->pilha_importacao[0]) ? en->pilha_importacao[0] : arquivo, (Lugar){0});
     conferir_utf8(en, fonte);
     Tokens toks = lexar(en, fonte, 1, 0, 0);
@@ -40,7 +40,7 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada)
 
     separar_embutidas(en, programa);
 
-    Node *principal = NULL;
+    *principal = NULL;
     for (int i = 0; i < programa->list_len; i++) {
         Node *d = programa->list[i];
         if (d->tipo == ND_FUNC_DECL && d->dono) {
@@ -49,13 +49,13 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada)
         } else if (d->tipo == ND_FUNC_DECL) {
             Value f = {0}; f.tipo = V_FUNC; f.func_decl = d; f.closure = en->globais; env_retain(en->globais);
             env_definir(en, en->globais, d->str, f);
-            if (strcmp(d->str, "principal") == 0) principal = d;
+            if (strcmp(d->str, "principal") == 0) *principal = d;
         } else if (d->tipo == ND_TIPO_DECL || d->tipo == ND_INTERFACE_DECL) {
             CRESCER(en->decls_tipos, en->n_decls_tipos, en->cap_decls_tipos);
             en->decls_tipos[en->n_decls_tipos++] = d;
         }
     }
-    if (!principal && !biblioteca && !en->ha_erro_de_escrita) {
+    if (!*principal && !biblioteca && !en->ha_erro_de_escrita) {
         const char *falta = "função 'principal' não encontrada";
         if (en->modo == EXECUTAR) erro_fatal(en, "%s", falta);
         diagnosticar(en, "E6005", (Lugar){1, 0, 0}, falta);
@@ -64,56 +64,90 @@ static int rodar(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada)
     checar_programa(en, programa);
     if (en->modo != EXECUTAR) terminar_verificacao(en);
     if (en->n_diagnosticos > 0) {
-        fprintf(en->erros, "%d erro(s) de tipo -- o programa não foi executado:\n", en->n_diagnosticos);
+        escrever_erros(en, "%d erro(s) de tipo -- o programa não foi executado:\n", en->n_diagnosticos);
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
             char buf[2048];
             escrever_lugar(en, buf, sizeof buf, d->arquivo, d->onde.linha, d->mensagem);
-            fprintf(en->erros, "  %s\n", buf);
+            escrever_erros(en, "  %s\n", buf);
         }
         return 1;
     }
 
-    escalonador_preparar(en);
-    en->escalonador_pronto = 1;
-    escalonador_rodar(en, tarefa_criar_principal(en, principal));
-    return en->codigo;
+    return 0;
 }
 
-/* devolve tudo que a instância ainda tem */
-static void fechar(Enlace *en) {
-    for (Tarefa *t = en->tarefas; t; ) {
-        Tarefa *seguinte = t->seguinte;
-        contexto_liberar(en, t);
-        t = seguinte;
+/* NULL se faltar memória. Sem 'erros', a saída e os erros ficam na instância. */
+Enlace *enlace_abrir(Modo modo, const LimitesDeUso *uso, FILE *saida, FILE *erros) {
+    Enlace *en = calloc(1, sizeof *en);
+    if (!en) return NULL;
+    if (!erros) {
+        en->cap_erros = 512;   /* cabe a mensagem de falta de memória */
+        en->texto_erros = malloc(en->cap_erros);
+        if (!en->texto_erros) { free(en); return NULL; }
+        en->texto_erros[0] = 0;
     }
-    if (en->escalonador_pronto) escalonador_desfazer(en);
+    en->modo = modo; en->saida = saida; en->erros = erros;
+    en->blocos.ant = en->blocos.prox = &en->blocos;
+    aplicar_limites_de_uso(en, uso);
+    return en;
+}
+/* devolve tudo que a instância ainda tem */
+void enlace_fechar(Enlace *en) {
     if (en->arquivo_aberto) fclose(en->arquivo_aberto);
     for (Bloco *b = en->blocos.prox; b != &en->blocos; ) {
         Bloco *prox = b->prox;
         free((char *)b - en->antes_do_bloco);
         b = prox;
     }
+    free(en->texto_erros);
     free(en);
+}
+
+/* Roda 'principal' ou, na biblioteca, 'fazer', em uma tarefa. O escalonador só existe durante a execução: a próxima pode vir de
+   outra thread. */
+static void executar_tarefas(Enlace *en, Node *principal, void (*fazer)(Enlace *, void *), void *dado) {
+    escalonador_preparar(en);
+    en->escalonador_pronto = 1;
+    escalonador_rodar(en, tarefa_criar_principal(en, principal, fazer, dado));
+}
+static void terminar_execucao(Enlace *en) {
+    en->tarefa_atual = NULL;
+    abandonar_tarefas(en);
+    if (en->escalonador_pronto) escalonador_desfazer(en);
+    en->escalonador_pronto = 0;
+}
+/* Uma chamada da biblioteca. Devolve o código de saída; depois de um erro que o programa podia capturar, a instância continua. */
+int enlace_executar(Enlace *en, void (*fazer)(Enlace *, void *), void *dado) {
+    limpar_textos(en);
+    en->codigo = 0;
+    contar_tempo(en, 1);
+    if (setjmp(en->fim) == 0) executar_tarefas(en, NULL, fazer, dado);
+    else en->encerrando = 1;
+    contar_tempo(en, 0);
+    terminar_execucao(en);
+    return en->codigo;
 }
 
 /* Executa ou confere um arquivo numa instância nova e devolve o código de saída. Erros vão para
    'erros'; nenhum encerra o processo. 'uso': os limites e as permissões, ou NULL. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
    arquivos abertos em um editor (ver ler_abertos), ou NULL; ao formatar, o próprio programa. */
 int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, const LimitesDeUso *uso, FILE *abertos, FILE *saida, FILE *erros) {
-    Enlace *en = calloc(1, sizeof *en);
+    Enlace *en = enlace_abrir(modo, uso, saida, erros);
     if (!en) { fprintf(erros, "erro: sem memória\n"); return modo == EXECUTAR ? 1 : 2; }
-    en->modo = modo; en->saida = saida; en->erros = erros;
-    en->blocos.ant = en->blocos.prox = &en->blocos;
-    aplicar_limites_de_uso(en, uso);
     en->base_pilha_analise = AQUI_NA_PILHA;
     if (setjmp(en->fim) == 0) {
         if (abertos && modo == ANALISAR) ler_abertos(en, abertos);
         aplicar_permissoes(en, uso, arquivo);
         if (modo == DESCREVER) descrever_linguagem(en);
-        else en->codigo = rodar(en, arquivo, biblioteca, abertos);
+        else {
+            Node *principal;
+            en->codigo = carregar_programa(en, arquivo, biblioteca, abertos, &principal);
+            if (!en->codigo) executar_tarefas(en, principal, NULL, NULL);
+        }
     }
     int codigo = en->codigo;
-    fechar(en);
+    terminar_execucao(en);
+    enlace_fechar(en);
     return codigo;
 }

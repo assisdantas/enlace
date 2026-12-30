@@ -1,6 +1,7 @@
 // recurso: falha ao gravar com o disco cheio
 // esperado: erro capturável
 // sistemas: linux
+// acesso: livre
 func principal():
     tentar:
         escrever_arquivo_texto("/dev/full", "abc")

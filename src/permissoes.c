@@ -174,7 +174,7 @@ static int autorizado(const Permissoes *p, const char *real) {
 static void autorizar(Enlace *en, Permissoes *p, const char *pasta) {
     char *completo = caminho_completo(en, pasta), *real = completo ? caminho_real(en, completo) : NULL;
     if (!real) {
-        fprintf(en->erros, "erro: não foi possível encontrar a pasta autorizada '%s'\n", pasta);
+        escrever_erros(en, "erro: não foi possível encontrar a pasta autorizada '%s'\n", pasta);
         encerrar(en, 2);
     }
     xfree(en, completo);
@@ -185,7 +185,10 @@ void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo) 
     if (!l || !l->restrito) return;
     for (int i = 0; i < l->n_ler; i++) autorizar(en, &en->pode[LER], l->ler[i]);
     for (int i = 0; i < l->n_gravar; i++) autorizar(en, &en->pode[GRAVAR], l->gravar[i]);
-    /* os módulos do programa vêm da pasta dele ou das que ele pode ler */
+    for (int i = 0; i < l->n_ler; i++) autorizar(en, &en->pode[IMPORTAR], l->ler[i]);
+    en->restrito = 1;
+    /* os módulos do programa vêm da pasta dele, se ele veio de um arquivo, ou das que ele pode ler */
+    if (!arquivo) return;
     char *pasta = xstrdup(en, arquivo);
     size_t n = strlen(pasta);
     while (n > 0 && pasta[n - 1] != '/' && pasta[n - 1] != SEPARADOR && pasta[n - 1] != ':') n--;
@@ -194,8 +197,6 @@ void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo) 
     if (real) { CRESCER(en->pode[IMPORTAR].pastas, en->pode[IMPORTAR].n, en->pode[IMPORTAR].cap); en->pode[IMPORTAR].pastas[en->pode[IMPORTAR].n++] = real; }
     xfree(en, completo);   /* sem a pasta, o próprio programa não abre, e o erro é o dele */
     xfree(en, pasta);
-    for (int i = 0; i < l->n_ler; i++) autorizar(en, &en->pode[IMPORTAR], l->ler[i]);
-    en->restrito = 1;
 }
 /* Abre, se quem executa autorizou. '*negado' separa a falta de permissão de um arquivo que não abre. */
 FILE *abrir_autorizado(Enlace *en, const char *caminho, Acesso acesso, int *negado) {

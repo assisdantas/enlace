@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- Página gerada por testes/paginas.py a partir de INTEGRACAO.md. Não edite aqui. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enlace dentro de outro programa | Enlace</title>
+<meta name="description" content="Como executar regras escritas em Enlace dentro de um sistema em C, Python, Delphi ou Lazarus: valores, erros, limites e permissões.">
+<link rel="canonical" href="https://assisdantas.github.io/enlace/integracao/">
+<meta property="og:title" content="Enlace dentro de outro programa | Enlace">
+<meta property="og:description" content="Como executar regras escritas em Enlace dentro de um sistema em C, Python, Delphi ou Lazarus: valores, erros, limites e permissões.">
+<meta property="og:url" content="https://assisdantas.github.io/enlace/integracao/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1b45c2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231b45c2' d='M0 0h100v100H0z'/%3E%3Cg fill='none' stroke-width='26'%3E%3Cpath stroke='%23ffc53d' d='M50 0A50 50 0 0 1 0 50'/%3E%3Cpath stroke='%23fff' d='M100 50A50 50 0 0 0 50 100'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Red+Hat+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --azulejo: #1b45c2;
+  --anil: #0f1f5c;
+  --elo: #ffc53d;
+  --nevoa: #e9effc;
+  --tinta: #121a38;
+  --texto: Gabarito, "Trebuchet MS", sans-serif;
+  --codigo: "Red Hat Mono", Consolas, Menlo, monospace;
+  --margem: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: light;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.6 var(--texto); color: var(--tinta); background: #fff; }
+a { color: var(--azulejo); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--elo); outline-offset: 3px; box-shadow: 0 0 0 3px var(--anil); }
+.pular { position: absolute; left: -99rem; }
+.pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.cabeca { background: var(--azulejo); color: #fff; padding: 1.75rem var(--margem) 2.75rem; }
+.topo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
+.topo a { color: #fff; font-size: 1rem; text-decoration: none; padding: .35rem 0; }
+.topo a[aria-current] { font-weight: 700; border-bottom: 3px solid var(--elo); }
+.topo a:hover { text-decoration: underline; }
+.topo .marca { font-size: 1.6rem; font-weight: 800; margin-right: auto; }
+h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin-top: 3rem; text-wrap: balance; }
+.versao { margin-top: .9rem; }
+
+.corpo { display: grid; grid-template-columns: 15rem minmax(0, 46rem); gap: clamp(2rem, 6vw, 6rem); padding: 0 var(--margem); }
+.menu { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 3rem 0 2rem; }
+.menu ul { list-style: none; padding: 0; }
+.menu a { display: block; padding: .35rem .8rem; font-size: 1rem; line-height: 1.35; color: var(--tinta); text-decoration: none; border-left: 4px solid var(--nevoa); }
+.menu a:hover { background: var(--nevoa); }
+.menu a[aria-current] { border-color: var(--elo); font-weight: 700; color: var(--azulejo); }
+main { padding: 3rem 0 5rem; }
+main > * + * { margin-top: 1.1rem; }
+h2, h3 { line-height: 1.12; text-wrap: balance; color: var(--anil); }
+main > h2 { font-size: clamp(1.75rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -.015em; margin-top: 4.5rem; }
+main > h3 { font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; }
+.elo { margin-left: .4em; font-weight: 400; text-decoration: none; opacity: 0; }
+:is(h2, h3):hover .elo, .elo:focus-visible { opacity: 1; }
+main ul { padding-left: 1.3rem; }
+main li + li { margin-top: .5rem; }
+main li::marker { color: var(--azulejo); }
+main ul.tarefas { list-style: none; padding: 0; }
+.tarefas li { position: relative; padding-left: 2.1rem; }
+.tarefas li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.2rem; height: 1.2rem; border: .22rem solid #9fb2e0; border-radius: 50%; }
+.tarefas .feito::before { border-color: var(--azulejo); background: var(--azulejo); }
+.tarefas .feito::after { content: ""; position: absolute; left: .42rem; top: .5em; width: .36rem; height: .62rem; border: solid #fff; border-width: 0 .16rem .16rem 0; transform: rotate(45deg); }
+code { font-family: var(--codigo); font-size: .9em; background: var(--nevoa); padding: .1em .3em; border-radius: .2em; overflow-wrap: break-word; }
+:is(h2, h3, .menu) code { background: none; padding: 0; }
+pre { font: 400 .95rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; background: var(--nevoa); padding: 1.3rem 1.5rem; border-radius: .35rem; }
+main > pre.enlace:has(+ .saida) { border-radius: .35rem .35rem 0 0; }
+main > pre.saida { margin-top: 0; background: #d3dff9; font-weight: 600; white-space: pre-wrap; border-radius: 0 0 .35rem .35rem; }
+.p { color: #1b45c2; font-weight: 600; } .t { color: #7a4300; } .c { color: #55607f; }
+.tabela { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid #c3d0ee; }
+th { border-bottom: 2px solid var(--anil); font-weight: 700; }
+
+footer { background: var(--azulejo); color: #fff; padding: 3rem var(--margem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+footer p { margin-right: auto; }
+footer a { color: #fff; }
+
+@media (max-width: 860px) {
+  .corpo { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .menu { position: static; max-height: none; padding: 2rem 0 0; }
+  .menu ul { columns: 2; column-gap: 1rem; }
+  .menu li { break-inside: avoid; }
+  .menu a[aria-current] { border-color: var(--nevoa); font-weight: 400; color: var(--tinta); }
+  main { padding-top: 2rem; }
+  pre { font-size: .875rem; padding: 1.1rem; }
+  table { table-layout: fixed; font-size: 1rem; }
+  th, td { padding-right: .6rem; }
+  th:first-child { width: 38%; }
+  :is(.versoes, .auditoria) td, :is(.versoes, .auditoria) th { font-size: .95rem; overflow-wrap: break-word; hyphens: auto; }
+  .versoes th:first-child { width: 4rem; } .versoes th:nth-child(2) { width: 6.6rem; }
+  .auditoria table:has(th:nth-child(4)) :is(th:first-child, th:nth-child(4)) { width: 2.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(2) { width: 4.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(4) { width: 5.4rem; }
+  td { overflow-wrap: anywhere; }
+  td code { font-size: .82em; background: none; padding: 0; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .topo, .menu, footer, .elo { display: none; } .corpo { display: block; } }
+</style>
+</head>
+<body class="integracao">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="cabeca">
+  <nav class="topo" aria-label="Principal">
+    <a class="marca" href="../">Enlace</a>
+    <a href="../#instalar">Instalar</a>
+    <a href="../referencia/">Referência</a>
+    <a href="../integracao/" aria-current="page">Integração</a>
+    <a href="../versoes/">Versões</a>
+    <a href="https://github.com/assisdantas/enlace">GitHub</a>
+  </nav>
+  <h1>Enlace dentro de outro programa</h1>
+  <p class="versao">A biblioteca em C, com exemplos em C, Python, Delphi e Lazarus</p>
+</header>
+<div class="corpo">
+<nav class="menu" aria-label="Seções da página">
+<ul>
+<li><a href="#primeiro-exemplo">Primeiro exemplo</a></li>
+<li><a href="#obter-a-biblioteca">Obter a biblioteca</a></li>
+<li><a href="#outras-linguagens">Outras linguagens</a></li>
+<li><a href="#erros">Erros</a></li>
+<li><a href="#valores">Valores</a></li>
+<li><a href="#limites-e-permissões">Limites e permissões</a></li>
+<li><a href="#threads-e-desempenho">Threads e desempenho</a></li>
+<li><a href="#todas-as-funções">Todas as funções</a></li>
+<li><a href="#uma-aplicação-completa">Uma aplicação completa</a></li>
+<li><a href="#o-que-ainda-não-existe">O que ainda não existe</a></li>
+</ul>
+</nav>
+<main id="conteudo">
+<p>A partir da v0.12, um sistema que já existe pode executar regras escritas em Enlace. O sistema carrega o programa, chama as funções dele com valores e recebe o resultado. Um erro na regra chega como uma mensagem, e o sistema continua.</p>
+<p>A biblioteca é um arquivo só, sem dependências: <code>enlace.dll</code> no Windows, <code>libenlace.so</code> no Linux e <code>libenlace.dylib</code> no macOS. Ela tem uma API em C, que qualquer linguagem capaz de chamar C consegue usar. Há exemplos prontos em C, Python, Delphi e Lazarus.</p>
+<h2 id="primeiro-exemplo">Primeiro exemplo<a class="elo" href="#primeiro-exemplo" aria-label="Link para esta seção">#</a></h2>
+<p>A regra, em <code>desconto.enlace</code>:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> desconto(total: decimal, cliente_antigo: booleano) -&gt; decimal:
+    <span class="p">se</span> total &gt; 1000.0 <span class="p">e</span> cliente_antigo:
+        <span class="p">retornar</span> total * 0.1
+    <span class="p">retornar</span> 0.0</pre>
+<p>O programa em C que a executa:</p>
+<pre class="c" tabindex="0" role="region" aria-label="Exemplo de código em C">#include &lt;stdio.h&gt;
+#include "enlace_api.h"
+
+int main(void) {
+    EnlaceInstancia *regras = enlace_criar();
+    if (enlace_carregar_arquivo(regras, "desconto.enlace") != ENLACE_OK) {
+        printf("%s\n", enlace_erro(regras));
+        enlace_destruir(regras);
+        return 1;
+    }
+    EnlaceValor *argumentos[2], *resultado;
+    argumentos[0] = enlace_novo_decimal(regras, "1500.00");
+    argumentos[1] = enlace_novo_booleano(regras, 1);
+    if (enlace_chamar(regras, "desconto", argumentos, 2, &amp;resultado) == ENLACE_OK)
+        printf("Desconto: %s\n", enlace_texto(resultado));
+    else
+        printf("Erro na regra: %s\n", enlace_erro(regras));
+    enlace_destruir(regras);   /* com todos os valores */
+    return 0;
+}</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Desconto: 150</pre>
+<p>Um programa carregado assim não precisa de <code>principal</code>. Ele é conferido inteiro antes da primeira chamada: com um erro de tipo em qualquer lugar, nada é executado.</p>
+<h2 id="obter-a-biblioteca">Obter a biblioteca<a class="elo" href="#obter-a-biblioteca" aria-label="Link para esta seção">#</a></h2>
+<p>Os pacotes da v0.12 em diante trazem a biblioteca pronta e o arquivo <code>enlace_api.h</code>. A do Linux pede um sistema recente, como o Ubuntu 24.04; em um mais antigo, compile-a. Para compilar, basta um compilador de C:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">Windows   gcc -std=c11 -O2 -shared -static-libgcc -fvisibility=hidden -DENLACE_BIBLIOTECA -o enlace.dll src/*.c -lm
+Linux     gcc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA -o libenlace.so src/*.c -lm
+macOS     cc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA -o libenlace.dylib src/*.c -lm</pre>
+<p>O programa em C só precisa do cabeçalho e da biblioteca:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">gcc -Isrc -o exemplo exemplo.c enlace.dll</pre>
+<p>A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits, comum em Delphi, precisa da biblioteca compilada para 32 bits, que não vem nos pacotes.</p>
+<h2 id="outras-linguagens">Outras linguagens<a class="elo" href="#outras-linguagens" aria-label="Link para esta seção">#</a></h2>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Linguagem</th><th scope="col">O que usar</th><th scope="col">Exemplo</th></tr></thead>
+<tbody>
+<tr><td>C e C++</td><td><a href="https://github.com/assisdantas/enlace/blob/main/src/enlace_api.h"><code>enlace_api.h</code></a></td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo.c"><code>exemplo.c</code></a></td></tr>
+<tr><td>Python 3.8 ou mais novo</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/enlace.py"><code>enlace.py</code></a>, que converte os valores sozinho</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo.py"><code>exemplo.py</code></a></td></tr>
+<tr><td>Lazarus e Free Pascal</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/enlace.pas"><code>enlace.pas</code></a>, com interfaces que se soltam sozinhas</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo_lazarus.lpr"><code>exemplo_lazarus.lpr</code></a></td></tr>
+<tr><td>Delphi XE2 ou mais novo</td><td>A mesma <a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/enlace.pas"><code>enlace.pas</code></a></td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo_delphi.dpr"><code>exemplo_delphi.dpr</code></a></td></tr>
+</tbody></table></div>
+<p>Os quatro executam as mesmas regras, de <a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/regras.enlace"><code>regras.enlace</code></a>, e os testes conferem que o resultado é o mesmo. O do Delphi é conferido pelo Free Pascal em modo Delphi, e ainda não foi compilado no próprio Delphi.</p>
+<p>Em Python:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">with Enlace("regras.enlace", memoria_mb=64, segundos=5) as regras:
+    media = regras.chamar("preco_medio", Decimal("100"), 8)</pre>
+<p><code>chamar</code> devolve uma cópia. Para um valor grande, ou que as regras alteram entre uma chamada e outra, <code>guardar</code> devolve o próprio valor, que fica no Enlace:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">sistema = regras.guardar("abrir", "dados")
+regras.chamar("vender", sistema, 10, 3)</pre>
+<p>Em Delphi e Lazarus, todo valor já funciona assim:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">Regras := AbrirEnlace('regras.enlace', 64, 5);
+Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)]);</pre>
+<h2 id="erros">Erros<a class="elo" href="#erros" aria-label="Link para esta seção">#</a></h2>
+<p>Toda função que devolve <code>int</code> responde com um destes códigos. Se não for <code>ENLACE_OK</code>, <code>enlace_erro</code> diz o motivo.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Código</th><th scope="col">Significa</th><th scope="col">O que fazer</th></tr></thead>
+<tbody>
+<tr><td><code>ENLACE_OK</code></td><td>Deu certo</td><td></td></tr>
+<tr><td><code>ENLACE_ERRO</code></td><td>Erro no programa em Enlace: ao carregar, ou durante a execução, sem um <code>tentar</code> que o capturasse</td><td>Mostrar a mensagem, que tem a linha</td></tr>
+<tr><td><code>ENLACE_USO</code></td><td>Pedido inválido de quem chama: função que não existe, argumento de outro tipo, quantidade errada</td><td>Corrigir o sistema</td></tr>
+<tr><td><code>ENLACE_LIMITE</code></td><td>Passou do limite de memória ou de tempo</td><td>Destruir a instância e criar outra</td></tr>
+<tr><td><code>ENLACE_ENCERRADA</code></td><td>A instância terminou, nesta chamada ou antes: recursão sem fim ou falta de memória</td><td>Destruir a instância e criar outra</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Depois de <code>ENLACE_ERRO</code> em uma chamada, a instância continua</strong>, e a próxima chamada funciona. O que a regra já tinha alterado continua alterado.</li>
+<li><strong>Se carregar falhar</strong>, a instância terminou. Todos os erros de tipo vêm em uma mensagem só, um por linha.</li>
+<li><strong>Os argumentos são conferidos</strong> antes de executar, inclusive o que há dentro de listas e tipos. A regra nunca recebe um texto onde espera um número.</li>
+<li><strong>Um erro esperado</strong> fica melhor como valor: uma regra que devolve <code>Resultado&lt;T, texto&gt;</code> responde <code>Ok</code> ou <code>Erro</code>, e os dois são <code>ENLACE_OK</code>.</li>
+<li><strong><code>enlace_encerrada</code></strong> diz se a instância ainda aceita chamadas.</li>
+</ul>
+<h2 id="valores">Valores<a class="elo" href="#valores" aria-label="Link para esta seção">#</a></h2>
+<p>Um valor pertence à instância que o criou, e só serve nela.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Em Enlace</th><th scope="col">Criar</th><th scope="col">Ler</th></tr></thead>
+<tbody>
+<tr><td><code>inteiro</code></td><td><code>enlace_novo_inteiro</code></td><td><code>enlace_inteiro</code></td></tr>
+<tr><td><code>decimal</code></td><td><code>enlace_novo_decimal</code>, a partir de um texto como <code>"1234.56"</code></td><td><code>enlace_texto</code></td></tr>
+<tr><td><code>booleano</code></td><td><code>enlace_novo_booleano</code></td><td><code>enlace_booleano</code></td></tr>
+<tr><td><code>data</code></td><td><code>enlace_novo_data</code>, a partir de <code>"2026-12-31"</code></td><td><code>enlace_texto</code></td></tr>
+<tr><td><code>texto</code></td><td><code>enlace_novo_texto</code></td><td><code>enlace_texto</code></td></tr>
+<tr><td><code>Lista&lt;T&gt;</code></td><td><code>enlace_novo_lista</code> e <code>enlace_adicionar</code></td><td><code>enlace_tamanho</code> e <code>enlace_item</code></td></tr>
+<tr><td>um <code>tipo</code> do programa</td><td><code>enlace_novo_tipo</code>, com os campos na ordem da declaração</td><td><code>enlace_campo</code>, e <code>enlace_nome_do_campo</code> para listar</td></tr>
+<tr><td><code>Opcional</code> e <code>Resultado</code></td><td><code>enlace_novo_caso</code>, com <code>"Algo"</code>, <code>"Nada"</code>, <code>"Ok"</code> ou <code>"Erro"</code></td><td><code>enlace_nome</code> e <code>enlace_conteudo</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><strong><code>enlace_tipo</code></strong> diz o que um valor é, e <code>enlace_texto</code> mostra qualquer um como <code>imprimir</code> mostraria.</li>
+<li><strong>Decimais passam como texto</strong> para continuarem exatos. Não converta de <code>double</code>: <code>0.1</code> já não é exato antes de chegar aqui.</li>
+<li><strong>Todos os textos são UTF-8.</strong> Um texto fora de UTF-8 é recusado.</li>
+<li><strong>Soltar:</strong> cada valor criado ou recebido é solto com <code>enlace_soltar</code>, inclusive o que <code>enlace_item</code>, <code>enlace_campo</code> e <code>enlace_conteudo</code> devolvem. Usar um valor para montar outro não o entrega: ele continua seu. <code>enlace_destruir</code> solta o que sobrou, e depois disso nenhum valor pode ser usado nem solto.</li>
+<li><strong>Textos devolvidos são da biblioteca:</strong> o de <code>enlace_texto</code> vale até o valor ser solto ou o texto ser pedido de novo; os de <code>enlace_erro</code> e <code>enlace_saida</code>, até a próxima chamada. Copie o que precisar guardar.</li>
+<li><strong>Um valor recebido pode voltar em outra chamada</strong>, sem cópia. É assim que um sistema guarda o estado das regras entre as chamadas.</li>
+<li><strong>Uma lista é a mesma dos dois lados:</strong> se a regra a altera, <code>enlace_tamanho</code> mostra a mudança. Depois de usada, só o programa em Enlace pode alterá-la.</li>
+<li><strong>Funções e tarefas</strong> devolvidas por uma regra só servem para ser passadas a outra chamada. As tarefas ainda em andamento no fim de uma chamada são canceladas.</li>
+</ul>
+<h2 id="limites-e-permissões">Limites e permissões<a class="elo" href="#limites-e-permissões" aria-label="Link para esta seção">#</a></h2>
+<p>Na linha de comando, um programa acessa o que você acessa. Aqui é o contrário: a regra não abre nenhum arquivo até o sistema autorizar a pasta.</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">enlace_limitar(regras, 64, 5);                       /* 64 MB, e 5 segundos por chamada */
+enlace_autorizar(regras, "tabelas", ENLACE_LER);
+enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);</pre>
+<ul>
+<li><strong>Os dois vêm antes de carregar</strong>, e valem para a instância inteira. Um <code>0</code> em <code>enlace_limitar</code> é sem limite.</li>
+<li><strong>O arquivo do programa e os módulos na pasta dele</strong> não precisam de autorização. Um módulo de fora dela, como <code>../comum/datas.enlace</code>, precisa.</li>
+<li><strong><code>enlace_carregar_texto</code></strong> recebe o programa em vez do arquivo, para regras guardadas em um banco de dados. O nome só aparece em mensagens, e os módulos importados precisam estar em uma pasta autorizada para leitura.</li>
+<li><strong><code>imprimir</code> não escreve na tela.</strong> <code>enlace_saida</code> devolve o que a última chamada escreveu.</li>
+<li><strong>Regras de quem você não confia</strong> pedem também o isolamento do sistema. Um defeito do interpretador estaria dentro do seu processo.</li>
+</ul>
+<h2 id="threads-e-desempenho">Threads e desempenho<a class="elo" href="#threads-e-desempenho" aria-label="Link para esta seção">#</a></h2>
+<ul>
+<li><strong>Uma instância é usada por uma thread de cada vez.</strong> Pode mudar de thread entre as chamadas. Instâncias diferentes rodam ao mesmo tempo, sem trava.</li>
+<li><strong>Carregue uma vez e chame muitas.</strong> Carregar lê e confere o programa inteiro. Uma chamada custa cerca de 1 microssegundo no Linux e 25 no Windows, além da regra em si.</li>
+<li><strong>A pilha de quem chama pode ser pequena.</strong> A regra roda em uma pilha própria.</li>
+<li><strong>Contas inválidas</strong> com ponto flutuante não interrompem o sistema, mesmo em Delphi e Lazarus, que ligam essa interrupção.</li>
+</ul>
+<h2 id="todas-as-funções">Todas as funções<a class="elo" href="#todas-as-funções" aria-label="Link para esta seção">#</a></h2>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Função</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>enlace_versao()</code></td><td>A versão da biblioteca</td></tr>
+<tr><td><code>enlace_criar()</code></td><td>Uma instância vazia, ou <code>NULL</code> se faltar memória</td></tr>
+<tr><td><code>enlace_destruir(instancia)</code></td><td>Solta a instância e todos os valores dela</td></tr>
+<tr><td><code>enlace_limitar(instancia, memoria_mb, segundos)</code></td><td>Limites de memória e de tempo</td></tr>
+<tr><td><code>enlace_autorizar(instancia, pasta, acesso)</code></td><td>Deixa ler ou gravar em uma pasta</td></tr>
+<tr><td><code>enlace_carregar_arquivo(instancia, caminho)</code></td><td>Lê e confere um programa</td></tr>
+<tr><td><code>enlace_carregar_texto(instancia, nome, programa)</code></td><td>O mesmo, com o programa em um texto</td></tr>
+<tr><td><code>enlace_chamar(instancia, funcao, argumentos, quantos, resultado)</code></td><td>Executa uma função; a de um módulo é <code>"apelido.nome"</code>. O resultado pode ser <code>NULL</code></td></tr>
+<tr><td><code>enlace_erro(instancia)</code></td><td>O motivo da última falha</td></tr>
+<tr><td><code>enlace_saida(instancia)</code></td><td>O que a última chamada escreveu com <code>imprimir</code></td></tr>
+<tr><td><code>enlace_encerrada(instancia)</code></td><td><code>1</code> se a instância não aceita mais chamadas</td></tr>
+<tr><td><code>enlace_novo_inteiro(instancia, valor)</code></td><td></td></tr>
+<tr><td><code>enlace_novo_decimal(instancia, valor)</code></td><td>De um texto com ponto, com até 38 dígitos</td></tr>
+<tr><td><code>enlace_novo_booleano(instancia, valor)</code></td><td></td></tr>
+<tr><td><code>enlace_novo_data(instancia, valor)</code></td><td>De um texto <code>aaaa-mm-dd</code></td></tr>
+<tr><td><code>enlace_novo_texto(instancia, valor)</code></td><td></td></tr>
+<tr><td><code>enlace_novo_lista(instancia)</code></td><td>Uma lista vazia</td></tr>
+<tr><td><code>enlace_adicionar(lista, item)</code></td><td>Põe um item no fim, até a lista ser usada</td></tr>
+<tr><td><code>enlace_novo_tipo(instancia, nome, campos, quantos)</code></td><td>Um valor de um <code>tipo</code> do programa</td></tr>
+<tr><td><code>enlace_novo_caso(instancia, caso, conteudo)</code></td><td><code>Algo</code>, <code>Ok</code> ou <code>Erro</code>; ou <code>Nada</code>, com <code>NULL</code></td></tr>
+<tr><td><code>enlace_tipo(valor)</code></td><td><code>ENLACE_INTEIRO</code>, <code>ENLACE_TEXTO</code>, <code>ENLACE_LISTA</code> e os outros</td></tr>
+<tr><td><code>enlace_inteiro(valor)</code></td><td><code>0</code> se não for inteiro</td></tr>
+<tr><td><code>enlace_booleano(valor)</code></td><td><code>0</code> se não for booleano</td></tr>
+<tr><td><code>enlace_texto(valor)</code></td><td>Qualquer valor, como texto</td></tr>
+<tr><td><code>enlace_nome(valor)</code></td><td>O nome do <code>tipo</code> ou do caso</td></tr>
+<tr><td><code>enlace_tamanho(valor)</code></td><td>Quantos itens ou campos</td></tr>
+<tr><td><code>enlace_nome_do_campo(valor, posicao)</code></td><td>A partir de 0</td></tr>
+<tr><td><code>enlace_item(lista, posicao)</code></td><td>A partir de 0, ou <code>NULL</code> se não existir</td></tr>
+<tr><td><code>enlace_campo(valor, nome)</code></td><td><code>NULL</code> se não existir</td></tr>
+<tr><td><code>enlace_conteudo(caso)</code></td><td>O que há dentro de <code>Algo</code>, <code>Ok</code> ou <code>Erro</code></td></tr>
+<tr><td><code>enlace_soltar(valor)</code></td><td>Diz que o sistema não precisa mais do valor</td></tr>
+</tbody></table></div>
+<h2 id="uma-aplicação-completa">Uma aplicação completa<a class="elo" href="#uma-aplicação-completa" aria-label="Link para esta seção">#</a></h2>
+<p><a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/integracao/loja.py"><code>loja.py</code></a> é uma loja em Python, com as vendas em SQLite, que usa o estoque, os descontos e as contas a receber de um pequeno ERP escrito em Enlace. As regras chamadas estão em <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/app/servico.enlace"><code>servico.enlace</code></a>.</p>
+<h2 id="o-que-ainda-não-existe">O que ainda não existe<a class="elo" href="#o-que-ainda-não-existe" aria-label="Link para esta seção">#</a></h2>
+<ul>
+<li>Uma regra chamar uma função do sistema. Passe os dados como argumentos.</li>
+<li>Interromper uma chamada a partir de outra thread. Use o limite de tempo.</li>
+<li>Acesso a um campo por posição, e passar argumentos pelo nome.</li>
+</ul>
+<p>Até a 1.0, a API pode mudar entre versões. O que mudar estará no <a href="https://github.com/assisdantas/enlace/blob/main/HISTORICO.md">histórico</a>.</p>
+</main>
+</div>
+<footer>
+  <p>Enlace é software livre, sob a <a href="https://github.com/assisdantas/enlace/blob/main/LICENSE">Mozilla Public License 2.0</a>. Fontes <a href="https://github.com/naipefoundry/gabarito">Gabarito</a> e <a href="https://github.com/RedHatOfficial/RedHatFont">Red Hat Mono</a>, sob a <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.</p>
+  <a href="https://github.com/assisdantas/enlace/issues">Relatar um erro nesta página</a>
+</footer>
+<script>
+// Destaca no menu a seção que está sendo lida
+const elos = [...document.querySelectorAll('.menu a')];
+const secoes = elos.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+let atual = -1;
+const marcar = () => {
+  let n = 0;
+  secoes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .3) n = i; });
+  if (scrollY && innerHeight + scrollY >= document.body.scrollHeight - 4) n = secoes.length - 1;
+  if (n === atual) return;
+  elos[atual]?.removeAttribute('aria-current');
+  elos[atual = n].setAttribute('aria-current', 'true');
+  const menu = document.querySelector('.menu');
+  if (menu.scrollHeight > menu.clientHeight) menu.scrollTop = elos[n].offsetTop - menu.clientHeight / 2;
+};
+addEventListener('scroll', marcar, { passive: true });
+marcar();
+</script>
+</body>
+</html>

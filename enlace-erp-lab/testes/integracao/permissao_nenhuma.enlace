@@ -1,0 +1,9 @@
+// recurso: o ERP sem permissão nenhuma
+// esperado: um Erro do ERP ao ler e ao gravar, sem encerrar o programa
+// limites: --ler <LAB>/app --ler <LAB>/testes
+importar "../../app/sistema.enlace" como sis
+func principal():
+    imprimir(sis.carregar("."))
+    var s := sis.novo()
+    imprimir(s.gravar("."))
+    imprimir(s.clientes.lista)

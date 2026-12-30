@@ -10,7 +10,8 @@ bash enlace-erp-lab/ferramentas/executar.sh                        # demonstraç
 bash enlace-erp-lab/ferramentas/executar.sh operacao_normal        # um cenário
 ```
 
-O script compila o interpretador e grava os arquivos em `enlace-erp-lab/dados/saida`, que não faz parte do repositório.
+O script compila o interpretador e grava os arquivos em `enlace-erp-lab/dados/saida`, que não faz parte do repositório. O programa só tem permissão para ler e gravar
+o que usa.
 
 | Cenário | O que mostra |
 |---|---|
@@ -18,6 +19,16 @@ O script compila o interpretador e grava os arquivos em `enlace-erp-lab/dados/sa
 | `dados_invalidos` | Operações recusadas e arquivos estragados, sem alterar o estado |
 | `grande_volume` | 1.000 clientes e 500 pedidos de 10 itens, com totais conferidos por fórmula |
 | `processamento_tarefas` | Pedidos em lotes, com tarefas que devolvem resultado, um vigia cancelado e pedidos recusados |
+
+## Dentro de um programa em Python
+
+`integracao/loja.py` precisa da biblioteca do Enlace, compilada como em [INTEGRACAO.md](../INTEGRACAO.md), e de uma pasta vazia, onde grava a base:
+
+```sh
+ENLACE_BIBLIOTECA=./enlace.dll python enlace-erp-lab/integracao/loja.py PASTA
+```
+
+No Linux, o arquivo é `libenlace.so`; no macOS, `libenlace.dylib`.
 
 ## Testes
 
@@ -29,7 +40,7 @@ CC=clang bash enlace-erp-lab/ferramentas/validar.sh                # outro compi
 ```
 
 Antes dos testes, `ferramentas/conferir_comandos.py` usa o ERP para conferir `--verificar`, `--analisar`, `--formatar` e a saída
-entregue na hora.
+entregue na hora. Depois, `ferramentas/conferir_biblioteca.py` usa o ERP dentro do Python e compara os resultados com os do interpretador.
 
 O relatório fica em `enlace-erp-lab/relatorio/`, em Markdown e JSON. Ele separa:
 
@@ -60,5 +71,5 @@ A medição roda um programa por vez e não faz parte da suíte. Os resultados e
 ## Escrever um teste
 
 Um programa `.enlace` e um `.txt` de mesmo nome, com a saída, uma linha `--- erros`, os erros e `--- codigo N`. O
-programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --tempo 1` executa com esses limites. As outras opções estão no
+programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --ler <LAB>` executa com essas opções. As outras opções estão no
 começo de `ferramentas/validar.py`.

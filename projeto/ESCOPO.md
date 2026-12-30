@@ -22,9 +22,9 @@ Três diferenciais decidem as prioridades:
 | Números | Inteiro de 32 e 64 bits com limite conferido, decimal exato, datas | Hora e fuso junto com a data |
 | Memória | Contagem de referências, procura de círculos e limite escolhido por quem executa | – |
 | Concorrência | Tarefas cooperativas com resultado, espera, cancelamento e erro tratável | Uso de vários núcleos, limpeza garantida ao cancelar |
-| Segurança | Checagem antes de executar, limites de memória e de tempo | Permissões |
+| Segurança | Checagem antes de executar, limites de memória e de tempo, permissões por pasta | – |
 | Biblioteca | Texto, matemática, listas, arquivos de texto | Mapas, datas, JSON, rede e bancos de dados |
-| Integração | – | API em C, com exemplos em Python, Delphi e Lazarus |
+| Integração | API em C, com exemplos em C, Python, Delphi e Lazarus | Uma regra chamar funções do sistema |
 | Ferramentas | Verificador, análise para editores, formatador e extensão do VS Code | Erros e sugestões no editor, Enlace Studio e depurador |
 | Sistemas | Windows x64; Linux e macOS em x64 e ARM64 | – |
 

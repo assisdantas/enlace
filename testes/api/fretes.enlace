@@ -1,0 +1,7 @@
+func frete(peso: decimal) -> decimal:
+    retornar 10.0 + peso * 1.5
+
+privado func segredo() -> inteiro:
+    retornar 7
+
+tipo Faixa(ate: decimal, valor: decimal)

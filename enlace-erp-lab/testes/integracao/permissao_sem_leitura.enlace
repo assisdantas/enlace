@@ -1,0 +1,7 @@
+// recurso: gravar em uma pasta que não se pode ler
+// esperado: recusado antes de alterar qualquer arquivo: a gravação de lá pode ser a única cópia
+// limites: --ler <LAB>/app --ler <LAB>/testes --gravar .
+importar "../../app/sistema.enlace" como sis
+func principal():
+    var s := sis.novo()
+    imprimir(s.gravar("."))

@@ -6,7 +6,7 @@ Uso: python testes/paginas.py [--conferir] [caminho/do/enlace]
   com --conferir   só confere, sem gravar; falha se alguma página estiver desatualizada
 
 Falha também se um exemplo do site, do README ou da referência não produz a saída mostrada, ou se uma palavra
-reservada ou função embutida do interpretador não está na referência, ou se a página inicial e a auditoria não
+reservada, função embutida ou função da biblioteca não está no seu documento, ou se a página inicial e a auditoria não
 batem com as versões e os defeitos registrados. Usa só a biblioteca padrão.
 """
 import html, os, re, subprocess, sys, tempfile
@@ -17,6 +17,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = {
     'LINGUAGEM.md': ('referencia', 'Referência da linguagem', 'Enlace {versao}',
                      'Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.'),
+    'INTEGRACAO.md': ('integracao', 'Enlace dentro de outro programa', 'A biblioteca em C, com exemplos em C, Python, Delphi e Lazarus',
+                      'Como executar regras escritas em Enlace dentro de um sistema em C, Python, Delphi ou Lazarus: valores, erros, limites e permissões.'),
     'ROADMAP.md': ('versoes', 'Versões', 'O que está pronto e o que vem a seguir',
                    'O que cada versão da linguagem Enlace entrega, o que já está pronto e quando cada uma é considerada concluída.'),
     'projeto/AUDITORIA.md': ('auditoria', 'Auditoria técnica', 'O que foi encontrado no interpretador e a situação de cada defeito',
@@ -97,6 +99,9 @@ def conferir_exemplos(enlace):
     for f in EMBUTIDAS:
         if not re.search(rf'^\|[^|]*`{f}\(', doc, re.M):
             falhas.append(f'LINGUAGEM.md: falta a função embutida "{f}" nas tabelas')
+    for f in sorted(set(re.findall(r'\b(enlace_\w+)\(', ler('src/enlace_api.h')))):
+        if f'`{f}(' not in ler('INTEGRACAO.md'):
+            falhas.append(f'INTEGRACAO.md: falta a função "{f}" na tabela')
     return total
 
 
@@ -218,7 +223,7 @@ def converter(doc, origem):
             i += 1
             texto = '\n'.join(corpo)
             texto = colorir(texto) if tipo == 'enlace' else html.escape(texto, quote=False)
-            rotulo = {'enlace': 'Exemplo de código', 'saida': 'Saída do programa'}.get(tipo, 'Texto')
+            rotulo = {'enlace': 'Exemplo de código', 'c': 'Exemplo de código em C', 'saida': 'Saída do programa'}.get(tipo, 'Texto')
             saida.append(f'<pre class="{tipo}" tabindex="0" role="region" aria-label="{rotulo}">{texto}</pre>')
         elif m := re.match(r'(#+) (.*)', l):
             n = len(m[1])

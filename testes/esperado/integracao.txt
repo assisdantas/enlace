@@ -1,0 +1,4 @@
+Cobrar de Ana: 1330, até 2027-01-29
+Recusada: a venda de Rui não tem itens
+Erro na regra: linha 20: divisão por zero
+Preço médio: 12.5

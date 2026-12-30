@@ -6,14 +6,49 @@
 
 #include "enlace.h"
 
+/* ---------------- o que sai da instância ---------------- */
+
+/* Tudo que vai para a saída de erros. Também é usada quando a memória acabou: na biblioteca, se o texto não couber, a mensagem nova,
+   que diz por que a instância terminou, toma o lugar das anteriores. */
+static void escrever_erros_v(Enlace *en, const char *fmt, va_list ap) {
+    if (en->erros) { vfprintf(en->erros, fmt, ap); return; }
+    va_list medir;
+    va_copy(medir, ap);
+    int n = vsnprintf(NULL, 0, fmt, medir);
+    va_end(medir);
+    if (n < 0) return;
+    if (en->tam_erros + (size_t)n + 1 > en->cap_erros) {
+        size_t cap = (en->tam_erros + (size_t)n + 1) * 2;
+        char *mais = realloc(en->texto_erros, cap);
+        if (mais) { en->texto_erros = mais; en->cap_erros = cap; } else en->tam_erros = 0;
+    }
+    vsnprintf(en->texto_erros + en->tam_erros, en->cap_erros - en->tam_erros, fmt, ap);
+    en->tam_erros += strlen(en->texto_erros + en->tam_erros);
+}
+void escrever_erros(Enlace *en, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt); escrever_erros_v(en, fmt, ap); va_end(ap);
+}
+/* na biblioteca, antes de cada chamada */
+void limpar_textos(Enlace *en) {
+    en->tam_saida = en->tam_erros = 0;
+    if (en->texto_saida) en->texto_saida[0] = 0;
+    en->texto_erros[0] = 0;
+}
+/* o que foi escrito, como a mensagem de um erro: sem o 'erro: ' da linha de comando nem a última quebra de linha */
+const char *texto_dos_erros(Enlace *en) {
+    if (en->tam_erros && en->texto_erros[en->tam_erros - 1] == '\n') en->texto_erros[--en->tam_erros] = 0;
+    return en->texto_erros + (strncmp(en->texto_erros, "erro: ", 6) == 0 ? 6 : 0);
+}
+
 /* encerra por um motivo que não é defeito do programa conferido */
 static _Noreturn void sem_memoria(Enlace *en) {
-    fprintf(en->erros, "erro: sem memória\n");
+    escrever_erros(en, "erro: sem memória\n");
     encerrar(en, en->modo == EXECUTAR ? 1 : 2);
 }
 /* o programa passou de um limite dado por quem o executa, que 'tentar' não captura */
 static _Noreturn void passou_do_limite(Enlace *en, const char *lugar, uint64_t limite, const char *unidade) {
-    fprintf(en->erros, "erro: %so programa passou do limite de %llu %s\n", lugar, (unsigned long long)limite, unidade);
+    escrever_erros(en, "erro: %so programa passou do limite de %llu %s\n", lugar, (unsigned long long)limite, unidade);
     encerrar(en, CODIGO_LIMITE);
 }
 static uint64_t relogio_ms(void) {
@@ -30,7 +65,12 @@ void aplicar_limites_de_uso(Enlace *en, const LimitesDeUso *l) {
     if (!l) return;
     en->uso = *l;
     if (l->memoria_mb) en->antes_do_bloco = sizeof(Bloco);
-    if (l->segundos) { en->passos = PASSOS_ENTRE_CONFERENCIAS; en->acaba_em = relogio_ms() + l->segundos * 1000; }
+    contar_tempo(en, 1);
+}
+/* começa a contar o tempo do limite, ou para, enquanto a instância não executa nada */
+void contar_tempo(Enlace *en, int liga) {
+    en->passos = INT64_MAX;
+    if (liga && en->uso.segundos) { en->passos = PASSOS_ENTRE_CONFERENCIAS; en->acaba_em = relogio_ms() + en->uso.segundos * 1000; }
 }
 __attribute__((noinline)) void conferir_tempo(Enlace *en, const Node *n) {
     char lugar[1200] = "";
@@ -122,11 +162,9 @@ char *xstrndup(Enlace *en, const char *s, size_t n) {
 
 _Noreturn void erro_fatal(Enlace *en, const char *fmt, ...) {
     va_list ap;
-    va_start(ap, fmt);
-    fprintf(en->erros, "erro: ");
-    vfprintf(en->erros, fmt, ap);
-    fprintf(en->erros, "\n");
-    va_end(ap);
+    escrever_erros(en, "erro: ");
+    va_start(ap, fmt); escrever_erros_v(en, fmt, ap); va_end(ap);
+    escrever_erros(en, "\n");
     encerrar(en, 1);
 }
 
@@ -207,9 +245,9 @@ _Noreturn void terminar_verificacao(Enlace *en) {
     } else {
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
-            fprintf(en->erros, "%s:%d: %s: %s\n", en->arquivos_fonte[d->arquivo], d->onde.linha, d->codigo, d->mensagem);
+            escrever_erros(en, "%s:%d: %s: %s\n", en->arquivos_fonte[d->arquivo], d->onde.linha, d->codigo, d->mensagem);
         }
-        if (en->n_diagnosticos) fprintf(en->erros, "%d erro(s) encontrado(s).\n", en->n_diagnosticos);
+        if (en->n_diagnosticos) escrever_erros(en, "%d erro(s) encontrado(s).\n", en->n_diagnosticos);
         else fprintf(en->saida, "Nenhum erro encontrado.\n");
     }
     encerrar(en, en->n_diagnosticos ? 1 : 0);
@@ -219,12 +257,12 @@ _Noreturn void terminar_leitura(Enlace *en) {
     if (en->modo != EXECUTAR) terminar_verificacao(en);
     ordenar_diagnosticos(en);
     int n = en->n_diagnosticos;
-    if (n > 1) fprintf(en->erros, "%d erros de escrita -- o programa não foi executado:\n", n);
+    if (n > 1) escrever_erros(en, "%d erros de escrita -- o programa não foi executado:\n", n);
     for (int i = 0; i < n; i++) {
         Diagnostico *d = &en->diagnosticos[i];
         char buf[4096];
         escrever_lugar(en, buf, sizeof buf, d->arquivo, d->onde.linha, d->mensagem);
-        fprintf(en->erros, "%s%s\n", n > 1 ? "  " : "erro: ", buf);
+        escrever_erros(en, "%s%s\n", n > 1 ? "  " : "erro: ", buf);
     }
     encerrar(en, 1);
 }
@@ -251,7 +289,7 @@ _Noreturn void erro_fonte(Enlace *en, const char *codigo, Lugar onde, const char
 /* um arquivo que não dá para usar. 'onde' é o 'importar', ou linha 0 no arquivo principal */
 _Noreturn void erro_arquivo(Enlace *en, const char *codigo, Lugar onde, const char *fmt, const char *caminho) {
     if (onde.linha > 0) erro_fonte(en, codigo, onde, fmt, caminho);
-    fprintf(en->erros, "erro: "); fprintf(en->erros, fmt, caminho); fprintf(en->erros, "\n");
+    escrever_erros(en, "erro: "); escrever_erros(en, fmt, caminho); escrever_erros(en, "\n");
     encerrar(en, en->modo == EXECUTAR ? 1 : 2);
 }
 

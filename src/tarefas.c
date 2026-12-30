@@ -81,6 +81,13 @@ void enlace_trocar_pilha(void **salvo, void *nova) __asm__("enlace_trocar_pilha"
    guardado em outro. Os dois vêm do quadro que contexto_criar() monta. */
 void enlace_iniciar_pilha(void) __asm__("enlace_iniciar_pilha");
 
+/* na biblioteca, só o que está em enlace_api.h é visível */
+#ifdef __APPLE__
+__asm__(".private_extern enlace_trocar_pilha\n.private_extern enlace_iniciar_pilha\n");
+#else
+__asm__(".hidden enlace_trocar_pilha\n.hidden enlace_iniciar_pilha\n");
+#endif
+
 #if defined(__x86_64__)   /* System V: rbp, rbx, r12-r15 e os controles de ponto flutuante */
 __asm__(
     ".text\n"
@@ -267,8 +274,10 @@ static void tarefa_corpo(Enlace *en) {
     Tarefa *t = en->tarefa_atual;
     t->limite_pilha = AQUI_NA_PILHA - TAREFA_TAM_PILHA + TAREFA_FOLGA_PILHA;
     if (setjmp(t->falha) == 0) {
-        Value v = t->eh_principal ? chamar_funcao(en, t->chamada, en->globais, NULL, NULL, 0)
-                                   : avaliar(en, t->chamada, t->env);
+        Value v = v_nulo();
+        if (t->fazer) t->fazer(en, t->dado);
+        else v = t->eh_principal ? chamar_funcao(en, t->chamada, en->globais, NULL, NULL, 0)
+                                 : avaliar(en, t->chamada, t->env);
         en->tarefa_atual->saida = v;
         en->tarefa_atual->estado = CONCLUIDA;
     } else en->tarefa_atual->estado = FALHOU;   /* lancar_valor() deixou o erro em 'saida' */
@@ -336,9 +345,11 @@ Value agendar_tarefa(Enlace *en, Node *n, Env *env) {
     soltar_vivos(en, marca);
     return r;
 }
-Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal) {
+/* roda 'decl_principal' ou, na biblioteca, 'fazer' */
+Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal, void (*fazer)(Enlace *, void *), void *dado) {
     Tarefa *t = tarefa_alocar_base(en);
     t->chamada = decl_principal;
+    t->fazer = fazer; t->dado = dado;
     t->eh_principal = 1;
     return t;
 }
@@ -351,6 +362,12 @@ static void tarefa_liberar(Enlace *en, Tarefa *t) {
     env_release(en, t->env);
     contexto_liberar(en, t);
     xfree(en, t);
+}
+
+/* Devolve as pilhas e threads das tarefas de uma instância que terminou no meio. O resto do que elas tinham sai com a instância. */
+void abandonar_tarefas(Enlace *en) {
+    for (Tarefa *t = en->tarefas; t; t = t->seguinte) contexto_liberar(en, t);
+    en->tarefas = NULL;
 }
 
 /* ---- falhas que ninguém observou ---- */
@@ -373,7 +390,7 @@ void relatar_falhas(Enlace *en, int todas) {
         prox = r->prox_falha;
         if (!todas && !r->perdida) continue;
         tirar_das_falhas(en, r);
-        fprintf(en->erros, "erro na tarefa da %s%slinha %d: %s\n", r->onde->arquivo ? en->arquivos_fonte[r->onde->arquivo] : "",
+        escrever_erros(en, "erro na tarefa da %s%slinha %d: %s\n", r->onde->arquivo ? en->arquivos_fonte[r->onde->arquivo] : "",
                 r->onde->arquivo ? ", " : "", r->onde->onde.linha, r->caixa.itens[0]->str);
         if (!en->codigo) en->codigo = 1;
         if (r->perdida) rclist_release(en, &r->caixa);
@@ -439,7 +456,7 @@ Value builtin_cancelar(Enlace *en, Value *args, int nargs) {
 }
 
 /* Laço principal do escalonador: roda até a tarefa 'principal' terminar, cancela as que sobraram e relata as falhas que ninguém
-   observou. A própria 'principal' é de fechar(). */
+   observou. Um erro que a 'principal' não capturou é o último, porque aconteceu depois delas. */
 void escalonador_rodar(Enlace *en, Tarefa *principal) {
     entrar_na_fila(&en->prontas, principal);
     while (principal->estado == EM_ANDAMENTO) {
@@ -453,7 +470,10 @@ void escalonador_rodar(Enlace *en, Tarefa *principal) {
         else if (vez != principal) terminar(en, vez, vez->estado, vez->saida);
         if (principal->estado == EM_ANDAMENTO) relatar_falhas(en, 0);   /* no fim, todas juntas, na ordem em que ocorreram */
     }
-    value_release(en, principal->saida);
     while (en->tarefas != principal) terminar(en, en->tarefas, CANCELADA, v_nulo());   /* a 'principal' foi a primeira a entrar na lista */
     relatar_falhas(en, 1);
+    if (principal->estado == FALHOU) { escrever_erros(en, "erro: %s\n", principal->saida.str); en->codigo = 1; }
+    value_release(en, principal->saida);
+    soltar_execucao(en, principal);
+    tarefa_liberar(en, principal);
 }

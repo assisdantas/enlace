@@ -1,5 +1,6 @@
 // recurso: ler de dispositivo sem tamanho definido
 // esperado: /dev/null está vazio
 // sistemas: linux, macos
+// acesso: livre
 func principal():
     imprimir(tamanho(ler_arquivo_texto("/dev/null")), tamanho(ler_arquivo_texto("/dev/stdin")))

@@ -77,6 +77,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor |
 | D64 | Cada ponto do programa lembra onde achou o nome que usa | Em vigor |
 | D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor |
+| D66 | API em C pequena, com instâncias e valores opacos, e nada permitido por padrão | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -769,6 +770,24 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **O que não garante:** outro processo que troque uma pasta por um atalho no instante entre conferir e abrir. O programa em Enlace não cria
   atalhos, então não faz isso sozinho. Também não protege de um defeito de memória no interpretador: para isso, o isolamento é do sistema.
 - **Alternativa recusada:** comparar o texto do caminho, depois de tirar os `..`. É mais simples, e qualquer atalho o contorna.
+
+## D66 — API em C pequena, com instâncias e valores opacos, e nada permitido por padrão
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.12 já previa.
+- **Formato:** ponteiros opacos, inteiros e textos UTF-8. Sem estruturas por valor, funções de retorno nem argumentos variáveis, que Python, Delphi e Lazarus chamam com
+  dificuldade. Assim o interior pode mudar sem quebrar quem usa.
+- **Nada permitido por padrão:** ao contrário da linha de comando (D65). Quem embute executa regras escritas por outra pessoa. O arquivo do programa foi escolhido pelo
+  sistema, e por isso ele e os módulos na pasta dele abrem.
+- **Um erro na regra não encerra a instância**, para que o sistema não precise recarregar a cada erro. Limite, falta de memória e pilha esgotada encerram: param no meio de
+  qualquer operação, e o que ficou não é confiável.
+- **Argumentos conferidos por inteiro** contra os tipos declarados, inclusive o conteúdo de listas. O interpretador conta com o que o checador garantiu, e o checador não vê o que
+  vem de fora. Um inteiro onde se espera decimal é recusado, como na linguagem.
+- **Decimal passa como texto.** Uma versão com `double` seria cômoda e perderia a exatidão, que é a razão de usar o Enlace.
+- **Listas só aumentam de fora enquanto são montadas.** Depois de usadas, podem ter limite ou ser `fixo`, e só a linguagem sabe conferir isso.
+- **Tarefas não passam de uma chamada para outra.** Se passassem, uma regra continuaria rodando dentro da chamada seguinte, sem relação com ela.
+- **Uma unidade Pascal para Delphi e Lazarus**, com interfaces contadas, para que ninguém precise soltar valores à mão. Sem compilador do Delphi disponível, o exemplo dele é
+  conferido pelo Free Pascal em modo Delphi, e a documentação diz isso.
+- **Fica para depois:** a regra chamar funções do sistema. Exige decidir o que acontece com erros e tarefas que atravessam os dois lados.
 
 ## Em aberto
 

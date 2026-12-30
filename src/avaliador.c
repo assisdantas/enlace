@@ -59,9 +59,8 @@ _Noreturn void lancar_valor(Enlace *en, Value v) {
             longjmp(t->pilha_excecao[i], 1);
         }
     /* ninguém captura */
-    if (!t->eh_principal) { t->saida = v; longjmp(t->falha, 1); }
-    relatar_falhas(en, 1);   /* ocorreram antes */
-    erro_fatal(en, "%s", v.str);
+    t->saida = v;
+    longjmp(t->falha, 1);
 }
 /* erro que 'tentar' captura, no lugar do código em que 'n' está */
 static _Noreturn void lancar_erro(Enlace *en, const Node *n, const char *fmt, ...) {

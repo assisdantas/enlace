@@ -269,7 +269,11 @@ privado func guardar_anterior(pasta: texto) -> Resultado<inteiro, texto>:
     var numeros: Lista<inteiro> = []
     para cada n em conteudos():
         combinar arq.ler_texto("{pasta}/{n}.txt"):
-            caso Erro(_): retornar Ok(0)
+            caso Erro(m):
+                // Sem poder ler, não há como saber se existe uma gravação, e a nova apagaria a única cópia.
+                se contem(m, "sem permissão para ler"):
+                    retornar Erro(m)
+                retornar Ok(0)
             caso Ok(t):
                 combinar arq.gravacao_de(t):
                     caso Nada: retornar Ok(0)

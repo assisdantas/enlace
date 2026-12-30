@@ -1438,6 +1438,11 @@ linha 3: sem permissão para ler '../senhas.txt'
   um programa em que você não confia, use também um usuário sem privilégios, um contêiner ou uma máquina virtual, e os limites de memória e
   de tempo.
 
+### Usar em outro programa
+
+A partir da v0.12, um sistema em C, Python, Delphi, Lazarus ou outra linguagem pode carregar um programa em Enlace, chamar as funções dele e tratar os
+erros. Nesse uso, nenhum arquivo é acessível até o sistema autorizar. O guia está em [Enlace dentro de outro programa](INTEGRACAO.md).
+
 ## Limitações
 
 O que ainda não existe:
@@ -1448,8 +1453,7 @@ O que ainda não existe:
 - instrução para sair de um laço ou pular um item;
 - rede, banco de dados e expressões regulares;
 - uso de vários núcleos do processador;
-- em uma tarefa cancelada, um bloco de limpeza que rode sempre;
-- uso do Enlace dentro de outros programas.
+- em uma tarefa cancelada, um bloco de limpeza que rode sempre.
 
 O que pode surpreender:
 

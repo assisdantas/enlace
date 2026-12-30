@@ -1,0 +1,8 @@
+// recurso: o ERP com permissão só para o que usa
+// esperado: grava e lê na pasta do teste; a pasta de cima é recusada
+// limites: --ler <LAB> --ler . --gravar .
+importar "_mod/base.enlace" como b
+func principal():
+    var s := b.montar()
+    imprimir(s.gravar("."), s.gravar("."), b.ler() == Ok(s))
+    imprimir(s.gravar(".."))

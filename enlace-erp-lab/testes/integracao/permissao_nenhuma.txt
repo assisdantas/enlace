@@ -1,0 +1,6 @@
+Erro(ARQ-001: <LAB>/app/persistencia.enlace, linha 44: sem permissão para ler './clientes.txt')
+Erro(ARQ-001: <LAB>/app/persistencia.enlace, linha 44: sem permissão para ler './clientes.txt')
+[]
+--- erros
+
+--- codigo 0

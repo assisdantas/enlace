@@ -101,9 +101,11 @@ programas corretos.
 
 ## v0.12: Integração
 
-- [ ] API em C para executar regras em Enlace dentro de outros programas
+- [x] API em C para executar regras em Enlace dentro de outros programas
 - [x] Permissões: um programa só acessa as pastas que quem executa autorizou (`--ler`, `--gravar` e `--restrito`)
-- [ ] Primeira aplicação real, com exemplos em C, Python, Delphi e Lazarus
+- [x] Exemplos em C, Python, Delphi e Lazarus
+- [x] ERP Lab adaptado para os recursos novos, e usado por uma loja em Python
+- [ ] Primeira aplicação real
 
 **Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem
 que uma falha na regra derrube o sistema.

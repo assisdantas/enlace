@@ -1,5 +1,6 @@
 // recurso: escrever_arquivo_texto: uso, valores vazios, Unicode e limites
 // esperado: tabela da referência, calculado à parte
+// acesso: livre
 func principal():
     escrever_arquivo_texto("a.txt", "primeiro conteúdo, mais longo")
     escrever_arquivo_texto("a.txt", "é o segundo")

@@ -937,7 +937,6 @@ static Node *parse_primaria(Enlace *en, Parser *p) {
 
 /* um argumento de chamada: 'nome: expr' (nomeado) ou 'expr' (posicional). 'n->names[i]'
    fica paralelo a 'n->list[i]' — NULL quando o argumento é posicional. */
-#define MAX_ARGUMENTOS 1000   /* os argumentos ficam na pilha (alloca): têm que caber em TAREFA_FOLGA_PILHA */
 static void parse_argumento_chamada(Enlace *en, Parser *p, Node *n) {
     if (n->list_len >= MAX_ARGUMENTOS) erro_fonte(en, "E2006", pk(p)->onde, "chamada com mais de %d argumentos", MAX_ARGUMENTOS);
     char *nome = NULL;

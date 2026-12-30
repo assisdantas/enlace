@@ -7,6 +7,14 @@
 #include "enlace.h"
 
 static Value builtin_imprimir(Enlace *en, Value *args, int nargs) {
+    if (!en->saida) {   /* na biblioteca, quem a usa lê o texto depois */
+        for (int i = 0; i < nargs; i++) {
+            if (i) sb_append(en, &en->texto_saida, &en->tam_saida, &en->cap_saida, " ");
+            valor_para_texto_sb(en, args[i], &en->texto_saida, &en->tam_saida, &en->cap_saida);
+        }
+        sb_append(en, &en->texto_saida, &en->tam_saida, &en->cap_saida, "\n");
+        return v_nulo();
+    }
     char *buf = xmalloc(en, 1); buf[0] = 0;
     size_t len = 0, cap = 1;
     for (int i = 0; i < nargs; i++) {

@@ -30,7 +30,8 @@ arquivo .enlace
 |---|---|---|
 | `enlace.h` | | Tipos e funções que as partes dividem entre si |
 | `main.c` | `main` | Linha de comando |
-| `instancia.c` | `enlace_rodar` | Uma instância, do arquivo ao código de saída |
+| `instancia.c` | `enlace_rodar`, `enlace_executar` | Uma instância: abrir, carregar, executar e fechar |
+| `api.c`, `enlace_api.h` | `enlace_chamar` | A biblioteca para outros programas. O cabeçalho é o único feito para ser usado de fora |
 | `base.c` | `xmalloc`, `erro_fonte`, `ler_arquivo` | Memória da instância, diagnósticos e arquivos com nomes Unicode |
 | `permissoes.c` | `aplicar_permissoes`, `abrir_autorizado` | Que arquivos o programa pode abrir |
 | `lexador.c` | `lexar` | Tokens e indentação |
@@ -76,7 +77,7 @@ processo, uma depois da outra ou em threads diferentes ao mesmo tempo ([D34](DEC
 - **Saída e erros** vão para os arquivos que quem chamou escolheu. Cada `imprimir` escreve a linha inteira de uma vez.
 - **Encerramento:** um erro fatal passa por `encerrar`, que volta para `enlace_rodar` de qualquer ponto. Nada chama `exit`,
   fora de `main`. Dentro de uma tarefa, a volta passa pelo escalonador, porque a pilha é outra.
-- **Memória:** todo bloco de `xmalloc` fica numa lista da instância. `fechar` devolve o que sobrou, inclusive ciclos e o que um
+- **Memória:** todo bloco de `xmalloc` fica numa lista da instância. `enlace_fechar` devolve o que sobrou, inclusive ciclos e o que um
   erro abandonou. `free` direto não serve para esses blocos: use `xfree`.
 - **Limites de uso** ([D60](DECISOES.md)): `enlace_rodar` recebe `LimitesDeUso`. Com limite de memória, cada bloco guarda antes dele o
   próprio tamanho, por um caminho separado em `base.c`. Para o tempo, `passo` conta instruções e olha o relógio a cada 64. Todo laço em C
@@ -84,6 +85,24 @@ processo, uma depois da outra ou em threads diferentes ao mesmo tempo ([D34](DEC
 - **O que continua dividido** é do processo: pasta de trabalho e arquivos em disco.
 
 `testes/instancias.sh` roda a suíte em sequência e em oito threads, e confere os resultados e a memória devolvida.
+
+## Biblioteca
+
+A API ([D66](DECISOES.md)) usa a mesma instância em várias chamadas. O guia de uso é [INTEGRACAO.md](../INTEGRACAO.md).
+
+- **Cada chamada é uma execução completa.** `enlace_executar` prepara o escalonador, roda uma função de `api.c` como a tarefa principal e o desfaz, porque a chamada
+  seguinte pode vir de outra thread. Tarefas que sobram são canceladas, como no fim de `principal`.
+- **Dois tipos de erro.** O que `tentar` capturaria acaba a tarefa principal com o estado `FALHOU`: tudo é solto, e a instância continua. O que passa por
+  `encerrar` (limites, falta de memória, pilha) abandona o que estava em andamento: a instância só serve para ser destruída.
+- **Fora de uma tarefa** só rodam operações que não executam código do programa. Se faltar memória nelas, `encerrar` cai no `setjmp` de `SE_FALTAR_MEMORIA`.
+- **O que vem de fora é conferido em `serve_inteiro`**, sem recursão, contra os tipos declarados: o checador só viu o programa. Os tipos calculados ali são soltos no
+  fim, para que chamar muitas vezes não acumule memória.
+- **Saída e erros** ficam em `texto_saida` e `texto_erros`, porque `saida` e `erros` são `NULL`. Escreva erros sempre com `escrever_erros`. O texto dos erros não conta para o
+  limite de memória, e tem espaço reservado para a mensagem de falta de memória.
+- **`main.c` fica vazio** com `-DENLACE_BIBLIOTECA`. Com `-fvisibility=hidden`, só o que está no cabeçalho é visível.
+
+`testes/api.sh` confere resultados e mensagens, recusa cada pedido de memória, sorteia usos errados e usa oito threads. `testes/integracao.sh` compila a biblioteca, roda
+os exemplos e compara os símbolos visíveis com o cabeçalho.
 
 ## Troca de tarefas
 
@@ -214,7 +233,7 @@ detectores de erro de memória.
 
 | Limite | Consequência | Versão |
 |---|---|---|
-| Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
+| Uma regra não chama funções do sistema que a executa | Os dados vão todos como argumentos | A definir (D66) |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | A definir (D63) |
 
 ## Ferramentas

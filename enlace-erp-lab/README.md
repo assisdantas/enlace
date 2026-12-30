@@ -16,12 +16,15 @@ da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 tamb
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).
 
+O ERP também funciona dentro de outro programa: [`integracao/loja.py`](integracao/loja.py) é uma loja em Python que usa as regras dele.
+
 ## Como o ERP é organizado
 
 ```text
 app/
   principal.enlace       demonstração
   sistema.enlace         reúne os módulos e aplica as regras que cruzam cadastros
+  servico.enlace         o que outros sistemas chamam
   clientes.enlace  produtos.enlace  pedidos.enlace  financeiro.enlace
   estrutura.enlace       de que cada produto é feito
   plano.enlace           plano de contas
@@ -29,10 +32,11 @@ app/
   persistencia.enlace    formato dos arquivos
   comum/                 dinheiro, textos, coleções, leitura de campos, índice de busca e lotes
 cenarios/                quatro programas completos
+integracao/              uma loja em Python que usa o ERP
 dados/exemplo/           base lida pela demonstração
 ```
 
-Só `sistema.enlace` conhece todos os módulos. Um pedido guarda o código do cliente, e não o cliente, porque cada
+Só `sistema.enlace` conhece todos os módulos. `servico.enlace` só o repassa a quem está fora do Enlace. Um pedido guarda o código do cliente, e não o cliente, porque cada
 importação de um arquivo cria tipos diferentes. Pelo mesmo motivo, a gravação pede uma interface, `Gravavel`: qualquer registro com o método
 `campos` serve, sem conhecer o módulo que grava.
 
@@ -75,6 +79,7 @@ pagamentos e com o pedido.
   gravações diferentes; a leitura percebe isso pelo número da gravação e recusa. A gravação passada fica nos arquivos
   `.anterior`, e voltar a ela é uma escolha de quem opera: `carregar(pasta, 10, 30, verdadeiro)`.
 - **Só lê a versão 2 dos arquivos.** A versão 1, da época em que o dinheiro era guardado em centavos, é recusada com um aviso.
+- **Gravar exige também poder ler a pasta**, para conferir o que foi gravado e guardar a gravação anterior.
 - **As pastas precisam existir.** A linguagem não cria pastas.
 - **Os dígitos verificadores** de CPF e CNPJ não são conferidos, só o tamanho e os caracteres.
 - **Não há estorno de pagamento.**

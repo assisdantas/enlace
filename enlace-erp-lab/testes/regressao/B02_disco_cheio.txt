@@ -1,4 +1,4 @@
-linha 6: falha ao gravar '/dev/full'
+linha 7: falha ao gravar '/dev/full'
 --- erros
 
 --- codigo 0

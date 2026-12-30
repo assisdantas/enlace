@@ -1,0 +1,35 @@
+// O ERP para outros sistemas, pela biblioteca do Enlace. Ver integracao/loja.py.
+//
+// Quem chama guarda o Sistema entre uma chamada e outra. Só ele é opaco: o resto são textos, números, datas e tipos simples.
+
+importar "sistema.enlace" como sis
+
+tipo Venda(pedido, conta: inteiro, total: decimal(15, 2), vencimento: data)
+
+func abrir(pasta: texto) -> Resultado<sis.Sistema, texto>:
+    retornar sis.carregar(pasta)
+
+// O pedido, a baixa do estoque e a conta, ou nada. Itens como [produto, quantidade].
+func vender(s: sis.Sistema, cliente: inteiro, hoje: data, itens: Lista<Lista<inteiro>>, desconto: decimal) -> Resultado<Venda, texto>:
+    retornar s.tudo_ou_nada(func(ensaio: sis.Sistema): vender_em(ensaio, cliente, hoje, itens, desconto))
+
+privado func vender_em(s: sis.Sistema, cliente: inteiro, hoje: data, itens: Lista<Lista<inteiro>>, desconto: decimal) -> Resultado<Venda, texto>:
+    var p := s.criar_pedido(cliente, hoje, itens, desconto)?
+    var conta := s.finalizar(p.numero, hoje)?
+    var c := s.financeiro.exigir(conta)?
+    retornar Ok(Venda(p.numero, conta, p.total, c.vencimento))
+
+// Devolve quanto falta receber da conta.
+func receber(s: sis.Sistema, conta: inteiro, hoje: data, valor: decimal, comprovante: texto) -> Resultado<decimal, texto>:
+    var c := s.receber(conta, hoje, valor, comprovante)?
+    retornar Ok(c.saldo())
+
+func saldo(s: sis.Sistema, produto: inteiro) -> Resultado<inteiro, texto>:
+    var p := s.produtos.exigir(produto)?
+    retornar Ok(p.saldo)
+
+func balancete(s: sis.Sistema, hoje: data) -> Lista<texto>:
+    retornar s.relatorio_balancete(hoje)
+
+func gravar(s: sis.Sistema, pasta: texto) -> Resultado<inteiro, texto>:
+    retornar s.gravar(pasta)

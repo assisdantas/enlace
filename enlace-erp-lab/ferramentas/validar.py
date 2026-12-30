@@ -12,9 +12,10 @@ Pastas começadas por '_' guardam módulos de apoio. O cabeçalho do programa ac
     // limitacao: ID                        (registra o comportamento de hoje; não conta como aprovado)
     // defeito: ID                          (exige o comportamento certo; enquanto falhar, é defeito confirmado)
     // tempo: segundos                      (padrão 30)
-    // limites: --memoria MB --tempo S      (opções do interpretador)
+    // limites: --memoria MB --ler PASTA    (opções do interpretador; <LAB> é a pasta do laboratório)
+    // acesso: livre                        (usa arquivos fora da pasta do teste: não recebe permissões)
 
-Com mais de uma repetição, as pares rodam com limites folgados, que não podem mudar nada (menos nos testes de memória e
+Com mais de uma repetição, as pares rodam com limites folgados e permissão só para o que os testes usam, que não podem mudar nada (menos nos testes de memória e
 nos que já têm limites).
 """
 import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shutil, signal, subprocess, sys, tempfile, time
@@ -36,6 +37,7 @@ TIME = "/usr/bin/time" if SISTEMA == "linux" and os.access("/usr/bin/time", os.X
 
 
 FOLGADOS = ["--memoria", "4000", "--tempo", "900"]
+SO_O_USADO = ["--ler", ".", "--gravar", ".", "--ler", str(LAB)]
 
 
 def executar(comando, pasta, limite, ambiente=None, medir=False):
@@ -95,7 +97,7 @@ def montar(codigo, saida, erros):
 def cabecalho(fonte):
     h = {}
     for linha in fonte.splitlines():
-        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo|limites): (.+)", linha)
+        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo|limites|acesso): (.+)", linha)
         if m:
             h[m[1]] = m[2].strip()
         elif not linha.startswith("//"):
@@ -135,12 +137,13 @@ def testar(arq, raiz, binario, repeticoes):
         ambiente = dict(os.environ, ASAN_OPTIONS=os.environ.get("ASAN_OPTIONS", "") + ":quarantine_size_mb=0:thread_local_quarantine_size_kb=0")
     pasta = pathlib.Path(tempfile.mkdtemp(prefix="erplab_"))
     try:
-        opcoes = h.get("limites", "").split()
+        opcoes = [o.replace("<LAB>", str(LAB)) for o in h.get("limites", "").split()]
+        folgados = FOLGADOS + SO_O_USADO * (h.get("acesso") != "livre")
         for volta in range(repeticoes):
             for sobra in list(pasta.iterdir()):   # cada repetição começa sem arquivos da anterior
                 shutil.rmtree(sobra) if sobra.is_dir() else sobra.unlink()
             codigo, s, e, gasto, pico = executar(
-                [binario, *(FOLGADOS if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix()], pasta, limite, ambiente, "memoria" in h)
+                [binario, *(folgados if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix()], pasta, limite, ambiente, "memoria" in h)
             obtido = montar(codigo, texto(s, raiz), texto(e, raiz))
             r["execucoes"] += 1; r["segundos"] = max(r["segundos"], gasto); r["pico_mb"] = max(r["pico_mb"], pico)
             if obtido != quer or (recusado and b"MARCADOR" in s):

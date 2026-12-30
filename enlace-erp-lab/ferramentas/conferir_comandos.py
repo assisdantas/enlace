@@ -45,7 +45,7 @@ codigo, saida, erros = rodar("--analisar", "--biblioteca", "app/sistema.enlace")
 doc = json.loads(saida)
 conferir("analisar", codigo == 0 and not doc["diagnosticos"])
 fontes = {i: (LAB / a).read_text(encoding="utf-8").replace("\r\n", "\n") for i, a in enumerate(doc["arquivos"])}
-conferir("arquivos do sistema", sorted(doc["arquivos"]) == [m for m in modulos if m != "app/principal.enlace"], doc["arquivos"])
+conferir("arquivos do sistema", sorted(doc["arquivos"]) == [m for m in modulos if m not in ("app/principal.enlace", "app/servico.enlace")], doc["arquivos"])
 for classe, molde in (("funcao", r"^(?:privado )?func (\w+)(?:<.*?>)?\((?!.*\) em \w+:$)(?!.* em \w+:$)"), ("metodo", r"^(?:privado )?func (\w+)(?:<.*?>)?\(.* em \w+:$|^    func (\w+)\(.*[^:]$"), ("tipo", r"^(?:privado )?tipo (\w+)")):
     quer = sorted((i, next(filter(None, m.groups()))) for i, f in fontes.items() for m in re.finditer(molde, f, re.M))
     tem = sorted((s["arquivo"], s["nome"]) for s in doc["simbolos"] if s["classe"] == classe)

@@ -255,6 +255,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 | **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
 | **Permissões** | `--ler` e `--gravar` dizem em que pastas o programa mexe (na próxima versão, a 0.12) |
+| **Integração** | Regras em Enlace [dentro de sistemas](https://assisdantas.github.io/enlace/integracao/) em C, Python, Delphi e Lazarus (na próxima versão, a 0.12) |
 
 ### Limitações de hoje
 
@@ -304,6 +305,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
 - [`src/`](src) — o interpretador: lexador, parser, checador de tipos, avaliador, funções embutidas e tarefas
   ([mapa](projeto/ARQUITETURA.md#componentes)).
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje, publicada [no site](https://assisdantas.github.io/enlace/referencia/).
+- [`INTEGRACAO.md`](INTEGRACAO.md) — como usar o Enlace dentro de outro programa, publicado [no site](https://assisdantas.github.io/enlace/integracao/).
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas, publicadas [no site](https://assisdantas.github.io/enlace/versoes/).
 - [`projeto/`](projeto) — documentos do projeto: [escopo](projeto/ESCOPO.md),
   [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md),
@@ -343,6 +345,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
     brasileiro.
   - `17_interfaces.enlace` — `interface`, lista com tipos diferentes e exigência em parâmetro de tipo (`<T: Comparavel<T>>`).
   - `18_tarefas_com_resultado.enlace` — `Tarefa<T>`, `esperar`, erro de uma tarefa e `cancelar`.
+- [`examples/integracao/`](examples/integracao) — as mesmas regras executadas por programas em C, Python, Delphi e Lazarus.
 
 ## Contribuir
 
@@ -358,6 +361,8 @@ repetição, porque falhas nessas áreas podem ser intermitentes:
 testes/rodar.sh          # uma vez
 testes/rodar.sh -n 80    # 80 vezes cada programa
 testes/comando.sh        # opções da linha de comando
+testes/api.sh            # a biblioteca para outros programas
+testes/integracao.sh     # os exemplos em C, Python e Pascal
 python testes/permissoes.py   # tentativas de escapar das pastas autorizadas
 python testes/verificar.py   # --verificar aponta os mesmos erros da execução
 python testes/analise.py     # o que os editores recebem do programa

@@ -1,0 +1,20 @@
+// As regras de cobrança que os programas desta pasta, em C, Python, Delphi e Lazarus, executam.
+
+tipo Item(produto: texto, quantidade: inteiro, preco: decimal(10, 2))
+tipo Venda(cliente: texto, itens: Lista<Item>, emissao: data)
+tipo Cobranca(total: decimal(12, 2), desconto: decimal(12, 2), vencimento: data)
+
+func cobrar(venda: Venda) -> Resultado<Cobranca, texto>:
+    se tamanho(venda.itens) == 0:
+        retornar Erro("a venda de {venda.cliente} não tem itens")
+    var soma: decimal = 0.0
+    para cada item em venda.itens:
+        soma = soma + item.preco * decimal(item.quantidade)
+    var desconto: decimal = 0.0
+    se soma > 1000.0:
+        desconto = soma * 0.05
+    retornar Ok(Cobranca(soma - desconto, desconto, somar_dias(venda.emissao, 30)))
+
+// Com quantidade zero, a divisão é um erro de execução: quem chamou recebe a mensagem, e a próxima chamada funciona.
+func preco_medio(total: decimal, quantidade: inteiro) -> decimal:
+    retornar total / decimal(quantidade)

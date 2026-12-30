@@ -8,6 +8,7 @@ on:
     paths: &caminhos
       - "src/**"
       - "LINGUAGEM.md"
+      - "INTEGRACAO.md"
       - "README.md"
       - "docs/**"
       - "ROADMAP.md"

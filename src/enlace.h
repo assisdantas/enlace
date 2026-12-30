@@ -4,8 +4,8 @@
 
 /* ENLACE — interpretador de referência em C11, sem dependências além da libc.
 
-   Tipos e funções que as partes do interpretador dividem entre si. Não é a biblioteca para outros
-   programas, que ainda não existe. O caminho de um programa, na ordem:
+   Tipos e funções que as partes do interpretador dividem entre si. Outros programas usam enlace_api.h,
+   implementado em api.c. O caminho de um programa, na ordem:
 
      instancia.c -> lexador.c -> parser.c (com modulos.c) -> checador.c -> avaliador.c (em tarefas.c)
 
@@ -112,7 +112,9 @@ typedef struct { struct Tarefa *ini, *fim; } Fila;
 
 struct Enlace {
     Modo modo;
-    FILE *saida, *erros;
+    FILE *saida, *erros;               /* NULL na biblioteca (api.c), que guarda os dois textos abaixo */
+    char *texto_saida; size_t tam_saida, cap_saida;      /* da instância, e conta para o limite de memória */
+    char *texto_erros; size_t tam_erros, cap_erros;      /* à parte: precisa servir quando a memória acabou */
     FILE *arquivo_aberto;              /* no máximo um por vez; ver abrir_arquivo() */
     Bloco blocos;                      /* cabeça da lista de blocos, que é circular */
     LimitesDeUso uso;
@@ -394,6 +396,8 @@ typedef struct Tarefa {
                                        'principal' (quando eh_principal) */
     Env *env;                      /* ambiente em que a chamada foi originada (NULL na principal) */
     int eh_principal;
+    void (*fazer)(Enlace *, void *);   /* na principal da biblioteca, no lugar de 'chamada' */
+    void *dado;
     struct Registro *registro;     /* o que 'Tarefa<T>' guarda; NULL na principal */
     jmp_buf falha;                 /* onde cai um erro que ninguém captura */
     int estado;                    /* EM_ANDAMENTO até sair da função, e o final a partir daí */
@@ -463,6 +467,10 @@ void *xmalloc(Enlace *en, size_t n);
 void *xmalloc_pilha(Enlace *en, size_t n);
 void xfree(Enlace *en, void *p);
 void aplicar_limites_de_uso(Enlace *en, const LimitesDeUso *l);
+void contar_tempo(Enlace *en, int liga);
+void escrever_erros(Enlace *en, const char *fmt, ...);
+void limpar_textos(Enlace *en);
+const char *texto_dos_erros(Enlace *en);
 void conferir_tempo(Enlace *en, const Node *n);
 void *xrealloc(Enlace *en, void *p, size_t n);
 char *xstrdup(Enlace *en, const char *s);
@@ -492,6 +500,7 @@ void conferir_utf8(Enlace *en, const char *fonte);
 Tokens lexar(Enlace *en, const char *fonte, int linha, int coluna, int interpolado);
 
 /* parser.c */
+#define MAX_ARGUMENTOS 1000   /* os argumentos ficam na pilha (alloca): têm que caber em TAREFA_FOLGA_PILHA */
 Node *node_new(Enlace *en, NodeType tipo, Lugar onde);
 void list_add(Enlace *en, Node ***list, int *len, Node *item);
 Tipo *tipo_new(Enlace *en, TipoBase base);
@@ -613,6 +622,7 @@ const BuiltinDef *achar_builtin(const char *nome);
 /* checador.c */
 void checar_programa(Enlace *en, Node *programa);
 Tipo *tipo_do_campo(Enlace *en, Node *decl, int i, Tipo *t);
+int tipo_cumpre(Enlace *en, Tipo *contrato, char *nome);
 
 /* tarefas.c */
 void trocar_para_escalonador(Enlace *en);
@@ -624,11 +634,16 @@ void relatar_falhas(Enlace *en, int todas);
 void relatar_depois(Enlace *en, Registro *r);
 Value builtin_esperar(Enlace *en, Value *args, int nargs);
 Value builtin_cancelar(Enlace *en, Value *args, int nargs);
-Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal);
+Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal, void (*fazer)(Enlace *, void *), void *dado);
+void abandonar_tarefas(Enlace *en);
 void escalonador_rodar(Enlace *en, Tarefa *principal);
 
 /* instancia.c */
 _Noreturn void encerrar(Enlace *en, int codigo_saida);
+int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada, Node **principal);
+Enlace *enlace_abrir(Modo modo, const LimitesDeUso *uso, FILE *saida, FILE *erros);
+void enlace_fechar(Enlace *en);
+int enlace_executar(Enlace *en, void (*fazer)(Enlace *, void *), void *dado);
 int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, const LimitesDeUso *uso, FILE *abertos, FILE *saida, FILE *erros);
 
 /* ---------------- pequenas e chamadas o tempo todo ---------------- */

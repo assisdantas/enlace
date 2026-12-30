@@ -586,3 +586,34 @@ Vinte e uma falhas foram introduzidas de propósito em cópias do ERP. Uma escap
 estrutura. O teste `producao_repetida` passou a percebê-la.
 
 O resultado está em [RESULTADOS_V0_11.md](RESULTADOS_V0_11.md).
+
+## 14. Adaptação à v0.12
+
+| Recurso | Onde o ERP usa |
+|---|---|
+| Biblioteca em C | `app/servico.enlace` reúne o que outro sistema chama. `integracao/loja.py` é uma loja em Python, com SQLite, que usa o estoque, os descontos e as contas do ERP |
+| `--ler` e `--gravar` | `executar.sh` autoriza só o que cada programa usa. Com repetições, as pares rodam só com a pasta do teste e a do laboratório, e nada pode mudar |
+| Instância com limites | A loja abre o ERP com 64 MB e 10 segundos por chamada |
+
+**O que muda:** gravar em uma pasta que não se pode ler agora é recusado antes de alterar qualquer arquivo. Sem ler, o ERP concluía que não havia gravação
+anterior e escrevia por cima da única cópia. Os arquivos e os relatórios são os mesmos.
+
+**Decisões do ERP:**
+
+- O sistema que chama guarda o `Sistema` e o devolve a cada chamada. Ele não é copiado para fora.
+- `servico.vender` faz o pedido, a baixa e a conta com `tudo_ou_nada`: uma venda recusada não deixa pedido aberto.
+- Recusas da regra são `Erro`, como no resto do ERP. Só engano de quem chama e limite chegam como erro da biblioteca.
+
+**Testes:** três programas novos e `ferramentas/conferir_biblioteca.py`, com 34 conferências:
+
+- a loja, com valores calculados à mão;
+- a demonstração, com a mesma saída e os mesmos arquivos pelo interpretador e pela biblioteca;
+- vinte e quatro sorteios de vendas e recebimentos em quatro threads, com estoque, contas e caixa refeitos em Python;
+- falta de autorização, limite de memória e muitas chamadas sem acumular memória.
+
+Oito falhas foram introduzidas de propósito em cópias do ERP e do módulo Python, e todas foram percebidas.
+
+**Achado na integração:** o módulo `enlace.py` só sabia copiar valores, e o estado do ERP não pode ser copiado. Ele ganhou `guardar`, que devolve o próprio valor.
+Uma chamada custa o mesmo com 1 ou com 5.000 clientes.
+
+O parecer sobre a v0.12 será feito com o candidato pronto.

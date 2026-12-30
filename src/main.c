@@ -2,9 +2,10 @@
    License, v. 2.0. If a copy of the MPL was not distributed with this
    file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-/* Linha de comando. */
+/* Linha de comando. Não faz parte da biblioteca. */
 
 #include "enlace.h"
+#ifndef ENLACE_BIBLIOTECA
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
@@ -121,3 +122,4 @@ int main(int argc, char **argv) {
 #endif
     return enlace_rodar(arquivo, modo, biblioteca, modo == EXECUTAR ? &limites : NULL, abertos, stdout, stderr);
 }
+#endif

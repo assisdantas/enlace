@@ -1,7 +1,7 @@
 é o segundo
 1000000 verdadeiro
-linha 14: não foi possível abrir 'pasta que não existe/a.txt' pra escrita
-linha 14: não foi possível abrir '' pra escrita
+linha 15: não foi possível abrir 'pasta que não existe/a.txt' pra escrita
+linha 15: não foi possível abrir '' pra escrita
 --- erros
 
 --- codigo 0
