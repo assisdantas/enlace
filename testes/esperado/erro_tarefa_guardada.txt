@@ -1,0 +1,6 @@
+observada: linha 3: divisão por zero
+principal terminou
+--- erros
+erro na tarefa da linha 12: linha 3: divisão por zero
+erro na tarefa da linha 11: linha 3: divisão por zero
+--- codigo 1

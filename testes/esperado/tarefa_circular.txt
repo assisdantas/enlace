@@ -1,0 +1,12 @@
+16: linha 5: uma tarefa não pode esperar por ela mesma
+17: linha 5: esta tarefa já é esperada, direta ou indiretamente, pela que ela quer esperar
+17: linha 5: esta tarefa já é esperada, direta ou indiretamente, pela que ela quer esperar
+17: linha 5: esta tarefa já é esperada, direta ou indiretamente, pela que ela quer esperar
+  tratado: linha 9: esta tarefa já é esperada, direta ou indiretamente, pela que ela quer esperar
+tratado: 102
+tratado: 101
+tratado: 100
+no resultado: 1 [<tarefa>]
+--- erros
+
+--- codigo 0

@@ -954,7 +954,7 @@ func principal():
 ## Tarefas
 
 `tarefa` agenda uma chamada, e `ceder` passa a vez. As tarefas se revezam: só uma roda por vez, e a troca acontece
-apenas em `ceder` ou quando uma tarefa termina.
+apenas em `ceder`, em `esperar` ou quando uma tarefa termina.
 
 ```enlace
 func contar(nome: texto):
@@ -978,10 +978,121 @@ B: 2
 
 - **A função e os argumentos** são calculados na hora em que `tarefa` é executada; só a chamada fica para depois. Uma
   variável que mudar em seguida não muda o que a tarefa recebeu. Listas e `tipo`s continuam compartilhados.
-- **O programa termina com `principal`.** Tarefas que ainda não acabaram são abandonadas.
-- **O valor devolvido** pela função é descartado. Para receber um resultado, passe uma lista e acrescente nela.
+- **A ordem é a de chegada.** Uma tarefa nova, a que executa `ceder` e a que deixa de esperar vão para o fim da mesma fila.
+- **O programa termina com `principal`.** Ele não espera ninguém: as tarefas que ainda não acabaram são canceladas.
 - **Não há paralelismo:** tarefas não usam mais de um núcleo do processador.
-- **Ainda não é possível** esperar por uma tarefa específica nem cancelá-la.
+
+### Receber o resultado
+
+A partir da v0.11, `tarefa f(x)` também é um valor, que pode ser guardado. O tipo dele é `Tarefa<T>`, em que `T` é o que a função devolve. `esperar(t)`
+passa a vez até a tarefa terminar e dá o resultado dela:
+
+```enlace
+func total(itens: Lista<decimal>) -> decimal:
+    var soma := 0.0
+    para cada item em itens:
+        soma = soma + item
+        ceder
+    retornar soma
+
+func somar_todas(tarefas: Lista<Tarefa<decimal>>) -> decimal:
+    var soma := 0.0
+    para cada t em tarefas:
+        soma = soma + esperar(t)
+    retornar soma
+
+func principal():
+    var loja: Tarefa<decimal> = tarefa total([10.5, 20.0])
+    var site := tarefa total([5.0])
+    imprimir("Loja: {esperar(loja)}")
+    imprimir("Total: {somar_todas([loja, site])}")
+```
+
+```saida
+Loja: 30.5
+Total: 35.5
+```
+
+- **Uma tarefa roda uma vez só.** Esperar de novo dá o mesmo resultado, na hora.
+- **`Tarefa` é uma referência.** Copiar a variável, passar como argumento, guardar em uma lista ou usar `copiar(t)` dá a mesma tarefa. `==` diz se duas
+  variáveis guardam a mesma. Por isso `var a, b: Tarefa<inteiro> = tarefa f()` é recusado: declare uma de cada vez.
+- **O resultado é o próprio valor**, não uma cópia: se for uma lista, todos os que esperam recebem a mesma.
+- **Função sem retorno:** `esperar` serve para saber que ela terminou. Escrito sem `<T>`, o tipo `Tarefa` aceita qualquer uma.
+- **Como valor, `tarefa` precisa de uma chamada**, e vai só até o fim dela: em `tarefa f() == t`, a comparação fica de fora.
+- **Espera em círculo é um erro**, que `tentar` captura: uma tarefa não pode esperar por ela mesma, nem por outra que, direta ou indiretamente, espera por ela.
+- **`Tarefa`, `esperar` e `cancelar` não são palavras reservadas.** Se o seu programa já usa um desses nomes, vale o seu.
+
+### Erros em tarefas
+
+Um erro que sai da função não encerra o programa. Ele fica guardado na tarefa, e `esperar` o entrega:
+
+```enlace
+func dividir(a: inteiro, b: inteiro) -> inteiro:
+    retornar a / b
+
+func principal():
+    var t := tarefa dividir(10, 0)
+    tentar:
+        imprimir(esperar(t))
+    capturar erro:
+        imprimir("Não deu: {erro}")
+    imprimir("O programa continua.")
+```
+
+```saida
+Não deu: linha 2: divisão por zero
+O programa continua.
+```
+
+A mensagem tem a linha em que o erro aconteceu. Esperar de novo dá o mesmo erro.
+
+**Um erro que ninguém recebeu não passa em silêncio.** Se nenhum `esperar` o entregou, ele aparece na saída de erros, com a linha que criou a tarefa,
+e o código de saída do programa é 1:
+
+```text
+erro na tarefa da linha 12: linha 2: divisão por zero
+```
+
+- **Quando aparece:** se nenhuma variável guarda mais a tarefa, assim que a vez passa. Senão, no fim de `principal`, na ordem em que os erros ocorreram.
+- **Cada erro aparece uma vez.** O que `esperar` entregou não é mostrado de novo. Se quem esperava também parar por causa dele, só o erro de quem
+  esperava conta.
+- **Devolver `Erro(...)` não é falhar:** é um resultado como outro, e fica com quem chamou `esperar`.
+- **Encerram o programa inteiro**, como antes: chamadas demais umas dentro das outras e os [limites de memória e tempo](#limitar-memória-e-tempo).
+
+### Cancelar
+
+`cancelar(t)` impede que a tarefa continue. Se ela ainda não começou, nem começa; se está em `ceder` ou `esperar`, não volta de lá:
+
+```enlace
+func contar():
+    para cada i em [1, 2, 3]:
+        imprimir(i)
+        ceder
+
+func principal():
+    var t := tarefa contar()
+    ceder
+    ceder
+    cancelar(t)
+    ceder
+    tentar:
+        esperar(t)
+    capturar erro:
+        imprimir(erro)
+```
+
+```saida
+1
+2
+linha 13: a tarefa foi cancelada
+```
+
+- **Nada é interrompido no meio.** Só se cancela uma tarefa que não está com a vez. Uma que nunca cede não pode ser cancelada.
+- **Nenhuma instrução dela roda depois**, nem a de um `capturar`. Se ela precisa desfazer algo, faça isso em quem cancela.
+- **O que ela usava é liberado na hora**: variáveis, valores e pilha. As funções de arquivo abrem e fecham o arquivo na mesma chamada, então nenhum fica aberto.
+- **Uma tarefa que já terminou** não muda: o resultado ou o erro continua lá. Cancelar de novo não faz nada.
+- **Quem esperava por ela** recebe o erro "a tarefa foi cancelada". A tarefa que ela esperava continua.
+- **Cancelar não é um erro:** não aparece na saída de erros, nem muda o código de saída. Uma tarefa que tenta cancelar a si mesma, sim, recebe um erro.
 
 ## Funções embutidas
 
@@ -994,6 +1105,8 @@ Estão sempre disponíveis, sem importar nada. "Número" significa `inteiro` ou 
 | `imprimir(...)` | Mostra os valores, separados por espaço, e pula de linha |
 | `tamanho(x)` | Quantidade de itens da lista ou de caracteres do texto |
 | `agora_ms()` | Milissegundos desde 1970, como `inteiro` |
+| `esperar(tarefa)` | Passa a vez até a [tarefa](#receber-o-resultado) terminar, e dá o resultado ou o erro dela. Desde a v0.11 |
+| `cancelar(tarefa)` | Impede que a [tarefa](#cancelar) continue. Desde a v0.11 |
 
 ### Funções de lista
 
@@ -1268,13 +1381,14 @@ O que ainda não existe:
 - argumentos da linha de comando e leitura do teclado;
 - instrução para sair de um laço ou pular um item;
 - rede, banco de dados e expressões regulares;
-- espera e cancelamento de tarefas, e uso de vários núcleos;
+- uso de vários núcleos do processador;
+- em uma tarefa cancelada, um bloco de limpeza que rode sempre;
 - permissões: um programa acessa tudo o que você acessa;
 - uso do Enlace dentro de outros programas.
 
 O que pode surpreender:
 
-- **Erro em tarefa:** um erro que uma tarefa não captura encerra o programa inteiro.
+- **Tarefa cancelada:** o `capturar` dela não roda. E `principal` não espera por ninguém: use `esperar` no que precisa terminar.
 - **Memória:** valores que se referem em círculo, como uma lista que contém a si mesma, não são liberados na hora: o Enlace os
   procura de tempos em tempos.
 - **Números escritos sem ponto são inteiros:** `var preco: decimal = 10` é recusado. Escreva `10.0`, ou converta com `decimal(x)`.

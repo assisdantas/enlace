@@ -1,0 +1,6 @@
+
+--- erros
+2 erros de escrita -- o programa não foi executado:
+  linha 4: para guardar uma tarefa, 'tarefa' precisa de uma chamada, como em 'tarefa f(x)'
+  linha 5: para guardar uma tarefa, 'tarefa' precisa de uma chamada, como em 'tarefa f(x)'
+--- codigo 1

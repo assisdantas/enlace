@@ -1,0 +1,112 @@
+// cancelar(t): antes de começar, suspensa em 'ceder', esperando outra, terminada e repetido
+func conta(rotulo: texto, ate: inteiro64) -> inteiro64:
+    var i := 0
+    enquanto i < ate:
+        i = i + 1
+        imprimir("  {rotulo}: {i}")
+        ceder
+    retornar i
+
+func com_tentar(rotulo: texto):
+    tentar:
+        ceder
+        imprimir("  {rotulo}: não devia chegar aqui")
+    capturar erro:
+        imprimir("  {rotulo}: nem aqui")
+
+func repassa(t: Tarefa<inteiro64>) -> inteiro64:
+    var guarda := [[1, 2], [3]]
+    retornar tamanho(guarda) + esperar(t)
+
+func falha():
+    var n := 1 / 0
+
+func tenta(rotulo: texto, t: Tarefa<inteiro64>):
+    tentar:
+        imprimir("{rotulo}: {esperar(t)}")
+    capturar erro:
+        imprimir("{rotulo}: {erro}")
+
+func cancela_outra(t: Tarefa<inteiro64>):
+    cancelar(t)
+
+func cancela_a_primeira(ts: Lista<Tarefa<inteiro64>>):
+    cancelar(ts[0])
+
+func principal():
+    // 11: nenhuma instrução dela roda
+    var nova := tarefa conta("11", 3)
+    cancelar(nova)
+    tenta("11 e 15", nova)
+
+    // 12: suspensa em 'ceder'
+    var meio := tarefa conta("12", 3)
+    ceder
+    ceder
+    cancelar(meio)
+    ceder
+    tenta("12", meio)
+
+    // nem o 'capturar' dela roda
+    var t := tarefa com_tentar("tentar")
+    ceder
+    cancelar(t)
+    ceder
+
+    // 13: o resultado de uma terminada continua, e a que falhou continua com o erro
+    var pronta := tarefa conta("13", 1)
+    imprimir("13: {esperar(pronta)}")
+    cancelar(pronta)
+    tenta("13", pronta)
+    var ruim := tarefa falha()
+    ceder
+    cancelar(ruim)
+    tentar:
+        esperar(ruim)
+    capturar erro:
+        imprimir("13: {erro}")
+
+    // 14: repetido, e por outra variável
+    var outra := nova
+    cancelar(outra)
+    cancelar(nova)
+    imprimir("14: {cancelar(nova)}")
+
+    // quem espera uma cancelada recebe o erro; a esperada por uma cancelada continua
+    var base := tarefa conta("base", 2)
+    var quem := tarefa repassa(base)
+    ceder
+    cancelar(quem)
+    tenta("continua", base)
+    base = tarefa conta("some", 9)
+    quem = tarefa repassa(base)
+    ceder
+    tarefa cancela_outra(base)
+    tenta("repassa", quem)
+
+    // a própria tarefa
+    var eu: Lista<Tarefa<inteiro64>> = []
+    var propria := tarefa cancela_a_primeira(eu)
+    adicionar(eu, propria)
+    tentar:
+        esperar(propria)
+    capturar erro:
+        imprimir("a própria: {erro}")
+
+    // muitas, e só as pares ficam
+    var ts := []
+    var i := 0
+    enquanto i < 200:
+        adicionar(ts, tarefa repassa(tarefa conta("fica", 0)))
+        i = i + 1
+    ceder
+    i = 1
+    enquanto i < 200:
+        cancelar(ts[i])
+        i = i + 2
+    var soma := 0
+    i = 0
+    enquanto i < 200:
+        soma = soma + esperar(ts[i])
+        i = i + 2
+    imprimir("pares: {soma}")

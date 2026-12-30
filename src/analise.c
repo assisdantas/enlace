@@ -110,6 +110,7 @@ static const char *nome_do_parametro(char letra) {
         case 'd': return "data";
         case 'l': return "Lista";
         case 'm': return "Lista ou texto";
+        case 'T': return "Tarefa";
         default: return "qualquer";
     }
 }
@@ -117,7 +118,7 @@ void descrever_linguagem(Enlace *en) {
     FILE *f = en->saida;
     fprintf(f, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"palavras\":[");
     for (int i = 0; palavra_chave(i); i++) fprintf(f, "%s\"%s\"", i ? "," : "", palavra_chave(i));
-    fprintf(f, "],\"tipos\":[\"inteiro\",\"inteiro32\",\"inteiro64\",\"decimal\",\"texto\",\"booleano\",\"data\",\"Lista\",\"Opcional\",\"Resultado\",\"Funcao\"],"
+    fprintf(f, "],\"tipos\":[\"inteiro\",\"inteiro32\",\"inteiro64\",\"decimal\",\"texto\",\"booleano\",\"data\",\"Lista\",\"Opcional\",\"Resultado\",\"Tarefa\",\"Funcao\"],"
                "\"construtores\":[\"Algo\",\"Nada\",\"Ok\",\"Erro\"],\"funcoes\":[");
     for (const BuiltinDef *b = BUILTINS; b->nome; b++) {
         fprintf(f, "%s{\"nome\":\"%s\"", b == BUILTINS ? "" : ",", b->nome);

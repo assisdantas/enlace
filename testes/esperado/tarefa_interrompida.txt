@@ -1,0 +1,30 @@
+0: linha 131: a tarefa foi cancelada
+1: linha 131: a tarefa foi cancelada
+2: linha 131: a tarefa foi cancelada
+3: linha 131: a tarefa foi cancelada
+4: linha 131: a tarefa foi cancelada
+5: linha 6: índice fora dos limites
+6: linha 131: a tarefa foi cancelada
+7: linha 70: parâmetro 'b' não informado
+8: linha 72: função chamada com argumentos demais: espera 2, recebeu 3
+9: linha 131: a tarefa foi cancelada
+10: linha 76: 12345 não cabe em decimal(4, 1)
+11: linha 131: a tarefa foi cancelada
+12: linha 80: índice fora dos limites
+13: linha 131: a tarefa foi cancelada
+14: linha 131: a tarefa foi cancelada
+15: linha 131: a tarefa foi cancelada
+16: linha 131: a tarefa foi cancelada
+17: linha 90: 99999 não cabe em decimal(5, 2)
+18: linha 92: remover(): índice fora dos limites
+19: linha 131: a tarefa foi cancelada
+20: linha 131: a tarefa foi cancelada
+21: linha 38: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+22: linha 102: 12345 não cabe em decimal(3, 1)
+propagou
+24: linha 131: a tarefa foi cancelada
+25: linha 131: a tarefa foi cancelada
+fim
+--- erros
+
+--- codigo 0

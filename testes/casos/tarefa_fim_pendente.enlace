@@ -1,0 +1,26 @@
+// 23: 'principal' não espera ninguém; o que sobra é cancelado sem relato e com código de saída 0
+func longa(rotulo: texto, guarda: Lista<texto>):
+    var i := 0
+    enquanto verdadeiro:
+        i = i + 1
+        imprimir("{rotulo} {i}")
+        tentar:
+            ceder
+        capturar erro:
+            imprimir("nunca")
+
+func repassa(t: Tarefa<inteiro64>) -> inteiro64:
+    retornar esperar(t) + 1
+
+func sem_fim() -> inteiro64:
+    enquanto verdadeiro:
+        ceder
+
+func principal():
+    var a := tarefa longa("a", ["x", "y"])
+    tarefa longa("b", [])
+    var c := tarefa repassa(tarefa repassa(tarefa sem_fim()))
+    ceder
+    ceder
+    tarefa longa("não começa", [])
+    imprimir("fim")

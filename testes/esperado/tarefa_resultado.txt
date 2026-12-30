@@ -1,0 +1,27 @@
+1: 42
+2: Ana
+  rodou 3
+3: nulo
+4: ok 5
+4: erro divisor zero
+5: 7 [caneta]
+9: [caneta, lápis]
+  rodou 10, uma vez só
+10: verdadeiro verdadeiro falso <tarefa>
+18: 20 [<tarefa>, <tarefa>, <tarefa>, <tarefa>]
+  primeira recebeu 100
+  segunda recebeu 100
+19: 200
+genérica: 6 2
+método: 42
+construtor: Pedido(1, [])
+anônima: 8
+embutida: OI
+decimal: 3.33
+em um tipo: 16
+tarefa de tarefa: 18
+precedência: falso 7
+fora de ordem: Ana 200
+--- erros
+
+--- codigo 0

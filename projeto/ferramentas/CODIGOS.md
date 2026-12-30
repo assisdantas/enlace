@@ -32,6 +32,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2013` | `para dar o mesmo valor a várias variáveis, use '=' depois do tipo, e não ':='` |
 | `E2014` | `falta o nome da variável, como em 'fixo x := 1'` |
 | `E2015` | `falta o nome da interface, como em 'interface Nome:'` |
+| `E2016` | `para guardar uma tarefa, 'tarefa' precisa de uma chamada, como em 'tarefa f(x)'` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |
@@ -93,7 +94,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4034` | `'…' de '…' precisa cumprir …, e … não cumpre…` |
 | `E4035` | `'…' só pode exigir uma interface, e … não é uma` |
 | `E4036` | `… não pode ser usado em uma interface: o limite é de cada tipo que a cumpre` |
-| `E4037` | `… pode guardar uma função, que não pode ser copiada para cada variável; declare uma de cada vez` |
+| `E4037` | `… pode guardar uma …, que não pode ser copiada para cada variável; declare uma de cada vez` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu ……` |
 | `E5003` | `falta '…' na chamada de '…'` |

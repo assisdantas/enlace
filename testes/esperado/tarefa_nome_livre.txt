@@ -1,0 +1,6 @@
+comprar 3
+6
+uma variável e uma função
+--- erros
+
+--- codigo 0

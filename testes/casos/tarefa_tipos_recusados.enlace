@@ -1,0 +1,35 @@
+// o que o checador recusa em Tarefa<T>, esperar e cancelar
+tipo Guarda(t: Tarefa<inteiro64>)
+func numero() -> inteiro64:
+    retornar 1
+func livre() -> decimal:
+    retornar 1.234
+func lista() -> Lista<decimal>:
+    retornar [1.234]
+func talvez() -> Opcional<inteiro64>:
+    retornar Nada
+func errado() -> Opcional<inteiro64>:
+    var t := tarefa talvez()?
+    retornar Nada
+func principal():
+    var a: Tarefa<texto> = tarefa numero()
+    var b: texto = esperar(tarefa numero())
+    var c := tarefa numero()
+    c = tarefa livre()
+    imprimir(c + 1)
+    esperar(5)
+    cancelar("x")
+    esperar()
+    esperar(c, c)
+    var d, d2: Tarefa<inteiro64> = tarefa numero()
+    var f, g: Lista<Tarefa<inteiro64>> = [tarefa numero()]
+    var h, i: Guarda = Guarda(tarefa numero())
+    var j: Tarefa<inteiro64, texto> = tarefa numero()
+    var k: Tarefa<decimal(10, 2)> = tarefa livre()
+    var l: Tarefa<Lista<decimal(10, 2)>> = tarefa lista()
+    var m: Lista<Tarefa<texto>> = [tarefa numero()]
+    adicionar(m, c)
+    var n := tarefa numero(1)
+    imprimir(c.valor)
+    fixo o := tarefa numero()
+    o = c

@@ -2,5 +2,5 @@ testes/casos/modulos/falhas.enlace, linha 3: divisão por zero
 testes/casos/modulos/falhas.enlace, linha 6: remover(): índice fora dos limites
 linha 13: divisão por zero
 --- erros
-erro: testes/casos/modulos/falhas.enlace, linha 3: divisão por zero
+erro na tarefa da testes/casos/modulos/falhas.enlace, linha 12: testes/casos/modulos/falhas.enlace, linha 3: divisão por zero
 --- codigo 1

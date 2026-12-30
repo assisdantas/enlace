@@ -73,7 +73,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D59 | Uma expressão registra o que já calculou antes de avaliar o resto | Em vigor |
 | D60 | Limites de memória e de tempo são de quem executa, e o programa não os captura | Em vigor |
 | D61 | Estruturas em círculo são iguais se percorrê-las nunca mostra diferença | Em vigor |
-| D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Aprovada; projeto em análise |
+| D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -647,7 +647,7 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 
 ## D62 — Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar`
 
-- **Quem decidiu:** Responsável pelo projeto, que aprovou a proposta com regras adicionais. O projeto abaixo ainda não foi implementado.
+- **Quem decidiu:** Responsável pelo projeto, que aprovou a proposta com regras adicionais e, depois, o projeto abaixo.
 - **O que muda:** `tarefa f(x)` também vale como expressão, do tipo `Tarefa<T>`, em que `T` é o que `f` devolve. `esperar(t)` devolve o resultado ou
   repete o erro, e `cancelar(t)` impede que a tarefa continue. A concorrência continua cooperativa. Nenhum nome novo é reservado.
 
@@ -711,6 +711,17 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - `Tarefa` só é o tipo embutido se o programa não declarar outro com esse nome, inclusive com parâmetro. Quem decide é o checador.
 - **Lacunas que já existem, e não mudam agora:** o checador não sabe o que devolve uma função guardada em variável, nem acusa o uso do valor de uma
   função sem retorno. Nesses casos `esperar` se comporta como a chamada direta.
+- **Limite dentro de `Tarefa`:** `Tarefa<decimal(10, 2)>` só aceita uma função que já declara esse limite, porque o resultado ainda não existe para ser ajustado.
+
+**Ajustes feitos ao implementar**
+
+- **O escopo de quem cria:** a tarefa o mantinha vivo até terminar, sem usá-lo. Agora fica só com os argumentos. Sem isso, a falha de uma tarefa guardada
+  ali só seria relatada muito depois de ninguém mais alcançá-la.
+- **`principal` que termina com erro:** as falhas que ocorreram antes são relatadas antes do erro dela. Em um limite de uso, saem depois da mensagem do limite.
+- **`tarefa` em mais de uma linha:** dentro de parênteses ou colchetes, uma linha que começa com `tarefa` não indica mais um parêntese esquecido, porque pode ser um item.
+- **Conferência:** `testes/tarefas.py` sorteia programas e compara saída, relatos e código de saída com um modelo escrito à parte.
+- **Lacuna encontrada:** uma função do programa com nome de função embutida vale também dentro dos módulos que ele importa. Já era assim com as outras
+  funções; `esperar` e `cancelar` tornam o encontro mais provável. Fica para os módulos isolados.
 
 ## Em aberto
 

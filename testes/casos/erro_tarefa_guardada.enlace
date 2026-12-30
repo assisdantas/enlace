@@ -1,0 +1,24 @@
+// 7: falhas guardadas que ninguém esperou, relatadas no fim, na ordem em que ocorreram; as outras não aparecem
+func divide(a: inteiro64, b: inteiro64) -> inteiro64:
+    retornar a / b
+
+func devagar(a: inteiro64) -> inteiro64:
+    ceder
+    ceder
+    retornar divide(a, 0)
+
+func principal():
+    var ultima := tarefa devagar(1)
+    var primeira := tarefa divide(1, 0)
+    var observada := tarefa divide(2, 0)
+    var certa := tarefa divide(4, 2)
+    var cancelada := tarefa devagar(5)
+    tentar:
+        esperar(observada)
+    capturar erro:
+        imprimir("observada: {erro}")
+    cancelar(cancelada)
+    ceder
+    ceder
+    ceder
+    imprimir("principal terminou")

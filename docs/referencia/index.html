@@ -764,7 +764,7 @@ por fora: linha 4: divisão por zero</pre>
 <li><strong>Cada importação é independente:</strong> se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são diferentes entre si.</li>
 </ul>
 <h2 id="tarefas">Tarefas<a class="elo" href="#tarefas" aria-label="Link para esta seção">#</a></h2>
-<p><code>tarefa</code> agenda uma chamada, e <code>ceder</code> passa a vez. As tarefas se revezam: só uma roda por vez, e a troca acontece apenas em <code>ceder</code> ou quando uma tarefa termina.</p>
+<p><code>tarefa</code> agenda uma chamada, e <code>ceder</code> passa a vez. As tarefas se revezam: só uma roda por vez, e a troca acontece apenas em <code>ceder</code>, em <code>esperar</code> ou quando uma tarefa termina.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> contar(nome: texto):
     <span class="p">para</span> <span class="p">cada</span> i <span class="p">em</span> [1, 2]:
         imprimir(<span class="t">"{nome}: {i}"</span>)
@@ -781,10 +781,91 @@ A: 2
 B: 2</pre>
 <ul>
 <li><strong>A função e os argumentos</strong> são calculados na hora em que <code>tarefa</code> é executada; só a chamada fica para depois. Uma variável que mudar em seguida não muda o que a tarefa recebeu. Listas e <code>tipo</code>s continuam compartilhados.</li>
-<li><strong>O programa termina com <code>principal</code>.</strong> Tarefas que ainda não acabaram são abandonadas.</li>
-<li><strong>O valor devolvido</strong> pela função é descartado. Para receber um resultado, passe uma lista e acrescente nela.</li>
+<li><strong>A ordem é a de chegada.</strong> Uma tarefa nova, a que executa <code>ceder</code> e a que deixa de esperar vão para o fim da mesma fila.</li>
+<li><strong>O programa termina com <code>principal</code>.</strong> Ele não espera ninguém: as tarefas que ainda não acabaram são canceladas.</li>
 <li><strong>Não há paralelismo:</strong> tarefas não usam mais de um núcleo do processador.</li>
-<li><strong>Ainda não é possível</strong> esperar por uma tarefa específica nem cancelá-la.</li>
+</ul>
+<h3 id="receber-o-resultado">Receber o resultado<a class="elo" href="#receber-o-resultado" aria-label="Link para esta seção">#</a></h3>
+<p>A partir da v0.11, <code>tarefa f(x)</code> também é um valor, que pode ser guardado. O tipo dele é <code>Tarefa&lt;T&gt;</code>, em que <code>T</code> é o que a função devolve. <code>esperar(t)</code> passa a vez até a tarefa terminar e dá o resultado dela:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> total(itens: Lista&lt;decimal&gt;) -&gt; decimal:
+    <span class="p">var</span> soma := 0.0
+    <span class="p">para</span> <span class="p">cada</span> item <span class="p">em</span> itens:
+        soma = soma + item
+        <span class="p">ceder</span>
+    <span class="p">retornar</span> soma
+
+<span class="p">func</span> somar_todas(tarefas: Lista&lt;Tarefa&lt;decimal&gt;&gt;) -&gt; decimal:
+    <span class="p">var</span> soma := 0.0
+    <span class="p">para</span> <span class="p">cada</span> t <span class="p">em</span> tarefas:
+        soma = soma + esperar(t)
+    <span class="p">retornar</span> soma
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> loja: Tarefa&lt;decimal&gt; = <span class="p">tarefa</span> total([10.5, 20.0])
+    <span class="p">var</span> site := <span class="p">tarefa</span> total([5.0])
+    imprimir(<span class="t">"Loja: {esperar(loja)}"</span>)
+    imprimir(<span class="t">"Total: {somar_todas([loja, site])}"</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Loja: 30.5
+Total: 35.5</pre>
+<ul>
+<li><strong>Uma tarefa roda uma vez só.</strong> Esperar de novo dá o mesmo resultado, na hora.</li>
+<li><strong><code>Tarefa</code> é uma referência.</strong> Copiar a variável, passar como argumento, guardar em uma lista ou usar <code>copiar(t)</code> dá a mesma tarefa. <code>==</code> diz se duas variáveis guardam a mesma. Por isso <code>var a, b: Tarefa&lt;inteiro&gt; = tarefa f()</code> é recusado: declare uma de cada vez.</li>
+<li><strong>O resultado é o próprio valor</strong>, não uma cópia: se for uma lista, todos os que esperam recebem a mesma.</li>
+<li><strong>Função sem retorno:</strong> <code>esperar</code> serve para saber que ela terminou. Escrito sem <code>&lt;T&gt;</code>, o tipo <code>Tarefa</code> aceita qualquer uma.</li>
+<li><strong>Como valor, <code>tarefa</code> precisa de uma chamada</strong>, e vai só até o fim dela: em <code>tarefa f() == t</code>, a comparação fica de fora.</li>
+<li><strong>Espera em círculo é um erro</strong>, que <code>tentar</code> captura: uma tarefa não pode esperar por ela mesma, nem por outra que, direta ou indiretamente, espera por ela.</li>
+<li><strong><code>Tarefa</code>, <code>esperar</code> e <code>cancelar</code> não são palavras reservadas.</strong> Se o seu programa já usa um desses nomes, vale o seu.</li>
+</ul>
+<h3 id="erros-em-tarefas">Erros em tarefas<a class="elo" href="#erros-em-tarefas" aria-label="Link para esta seção">#</a></h3>
+<p>Um erro que sai da função não encerra o programa. Ele fica guardado na tarefa, e <code>esperar</code> o entrega:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dividir(a: inteiro, b: inteiro) -&gt; inteiro:
+    <span class="p">retornar</span> a / b
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> t := <span class="p">tarefa</span> dividir(10, 0)
+    <span class="p">tentar</span>:
+        imprimir(esperar(t))
+    <span class="p">capturar</span> erro:
+        imprimir(<span class="t">"Não deu: {erro}"</span>)
+    imprimir(<span class="t">"O programa continua."</span>)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Não deu: linha 2: divisão por zero
+O programa continua.</pre>
+<p>A mensagem tem a linha em que o erro aconteceu. Esperar de novo dá o mesmo erro.</p>
+<p><strong>Um erro que ninguém recebeu não passa em silêncio.</strong> Se nenhum <code>esperar</code> o entregou, ele aparece na saída de erros, com a linha que criou a tarefa, e o código de saída do programa é 1:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">erro na tarefa da linha 12: linha 2: divisão por zero</pre>
+<ul>
+<li><strong>Quando aparece:</strong> se nenhuma variável guarda mais a tarefa, assim que a vez passa. Senão, no fim de <code>principal</code>, na ordem em que os erros ocorreram.</li>
+<li><strong>Cada erro aparece uma vez.</strong> O que <code>esperar</code> entregou não é mostrado de novo. Se quem esperava também parar por causa dele, só o erro de quem esperava conta.</li>
+<li><strong>Devolver <code>Erro(...)</code> não é falhar:</strong> é um resultado como outro, e fica com quem chamou <code>esperar</code>.</li>
+<li><strong>Encerram o programa inteiro</strong>, como antes: chamadas demais umas dentro das outras e os <a href="#limitar-memória-e-tempo">limites de memória e tempo</a>.</li>
+</ul>
+<h3 id="cancelar">Cancelar<a class="elo" href="#cancelar" aria-label="Link para esta seção">#</a></h3>
+<p><code>cancelar(t)</code> impede que a tarefa continue. Se ela ainda não começou, nem começa; se está em <code>ceder</code> ou <code>esperar</code>, não volta de lá:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> contar():
+    <span class="p">para</span> <span class="p">cada</span> i <span class="p">em</span> [1, 2, 3]:
+        imprimir(i)
+        <span class="p">ceder</span>
+
+<span class="p">func</span> principal():
+    <span class="p">var</span> t := <span class="p">tarefa</span> contar()
+    <span class="p">ceder</span>
+    <span class="p">ceder</span>
+    cancelar(t)
+    <span class="p">ceder</span>
+    <span class="p">tentar</span>:
+        esperar(t)
+    <span class="p">capturar</span> erro:
+        imprimir(erro)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1
+2
+linha 13: a tarefa foi cancelada</pre>
+<ul>
+<li><strong>Nada é interrompido no meio.</strong> Só se cancela uma tarefa que não está com a vez. Uma que nunca cede não pode ser cancelada.</li>
+<li><strong>Nenhuma instrução dela roda depois</strong>, nem a de um <code>capturar</code>. Se ela precisa desfazer algo, faça isso em quem cancela.</li>
+<li><strong>O que ela usava é liberado na hora</strong>: variáveis, valores e pilha. As funções de arquivo abrem e fecham o arquivo na mesma chamada, então nenhum fica aberto.</li>
+<li><strong>Uma tarefa que já terminou</strong> não muda: o resultado ou o erro continua lá. Cancelar de novo não faz nada.</li>
+<li><strong>Quem esperava por ela</strong> recebe o erro "a tarefa foi cancelada". A tarefa que ela esperava continua.</li>
+<li><strong>Cancelar não é um erro:</strong> não aparece na saída de erros, nem muda o código de saída. Uma tarefa que tenta cancelar a si mesma, sim, recebe um erro.</li>
 </ul>
 <h2 id="funções-embutidas">Funções embutidas<a class="elo" href="#funções-embutidas" aria-label="Link para esta seção">#</a></h2>
 <p>Estão sempre disponíveis, sem importar nada. "Número" significa <code>inteiro</code> ou <code>decimal</code>.</p>
@@ -795,6 +876,8 @@ B: 2</pre>
 <tr><td><code>imprimir(...)</code></td><td>Mostra os valores, separados por espaço, e pula de linha</td></tr>
 <tr><td><code>tamanho(x)</code></td><td>Quantidade de itens da lista ou de caracteres do texto</td></tr>
 <tr><td><code>agora_ms()</code></td><td>Milissegundos desde 1970, como <code>inteiro</code></td></tr>
+<tr><td><code>esperar(tarefa)</code></td><td>Passa a vez até a <a href="#receber-o-resultado">tarefa</a> terminar, e dá o resultado ou o erro dela. Desde a v0.11</td></tr>
+<tr><td><code>cancelar(tarefa)</code></td><td>Impede que a <a href="#cancelar">tarefa</a> continue. Desde a v0.11</td></tr>
 </tbody></table></div>
 <h3 id="funções-de-lista">Funções de lista<a class="elo" href="#funções-de-lista" aria-label="Link para esta seção">#</a></h3>
 <p>Todas alteram a própria lista.</p>
@@ -988,13 +1071,14 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <li>argumentos da linha de comando e leitura do teclado;</li>
 <li>instrução para sair de um laço ou pular um item;</li>
 <li>rede, banco de dados e expressões regulares;</li>
-<li>espera e cancelamento de tarefas, e uso de vários núcleos;</li>
+<li>uso de vários núcleos do processador;</li>
+<li>em uma tarefa cancelada, um bloco de limpeza que rode sempre;</li>
 <li>permissões: um programa acessa tudo o que você acessa;</li>
 <li>uso do Enlace dentro de outros programas.</li>
 </ul>
 <p>O que pode surpreender:</p>
 <ul>
-<li><strong>Erro em tarefa:</strong> um erro que uma tarefa não captura encerra o programa inteiro.</li>
+<li><strong>Tarefa cancelada:</strong> o <code>capturar</code> dela não roda. E <code>principal</code> não espera por ninguém: use <code>esperar</code> no que precisa terminar.</li>
 <li><strong>Memória:</strong> valores que se referem em círculo, como uma lista que contém a si mesma, não são liberados na hora: o Enlace os procura de tempos em tempos.</li>
 <li><strong>Números escritos sem ponto são inteiros:</strong> <code>var preco: decimal = 10</code> é recusado. Escreva <code>10.0</code>, ou converta com <code>decimal(x)</code>.</li>
 </ul>

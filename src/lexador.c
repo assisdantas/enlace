@@ -78,8 +78,9 @@ static int comeca_instrucao(const char *s) {
             case T_FUNC:   /* sem nome, é uma função anônima, que pode ser argumento */
                 while (*s == ' ' || *s == '\t') s++;
                 return *s != '(';
+            /* 'tarefa' não entra: 'tarefa f(x)' também é um valor, que pode ser item ou argumento */
             case T_VAR: case T_TIPO: case T_SE: case T_SENAO: case T_SENAOSE: case T_COMBINAR: case T_CASO:
-            case T_RETORNAR: case T_ENQUANTO: case T_PARA: case T_TAREFA: case T_IMPORTAR: case T_TENTAR:
+            case T_RETORNAR: case T_ENQUANTO: case T_PARA: case T_IMPORTAR: case T_TENTAR:
             case T_CAPTURAR: case T_CEDER: case T_RELANCAR: case T_PRIVADO: return 1;
             default: return 0;
         }

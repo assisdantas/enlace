@@ -1,0 +1,12 @@
+func dobro(n: inteiro64) -> inteiro64:
+    ceder
+    retornar n * 2
+
+func comeca(n: inteiro64) -> Tarefa<inteiro64>:
+    retornar tarefa dobro(n)
+
+func soma(ts: Lista<Tarefa<inteiro64>>) -> inteiro64:
+    var total := 0
+    para cada t em ts:
+        total = total + esperar(t)
+    retornar total

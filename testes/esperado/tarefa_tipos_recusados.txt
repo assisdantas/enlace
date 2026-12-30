@@ -1,0 +1,24 @@
+
+--- erros
+20 erro(s) de tipo -- o programa não foi executado:
+  linha 12: '?' não pode ser usado direto em 'tarefa': não há função de onde retornar
+  linha 15: 'a' declarada como Tarefa<texto>, mas recebeu Tarefa<inteiro>
+  linha 16: 'b' declarada como texto, mas recebeu inteiro
+  linha 18: 'c' é Tarefa<inteiro>, mas recebeu Tarefa<decimal>
+  linha 19: operador '+' não se aplica entre Tarefa<inteiro> e inteiro
+  linha 20: argumento 1 de 'esperar' espera Tarefa, recebeu inteiro
+  linha 21: argumento 1 de 'cancelar' espera Tarefa, recebeu texto
+  linha 22: função 'esperar' espera 1 argumento(s), recebeu 0
+  linha 23: função 'esperar' espera 1 argumento(s), recebeu 2
+  linha 24: Tarefa<inteiro> pode guardar uma tarefa, que não pode ser copiada para cada variável; declare uma de cada vez
+  linha 25: Lista<Tarefa<inteiro>> pode guardar uma tarefa, que não pode ser copiada para cada variável; declare uma de cada vez
+  linha 26: Guarda pode guardar uma tarefa, que não pode ser copiada para cada variável; declare uma de cada vez
+  linha 27: 'Tarefa' recebe 1 tipo(s) entre '<' e '>', mas há 2
+  linha 28: 'k' declarada como Tarefa<decimal(10, 2)>, mas recebeu Tarefa<decimal>
+  linha 29: 'l' declarada como Tarefa<Lista<decimal(10, 2)>>, mas recebeu Tarefa<Lista<decimal>>
+  linha 30: 'm' declarada como Lista<Tarefa<texto>>, mas recebeu Lista<Tarefa<inteiro>>
+  linha 31: a lista guarda Tarefa<texto>, mas recebeu Tarefa<inteiro>
+  linha 32: função 'numero' espera 0 argumento(s), recebeu 1
+  linha 33: Tarefa<inteiro> não tem campo 'valor'
+  linha 35: 'o' é fixo e não pode receber outro valor
+--- codigo 1

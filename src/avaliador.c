@@ -23,13 +23,13 @@ static __attribute__((noinline)) void guardar_vivo(Enlace *en, const Value *v) {
     CRESCER(t->vivos, t->n_vivos, t->cap_vivos);
     t->vivos[t->n_vivos++] = (Vivo){ .valor = *v };
 }
-void soltar_vivos(Enlace *en, int marca) {
-    Tarefa *t = en->tarefa_atual;
+static void soltar_vivos_de(Enlace *en, Tarefa *t, int marca) {
     while (t->n_vivos > marca) {
         Vivo v = t->vivos[--t->n_vivos];
         if (v.env) env_release(en, v.env); else value_release(en, v.valor);
     }
 }
+void soltar_vivos(Enlace *en, int marca) { soltar_vivos_de(en, en->tarefa_atual, marca); }
 /* Enquanto uma expressão calcula o resto, o que ela já calculou fica aqui: se um erro ou '?' a interromper, é solto.
    Depois de largar(), volta a ser de quem calculou. Um número não ocupa memória própria, e não custa nada. */
 static inline void segurar(Enlace *en, const Value *v) {
@@ -37,23 +37,31 @@ static inline void segurar(Enlace *en, const Value *v) {
 }
 static inline void largar(Enlace *en, int marca) { en->tarefa_atual->n_vivos = marca; }
 /* descarta os 'tentar' acima da marca, com o erro guardado pelos que estavam em 'capturar' */
-static void soltar_tratadores(Enlace *en, int marca) {
-    Tarefa *t = en->tarefa_atual;
+static void soltar_tratadores_de(Enlace *en, Tarefa *t, int marca) {
     while (t->pilha_excecao_topo > marca) {
         int i = --t->pilha_excecao_topo;
         if (t->capturando[i]) { t->capturando[i] = 0; value_release(en, t->valor_excecao[i]); }
     }
 }
+static void soltar_tratadores(Enlace *en, int marca) { soltar_tratadores_de(en, en->tarefa_atual, marca); }
+/* tudo que o código de 't' ainda usava, quando ela não volta a rodar */
+void soltar_execucao(Enlace *en, Tarefa *t) {
+    soltar_vivos_de(en, t, 0);
+    soltar_tratadores_de(en, t, 0);
+}
 
 /* entrega 'v' (consumido) ao 'tentar' mais próximo que ainda não recebeu erro */
-static _Noreturn void lancar_valor(Enlace *en, Value v) {
+_Noreturn void lancar_valor(Enlace *en, Value v) {
     Tarefa *t = en->tarefa_atual;
     for (int i = t->pilha_excecao_topo - 1; i >= 0; i--)
         if (!t->capturando[i]) {
             t->valor_excecao[i] = v;
             longjmp(t->pilha_excecao[i], 1);
         }
-    erro_fatal(en, "%s", v.str);   /* ninguém captura */
+    /* ninguém captura */
+    if (!t->eh_principal) { t->saida = v; longjmp(t->falha, 1); }
+    relatar_falhas(en, 1);   /* ocorreram antes */
+    erro_fatal(en, "%s", v.str);
 }
 /* erro que 'tentar' captura, no lugar do código em que 'n' está */
 static _Noreturn void lancar_erro(Enlace *en, const Node *n, const char *fmt, ...) {
@@ -510,6 +518,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
             acompanhar_env(en, env);
             return v;
         }
+        case ND_TASK: return agendar_tarefa(en, n, env);   /* enfileira, não roda na hora — ver escalonador */
         case ND_CALL: {
             if (n->a->tipo == ND_IDENT) {
                 const char *nome = n->a->str;
@@ -658,6 +667,9 @@ static void executar_bloco(Enlace *en, Node **stmts, int len, Env *env) {
 
 /* ---------------- instruções ---------------- */
 
+/* fora do quadro de executar(), que é recursivo */
+static __attribute__((noinline)) void agendar_sem_guardar(Enlace *en, Node *n, Env *env) { value_release(en, agendar_tarefa(en, n, env)); }
+
 /* Escopos de bloco são abertos e soltos aqui mesmo, logo após o uso, então um laço longo não
    acumula um Env por iteração. Quando o bloco é abandonado por longjmp, quem recebe o salto
    os solta (ver Vivo). */
@@ -671,12 +683,12 @@ static void executar(Enlace *en, Node *n, Env *env) {
             no_limite(en, n->tipo1, &v, n);
             if (n->names_len) {   /* cada variável recebe uma cópia só sua; nenhuma existe antes de todas estarem prontas */
                 Value *copias = alloca((size_t)n->names_len * sizeof(Value));
-                int tem_fecho = 0;
-                for (int i = 0; i < n->names_len; i++) copias[i] = copiar_valor(en, v, &tem_fecho);
+                int dividido = 0;
+                for (int i = 0; i < n->names_len; i++) copias[i] = copiar_valor(en, v, &dividido);
                 value_release(en, v);
-                if (tem_fecho) {
+                if (dividido) {
                     for (int i = 0; i < n->names_len; i++) value_release(en, copias[i]);
-                    lancar_erro(en, n, "o valor tem uma função, que não pode ser copiada para cada variável; declare uma de cada vez");
+                    lancar_erro(en, n, "o valor tem uma %s, que não pode ser copiada para cada variável; declare uma de cada vez", dividido == 1 ? "função" : "tarefa");
                 }
                 for (int i = 0; i < n->names_len; i++) env_definir(en, env, n->names[i], n->bval ? congelar(en, copias[i]) : copias[i]);
                 return;
@@ -817,7 +829,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
             soltar_tratadores(en, minha_exc);
             return;
         }
-        case ND_TASK: agendar_tarefa(en, n, env); return;   /* enfileira, não roda na hora — ver escalonador */
+        case ND_TASK: agendar_sem_guardar(en, n, env); return;
         case ND_CEDER: trocar_para_escalonador(en); return;
         case ND_RELANCAR: {
             Tarefa *t = en->tarefa_atual;

@@ -45,7 +45,7 @@ void acompanhar_env(Enlace *en, Env *e) {
 
 static Elo *elo_de(Value v) {
     Elo *e = NULL;
-    if (v.tipo == V_LIST || v.tipo == V_TAGGED || v.tipo == V_STRUCT) e = v.list ? &v.list->elo : NULL;
+    if (v.tipo == V_LIST || v.tipo == V_TAGGED || v.tipo == V_STRUCT || v.tipo == V_TAREFA) e = v.list ? &v.list->elo : NULL;
     else if (v.tipo == V_FUNC) e = &v.closure->elo;
     return e && e->ant ? e : NULL;
 }

@@ -143,7 +143,7 @@ footer a { color: #fff; }
 <li>Medição de memória e tempo em 10 programas, no Windows.</li>
 </ul>
 <p><strong>Limites:</strong> a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou depois, na integração contínua. Não houve auditoria por terceiros.</p>
-<p><strong>Situação atual:</strong> dos 75 defeitos encontrados, 72 estão corrigidos, inclusive todos os críticos, e 3 estão planejados para as <a href="../versoes/">próximas versões</a>. A auditoria encontrou 60; os outros 15 (M17, N13, N14, T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.</p>
+<p><strong>Situação atual:</strong> dos 75 defeitos encontrados, 74 estão corrigidos, inclusive todos os críticos, e 1 está planejado para as <a href="../versoes/">próximas versões</a>. A auditoria encontrou 60; os outros 15 (M17, N13, N14, T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.</p>
 <h2 id="conclusão">Conclusão<a class="elo" href="#conclusão" aria-label="Link para esta seção">#</a></h2>
 <p>A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e nenhuma dependência. Mas <strong>não estava pronta para a v0.7</strong>. Programas curtos e válidos derrubavam o interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e não as combinações entre recursos.</p>
 <p>Classificação: <strong>CRÍTICO</strong> impede confiabilidade ou segurança; <strong>ALTO</strong> compromete a evolução ou a qualidade; <strong>MÉDIO</strong> precisa ser resolvido antes da 1.0; <strong>BAIXO</strong> é melhoria desejável.</p>
@@ -238,8 +238,8 @@ footer a { color: #fff; }
 <tr><td>B1</td><td>MÉDIO</td><td><code>tamanho("ação")</code> dá 6 e <code>maiusculo("ação")</code> dá <code>AçãO</code></td><td>Corrigido</td></tr>
 <tr><td>B2</td><td>MÉDIO</td><td>Falha ao gravar (disco cheio) passa em silêncio</td><td>Corrigido</td></tr>
 <tr><td>B3</td><td>MÉDIO</td><td><code>agora_ms</code> tem origens diferentes no Windows e nos demais sistemas</td><td>Corrigido</td></tr>
-<tr><td>B4</td><td>ALTO</td><td>Erro não capturado em uma tarefa encerra o programa inteiro</td><td>Planejado: v0.11</td></tr>
-<tr><td>B5</td><td>ALTO</td><td>Não há como esperar, cancelar ou receber o resultado de uma tarefa</td><td>Planejado: v0.11</td></tr>
+<tr><td>B4</td><td>ALTO</td><td>Erro não capturado em uma tarefa encerra o programa inteiro</td><td>Corrigido</td></tr>
+<tr><td>B5</td><td>ALTO</td><td>Não há como esperar, cancelar ou receber o resultado de uma tarefa</td><td>Corrigido</td></tr>
 <tr><td>B6</td><td>ALTO</td><td>Todo programa tem acesso irrestrito a arquivos; não há permissões (os limites de memória e de tempo vieram na v0.11)</td><td>Planejado: v0.12</td></tr>
 <tr><td>B7</td><td>ALTO</td><td>Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema</td><td>Corrigido</td></tr>
 <tr><td>B8</td><td>ALTO</td><td>No Windows, <code>importar</code> não acha arquivos com acento no nome, e <code>relatório.txt</code> é gravado como <code>relatÃ³rio.txt</code></td><td>Corrigido</td></tr>
@@ -255,7 +255,7 @@ footer a { color: #fff; }
 <p><strong>Tipos.</strong> É o maior diferencial prometido e a área mais distante da promessa. A regra "na dúvida, aceitar" é correta para o que não se sabe, mas estava sendo aplicada ao que se sabe.</p>
 <p><strong>Memória.</strong> Contagem de referências é uma escolha adequada, com regra de posse documentada. Os defeitos se concentram onde <code>longjmp</code> salta sobre a limpeza.</p>
 <p><strong>Execução.</strong> Cada operação compara o nome do operador como texto e cada variável é procurada por nome. Em um cálculo recursivo, <code>fib(25)</code>, o tempo foi cerca de 80 vezes o do Python na mesma máquina. Há ganho barato antes de pensar em máquina virtual.</p>
-<p><strong>Concorrência.</strong> A troca de tarefas é sólida nos seis ambientes. Falta o essencial para uso real: esperar, receber resultado e cancelar.</p>
+<p><strong>Concorrência.</strong> A troca de tarefas é sólida nos seis ambientes. Na data da auditoria, faltava o essencial para uso real: esperar, receber resultado e cancelar. A v0.11 acrescentou os três.</p>
 <p><strong>Segurança.</strong> Não há isolamento. Hoje, executar um programa Enlace equivale a executar qualquer programa com as permissões do usuário.</p>
 <p><strong>Biblioteca.</strong> 31 funções, sem mapas, datas ou JSON. Consistente nos nomes.</p>
 <p><strong>Testes.</strong> Boa repetição contra falhas intermitentes. Faltavam casos negativos, sanitizadores, fuzzing e um segundo compilador na integração contínua.</p>

@@ -102,6 +102,8 @@ typedef struct { const char *caminho, *texto; size_t tam; } Aberto;
 
 /* Todo o estado de uma instância. Não há variável global que mude: duas instâncias, na mesma thread
    uma depois da outra ou em threads diferentes ao mesmo tempo, nunca se encontram. */
+typedef struct { struct Tarefa *ini, *fim; } Fila;
+
 struct Enlace {
     Modo modo;
     FILE *saida, *erros;
@@ -161,7 +163,9 @@ struct Enlace {
     uint64_t estado_aleatorio;
     struct Tarefa *tarefa_atual;       /* NULL fora de uma tarefa */
     struct Tarefa *tarefas;            /* todas as que ainda não foram liberadas */
-    struct Tarefa *fila_pronta_ini, *fila_pronta_fim;
+    Fila prontas;                      /* a próxima a rodar é a primeira */
+    struct Registro *falhas, *ultima_falha;   /* que ninguém observou, na ordem em que ocorreram */
+    int n_perdidas;                    /* dessas, quantas ninguém mais pode observar */
     void *ctx_escalonador;
     int escalonador_pronto;
 #if defined(TAREFAS_FIBER)
@@ -245,6 +249,7 @@ typedef enum {
     TB_DESCONHECIDO, TB_INT, TB_DECIMAL, TB_TEXTO, TB_BOOLEANO,
     TB_DATA, TB_LISTA, TB_OPCIONAL, TB_RESULTADO, TB_NOMEADO,
     TB_FUNCAO,              /* 'args' tem o que ela devolve e, depois, os parâmetros; sem 'args', é 'Funcao', qualquer uma */
+    TB_TAREFA,              /* na leitura é um TB_NOMEADO: ver resolver_nomes() */
     TB_PARAM                /* o T de 'tipo Pilha<T>', dentro do tipo e dos métodos dele */
 } TipoBase;
 
@@ -299,7 +304,7 @@ typedef struct Node {
 
 /* ---------------- valores ---------------- */
 
-typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_DATA, V_STR, V_LIST, V_TAGGED, V_STRUCT, V_FUNC, V_BUILTIN } ValueType;
+typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_DATA, V_STR, V_LIST, V_TAGGED, V_STRUCT, V_FUNC, V_BUILTIN, V_TAREFA } ValueType;
 
 /* ---- reference counting das partes de Value que vivem no heap ----
    Strings (V_STR/tag/nome) usam um cabeçalho oculto logo antes do buffer de texto, então
@@ -315,7 +320,7 @@ typedef struct { int rc; } StrHdr;
 typedef struct Elo {
     struct Elo *ant, *prox;     /* na lista dos acompanhados; ant NULL = não está nela. Na fila de liberação, só prox */
     int de_fora;                /* durante a procura, as referências que não vêm de outro acompanhado */
-    char eh_env;
+    char eh_env, eh_tarefa;     /* um Env; ou um Registro, que começa com um RcList. Sem nenhum dos dois, um RcList */
 } Elo;
 
 typedef struct RcList {
@@ -340,7 +345,7 @@ typedef struct Value {
     };                         /* cada tipo usa só o seu: sempre conferir 'tipo' antes de ler */
     char *str;                 /* V_STR: com StrHdr oculto antes do buffer. V_TAGGED (tag) e V_STRUCT
                                   (nome): emprestado da árvore, nunca retido nem liberado */
-    RcList *list;               /* V_LIST itens, V_TAGGED payload, V_STRUCT valores de campo */
+    RcList *list;               /* V_LIST itens, V_TAGGED payload, V_STRUCT valores de campo, V_TAREFA o Registro */
     char **field_names;        /* V_STRUCT — emprestado do Node do 'tipo', nunca liberado por Value */
     Node *func_decl;           /* V_FUNC; V_STRUCT: a declaração do tipo */
 } Value;
@@ -380,9 +385,15 @@ typedef struct Tarefa {
                                        'principal' (quando eh_principal) */
     Env *env;                      /* ambiente em que a chamada foi originada (NULL na principal) */
     int eh_principal;
-    int concluida;
+    struct Registro *registro;     /* o que 'Tarefa<T>' guarda; NULL na principal */
+    jmp_buf falha;                 /* onde cai um erro que ninguém captura */
+    int estado;                    /* EM_ANDAMENTO até sair da função, e o final a partir daí */
+    Value saida;                   /* o resultado, ou o texto do erro */
+    struct Tarefa *esperando;      /* a tarefa de que ela espera o fim, ou NULL */
+    Fila espera_por_ela;           /* quem está em 'esperar', na ordem em que começou */
     struct Tarefa *anterior, *seguinte;   /* na lista de todas as tarefas da instância */
-    struct Tarefa *prox;           /* fila circular de tarefas prontas pra rodar */
+    struct Tarefa *ant, *prox;     /* na fila em que está: 'prontas', ou a espera de outra tarefa */
+    Fila *fila;                    /* essa fila; NULL enquanto roda */
 
     jmp_buf *pilha_retorno;
     Value *valor_retorno;
@@ -396,6 +407,18 @@ typedef struct Tarefa {
                                     que 'relancar' repassa */
     Vivo *vivos; int n_vivos, cap_vivos;
 } Tarefa;
+
+/* O que as variáveis do tipo Tarefa<T> têm em comum. Continua depois que a execução, com a pilha e o escopo dela, é liberada. A
+   caixa vem primeiro: é contada, solta e acompanhada pela procura de círculos como a de uma lista, e tem o resultado ou o erro. */
+typedef enum { EM_ANDAMENTO, CONCLUIDA, FALHOU, CANCELADA } Estado;
+typedef struct Registro {
+    RcList caixa;
+    Estado estado;
+    Tarefa *tarefa;                /* a execução; NULL depois de um estado final */
+    const Node *onde;              /* a instrução que criou a tarefa, para relatar a falha */
+    struct Registro *ant_falha, *prox_falha;   /* em 'falhas' */
+    int na_lista, perdida;         /* está em 'falhas'; e não há mais referência a ela, só a dessa lista */
+} Registro;
 
 /* ---------------- funções embutidas ---------------- */
 
@@ -505,6 +528,7 @@ long long data_hoje(void);
    fresca (dona única) ou de uma leitura (que já reteve sua própria cópia). */
 Value v_str(Enlace *en, const char *s);
 RcList *rclist_new(Enlace *en);
+Registro *registro_new(Enlace *en);
 void rclist_release(Enlace *en, RcList *l);
 void rclist_push(Enlace *en, RcList *l, Value item);
 Value copiar_valor(Enlace *en, Value v, int *tem_fecho);
@@ -534,7 +558,9 @@ void liberar_ciclos(Enlace *en);
 Env *abrir_escopo(Enlace *en, Env *pai);
 void aplicar_limite(Enlace *en, Tipo *t, Value *v, const Node *n);
 void soltar_vivos(Enlace *en, int marca);
+void soltar_execucao(Enlace *en, Tarefa *t);
 extern const char VALOR_FIXO[];
+_Noreturn void lancar_valor(Enlace *en, Value v);
 _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...);
 /* formatador.c */
 int formatar_arquivo(Enlace *en, const char *arquivo, FILE *entrada);
@@ -572,7 +598,11 @@ void trocar_para_escalonador(Enlace *en);
 void contexto_liberar(Enlace *en, Tarefa *t);
 void escalonador_preparar(Enlace *en);
 void escalonador_desfazer(Enlace *en);
-void agendar_tarefa(Enlace *en, Node *n, Env *env);
+Value agendar_tarefa(Enlace *en, Node *n, Env *env);
+void relatar_falhas(Enlace *en, int todas);
+void relatar_depois(Enlace *en, Registro *r);
+Value builtin_esperar(Enlace *en, Value *args, int nargs);
+Value builtin_cancelar(Enlace *en, Value *args, int nargs);
 Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal);
 void escalonador_rodar(Enlace *en, Tarefa *principal);
 
@@ -594,7 +624,7 @@ static inline void env_retain(Env *e) { if (e) e->rc++; }
 static inline void value_retain(Value v) {
     switch (v.tipo) {
         case V_STR: rcstr_retain(v.str); break;
-        case V_LIST: case V_TAGGED: case V_STRUCT: rclist_retain(v.list); break;
+        case V_LIST: case V_TAGGED: case V_STRUCT: case V_TAREFA: rclist_retain(v.list); break;
         case V_FUNC: env_retain(v.closure); break;
         default: break;
     }
@@ -602,7 +632,7 @@ static inline void value_retain(Value v) {
 static inline void value_release(Enlace *en, Value v) {
     switch (v.tipo) {
         case V_STR: rcstr_release(en, v.str); break;
-        case V_LIST: case V_TAGGED: case V_STRUCT: rclist_release(en, v.list); break;
+        case V_LIST: case V_TAGGED: case V_STRUCT: case V_TAREFA: rclist_release(en, v.list); break;
         case V_FUNC: env_release(en, v.closure); break;
         default: break;
     }

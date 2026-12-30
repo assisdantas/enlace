@@ -269,7 +269,7 @@
           "name": "support.type.primitive.enlace"
         },
         {
-          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:Lista|Opcional|Resultado|Funcao|Função)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:Lista|Opcional|Resultado|Tarefa|Funcao|Função)(?![\\w\\x{80}-\\x{10FFFF}])",
           "name": "support.type.enlace"
         },
         {
@@ -483,7 +483,7 @@
           }
         },
         {
-          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:imprimir|copiar|tamanho|adicionar|remover|maiusculo|minusculo|aparar|contem|substituir|dividir_texto|unir_texto|abs|piso|teto|arredondar|decimal|raiz|potencia|minimo|maximo|ordenar|inverter|ler_arquivo_texto|escrever_arquivo_texto|agora_ms|aleatorio|aleatorio_inteiro|seno|cosseno|log|log10|truncar|arredondar_par|inteiro_de_texto|decimal_de_texto|formatar|data|hoje|somar_dias|somar_meses|dias_entre|data_de_texto|formatar_data)(?![\\w\\x{80}-\\x{10FFFF}])(?=\\s*\\()",
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:imprimir|copiar|tamanho|adicionar|remover|maiusculo|minusculo|aparar|contem|substituir|dividir_texto|unir_texto|abs|piso|teto|arredondar|decimal|raiz|potencia|minimo|maximo|ordenar|inverter|ler_arquivo_texto|escrever_arquivo_texto|agora_ms|aleatorio|aleatorio_inteiro|seno|cosseno|log|log10|truncar|arredondar_par|inteiro_de_texto|decimal_de_texto|formatar|data|hoje|somar_dias|somar_meses|dias_entre|data_de_texto|formatar_data|esperar|cancelar)(?![\\w\\x{80}-\\x{10FFFF}])(?=\\s*\\()",
           "name": "support.function.builtin.enlace"
         },
         {
@@ -756,7 +756,7 @@
           }
         },
         {
-          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:imprimir|copiar|tamanho|adicionar|remover|maiusculo|minusculo|aparar|contem|substituir|dividir_texto|unir_texto|abs|piso|teto|arredondar|decimal|raiz|potencia|minimo|maximo|ordenar|inverter|ler_arquivo_texto|escrever_arquivo_texto|agora_ms|aleatorio|aleatorio_inteiro|seno|cosseno|log|log10|truncar|arredondar_par|inteiro_de_texto|decimal_de_texto|formatar|data|hoje|somar_dias|somar_meses|dias_entre|data_de_texto|formatar_data)(?![\\w\\x{80}-\\x{10FFFF}])(?=\\s*\\()",
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:imprimir|copiar|tamanho|adicionar|remover|maiusculo|minusculo|aparar|contem|substituir|dividir_texto|unir_texto|abs|piso|teto|arredondar|decimal|raiz|potencia|minimo|maximo|ordenar|inverter|ler_arquivo_texto|escrever_arquivo_texto|agora_ms|aleatorio|aleatorio_inteiro|seno|cosseno|log|log10|truncar|arredondar_par|inteiro_de_texto|decimal_de_texto|formatar|data|hoje|somar_dias|somar_meses|dias_entre|data_de_texto|formatar_data|esperar|cancelar)(?![\\w\\x{80}-\\x{10FFFF}])(?=\\s*\\()",
           "name": "support.function.builtin.enlace"
         },
         {

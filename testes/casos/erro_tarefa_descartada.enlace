@@ -1,0 +1,28 @@
+// 8 e 24: falhas sem nenhuma referência, relatadas assim que ocorrem; as outras tarefas continuam
+func divide(a: inteiro64, b: inteiro64) -> inteiro64:
+    retornar a / b
+
+func trabalha(rotulo: texto):
+    para cada i em [1, 2]:
+        imprimir("{rotulo} {i}")
+        ceder
+
+func perde():
+    var some := tarefa divide(3, 0)
+    ceder
+    ceder
+
+func principal():
+    tarefa divide(1, 0)
+    tarefa trabalha("a")
+    tarefa 1 / 0
+    tarefa trabalha("b")
+    tarefa perde()
+    var varias := [tarefa divide(5, 0), tarefa divide(6, 0)]
+    ceder
+    ceder
+    ceder
+    // a troca seguinte relata as duas
+    varias = []
+    ceder
+    imprimir("fim")

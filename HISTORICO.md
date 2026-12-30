@@ -247,4 +247,9 @@ mudanças para quem escreve programas:
 - **Limites de uso:** `enlace --memoria 256 --tempo 10 programa.enlace` encerra o programa que passar de 256 MB ou de 10 segundos, com o código 3.
 - **Estruturas com qualquer número de níveis** podem ser comparadas e impressas, e antes encerravam o programa. Isso inclui comparar listas que contêm a
   si mesmas. Quando as mesmas partes aparecem muitas vezes, a comparação passou de anos a milissegundos.
+- **Tarefas com resultado:** `var t := tarefa f(x)` guarda uma `Tarefa<T>`, `esperar(t)` dá o resultado e `cancelar(t)` impede que ela continue. Uma
+  tarefa pode ir em listas, campos e argumentos, e várias podem esperar a mesma. Uma espera em círculo é um erro, e não um programa parado.
+- **Um erro em uma tarefa não encerra mais o programa.** Ele chega a quem usar `esperar`. Se ninguém o recebeu, aparece como
+  `erro na tarefa da linha 12: ...`, e o código de saída continua sendo 1.
+- **Uma tarefa não prende mais as variáveis de quem a criou**, só os próprios argumentos.
 - **`ordenar` igual em todos os sistemas**, inclusive na posição de valores que empatam.

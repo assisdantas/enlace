@@ -1,0 +1,6 @@
+func f() -> inteiro64:
+    retornar 1
+func principal():
+    var t := tarefa f
+    var u := tarefa 1 + 2
+    var ok := tarefa f()

@@ -1,0 +1,17 @@
+// um tipo do programa chamado Tarefa vale no arquivo que o declara; nos outros, continua o da linguagem
+importar "modulos/usa_tarefas.enlace" como m
+
+tipo Tarefa<T>(titulo: texto, dados: T)
+
+func titulo(t: Tarefa<inteiro64>) -> texto:
+    retornar t.titulo
+
+func principal():
+    var t: Tarefa<inteiro64> = Tarefa("comprar", 3)
+    imprimir("{titulo(t)} {t.dados}")
+    imprimir(m.soma([m.comeca(1), m.comeca(2)]))
+
+    // os nomes continuam livres para o programa
+    var esperar := "uma variável"
+    var cancelar := func(): "uma função"
+    imprimir("{esperar} e {cancelar()}")

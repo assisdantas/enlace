@@ -1,0 +1,18 @@
+6: linha 4: índice fora dos limites
+9: linha 4: índice fora dos limites
+20: linha 4: índice fora dos limites
+21, certo: 2
+21, errado: linha 4: índice fora dos limites
+22: interno, externo
+22: linha 4: índice fora dos limites
+22, relançado: linha 4: índice fora dos limites
+repassado: linha 4: índice fora dos limites
+primeira: linha 4: índice fora dos limites
+segunda: linha 4: índice fora dos limites
+24: um
+24: dois
+24: linha 4: índice fora dos limites
+argumento: linha 90: divisão por zero
+--- erros
+
+--- codigo 0

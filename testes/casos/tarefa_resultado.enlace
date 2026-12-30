@@ -1,0 +1,122 @@
+// 'tarefa f()' como valor: cada tipo de resultado, esperas repetidas, listas e argumentos
+tipo Pedido(id: inteiro64, itens: Lista<texto>)
+tipo Caixa<T>(valor: T)
+
+func dobro(n: inteiro64) -> inteiro64:
+    ceder
+    retornar n * 2
+
+func nome() -> texto:
+    retornar "Ana"
+
+func so_escreve(rotulo: texto):
+    imprimir("  rodou {rotulo}")
+
+func divide(a: inteiro64, b: inteiro64) -> Resultado<inteiro64, texto>:
+    se b == 0:
+        retornar Erro("divisor zero")
+    retornar Ok(a / b)
+
+func pedido(id: inteiro64) -> Pedido:
+    ceder
+    retornar Pedido(id, ["caneta"])
+
+func soma_todas(tarefas: Lista<Tarefa<inteiro64>>) -> inteiro64:
+    var soma := 0
+    para cada t em tarefas:
+        soma = soma + esperar(t)
+    retornar soma
+
+func espera_por(t: Tarefa<inteiro64>, rotulo: texto) -> inteiro64:
+    var valor := esperar(t)
+    imprimir("  {rotulo} recebeu {valor}")
+    retornar valor
+
+func identidade<T>(x: T) -> T:
+    retornar x
+
+func vezes(self: Pedido, n: inteiro64) -> inteiro64 em Pedido:
+    retornar self.id * n
+
+func preco() -> decimal(10, 2):
+    retornar 10.0 / 3.0
+
+func numero_da_tarefa(t: Tarefa<inteiro64>) -> inteiro64:
+    retornar esperar(t) + 1
+
+func principal():
+    // 1: inteiro
+    var t: Tarefa<inteiro64> = tarefa dobro(21)
+    imprimir("1: {esperar(t) + 0}")
+
+    // 2: texto
+    imprimir("2: {esperar(tarefa nome())}")
+
+    // 3: sem retorno
+    var sem := tarefa so_escreve("3")
+    imprimir("3: {esperar(sem)}")
+
+    // 4: Resultado. Devolver Erro não é falhar
+    para cada divisor em [2, 0]:
+        combinar esperar(tarefa divide(10, divisor)):
+            caso Ok(v):
+                imprimir("4: ok {v}")
+            caso Erro(erro):
+                imprimir("4: erro {erro}")
+
+    // 5: tipo do programa
+    var p := esperar(tarefa pedido(7))
+    imprimir("5: {p.id} {p.itens}")
+
+    // 9: esperar duas vezes não roda de novo, e dá a mesma lista
+    var repetida := tarefa pedido(8)
+    var um := esperar(repetida)
+    var outro := esperar(repetida)
+    adicionar(um.itens, "lápis")
+    imprimir("9: {outro.itens}")
+
+    // 10: duas variáveis, uma execução
+    var a := tarefa so_escreve("10, uma vez só")
+    var b := a
+    esperar(a)
+    esperar(b)
+    imprimir("10: {a == b} {a == copiar(a)} {a == repetida} {a}")
+
+    // 18: em listas, com a chamada em várias linhas
+    var lista := [
+        tarefa dobro(1),
+        tarefa dobro(2),
+        tarefa dobro(3)
+    ]
+    adicionar(lista, tarefa dobro(4))
+    imprimir("18: {soma_todas(lista)} {lista}")
+
+    // 19: como argumento, com duas tarefas esperando a mesma, na ordem em que começaram
+    var base := tarefa dobro(50)
+    var x := tarefa espera_por(base, "primeira")
+    var y := tarefa espera_por(base, "segunda")
+    imprimir("19: {esperar(y) + esperar(x)}")
+
+    // função com parâmetro de tipo, método, construtor, função anônima, função embutida e o limite de decimal
+    imprimir("genérica: {esperar(tarefa identidade(5)) + 1} {tamanho(esperar(tarefa identidade([1, 2])))}")
+    imprimir("método: {esperar(tarefa p.vezes(6))}")
+    imprimir("construtor: {esperar(tarefa Pedido(1, []))}")
+    var f := func(n: inteiro64): n + p.id
+    imprimir("anônima: {esperar(tarefa f(1))}")
+    imprimir("embutida: {esperar(tarefa maiusculo(\"oi\"))}")
+    var valor: Tarefa<decimal(10, 2)> = tarefa preco()
+    imprimir("decimal: {esperar(valor)}")
+
+    // dentro de tipos, e uma tarefa que devolve outra
+    var caixa: Caixa<Tarefa<inteiro64>> = Caixa(tarefa dobro(8))
+    imprimir("em um tipo: {esperar(caixa.valor)}")
+    var cria := func(): tarefa dobro(9)
+    imprimir("tarefa de tarefa: {esperar(esperar(tarefa cria()))}")
+
+    // 'tarefa' termina junto com a chamada
+    imprimir("precedência: {tarefa dobro(1) == base} {numero_da_tarefa(tarefa dobro(3))}")
+
+    // quem termina primeiro não muda o que cada espera devolve
+    var lenta := tarefa dobro(100)
+    var rapida := tarefa nome()
+    imprimir("fora de ordem: {esperar(rapida)} {esperar(lenta)}")

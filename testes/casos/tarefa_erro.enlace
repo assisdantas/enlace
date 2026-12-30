@@ -1,0 +1,92 @@
+// o erro de uma tarefa chega a quem a espera; aqui, todos são observados, e nada sai no fim
+func acha(l: Lista<inteiro64>, i: inteiro64) -> inteiro64:
+    ceder
+    retornar l[i]
+
+func profunda(n: inteiro64) -> inteiro64:
+    se n == 0:
+        retornar acha([1], 9)
+    retornar profunda(n - 1) + 1
+
+func trata() -> texto:
+    var visto := ""
+    tentar:
+        tentar:
+            acha([], 0)
+        capturar interno:
+            ceder
+            visto = "interno"
+            var n := 1 / 0
+    capturar externo:
+        visto = "{visto}, externo"
+    retornar visto
+
+func relanca():
+    tentar:
+        acha([], 3)
+    capturar erro:
+        ceder
+        relancar
+
+func repassa(t: Tarefa<inteiro64>) -> inteiro64:
+    retornar esperar(t)
+
+func boa(rotulo: texto) -> texto:
+    ceder
+    retornar rotulo
+
+func tenta(rotulo: texto, t: Tarefa<inteiro64>):
+    tentar:
+        imprimir("{rotulo}: {esperar(t)}")
+    capturar erro:
+        imprimir("{rotulo}: {erro}")
+
+func principal():
+    // 6
+    var t := tarefa acha([10, 20], 5)
+    tenta("6", t)
+    // 9: o mesmo erro, com a linha original
+    tenta("9", t)
+
+    // 20: a partir de outras funções
+    tenta("20", tarefa profunda(5))
+
+    // 21: com função anônima que usa variáveis de fora
+    var itens := [1, 2, 3]
+    var f := func(i: inteiro64): acha(itens, i)
+    tenta("21, certo", tarefa f(1))
+    tenta("21, errado", tarefa f(7))
+
+    // 22: 'tentar' dentro da tarefa, e erro que passa por vários
+    imprimir("22: {esperar(tarefa trata())}")
+    tentar:
+        tentar:
+            esperar(tarefa relanca())
+        capturar erro:
+            imprimir("22: {erro}")
+            relancar
+    capturar erro:
+        imprimir("22, relançado: {erro}")
+
+    // o erro passa por uma tarefa que esperava outra: só a de fora precisa ser observada
+    tenta("repassado", tarefa repassa(tarefa acha([], 1)))
+
+    // duas esperando a mesma que falha
+    var falha := tarefa acha([], 2)
+    var a := tarefa repassa(falha)
+    var b := tarefa repassa(falha)
+    tenta("primeira", a)
+    tenta("segunda", b)
+
+    // 24: as outras seguem depois de uma falha
+    var ruim := tarefa acha([], 4)
+    var depois := [tarefa boa("um"), tarefa boa("dois")]
+    para cada d em depois:
+        imprimir("24: {esperar(d)}")
+    tenta("24", ruim)
+
+    // argumento que dá erro: a tarefa nem chega a ser criada
+    tentar:
+        tarefa boa("{1 / 0}")
+    capturar erro:
+        imprimir("argumento: {erro}")

@@ -1,0 +1,47 @@
+// esperar por uma tarefa que, no fim, espera por quem chama
+func espera(lugares: Lista<Tarefa<inteiro64>>, qual: inteiro64) -> inteiro64:
+    enquanto tamanho(lugares) <= qual:
+        ceder
+    retornar esperar(lugares[qual]) + 1
+
+func trata(lugares: Lista<Tarefa<inteiro64>>, qual: inteiro64) -> inteiro64:
+    tentar:
+        retornar esperar(lugares[qual])
+    capturar erro:
+        imprimir("  tratado: {erro}")
+    retornar 100
+
+func tenta(rotulo: texto, t: Tarefa<inteiro64>):
+    tentar:
+        imprimir("{rotulo}: {esperar(t)}")
+    capturar erro:
+        imprimir("{rotulo}: {erro}")
+
+func principal():
+    // 16: ela mesma
+    var sozinha: Lista<Tarefa<inteiro64>> = []
+    adicionar(sozinha, tarefa espera(sozinha, 0))
+    tenta("16", sozinha[0])
+
+    // 17: três em círculo. A última a esperar recebe o erro, que segue até a primeira
+    var tres: Lista<Tarefa<inteiro64>> = []
+    adicionar(tres, tarefa espera(tres, 1))
+    adicionar(tres, tarefa espera(tres, 2))
+    adicionar(tres, tarefa espera(tres, 0))
+    para cada t em tres:
+        tenta("17", t)
+
+    // a que recebe o erro pode tratar, e as outras terminam
+    var tratado: Lista<Tarefa<inteiro64>> = []
+    adicionar(tratado, tarefa espera(tratado, 1))
+    adicionar(tratado, tarefa espera(tratado, 2))
+    adicionar(tratado, tarefa trata(tratado, 0))
+    para cada t em tratado:
+        tenta("tratado", t)
+
+    // uma tarefa cujo resultado a contém
+    var dentro := []
+    var f := func(): dentro
+    var t := tarefa f()
+    adicionar(dentro, t)
+    imprimir("no resultado: {tamanho(esperar(t))} {esperar(t)}")

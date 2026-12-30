@@ -1,0 +1,12 @@
+a 1
+b 1
+a 2
+b 2
+fim
+--- erros
+erro na tarefa da linha 16: linha 3: divisão por zero
+erro na tarefa da linha 18: linha 18: divisão por zero
+erro na tarefa da linha 11: linha 3: divisão por zero
+erro na tarefa da linha 21: linha 3: divisão por zero
+erro na tarefa da linha 21: linha 3: divisão por zero
+--- codigo 1

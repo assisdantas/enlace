@@ -93,6 +93,27 @@ processo, uma depois da outra ou em threads diferentes ao mesmo tempo ([D34](DEC
 
 Os três são testados a cada alteração. Nenhum usa função obsoleta do sistema.
 
+### Execução e registro
+
+Uma tarefa tem duas partes ([D62](DECISOES.md)):
+
+- **`Tarefa`** é a execução: pilha, tratadores de erro, `vivos` e escopo. É liberada assim que acaba.
+- **`Registro`** é o que as variáveis guardam (`V_TAREFA`): estado e, no fim, o resultado ou o texto do erro. Começa com um `RcList`, e por isso é contado,
+  solto e procurado em círculos pelo mesmo código de uma lista.
+
+Regras de `tarefas.c`:
+
+- **Uma tarefa está em uma fila só**, ou em nenhuma, enquanto roda: `prontas`, ou a `espera_por_ela` de outra. `sair_da_fila` serve para as duas.
+- **Toda execução acaba em `terminar`**: função que terminou, erro, cancelamento e fim de `principal`. Ali se guarda o resultado, se acorda quem esperava e
+  se solta o que a tarefa usava, dos valores mais novos aos mais antigos, e por fim escopo e pilha. Nunca é a tarefa que está rodando, e nada ali
+  executa código do programa. Um bloco de limpeza da linguagem, se vier, é chamado desse ponto.
+- **Um erro que ninguém captura** salta para `Tarefa.falha`, na base da pilha. Só na `principal` ele encerra o programa.
+- **`falhas`** lista, na ordem em que ocorreram, as que `esperar` não entregou. Não conta como referência: quando a última some, `enterrar` deixa o
+  registro vivo para o relato (`relatar_depois`), e a troca de tarefa seguinte o escreve. `relatar_falhas` não pede memória.
+- **`Tarefa` é um nome comum para o parser.** Quem decide se é o tipo da linguagem é `resolver_nomes`, no checador, que sabe o que cada arquivo declara.
+
+`testes/tarefas.py` compara programas sorteados com um modelo do escalonador escrito à parte, em Python.
+
 ## Memória
 
 Textos, listas, valores de `tipo` e escopos têm um contador de referências. Copiar uma lista copia o ponteiro para
@@ -136,7 +157,7 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 - **Diagnósticos:** erros anteriores à execução passam por `erro_fonte` (interrompe a leitura) ou `erro_tipo` (continua),
   sempre com um código. `arquivo_atual` diz o arquivo; cada nó guarda o seu. `--verificar` mostra a lista e encerra antes de
   criar a tarefa principal.
-- **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa.
+- **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa, que não alcança o de quem a criou.
 - **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
   forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
 - **Caminho de um módulo:** parte da pasta do arquivo que importa, que é o topo de `pilha_importacao`. `.` e `..` são

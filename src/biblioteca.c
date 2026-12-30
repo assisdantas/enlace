@@ -237,9 +237,9 @@ static Value builtin_inverter(Enlace *en, Value *args, int nargs) {
 }
 
 Value builtin_copiar(Enlace *en, Value *args, int nargs) {
-    int tem_fecho = 0;   /* a função copiada continua com as mesmas variáveis */
+    int dividido = 0;   /* a função copiada continua com as mesmas variáveis, e a tarefa é a mesma execução */
     if (nargs != 1) lancar_erro_na_chamada(en, "copiar() espera 1 argumento");
-    return copiar_valor(en, args[0], &tem_fecho);
+    return copiar_valor(en, args[0], &dividido);
 }
 
 /* ---- stdlib básica: arquivo, tempo, aleatório, matemática extra ---- */
@@ -450,6 +450,7 @@ static Tipo *bc_resultado_int(Enlace *en, Tipo **a, int n) { (void)a; (void)n; r
 static Tipo *bc_resultado_decimal(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return resultado_de(en, TB_DECIMAL); }
 static Tipo *bc_resultado_data(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return resultado_de(en, TB_DATA); }
 static Tipo *bc_remover(Enlace *en, Tipo **a, int n) { return (n > 0 && a[0] && a[0]->base == TB_LISTA) ? a[0]->p1 : tipo_new(en, TB_DESCONHECIDO); }
+static Tipo *bc_esperar(Enlace *en, Tipo **a, int n) { return n > 0 && a[0] && a[0]->base == TB_TAREFA && a[0]->p1 ? a[0]->p1 : tipo_new(en, TB_DESCONHECIDO); }
 static Tipo *bc_mesmo_arg0(Enlace *en, Tipo **a, int n) { return (n > 0 && a[0]) ? a[0] : tipo_new(en, TB_DESCONHECIDO); }
 
 /* os parâmetros: uma letra por argumento (ver checar_builtin), e depois de '|' os que podem faltar */
@@ -479,6 +480,8 @@ const BuiltinDef BUILTINS[] = {
     {"ordenar", "l", bc_desconhecido, builtin_ordenar},
     {"inverter", "l", bc_desconhecido, builtin_inverter},
     {"copiar", "q", bc_mesmo_arg0, builtin_copiar},
+    {"esperar", "T", bc_esperar, builtin_esperar},
+    {"cancelar", "T", bc_desconhecido, builtin_cancelar},
     {"ler_arquivo_texto", "t", bc_texto, builtin_ler_arquivo_texto},
     {"escrever_arquivo_texto", "tt", bc_desconhecido, builtin_escrever_arquivo_texto},
     {"agora_ms", "", bc_int, builtin_agora_ms},

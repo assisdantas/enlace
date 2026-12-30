@@ -14,10 +14,11 @@
    sem operações atômicas nem lock: nunca há duas tarefas mutando o mesmo Value ao mesmo
    tempo, só entrelaçadas em pontos bem definidos (chamadas de 'ceder').
 
-   A tarefa "principal" (que roda a função 'principal()') passa a rodar dentro desse mesmo
-   mecanismo, como só mais uma tarefa — quando ela termina, o processo sai imediatamente;
-   tarefas ainda pendentes na fila são abandonadas (mesmo comportamento de goroutines em Go
-   sem 'sync.WaitGroup': nada espera por elas por padrão).
+   A função 'principal()' também roda em uma tarefa. Quando ela termina, as que sobraram são canceladas: nada espera
+   por elas.
+
+   O valor de 'tarefa f()' é um Registro, que passa da execução para quem quiser o resultado. Toda execução acaba em
+   terminar(), por qualquer motivo: função que terminou, erro, cancelamento ou fim de 'principal'.
    ============================================================ */
 /* Espaço RESERVADO por tarefa; memória física só é ocupada conforme a pilha é usada. */
 #ifdef __SANITIZE_ADDRESS__
@@ -28,18 +29,17 @@
 #define TAREFA_PILHA_INICIAL (64 * 1024)   /* parte já comprometida na criação (só Windows) */
 #define TAREFA_FOLGA_PILHA (128 * 1024)    /* sobra pra builtins, libc e pro próprio erro */
 
-static void enfileirar_tarefa(Enlace *en, Tarefa *t) {
-    t->prox = NULL;
-    if (en->fila_pronta_fim) en->fila_pronta_fim->prox = t; else en->fila_pronta_ini = t;
-    en->fila_pronta_fim = t;
+static void entrar_na_fila(Fila *f, Tarefa *t) {
+    t->fila = f; t->prox = NULL; t->ant = f->fim;
+    if (f->fim) f->fim->prox = t; else f->ini = t;
+    f->fim = t;
 }
-static Tarefa *desenfileirar_tarefa(Enlace *en) {
-    if (!en->fila_pronta_ini) return NULL;
-    Tarefa *t = en->fila_pronta_ini;
-    en->fila_pronta_ini = t->prox;
-    if (!en->fila_pronta_ini) en->fila_pronta_fim = NULL;
-    t->prox = NULL;
-    return t;
+static void sair_da_fila(Tarefa *t) {
+    Fila *f = t->fila;
+    if (!f) return;
+    if (t->ant) t->ant->prox = t->prox; else f->ini = t->prox;
+    if (t->prox) t->prox->ant = t->ant; else f->fim = t->ant;
+    t->fila = NULL; t->ant = t->prox = NULL;
 }
 
 /* Três implementações da mesma interface:
@@ -266,10 +266,12 @@ void escalonador_desfazer(Enlace *en) {
 static void tarefa_corpo(Enlace *en) {
     Tarefa *t = en->tarefa_atual;
     t->limite_pilha = AQUI_NA_PILHA - TAREFA_TAM_PILHA + TAREFA_FOLGA_PILHA;
-    Value v = t->eh_principal ? chamar_funcao(en, t->chamada, en->globais, NULL, NULL, 0)
-                               : avaliar(en, t->chamada, t->env);
-    value_release(en, v);
-    t->concluida = 1;
+    if (setjmp(t->falha) == 0) {
+        Value v = t->eh_principal ? chamar_funcao(en, t->chamada, en->globais, NULL, NULL, 0)
+                                   : avaliar(en, t->chamada, t->env);
+        en->tarefa_atual->saida = v;
+        en->tarefa_atual->estado = CONCLUIDA;
+    } else en->tarefa_atual->estado = FALHOU;   /* lancar_valor() deixou o erro em 'saida' */
 }
 
 static Tarefa *tarefa_alocar_base(Enlace *en) {
@@ -286,12 +288,17 @@ static Tarefa *tarefa_alocar_base(Enlace *en) {
     en->tarefas = t;
     return t;
 }
-static Tarefa *tarefa_criar(Enlace *en, Node *chamada, Env *env) {
+/* devolve uma referência para quem a criou */
+static Value tarefa_criar(Enlace *en, const Node *onde, Node *chamada, Env *env) {
     Tarefa *t = tarefa_alocar_base(en);
     t->chamada = chamada;
     t->env = env;
     env_retain(env); /* a tarefa pode rodar bem depois de quem a criou já ter saído de escopo */
-    return t;
+    t->registro = registro_new(en);
+    t->registro->tarefa = t;
+    t->registro->onde = onde;
+    entrar_na_fila(&en->prontas, t);
+    return (Value){ .tipo = V_TAREFA, .list = rclist_retain(&t->registro->caixa) };
 }
 static Node *ident_oculto(Enlace *en, int i, Lugar onde) {
     char nome[24];
@@ -303,9 +310,9 @@ static Node *ident_oculto(Enlace *en, int i, Lugar onde) {
 /* 'tarefa f(x)' calcula 'f' e 'x' já, e deixa pra depois só a chamada: a tarefa recebe os
    valores de quando foi agendada. Eles ficam num escopo próprio dela, e 'n->b' é a mesma chamada
    lendo desse escopo (montada uma vez por 'tarefa' do código). */
-void agendar_tarefa(Enlace *en, Node *n, Env *env) {
+Value agendar_tarefa(Enlace *en, Node *n, Env *env) {
     Node *c = n->a;
-    if (c->tipo != ND_CALL) { enfileirar_tarefa(en, tarefa_criar(en, c, env)); return; }
+    if (c->tipo != ND_CALL) return tarefa_criar(en, n, c, env);
     int construtor = c->a->tipo == ND_IDENT && (eh_tag_construtora(c->a->str) || achar_tipo_decl(en, c->a->str));
     int metodo = c->a->tipo == ND_FIELD;
     if (!n->b) {
@@ -322,11 +329,12 @@ void agendar_tarefa(Enlace *en, Node *n, Env *env) {
         n->b = d;
     }
     int marca = en->tarefa_atual->n_vivos;
-    Env *valores = abrir_escopo(en, env);
+    Env *valores = abrir_escopo(en, en->globais);   /* não o de quem cria: as variáveis de lá durariam tanto quanto a tarefa */
     if (!construtor) env_definir(en, valores, "tarefa:-1", avaliar(en, metodo ? c->a->a : c->a, env));
     for (int i = 0; i < c->list_len; i++) env_definir(en, valores, n->b->list[i]->str, avaliar(en, c->list[i], env));
-    enfileirar_tarefa(en, tarefa_criar(en, n->b, valores));
+    Value r = tarefa_criar(en, n, n->b, valores);
     soltar_vivos(en, marca);
+    return r;
 }
 Tarefa *tarefa_criar_principal(Enlace *en, Node *decl_principal) {
     Tarefa *t = tarefa_alocar_base(en);
@@ -345,19 +353,107 @@ static void tarefa_liberar(Enlace *en, Tarefa *t) {
     xfree(en, t);
 }
 
-/* laço principal do escalonador: roda até a tarefa 'principal' terminar. Tarefas que cedem
-   voltam pro fim da fila; tarefas que terminam são liberadas. As que sobram, inclusive a
-   'principal', são de fechar(). */
-void escalonador_rodar(Enlace *en, Tarefa *principal) {
-    enfileirar_tarefa(en, principal);
-    while (!principal->concluida) {
-        Tarefa *prox = desenfileirar_tarefa(en);
-        if (!prox) break; /* fila vazia sem 'principal' concluída não deveria acontecer */
-        en->tarefa_atual = prox;
-        trocar_para(en, prox);
-        en->tarefa_atual = NULL;
-        if (en->encerrando) return;
-        if (prox->concluida) { if (prox != principal) tarefa_liberar(en, prox); }
-        else enfileirar_tarefa(en, prox);
+/* ---- falhas que ninguém observou ---- */
+
+static void tirar_das_falhas(Enlace *en, Registro *r) {
+    if (r->ant_falha) r->ant_falha->prox_falha = r->prox_falha; else en->falhas = r->prox_falha;
+    if (r->prox_falha) r->prox_falha->ant_falha = r->ant_falha; else en->ultima_falha = r->ant_falha;
+    r->na_lista = 0;
+}
+/* 'r' ficou sem referências antes de alguém observar a falha: dura até o relato, com a referência da lista */
+void relatar_depois(Enlace *en, Registro *r) {
+    r->caixa.rc = 1;
+    r->perdida = 1;
+    en->n_perdidas++;
+}
+/* Escreve as que ninguém mais pode observar, ou todas, no fim. Não pede memória: também é usada quando ela acabou. */
+void relatar_falhas(Enlace *en, int todas) {
+    if (!todas && !en->n_perdidas) return;
+    for (Registro *r = en->falhas, *prox; r; r = prox) {
+        prox = r->prox_falha;
+        if (!todas && !r->perdida) continue;
+        tirar_das_falhas(en, r);
+        fprintf(en->erros, "erro na tarefa da %s%slinha %d: %s\n", r->onde->arquivo ? en->arquivos_fonte[r->onde->arquivo] : "",
+                r->onde->arquivo ? ", " : "", r->onde->onde.linha, r->caixa.itens[0]->str);
+        if (!en->codigo) en->codigo = 1;
+        if (r->perdida) rclist_release(en, &r->caixa);
     }
+    en->n_perdidas = 0;
+}
+
+/* ---- fim de uma execução ---- */
+
+/* O único lugar em que uma tarefa acaba, nunca a que está rodando. 'saida' é consumida. Nada aqui executa código do programa: se
+   um dia houver um bloco de limpeza, é daqui que ele será chamado. */
+static void terminar(Enlace *en, Tarefa *t, Estado estado, Value saida) {
+    Registro *r = t->registro;
+    sair_da_fila(t);
+    if (estado != CANCELADA) rclist_push(en, &r->caixa, saida);
+    r->estado = estado;
+    r->tarefa = NULL;
+    if (estado == FALHOU) {
+        r->ant_falha = en->ultima_falha;
+        if (en->ultima_falha) en->ultima_falha->prox_falha = r; else en->falhas = r;
+        en->ultima_falha = r;
+        r->na_lista = 1;
+    }
+    for (Tarefa *e; (e = t->espera_por_ela.ini); ) {
+        sair_da_fila(e);
+        e->esperando = NULL;
+        entrar_na_fila(&en->prontas, e);
+    }
+    soltar_execucao(en, t);
+    tarefa_liberar(en, t);
+    rclist_release(en, &r->caixa);
+}
+
+static Registro *tarefa_do_argumento(Enlace *en, Value *args, int nargs, const char *nome) {
+    if (nargs != 1 || args[0].tipo != V_TAREFA) lancar_erro_na_chamada(en, "%s() espera 1 argumento Tarefa", nome);
+    return (Registro *)(void *)args[0].list;
+}
+Value builtin_esperar(Enlace *en, Value *args, int nargs) {
+    Registro *r = tarefa_do_argumento(en, args, nargs, "esperar");
+    Tarefa *eu = en->tarefa_atual;
+    if (r->tarefa) {
+        for (Tarefa *t = r->tarefa; t; t = t->esperando) {
+            passo(en, NULL);
+            if (t == eu) lancar_erro_na_chamada(en, r->tarefa == eu ? "uma tarefa não pode esperar por ela mesma"
+                                                                    : "esta tarefa já é esperada, direta ou indiretamente, pela que ela quer esperar");
+        }
+        eu->esperando = r->tarefa;
+        entrar_na_fila(&r->tarefa->espera_por_ela, eu);
+        trocar_para_escalonador(en);
+    }
+    if (r->estado == CANCELADA) lancar_erro_na_chamada(en, "a tarefa foi cancelada");
+    Value v = *r->caixa.itens[0];
+    value_retain(v);
+    if (r->estado == CONCLUIDA) return v;
+    if (r->na_lista) tirar_das_falhas(en, r);   /* observada a partir daqui */
+    lancar_valor(en, v);
+}
+Value builtin_cancelar(Enlace *en, Value *args, int nargs) {
+    Registro *r = tarefa_do_argumento(en, args, nargs, "cancelar");
+    if (r->tarefa == en->tarefa_atual) lancar_erro_na_chamada(en, "uma tarefa não pode cancelar ela mesma");
+    if (r->tarefa) terminar(en, r->tarefa, CANCELADA, v_nulo());
+    return v_nulo();
+}
+
+/* Laço principal do escalonador: roda até a tarefa 'principal' terminar, cancela as que sobraram e relata as falhas que ninguém
+   observou. A própria 'principal' é de fechar(). */
+void escalonador_rodar(Enlace *en, Tarefa *principal) {
+    entrar_na_fila(&en->prontas, principal);
+    while (principal->estado == EM_ANDAMENTO) {
+        Tarefa *vez = en->prontas.ini;   /* sempre há: ninguém espera por quem, no fim, espera por ele */
+        sair_da_fila(vez);
+        en->tarefa_atual = vez;
+        trocar_para(en, vez);
+        en->tarefa_atual = NULL;
+        if (en->encerrando) { relatar_falhas(en, 1); return; }
+        if (vez->estado == EM_ANDAMENTO) { if (!vez->fila) entrar_na_fila(&en->prontas, vez); }   /* em 'esperar', já está em outra */
+        else if (vez != principal) terminar(en, vez, vez->estado, vez->saida);
+        if (principal->estado == EM_ANDAMENTO) relatar_falhas(en, 0);   /* no fim, todas juntas, na ordem em que ocorreram */
+    }
+    value_release(en, principal->saida);
+    while (en->tarefas != principal) terminar(en, en->tarefas, CANCELADA, v_nulo());   /* a 'principal' foi a primeira a entrar na lista */
+    relatar_falhas(en, 1);
 }

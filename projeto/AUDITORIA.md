@@ -16,8 +16,8 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 72 estão corrigidos, inclusive todos os críticos, e 3 estão
-planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
+**Situação atual:** dos 75 defeitos encontrados, 74 estão corrigidos, inclusive todos os críticos, e 1 está
+planejado para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
 ## Conclusão
@@ -124,8 +124,8 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | B1 | MÉDIO | `tamanho("ação")` dá 6 e `maiusculo("ação")` dá `AçãO` | Corrigido |
 | B2 | MÉDIO | Falha ao gravar (disco cheio) passa em silêncio | Corrigido |
 | B3 | MÉDIO | `agora_ms` tem origens diferentes no Windows e nos demais sistemas | Corrigido |
-| B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Planejado: v0.11 |
-| B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Planejado: v0.11 |
+| B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Corrigido |
+| B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Corrigido |
 | B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões (os limites de memória e de tempo vieram na v0.11) | Planejado: v0.12 |
 | B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Corrigido |
 | B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
@@ -154,8 +154,8 @@ defeitos se concentram onde `longjmp` salta sobre a limpeza.
 nome. Em um cálculo recursivo, `fib(25)`, o tempo
 foi cerca de 80 vezes o do Python na mesma máquina. Há ganho barato antes de pensar em máquina virtual.
 
-**Concorrência.** A troca de tarefas é sólida nos seis ambientes. Falta o essencial para uso real:
-esperar, receber resultado e cancelar.
+**Concorrência.** A troca de tarefas é sólida nos seis ambientes. Na data da auditoria, faltava o essencial para uso
+real: esperar, receber resultado e cancelar. A v0.11 acrescentou os três.
 
 **Segurança.** Não há isolamento. Hoje, executar um programa Enlace equivale a executar qualquer
 programa com as permissões do usuário.

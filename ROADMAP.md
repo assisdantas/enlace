@@ -93,8 +93,8 @@ programas corretos.
 - [x] Limites de memória e de tempo, escolhidos por quem executa (`--memoria` e `--tempo`)
 - [x] Comparar e imprimir estruturas com qualquer número de níveis, sem encerrar o programa
 - [ ] Módulos isolados entre si
-- [ ] Esperar uma tarefa, receber seu resultado e cancelá-la
-- [ ] Tratar o erro de uma tarefa sem encerrar o programa inteiro
+- [x] Esperar uma tarefa, receber seu resultado e cancelá-la
+- [x] Tratar o erro de uma tarefa sem encerrar o programa inteiro
 
 **Pronta quando:** um programa que cria círculos sem parar mantiver a memória estável.
 

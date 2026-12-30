@@ -145,7 +145,7 @@ Tipo *tipo_new(Enlace *en, TipoBase base) {
 /* parâmetros genéricos ('T', 'U') do 'tipo Nome<T, U>(...)' sendo parseado no momento —
    ou de 'func nome<T>(...)', usados só enquanto os campos do tipo ou a função inteira são parseados,
    pra 'T' virar TB_PARAM. O T do tipo, nos métodos declarados à parte com 'em Nome', quem resolve é o
-   checador (resolver_params), porque o tipo pode vir depois deles. */
+   checador (resolver_nomes), porque o tipo pode vir depois deles. */
 static void generic_param_ativar(Enlace *en, const char *nome) {
     CRESCER(en->generic_params_ativos, en->n_generic_params_ativos, en->cap_generic_params_ativos);
     en->generic_params_ativos[en->n_generic_params_ativos++] = xstrdup(en, nome);
@@ -882,6 +882,14 @@ static Node *parse_texto_interpolado(Enlace *en, const char *bruto, Lugar onde) 
 #undef TRECHO
 }
 
+/* 'tarefa f(x)' como valor: vai até o fim da chamada, e em 'tarefa f() == t' a comparação fica de fora */
+static Node *parse_tarefa_valor(Enlace *en, Parser *p) {
+    Node *n = node_new(en, ND_TASK, avanca(p)->onde);
+    n->a = parse_postfixa(en, p);
+    if (n->a->tipo != ND_CALL && n->a->tipo != ND_PROPAGATE)   /* o '?' é recusado pelo checador, com a explicação dele */
+        erro_fonte(en, "E2016", n->a->onde, "para guardar uma tarefa, 'tarefa' precisa de uma chamada, como em 'tarefa f(x)'");
+    return n;
+}
 static Node *parse_primaria(Enlace *en, Parser *p) {
     Token *t = pk(p);
     if (checa(p, T_INT)) {
@@ -921,6 +929,7 @@ static Node *parse_primaria(Enlace *en, Parser *p) {
         return n;
     }
     if (checa(p, T_FUNC)) return parse_func_lit(en, p);
+    if (checa(p, T_TAREFA)) return parse_tarefa_valor(en, p);
     erro_fonte(en, "E2005", t->onde, "expressão inesperada");
 }
 

@@ -1,0 +1,5 @@
+espera
+--- erros
+erro na tarefa da linha 9: linha 3: divisão por zero
+erro: linha 3: divisão por zero
+--- codigo 1

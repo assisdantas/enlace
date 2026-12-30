@@ -9,5 +9,5 @@ linha 29: parâmetro 'b' não informado
 linha 31: tamanho() espera uma lista ou um texto
 linha 34: função chamada com argumentos demais: espera 1, recebeu 2
 --- erros
-erro: linha 37: remover(): índice fora dos limites
+erro na tarefa da linha 37: linha 37: remover(): índice fora dos limites
 --- codigo 1

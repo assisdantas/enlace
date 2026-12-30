@@ -127,6 +127,42 @@ conferir tempo_folgado 0 "Olá" "$bin" --tempo 600 examples/01_ola.enlace
 for p in cresce dobra imprime; do conferir "memoria_$p" 3 "erro: o programa passou do limite de 32 MB de memória" "$bin" --memoria 32 "$temp/$p.enlace"; done
 conferir memoria_com_circulos 0 fim "$bin" --memoria 2 "$temp/circulos.enlace"
 conferir memoria_com_acento 0 fim "$bin" --tempo 600 --memória 2 "$temp/circulos.enlace"
+# tarefas: criar, esperar, perder e cancelar sem parar cabe em pouca memória; um limite não esconde a falha que veio antes
+cat >"$temp/tarefas.enlace" <<'FIM'
+func ciclo(l: Lista<Tarefa>) -> Lista<Tarefa>:
+    ceder
+    retornar l
+func falha():
+    imprimir(1 / 0)
+func parada():
+    enquanto verdadeiro:
+        ceder
+func principal():
+    var i := 0
+    enquanto i < 5000:
+        var l: Lista<Tarefa> = []
+        adicionar(l, tarefa ciclo(l))
+        adicionar(l, tarefa parada())
+        esperar(l[0])
+        cancelar(l[1])
+        tentar:
+            esperar(tarefa falha())
+        capturar erro:
+            i = i + 1
+    imprimir("fim")
+FIM
+cat >"$temp/espera.enlace" <<'FIM'
+func falha():
+    imprimir(1 / 0)
+func parada():
+    enquanto verdadeiro:
+        ceder
+func principal():
+    var perdida := tarefa falha()
+    esperar(tarefa parada())
+FIM
+conferir memoria_com_tarefas 0 fim "$bin" --memoria 2 "$temp/tarefas.enlace"
+conferir tempo_em_esperar 3 "erro na tarefa da linha 7: linha 2: divisão por zero" no_tempo "$bin" --tempo 1 "$temp/espera.enlace"
 for v in 0 -1 1.5 abc 1000000 ""; do conferir "limite_invalido_'$v'" 2 "--memoria espera um número inteiro de MB, de 1 a 999999" "$bin" --memoria "$v" examples/01_ola.enlace; done
 conferir limite_sem_valor 2 "--tempo espera um número inteiro de segundos" "$bin" --tempo
 conferir limite_depois_do_arquivo 1 "uso:" "$bin" examples/01_ola.enlace --tempo 1

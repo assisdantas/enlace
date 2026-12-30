@@ -137,9 +137,10 @@ def conferir_auditoria():
     if any(s != 'Corrigido' and s not in [f'Planejado: {v}' for v in versoes] for _, s in situacoes):
         falhas.append('projeto/AUDITORIA.md: defeito sem "Corrigido" nem "Planejado: vX", com uma versão de ROADMAP.md')
     feitos = sum(s == 'Corrigido' for _, s in situacoes)
-    frase = f'dos {len(situacoes)} defeitos encontrados, {feitos} estão corrigidos, inclusive todos os críticos, e {len(situacoes) - feitos} estão'
+    resto = len(situacoes) - feitos
+    frase = f'dos {len(situacoes)} defeitos encontrados, {feitos} estão corrigidos, inclusive todos os críticos, e {resto} {"está planejado" if resto == 1 else "estão planejados"}'
     if frase not in ' '.join(texto.split()) or any(n == 'CRÍTICO' and s != 'Corrigido' for n, s in situacoes):
-        falhas.append(f'projeto/AUDITORIA.md: a contagem não bate com as tabelas; o certo: "{frase} planejados"')
+        falhas.append(f'projeto/AUDITORIA.md: a contagem não bate com as tabelas; o certo: "{frase}"')
 
 
 def codigos():

@@ -1,0 +1,136 @@
+// Uma tarefa cancelada no meio de uma expressão, em 'ceder' ou em 'esperar', ou que falha ali, solta o que já tinha calculado
+tipo Item(nome: texto, tags: Lista<texto>)
+tipo Limitado(valor: decimal(5, 2), nome: texto)
+
+func rotulo(self: Item, prefixo: texto, n: inteiro) -> texto em Item:
+    retornar prefixo + self.nome + self.tags[n]
+
+func nunca() -> texto:
+    enquanto verdadeiro:
+        ceder
+
+// conforme 'i', fica em 'ceder', fica em 'esperar' ou dá erro
+func falha(i: inteiro) -> texto:
+    var vazia: Lista<texto> = []
+    enquanto i % 3 == 0:
+        ceder
+    se i % 3 == 1:
+        var t := tarefa nunca()
+        tentar:
+            retornar esperar(t)
+        capturar erro:
+            retornar erro
+    retornar vazia[i]
+
+func numero(i: inteiro) -> inteiro:
+    retornar tamanho(falha(i))
+
+func juntar(a: texto, b: texto, ...resto: texto) -> texto:
+    retornar a + b + unir_texto(resto, "")
+
+func com_padrao(a: Lista<texto>, b: texto = falha(0), c: texto = "c") -> texto:
+    retornar a[0] + b + c
+
+func limitada(a: texto, v: decimal(4, 1), b: Lista<texto>) -> texto:
+    retornar "{a}{v}{b}"
+
+func trocar(l: Lista<texto>, t: texto):
+    l[0] = t
+
+func talvez(i: inteiro) -> Opcional<texto>:
+    se i < 0:
+        retornar Algo("x")
+    retornar Nada
+
+func propaga(i: inteiro) -> Opcional<texto>:
+    retornar Algo("a{i}" + unir_texto(["b{i}", talvez(i)?], "-"))
+
+// cada número é uma forma diferente
+func interromper(forma: inteiro, i: inteiro):
+    var item := Item("item{i}", ["t{i}"])
+    var lista := ["l{i}"]
+    var dentro := "d{i}"
+    var guardada: Funcao = func(a: texto, b: texto) -> texto: a + b + dentro
+    combinar forma:
+        caso 0:
+            imprimir("a{i}" + falha(i))
+        caso 1:
+            lista = ["a{i}", falha(i)]
+        caso 2:
+            item = Item("a{i}", ["b{i}", falha(i)])
+        caso 3:
+            imprimir(juntar("a{i}", "b{i}", "c{i}", falha(i)))
+        caso 4:
+            imprimir(item.rotulo("p{i}", numero(i)))
+        caso 5:
+            imprimir(item.rotulo("p{i}", 9))
+        caso 6:
+            imprimir(guardada("a{i}", falha(i)))
+        caso 7:
+            imprimir(guardada("a{i}"))
+        caso 8:
+            imprimir(guardada("a{i}", "b{i}", "c{i}"))
+        caso 9:
+            imprimir(com_padrao(["a{i}"], c: "c{i}"))
+        caso 10:
+            imprimir(limitada("a{i}", 12345.0, ["b{i}"]))
+        caso 11:
+            lista[numero(i)] = "a{i}"
+        caso 12:
+            lista[7] = "a{i}"
+        caso 13:
+            item.tags[numero(i)] = "a{i}"
+        caso 14:
+            imprimir(["a{i}", "b{i}"][numero(i)])
+        caso 15:
+            imprimir(["a{i}", "b{i}"][0:numero(i)])
+        caso 16:
+            imprimir("a{i} {lista} {falha(i)} fim")
+        caso 17:
+            var l := Limitado(99999.0, "n{i}")
+        caso 18:
+            remover(["a{i}"], 5)
+        caso 19:
+            adicionar(["a{i}"], falha(i))
+        caso 20:
+            var o: Opcional<Lista<texto>> = Algo(["a{i}", falha(i)])
+        caso 21:
+            fixo f := ["a{i}"]
+            trocar(f, "b{i}")
+        caso 22:
+            var n: Lista<decimal(3, 1)> = [1.0, 2.0]
+            adicionar(n, 12345.0)
+        caso 23:
+            combinar propaga(i):
+                caso Nada:
+                    imprimir_uma(i, "propagou")
+                caso Algo(t):
+                    imprimir(t)
+        caso 24:
+            tentar:
+                imprimir("a{i}" + falha(i))
+            capturar erro:
+                imprimir("b{i}" + erro + falha(i + 1))
+        caso _:
+            imprimir("a{i}" + maiusculo("b{i}" + falha(i)))
+
+func imprimir_uma(i: inteiro, t: texto):
+    se i == 0:
+        imprimir(t)
+
+func principal():
+    var i := 0
+    enquanto i < 6: // VOLTAS
+        var forma := 0
+        enquanto forma < 26:
+            var t := tarefa interromper(forma, i)
+            ceder
+            ceder
+            cancelar(t)
+            tentar:
+                esperar(t)
+            capturar erro:
+                imprimir_uma(i, "{forma}: {erro}")
+            forma = forma + 1
+        i = i + 1
+    imprimir("fim")

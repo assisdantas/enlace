@@ -1,0 +1,11 @@
+painel: volta 1
+painel: volta 2
+painel: volta 3
+Centro: 150.5
+Praia: não fechou (linha 8: divisão por zero)
+painel: volta 4
+Serra: 60
+fim
+--- erros
+
+--- codigo 0

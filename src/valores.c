@@ -25,6 +25,13 @@ RcList *rclist_new(Enlace *en) {
     l->rc = 1;
     return l;
 }
+Registro *registro_new(Enlace *en) {
+    Registro *r = xmalloc(en, sizeof *r);
+    memset(r, 0, sizeof *r);
+    r->caixa.rc = 1;
+    r->caixa.elo.eh_tarefa = 1;
+    return r;
+}
 /* O que chega a zero referências entra numa fila, e só o laço de enterrar() libera. Liberar
    direto, por recursão, estourava a pilha C numa estrutura encadeada longa. */
 static void morrer(Enlace *en, Elo *e) {
@@ -41,6 +48,7 @@ static int guarda_lista(Value v) { return (v.tipo == V_LIST || v.tipo == V_TAGGE
    guardam algo que pode. */
 static int pode_fechar_circulo(Enlace *en, Value item) {
     if (item.tipo == V_FUNC) return item.closure != en->globais;
+    if (item.tipo == V_TAREFA) return 1;   /* ainda não se sabe o que ela devolverá */
     return guarda_lista(item) && (item.tipo != V_TAGGED || item.list->elo.ant);
 }
 /* posse de 'item' é consumida */
@@ -85,16 +93,21 @@ static RcList *copia_de(Enlace *en, Copia *c, RcList *l) {
     return rclist_retain(c->para[l->marca - 1]);
 }
 /* Cópia completa, que não divide com 'v' nada que possa ser alterado. O que aparece duas vezes, ou contém a si
-   mesmo, continua assim na cópia. Uma função é a mesma: *tem_fecho diz se há uma que guarda variáveis. */
-Value copiar_valor(Enlace *en, Value v, int *tem_fecho) {
+   mesmo, continua assim na cópia. Uma função e uma tarefa são as mesmas: *dividido diz se há uma tarefa (2), ou uma função
+   que guarda variáveis (1). */
+static void anotar_dividido(Enlace *en, Value v, int *dividido) {
+    if (v.tipo == V_TAREFA) *dividido = 2;
+    if (v.tipo == V_FUNC && v.closure != en->globais) *dividido = 1;
+}
+Value copiar_valor(Enlace *en, Value v, int *dividido) {
     Copia c = {0};
-    if (v.tipo == V_FUNC && v.closure != en->globais) *tem_fecho = 1;
+    anotar_dividido(en, v, dividido);
     if (!guarda_lista(v)) { value_retain(v); return v; }
     v.list = copia_de(en, &c, v.list);
     for (int i = 0; i < c.n; i++)
         for (int k = 0; k < c.de[i]->len; k++) {
             Value item = *c.de[i]->itens[k];
-            if (item.tipo == V_FUNC && item.closure != en->globais) *tem_fecho = 1;
+            anotar_dividido(en, item, dividido);
             if (guarda_lista(item)) item.list = copia_de(en, &c, item.list); else value_retain(item);
             rclist_push(en, c.para[i], item);
         }
@@ -138,7 +151,7 @@ Value congelar(Enlace *en, Value v) {
 
 Env *env_new(Enlace *en, Env *pai) {
     Env *e = xmalloc(en, sizeof(Env));
-    e->elo.ant = NULL; e->elo.eh_env = 1;
+    e->elo.ant = NULL; e->elo.eh_env = 1; e->elo.eh_tarefa = 0;
     e->pai = pai; e->entradas = NULL; e->len = 0; e->cap = 0; e->rc = 1;
     if (pai) env_retain(pai);
     return e;
@@ -179,6 +192,7 @@ static void enterrar(Enlace *en) {
     while (en->mortos) {
         Elo *e = en->mortos; en->mortos = e->prox;
         e->ant = NULL;
+        if (e->eh_tarefa && ((Registro *)e)->na_lista) { relatar_depois(en, (Registro *)e); continue; }
         if (e->eh_env) esvaziar_env(en, (Env *)e); else esvaziar_lista(en, (RcList *)e);
         xfree(en, e);
     }
@@ -239,6 +253,7 @@ static int iguais_sem_itens(Value a, Value b) {
         case V_NULO: return 1;
         case V_FUNC: return a.func_decl == b.func_decl && a.closure == b.closure;
         case V_BUILTIN: return a.builtin == b.builtin;
+        case V_TAREFA: return a.list == b.list;
         default: break;   /* lista, tipo, ou Algo/Nada/Ok/Erro: compara o conteúdo */
     }
     if (a.tipo != V_LIST && strcmp(a.str, b.str) != 0) return 0;
@@ -316,6 +331,7 @@ static int abrir_texto(Enlace *en, Value v, char **buf, size_t *len, size_t *cap
         case V_BOOL: sb_append(en, buf, len, cap, v.bval ? "verdadeiro" : "falso"); return 0;
         case V_STR: sb_append(en, buf, len, cap, v.str); return 0;
         case V_NULO: sb_append(en, buf, len, cap, "nulo"); return 0;
+        case V_TAREFA: sb_append(en, buf, len, cap, "<tarefa>"); return 0;
         case V_LIST: case V_TAGGED: case V_STRUCT: break;
         default: sb_append(en, buf, len, cap, "<função>"); return 0;
     }

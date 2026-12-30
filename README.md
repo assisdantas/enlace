@@ -150,6 +150,22 @@ A: 2
 B: 2
 ```
 
+A tarefa também pode ser guardada. `esperar(t)` dá o resultado ou o erro dela, e `cancelar(t)` impede que continue:
+
+```enlace
+func dobro(n: inteiro) -> inteiro:
+    ceder
+    retornar n * 2
+
+func principal():
+    var t: Tarefa<inteiro> = tarefa dobro(21)
+    imprimir(esperar(t))
+```
+
+```text
+42
+```
+
 Há mais programas na pasta [`examples`](examples).
 
 ## Começar
@@ -234,8 +250,8 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Listas** | Alteração no lugar, ordenação, fatias (`lista[1:3]`) |
 | **Erros** | `tentar`, `capturar`, `relancar` |
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
-| **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
-| **Funções embutidas** | 44, entre texto, matemática, listas, arquivos, datas e números aleatórios |
+| **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder`; `esperar` dá o resultado ou o erro, e `cancelar` interrompe |
+| **Funções embutidas** | 46, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 | **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
 
@@ -325,6 +341,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
   - `16_dinheiro.enlace` — decimal exato, parcelas que somam o total, datas e valores no formato
     brasileiro.
   - `17_interfaces.enlace` — `interface`, lista com tipos diferentes e exigência em parâmetro de tipo (`<T: Comparavel<T>>`).
+  - `18_tarefas_com_resultado.enlace` — `Tarefa<T>`, `esperar`, erro de uma tarefa e `cancelar`.
 
 ## Contribuir
 

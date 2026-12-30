@@ -1,0 +1,13 @@
+// a falha que faz quem espera falhar aparece uma vez só, na de fora
+func divide(a: inteiro64, b: inteiro64) -> inteiro64:
+    retornar a / b
+
+func repassa(t: Tarefa<inteiro64>) -> inteiro64:
+    retornar esperar(t)
+
+func principal():
+    var antes := tarefa divide(9, 0)
+    ceder
+    var t := tarefa repassa(tarefa repassa(tarefa divide(1, 0)))
+    imprimir("espera")
+    imprimir(esperar(t))

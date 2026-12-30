@@ -1,0 +1,41 @@
+// Tarefa<T>, esperar e cancelar: o resultado de cada tarefa chega a quem a espera, e um erro não derruba as outras
+tipo Loja(nome: texto, vendas: Lista<decimal>)
+
+func fechar_caixa(loja: Loja) -> decimal:
+    var total := 0.0
+    para cada venda em loja.vendas:
+        se venda < 0.0:
+            retornar total / 0.0
+        total = total + venda
+        ceder
+    retornar total
+
+func acompanhar(quem: texto):
+    var volta := 0
+    enquanto verdadeiro:
+        volta = volta + 1
+        imprimir("{quem}: volta {volta}")
+        ceder
+
+func principal():
+    var lojas := [
+        Loja("Centro", [100.0, 50.5]),
+        Loja("Praia", [80.0, -1.0]),
+        Loja("Serra", [10.0, 20.0, 30.0])
+    ]
+    var caixas: Lista<Tarefa<decimal>> = []
+    para cada loja em lojas:
+        adicionar(caixas, tarefa fechar_caixa(loja))
+    var painel := tarefa acompanhar("painel")
+
+    var i := 0
+    enquanto i < tamanho(lojas):
+        tentar:
+            imprimir("{lojas[i].nome}: {esperar(caixas[i])}")
+        capturar erro:
+            imprimir("{lojas[i].nome}: não fechou ({erro})")
+        i = i + 1
+
+    cancelar(painel)
+    ceder
+    imprimir("fim")

@@ -1,0 +1,20 @@
+11 e 15: linha 26: a tarefa foi cancelada
+  12: 1
+  12: 2
+12: linha 26: a tarefa foi cancelada
+  13: 1
+13: 1
+13: 1
+13: linha 22: divisão por zero
+14: nulo
+  base: 1
+  base: 2
+continua: 2
+  some: 1
+  some: 2
+repassa: linha 19: a tarefa foi cancelada
+a própria: linha 34: uma tarefa não pode cancelar ela mesma
+pares: 200
+--- erros
+
+--- codigo 0
