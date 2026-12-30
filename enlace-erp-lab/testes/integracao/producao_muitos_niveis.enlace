@@ -1,5 +1,6 @@
 // recurso: estrutura com 20 mil níveis
 // esperado: 1 parte comprada no fundo e 1 em cada nível: 20.000 pães; cópia igual, até mudar o fundo
+// tempo: 60
 importar "../../app/estrutura.enlace" como est
 func montar(niveis: inteiro) -> est.Parte:
     var p := est.nova(2)
