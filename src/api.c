@@ -100,7 +100,7 @@ int enlace_autorizar(EnlaceInstancia *i, const char *pasta, int acesso) {
 
 /* ---------------- execução ---------------- */
 
-/* Se quem chama deixou contas inválidas interromperem o processo (Delphi e Lazarus fazem isso), durante a execução elas dão infinito
+/* Se quem chama deixou contas inválidas interromperem o processo (o Lazarus faz isso), durante a execução elas dão infinito
    ou NaN, como o interpretador espera. No Windows, feholdexcept() só cuida do x87, e não do SSE. */
 #if defined(__x86_64__) || defined(__i386__)
 typedef struct { unsigned short x87; unsigned sse; } Contas;

@@ -29,7 +29,7 @@ Três diferenciais guiam o projeto:
 - **Segurança e previsibilidade.** Tipos conferidos antes da execução, erros explícitos,
   decimal exato, valores fixos e interfaces já funcionam. Permissões de execução estão no caminho da 1.0.
 - **Integração com sistemas existentes.** O objetivo é executar regras em Enlace dentro de sistemas
-  em C, Python, Delphi e Lazarus, sem reescrevê-los. Ainda não disponível.
+  em C, Python e Lazarus, sem reescrevê-los. Ainda não disponível.
 
 ## A linguagem em exemplos
 
@@ -255,7 +255,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 | **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
 | **Permissões** | `--ler` e `--gravar` dizem em que pastas o programa mexe (na próxima versão, a 0.12) |
-| **Integração** | Regras em Enlace [dentro de sistemas](https://assisdantas.github.io/enlace/integracao/) em C, Python, Delphi e Lazarus (na próxima versão, a 0.12) |
+| **Integração** | Regras em Enlace [dentro de sistemas](https://assisdantas.github.io/enlace/integracao/) em C, Python e Lazarus (na próxima versão, a 0.12) |
 
 ### Limitações de hoje
 
@@ -345,7 +345,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
     brasileiro.
   - `17_interfaces.enlace` — `interface`, lista com tipos diferentes e exigência em parâmetro de tipo (`<T: Comparavel<T>>`).
   - `18_tarefas_com_resultado.enlace` — `Tarefa<T>`, `esperar`, erro de uma tarefa e `cancelar`.
-- [`examples/integracao/`](examples/integracao) — as mesmas regras executadas por programas em C, Python, Delphi e Lazarus.
+- [`examples/integracao/`](examples/integracao) — as mesmas regras executadas por programas em C, Python e Lazarus.
 
 ## Contribuir
 

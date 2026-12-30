@@ -2,7 +2,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at https://mozilla.org/MPL/2.0/. }
 
-{ A biblioteca do Enlace em Delphi (XE2 ou mais novo) e Lazarus / Free Pascal (3.0 ou mais novo).
+{ A biblioteca do Enlace em Lazarus e Free Pascal (3.0 ou mais novo).
 
     var
       Regras: IEnlace;
@@ -12,12 +12,12 @@
       Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)]);
 
   Valores e regras são interfaces: são soltos sozinhos. Um erro na regra levanta EEnlace, e a próxima chamada funciona.
-  Os textos são 'string': no Delphi, convertidos de e para UTF-8; no Lazarus, já são UTF-8. Um programa de
+  Os textos são 'string', em UTF-8, como no Lazarus. Um programa de
   console em Free Pascal no Windows precisa começar por SetMultiByteConversionCodePage(CP_UTF8), que o Lazarus faz nos programas com janelas.
   Para um caminho com acentos vindo de ParamStr, use ParamStrUTF8, da unidade LazUTF8. }
 unit enlace;
 
-{$IFDEF FPC}{$MODE DELPHI}{$H+}{$ENDIF}
+{$MODE OBJFPC}{$H+}
 
 interface
 
@@ -85,11 +85,7 @@ const
   {$IFDEF DARWIN}
   BIBLIOTECA = 'libenlace.dylib';
   {$ELSE}
-    {$IFDEF MACOS}
-  BIBLIOTECA = 'libenlace.dylib';
-    {$ELSE}
   BIBLIOTECA = 'libenlace.so';
-    {$ENDIF}
   {$ENDIF}
 {$ENDIF}
 
@@ -129,12 +125,8 @@ function enlace_conteudo(V: Pointer): Pointer; cdecl; external BIBLIOTECA name '
 procedure enlace_soltar(V: Pointer); cdecl; external BIBLIOTECA name 'enlace_soltar';
 
 type
-  { No Lazarus, 'string' já é UTF-8, e uma conversão estragaria os acentos em programas de console }
-{$IFDEF FPC}
+  { 'string' já é UTF-8, e uma conversão estragaria os acentos em programas de console }
   TUtf8 = RawByteString;
-{$ELSE}
-  TUtf8 = UTF8String;
-{$ENDIF}
 
   TInstancia = class(TInterfacedObject, IEnlace)
   private
@@ -188,35 +180,18 @@ type
 
 function ParaUtf8(const S: string): TUtf8;
 begin
-{$IFDEF FPC}
   Result := S;
-{$ELSE}
-  Result := UTF8String(S);
-{$ENDIF}
 end;
 
 function DeUtf8(P: PAnsiChar): string;
-{$IFNDEF FPC}
-var
-  U: UTF8String;
-{$ENDIF}
 begin
-{$IFDEF FPC}
   SetString(Result, P, StrLen(P));
-{$ELSE}
-  SetString(U, P, Length(P));
-  Result := string(U);
-{$ENDIF}
 end;
 
 { ponto decimal, qualquer que seja a configuração do computador }
 function ComPonto: TFormatSettings;
 begin
-{$IFDEF FPC}
   Result := DefaultFormatSettings;
-{$ELSE}
-  Result := TFormatSettings.Create;
-{$ENDIF}
   Result.DecimalSeparator := '.';
   Result.ThousandSeparator := #0;
 end;

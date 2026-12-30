@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enlace dentro de outro programa | Enlace</title>
-<meta name="description" content="Como executar regras escritas em Enlace dentro de um sistema em C, Python, Delphi ou Lazarus: valores, erros, limites e permissões.">
+<meta name="description" content="Como executar regras escritas em Enlace dentro de um sistema em C, Python ou Lazarus: valores, erros, limites e permissões.">
 <link rel="canonical" href="https://assisdantas.github.io/enlace/integracao/">
 <meta property="og:title" content="Enlace dentro de outro programa | Enlace">
-<meta property="og:description" content="Como executar regras escritas em Enlace dentro de um sistema em C, Python, Delphi ou Lazarus: valores, erros, limites e permissões.">
+<meta property="og:description" content="Como executar regras escritas em Enlace dentro de um sistema em C, Python ou Lazarus: valores, erros, limites e permissões.">
 <meta property="og:url" content="https://assisdantas.github.io/enlace/integracao/">
 <meta property="og:locale" content="pt_BR">
 <meta name="theme-color" content="#1b45c2">
@@ -118,7 +118,7 @@ footer a { color: #fff; }
     <a href="https://github.com/assisdantas/enlace">GitHub</a>
   </nav>
   <h1>Enlace dentro de outro programa</h1>
-  <p class="versao">A biblioteca em C, com exemplos em C, Python, Delphi e Lazarus</p>
+  <p class="versao">A biblioteca em C, com exemplos em C, Python e Lazarus</p>
 </header>
 <div class="corpo">
 <nav class="menu" aria-label="Seções da página">
@@ -137,7 +137,7 @@ footer a { color: #fff; }
 </nav>
 <main id="conteudo">
 <p>A partir da v0.12, um sistema que já existe pode executar regras escritas em Enlace. O sistema carrega o programa, chama as funções dele com valores e recebe o resultado. Um erro na regra chega como uma mensagem, e o sistema continua.</p>
-<p>A biblioteca é um arquivo só, sem dependências: <code>enlace.dll</code> no Windows, <code>libenlace.so</code> no Linux e <code>libenlace.dylib</code> no macOS. Ela tem uma API em C, que qualquer linguagem capaz de chamar C consegue usar. Há exemplos prontos em C, Python, Delphi e Lazarus.</p>
+<p>A biblioteca é um arquivo só, sem dependências: <code>enlace.dll</code> no Windows, <code>libenlace.so</code> no Linux e <code>libenlace.dylib</code> no macOS. Ela tem uma API em C, que qualquer linguagem capaz de chamar C consegue usar. Há exemplos prontos em C, Python e Lazarus.</p>
 <h2 id="primeiro-exemplo">Primeiro exemplo<a class="elo" href="#primeiro-exemplo" aria-label="Link para esta seção">#</a></h2>
 <p>A regra, em <code>desconto.enlace</code>:</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> desconto(total: decimal, cliente_antigo: booleano) -&gt; decimal:
@@ -174,7 +174,7 @@ Linux     gcc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA
 macOS     cc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA -o libenlace.dylib src/*.c -lm</pre>
 <p>O programa em C só precisa do cabeçalho e da biblioteca:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">gcc -Isrc -o exemplo exemplo.c enlace.dll</pre>
-<p>A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits, comum em Delphi, precisa da biblioteca compilada para 32 bits, que não vem nos pacotes. Em 32 bits, cabem perto de 200 tarefas ao mesmo tempo.</p>
+<p>A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits precisa da biblioteca compilada para 32 bits, que não vem nos pacotes. Em 32 bits, cabem perto de 200 tarefas ao mesmo tempo.</p>
 <h2 id="outras-linguagens">Outras linguagens<a class="elo" href="#outras-linguagens" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Linguagem</th><th scope="col">O que usar</th><th scope="col">Exemplo</th></tr></thead>
@@ -182,16 +182,15 @@ macOS     cc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA 
 <tr><td>C e C++</td><td><a href="https://github.com/assisdantas/enlace/blob/main/src/enlace_api.h"><code>enlace_api.h</code></a></td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo.c"><code>exemplo.c</code></a></td></tr>
 <tr><td>Python 3.8 ou mais novo</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/enlace.py"><code>enlace.py</code></a>, que converte os valores sozinho</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo.py"><code>exemplo.py</code></a></td></tr>
 <tr><td>Lazarus e Free Pascal</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/enlace.pas"><code>enlace.pas</code></a>, com interfaces que se soltam sozinhas</td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo_lazarus.lpr"><code>exemplo_lazarus.lpr</code></a></td></tr>
-<tr><td>Delphi XE2 ou mais novo</td><td>A mesma <a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/enlace.pas"><code>enlace.pas</code></a></td><td><a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/exemplo_delphi.dpr"><code>exemplo_delphi.dpr</code></a></td></tr>
 </tbody></table></div>
-<p>Os quatro executam as mesmas regras, de <a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/regras.enlace"><code>regras.enlace</code></a>, e os testes conferem que o resultado é o mesmo. O do Delphi é conferido pelo Free Pascal em modo Delphi, e ainda não foi compilado no próprio Delphi.</p>
+<p>Os três executam as mesmas regras, de <a href="https://github.com/assisdantas/enlace/blob/main/examples/integracao/regras.enlace"><code>regras.enlace</code></a>, e os testes conferem que o resultado é o mesmo.</p>
 <p>Em Python:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">with Enlace("regras.enlace", memoria_mb=64, segundos=5) as regras:
     media = regras.chamar("preco_medio", Decimal("100"), 8)</pre>
 <p><code>chamar</code> devolve uma cópia. Para um valor grande, ou que as regras alteram entre uma chamada e outra, <code>guardar</code> devolve o próprio valor, que fica no Enlace:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">sistema = regras.guardar("abrir", "dados")
 regras.chamar("vender", sistema, 10, 3)</pre>
-<p>Em Delphi e Lazarus, todo valor já funciona assim:</p>
+<p>No Lazarus, todo valor já funciona assim:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">Regras := AbrirEnlace('regras.enlace', 64, 5);
 Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)]);</pre>
 <h2 id="erros">Erros<a class="elo" href="#erros" aria-label="Link para esta seção">#</a></h2>
@@ -253,7 +252,7 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);</pre>
 <li><strong>Uma instância é usada por uma thread de cada vez.</strong> Pode mudar de thread entre as chamadas. Instâncias diferentes rodam ao mesmo tempo, sem trava.</li>
 <li><strong>Carregue uma vez e chame muitas.</strong> Carregar lê e confere o programa inteiro. Uma chamada custa cerca de 1 microssegundo no Linux e 25 no Windows, além da regra em si.</li>
 <li><strong>A pilha de quem chama pode ser pequena.</strong> A regra roda em uma pilha própria.</li>
-<li><strong>Contas inválidas</strong> com ponto flutuante não interrompem o sistema, mesmo em Delphi e Lazarus, que ligam essa interrupção.</li>
+<li><strong>Contas inválidas</strong> com ponto flutuante não interrompem o sistema, mesmo no Lazarus, que liga essa interrupção.</li>
 </ul>
 <h2 id="todas-as-funções">Todas as funções<a class="elo" href="#todas-as-funções" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>

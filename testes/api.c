@@ -476,7 +476,7 @@ static void testar_threads(void) {
     enlace_destruir(passada);
 }
 
-/* Delphi e Lazarus ligam a interrupção em contas inválidas; dentro da biblioteca, elas dão infinito, e na volta tudo está como antes */
+/* O Lazarus liga a interrupção em contas inválidas; dentro da biblioteca, elas dão infinito, e na volta tudo está como antes */
 #if defined(__x86_64__)
 static void estourar(Enlace *en, void *dado) {   /* com os dois conjuntos de registradores */
     volatile double x = 1e308, zero = 0;

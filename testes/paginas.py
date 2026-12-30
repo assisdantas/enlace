@@ -17,8 +17,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = {
     'LINGUAGEM.md': ('referencia', 'Referência da linguagem', 'Enlace {versao}',
                      'Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.'),
-    'INTEGRACAO.md': ('integracao', 'Enlace dentro de outro programa', 'A biblioteca em C, com exemplos em C, Python, Delphi e Lazarus',
-                      'Como executar regras escritas em Enlace dentro de um sistema em C, Python, Delphi ou Lazarus: valores, erros, limites e permissões.'),
+    'INTEGRACAO.md': ('integracao', 'Enlace dentro de outro programa', 'A biblioteca em C, com exemplos em C, Python e Lazarus',
+                      'Como executar regras escritas em Enlace dentro de um sistema em C, Python ou Lazarus: valores, erros, limites e permissões.'),
     'ROADMAP.md': ('versoes', 'Versões', 'O que está pronto e o que vem a seguir',
                    'O que cada versão da linguagem Enlace entrega, o que já está pronto e quando cada uma é considerada concluída.'),
     'projeto/AUDITORIA.md': ('auditoria', 'Auditoria técnica', 'O que foi encontrado no interpretador e a situação de cada defeito',

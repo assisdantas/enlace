@@ -4,8 +4,7 @@
 #   testes/integracao.sh [-p] [opções do compilador...]
 #
 # FPC diz onde está o Free Pascal: no Windows, a pasta dele tem um gcc antigo e não pode entrar no PATH.
-# -p: exige o Free Pascal; sem ele, os exemplos em Pascal são pulados se não houver 'fpc'. Não há compilador do Delphi aqui: o
-# exemplo dele é compilado pelo Free Pascal, em modo Delphi, sem as linhas que só existem no Delphi.
+# -p: exige o Free Pascal; sem ele, o exemplo em Pascal é pulado se não houver 'fpc'.
 cd "$(dirname "$0")/.." || exit 2
 exige_pascal=; [ "${1:-}" = -p ] && { exige_pascal=1; shift; }
 temp="$(mktemp -d)"
@@ -49,9 +48,6 @@ else echo "pulado: Python, que não é de $((bits * 8)) bits"; fi
 if command -v "${FPC:-fpc}" > /dev/null; then
     pascal() { "${FPC:-fpc}" $FPC_OPCOES -Fl. "$1" > fpc.txt 2>&1 || { cat fpc.txt; falhas=1; }; }
     pascal exemplo_lazarus.lpr; conferir Lazarus ./exemplo_lazarus
-    sed -e 's/Winapi.Windows, System.SysUtils/SysUtils/; s/SetConsoleOutputCP/SetMultiByteConversionCodePage/' -e 's/^{$APPTYPE.*/{$MODE DELPHI}{$H+}{$IFDEF UNIX}{$LINKLIB c}{$ENDIF}/' exemplo_delphi.dpr > exemplo_delphi_fpc.dpr
-    sed -i.antes 's/^program exemplo_delphi;/program exemplo_delphi_fpc;/' exemplo_delphi_fpc.dpr
-    pascal exemplo_delphi_fpc.dpr; conferir "Delphi (pelo Free Pascal)" ./exemplo_delphi_fpc
 elif [ "$exige_pascal" ]; then echo "FALHOU: falta o Free Pascal"; falhas=1
-else echo "pulado: Lazarus e Delphi, sem 'fpc'"; fi
+else echo "pulado: Lazarus, sem 'fpc'"; fi
 exit "$falhas"

@@ -24,7 +24,7 @@ Três diferenciais decidem as prioridades:
 | Concorrência | Tarefas cooperativas com resultado, espera, cancelamento e erro tratável | Uso de vários núcleos, limpeza garantida ao cancelar |
 | Segurança | Checagem antes de executar, limites de memória e de tempo, permissões por pasta | – |
 | Biblioteca | Texto, matemática, listas, arquivos de texto | Mapas, datas, JSON, rede e bancos de dados |
-| Integração | API em C, com exemplos em C, Python, Delphi e Lazarus | Uma regra chamar funções do sistema |
+| Integração | API em C, com exemplos em C, Python e Lazarus | Uma regra chamar funções do sistema |
 | Ferramentas | Verificador, análise para editores, formatador e extensão do VS Code | Erros e sugestões no editor, Enlace Studio e depurador |
 | Sistemas | Windows x64; Linux e macOS em x64 e ARM64 | – |
 
@@ -40,6 +40,7 @@ Três diferenciais decidem as prioridades:
 
 ## Não prometido ainda
 
+- Suporte ao Delphi: fica para o futuro, sem versão marcada (D67).
 - Sintaxe estável: só a partir da v1.0.
 - Uso em produção: o cálculo já é exato, mas a linguagem ainda muda entre versões.
 - Isolamento de programas hostis só com o interpretador: as permissões e os limites reduzem o risco, e o isolamento é do sistema operacional.

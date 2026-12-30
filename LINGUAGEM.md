@@ -1440,7 +1440,7 @@ linha 3: sem permissão para ler '../senhas.txt'
 
 ### Usar em outro programa
 
-A partir da v0.12, um sistema em C, Python, Delphi, Lazarus ou outra linguagem pode carregar um programa em Enlace, chamar as funções dele e tratar os
+A partir da v0.12, um sistema em C, Python, Lazarus ou outra linguagem pode carregar um programa em Enlace, chamar as funções dele e tratar os
 erros. Nesse uso, nenhum arquivo é acessível até o sistema autorizar. O guia está em [Enlace dentro de outro programa](INTEGRACAO.md).
 
 ## Limitações

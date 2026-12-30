@@ -1,4 +1,4 @@
-// As regras de cobrança que os programas desta pasta, em C, Python, Delphi e Lazarus, executam.
+// As regras de cobrança que os programas desta pasta, em C, Python e Lazarus, executam.
 
 tipo Item(produto: texto, quantidade: inteiro, preco: decimal(10, 2))
 tipo Venda(cliente: texto, itens: Lista<Item>, emissao: data)

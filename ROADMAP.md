@@ -103,7 +103,7 @@ programas corretos.
 
 - [x] API em C para executar regras em Enlace dentro de outros programas
 - [x] Permissões: um programa só acessa as pastas que quem executa autorizou (`--ler`, `--gravar` e `--restrito`)
-- [x] Exemplos em C, Python, Delphi e Lazarus
+- [x] Exemplos em C, Python e Lazarus
 - [x] ERP Lab adaptado para os recursos novos, e usado por uma loja em Python
 - [ ] Primeira aplicação real
 
@@ -142,6 +142,7 @@ Têm versões próprias e não atrasam as da linguagem.
 
 - **Vários núcleos ao mesmo tempo:** a forma depende de medições, depois da v0.8.
 - **Mais de um resultado por função:** `var a, b := funcao()`, um resultado para cada variável.
+- **Delphi:** exemplo e unidade próprios ficam para bem mais adiante, sem versão marcada.
 - **Máquina virtual:** só se a velocidade for um limite medido em programas reais.
 - **Compilar para um programa nativo:** fora dos planos. O mesmo arquivo `.enlace` deve rodar em qualquer
   sistema que tenha o interpretador.

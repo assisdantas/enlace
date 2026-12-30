@@ -4,7 +4,7 @@ A partir da v0.12, um sistema que já existe pode executar regras escritas em En
 valores e recebe o resultado. Um erro na regra chega como uma mensagem, e o sistema continua.
 
 A biblioteca é um arquivo só, sem dependências: `enlace.dll` no Windows, `libenlace.so` no Linux e `libenlace.dylib` no macOS. Ela tem uma API em
-C, que qualquer linguagem capaz de chamar C consegue usar. Há exemplos prontos em C, Python, Delphi e Lazarus.
+C, que qualquer linguagem capaz de chamar C consegue usar. Há exemplos prontos em C, Python e Lazarus.
 
 ## Primeiro exemplo
 
@@ -66,7 +66,7 @@ O programa em C só precisa do cabeçalho e da biblioteca:
 gcc -Isrc -o exemplo exemplo.c enlace.dll
 ```
 
-A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits, comum em Delphi, precisa da biblioteca compilada para 32
+A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits precisa da biblioteca compilada para 32
 bits, que não vem nos pacotes. Em 32 bits, cabem perto de 200 tarefas ao mesmo tempo.
 
 ## Outras linguagens
@@ -76,10 +76,8 @@ bits, que não vem nos pacotes. Em 32 bits, cabem perto de 200 tarefas ao mesmo 
 | C e C++ | [`enlace_api.h`](src/enlace_api.h) | [`exemplo.c`](examples/integracao/exemplo.c) |
 | Python 3.8 ou mais novo | [`enlace.py`](examples/integracao/enlace.py), que converte os valores sozinho | [`exemplo.py`](examples/integracao/exemplo.py) |
 | Lazarus e Free Pascal | [`enlace.pas`](examples/integracao/enlace.pas), com interfaces que se soltam sozinhas | [`exemplo_lazarus.lpr`](examples/integracao/exemplo_lazarus.lpr) |
-| Delphi XE2 ou mais novo | A mesma [`enlace.pas`](examples/integracao/enlace.pas) | [`exemplo_delphi.dpr`](examples/integracao/exemplo_delphi.dpr) |
 
-Os quatro executam as mesmas regras, de [`regras.enlace`](examples/integracao/regras.enlace), e os testes conferem que o resultado é o mesmo. O do
-Delphi é conferido pelo Free Pascal em modo Delphi, e ainda não foi compilado no próprio Delphi.
+Os três executam as mesmas regras, de [`regras.enlace`](examples/integracao/regras.enlace), e os testes conferem que o resultado é o mesmo.
 
 Em Python:
 
@@ -96,7 +94,7 @@ sistema = regras.guardar("abrir", "dados")
 regras.chamar("vender", sistema, 10, 3)
 ```
 
-Em Delphi e Lazarus, todo valor já funciona assim:
+No Lazarus, todo valor já funciona assim:
 
 ```text
 Regras := AbrirEnlace('regras.enlace', 64, 5);
@@ -170,7 +168,7 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);
 - **Carregue uma vez e chame muitas.** Carregar lê e confere o programa inteiro. Uma chamada custa cerca de 1 microssegundo no Linux e 25 no Windows, além da
   regra em si.
 - **A pilha de quem chama pode ser pequena.** A regra roda em uma pilha própria.
-- **Contas inválidas** com ponto flutuante não interrompem o sistema, mesmo em Delphi e Lazarus, que ligam essa interrupção.
+- **Contas inválidas** com ponto flutuante não interrompem o sistema, mesmo no Lazarus, que liga essa interrupção.
 
 ## Todas as funções
 

@@ -5,7 +5,7 @@
   A biblioteca (enlace.dll, libenlace.so ou libenlace.dylib) e regras.enlace ficam na pasta do programa, de onde ele é executado. }
 program exemplo_lazarus;
 
-{$MODE DELPHI}{$H+}
+{$MODE OBJFPC}{$H+}
 {$IFDEF UNIX}{$LINKLIB c}{$ENDIF}
 
 uses
