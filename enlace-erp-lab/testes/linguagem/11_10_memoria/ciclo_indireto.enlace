@@ -4,7 +4,7 @@
 tipo No(v: inteiro, viz: Lista<No>)
 func principal():
     var i := 0
-    enquanto i < 20000: // VOLTAS
+    enquanto i < 40000: // VOLTAS
         var a := No(1, [])
         var b := No(2, [a])
         adicionar(a.viz, b)

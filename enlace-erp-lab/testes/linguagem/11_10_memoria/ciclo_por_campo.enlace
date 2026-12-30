@@ -4,7 +4,7 @@
 tipo No(v: inteiro, outro: Opcional<No>, lista: Lista<Opcional<No>>)
 func principal():
     var i := 0
-    enquanto i < 20000: // VOLTAS
+    enquanto i < 40000: // VOLTAS
         var a := No(1, Nada, [Nada])
         var b := No(2, Algo(a), [Nada])
         se i % 2 == 0:

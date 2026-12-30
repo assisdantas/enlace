@@ -10,7 +10,7 @@ func ligar(i: inteiro) -> inteiro:
 
 func principal():
     var i := 0
-    enquanto i < 20000: // VOLTAS
+    enquanto i < 40000: // VOLTAS
         ligar(i)
         i = i + 1
     imprimir("fim")
