@@ -85,7 +85,7 @@ func principal():
     enquanto verdadeiro:
         a = a + a
 FIM
-# comparar dois valores assim, ou imprimir um, dá 2 elevado a 48 passos dentro de uma só instrução
+# imprimir um valor assim dá 2 elevado a 48 passos dentro de uma só instrução; comparar dois, só alguns
 cat >"$temp/igual.enlace" <<'FIM'
 tipo No(a: Lista<No>, b: Lista<No>)
 func montar() -> Lista<No>:
@@ -121,7 +121,7 @@ FIM
 # junto com o processo inteiro, que não pode demorar muito mais que o limite
 no_tempo() { local ini=$SECONDS codigo; "$@"; codigo=$?; [ $((SECONDS - ini)) -le 20 ] || echo "demorou $((SECONDS - ini)) s"; return $codigo; }
 conferir tempo_laco 3 "erro: linha 4: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/laco.enlace"
-conferir tempo_comparacao 3 "erro: linha 10: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/igual.enlace"
+conferir comparacao_com_repeticao 0 verdadeiro no_tempo "$bin" --tempo 10 "$temp/igual.enlace"
 conferir tempo_procura 3 "erro: linha 7: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/procura.enlace"
 conferir tempo_folgado 0 "Olá" "$bin" --tempo 600 examples/01_ola.enlace
 for p in cresce dobra imprime; do conferir "memoria_$p" 3 "erro: o programa passou do limite de 32 MB de memória" "$bin" --memoria 32 "$temp/$p.enlace"; done

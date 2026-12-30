@@ -368,6 +368,7 @@ verdadeiro</pre>
 <li><strong>Inteiro e decimal podem ser comparados</strong>, e a comparação é exata: <code>1 == 1.0</code>.</li>
 <li><strong>Datas</strong> só podem ser comparadas entre si: <code>&lt;</code> significa "antes de".</li>
 <li><strong><code>==</code> compara o conteúdo</strong>, inclusive de listas e de valores de um <code>tipo</code>. Só compare valores do mesmo tipo.</li>
+<li><strong>Não há limite de níveis</strong> para comparar ou imprimir, a partir da v0.11. Listas que contêm a si mesmas são iguais se percorrer uma e outra nunca mostra diferença, e aparecem com <code>...</code> no lugar da repetição.</li>
 <li><strong>Textos</strong> são ordenados pelos bytes em UTF-8: maiúsculas vêm antes de minúsculas, e letras acentuadas, depois do <code>z</code>.</li>
 <li><strong><code>e</code> e <code>ou</code></strong> só avaliam o lado direito quando precisam.</li>
 <li><strong>Condições</strong> são sempre booleanas: <code>se 1:</code> não é aceito.</li>

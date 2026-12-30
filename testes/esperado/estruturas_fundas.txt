@@ -1,0 +1,16 @@
+corrente: verdadeiro falso falso
+copiada: verdadeiro
+texto: 450000
+No(3, [No(2, [No(1, [No(9, [])])])])
+dobrada: verdadeiro falso falso
+No(0, [No(0, [No(5, []), No(5, [])]), No(0, [No(5, []), No(5, [])])])
+anel: verdadeiro verdadeiro verdadeiro falso
+anel longo: verdadeiro verdadeiro falso
+No(2, [No(1, [No(1, [No(...)])])])
+anel e corrente: falso
+verdadeiro
+No(2, [No(1, [No(...)])])
+linha 49: índice fora dos limites
+--- erros
+
+--- codigo 0

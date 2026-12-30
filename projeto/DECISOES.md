@@ -72,6 +72,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D58 | Círculos são achados pela contagem de referências, sem procurar raízes | Em vigor |
 | D59 | Uma expressão registra o que já calculou antes de avaliar o resto | Em vigor |
 | D60 | Limites de memória e de tempo são de quem executa, e o programa não os captura | Em vigor |
+| D61 | Estruturas em círculo são iguais se percorrê-las nunca mostra diferença | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -626,11 +627,22 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Memória:** Conta o que o programa pediu e ainda guarda, e não o que o sistema mostra, que muda de um para outro. Perto do limite, a procura de
   círculos fica mais frequente, para que lixo não conte como uso.
 - **Tempo:** De relógio, e não de processador, porque quem espera o resultado conta assim. É conferido também dentro de comparações,
-  impressões, ordenação e buscas em texto, que podem levar anos em uma só instrução.
+  impressões, ordenação e buscas em texto, que podem demorar muito em uma só instrução.
 - **Custo:** Menos de 1% sem limites, medido com o mesmo alinhamento de código.
 - **`ordenar`:** Deixou o `qsort` do sistema, que não pode ser interrompido e deixa valores iguais em ordem diferente em cada sistema.
 - **Descartado:** Limites do sistema operacional, que valem para o processo todo e não servem a várias instâncias; uma linha de execução só
   para o relógio, que traria concorrência real ao interpretador; um limite por padrão, que quebraria programas que hoje funcionam.
+
+## D61 — Estruturas em círculo são iguais se percorrê-las nunca mostra diferença
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.11 já previa (M17).
+- **O problema:** Comparar ou imprimir era recursivo: uma corrente longa encerrava o programa, e comparar dois círculos também.
+- **Regra:** `==` compara o conteúdo, como sempre. Em um círculo, dois valores são iguais se nenhum caminho pelos campos e itens chega a uma
+  diferença. Assim, um anel de três itens iguais é igual a um de cinco. Nenhum programa que funcionava muda de resultado.
+- **Como:** A pilha do que falta comparar fica na memória comum. Depois de mil pares, os já vistos são anotados em grupos, e nenhum é
+  comparado duas vezes: isso encerra os círculos, e evita repetir partes que aparecem muitas vezes.
+- **Descartado:** Comparar círculos pela identidade, que faria uma cópia ser diferente do original; dar um erro ao encontrar um círculo, que
+  obrigaria a saber de antemão se existe um.
 
 ## Em aberto
 

@@ -101,7 +101,8 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 - **Escopos de bloco** são criados e liberados a cada uso, para que um laço longo não acumule memória.
 - **Saltos** (`retornar`, `?` e erros) abandonam blocos pela metade. O que eles seguravam fica na pilha `vivos`
   da tarefa, e quem recebe o salto libera.
-- **A liberação usa uma fila**, não recursão, para suportar estruturas encadeadas longas.
+- **A liberação usa uma fila**, não recursão, para suportar estruturas encadeadas longas. A cópia, a comparação e a conversão em texto também não
+  usam recursão. A comparação, depois de mil pares, passa a anotar os que já viu ([D61](DECISOES.md)).
 - **Função guardada na própria variável do escopo que ela captura** formaria um ciclo. Esse elo é tratado à parte
   e não conta como referência.
 - **Os outros ciclos** ficam para `ciclos.c` ([D58](DECISOES.md)). Entre duas instruções, ele desconta de cada contador as referências que

@@ -228,9 +228,8 @@ int comparar_valores(Value a, Value b) {
     if (a.tipo == V_DATA) return (a.ival > b.ival) - (a.ival < b.ival);
     return comparar_numeros(a, b);
 }
-int valores_iguais(Enlace *en, Value a, Value b) {
-    checar_pilha(en);
-    passo(en, NULL);
+/* 1 se iguais, 0 se diferentes, -1 se falta comparar os itens das duas listas, que têm a mesma quantidade */
+static int iguais_sem_itens(Value a, Value b) {
     if (eh_numerico(a) && eh_numerico(b)) return comparar_numeros(a, b) == 0;
     if (a.tipo != b.tipo) return 0;
     switch (a.tipo) {
@@ -245,9 +244,61 @@ int valores_iguais(Enlace *en, Value a, Value b) {
     if (a.tipo != V_LIST && strcmp(a.str, b.str) != 0) return 0;
     if (a.list == b.list) return 1;
     int na = a.list ? a.list->len : 0, nb = b.list ? b.list->len : 0;
-    if (na != nb) return 0;
-    for (int i = 0; i < na; i++) if (!valores_iguais(en, *a.list->itens[i], *b.list->itens[i])) return 0;
-    return 1;
+    return na != nb ? 0 : na == 0 ? 1 : -1;
+}
+/* Grupos de listas que só podem ser iguais entre si, ou a comparação toda já deu diferente. 'marca' é a posição em 'listas',
+   e 'pai' leva ao representante do grupo. */
+typedef struct { RcList **listas; int *pai; int n, cap_listas, cap_pai; } Grupos;
+static int grupo_de(Enlace *en, Grupos *g, RcList *l) {
+    if (!l->marca) {
+        CRESCER(g->listas, g->n, g->cap_listas);
+        CRESCER(g->pai, g->n, g->cap_pai);
+        g->listas[g->n] = l;
+        g->pai[g->n] = g->n;
+        l->marca = ++g->n;
+    }
+    int i = l->marca - 1;
+    while (g->pai[i] != i) i = g->pai[i] = g->pai[g->pai[i]];
+    return i;
+}
+/* junta os grupos das duas; 0 se já eram o mesmo, e não há o que comparar de novo */
+static int juntar_grupos(Enlace *en, Grupos *g, RcList *a, RcList *b) {
+    int x = grupo_de(en, g, a), y = grupo_de(en, g, b);
+    g->pai[x] = y;
+    return x != y;
+}
+/* Quantos pares comparar antes de anotar os já vistos. Anotar custa memória, e só faz falta quando a mesma lista aparece
+   muitas vezes, ou contém a si mesma. */
+#define PARES_SEM_ANOTAR 1000
+
+/* Sem recursão: o que falta comparar fica em 'pilha', que cresce com o número de níveis. */
+static __attribute__((noinline)) int listas_iguais(Enlace *en, RcList *a, RcList *b) {
+    typedef struct { RcList *a, *b; int i; } Par;
+    Par *pilha = NULL;
+    int n = 0, cap = 0, iguais = 1, pares = 0;
+    Grupos g = {0};
+    CRESCER(pilha, n, cap);
+    pilha[n++] = (Par){ a, b, 0 };
+    while (n && iguais) {
+        Par *p = &pilha[n - 1];
+        Value x = *p->a->itens[p->i], y = *p->b->itens[p->i];
+        if (++p->i == p->a->len) n--;   /* antes de descer: uma corrente longa não acumula nada */
+        passo(en, NULL);
+        int r = iguais_sem_itens(x, y);
+        if (r >= 0) { iguais = r; continue; }
+        if (pares < PARES_SEM_ANOTAR) pares++;
+        else if (!juntar_grupos(en, &g, x.list, y.list)) continue;
+        CRESCER(pilha, n, cap);
+        pilha[n++] = (Par){ x.list, y.list, 0 };
+    }
+    for (int i = 0; i < g.n; i++) g.listas[i]->marca = 0;
+    xfree(en, g.listas); xfree(en, g.pai); xfree(en, pilha);
+    return iguais;
+}
+/* Duas estruturas em círculo são iguais se percorrer uma e outra nunca mostra diferença. */
+int valores_iguais(Enlace *en, Value a, Value b) {
+    int r = iguais_sem_itens(a, b);
+    return r >= 0 ? r : listas_iguais(en, a.list, b.list);
 }
 void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s) {
     size_t n = strlen(s);
@@ -255,36 +306,48 @@ void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s) 
     memcpy(*buf + *len, s, n + 1);
     *len += n;
 }
-/* texto de um valor, usado por imprimir() e pela interpolação */
-void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap) {
+/* Escreve 'v', ou só o começo, se for uma lista com itens ainda por escrever: então devolve 1. */
+static int abrir_texto(Enlace *en, Value v, char **buf, size_t *len, size_t *cap) {
     char tmp[64];
-    checar_pilha(en);
-    passo(en, NULL);
     switch (v.tipo) {
-        case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(en, buf, len, cap, tmp); return;
-        case V_DEC: dec_texto(v.dec, tmp); sb_append(en, buf, len, cap, tmp); return;
-        case V_DATA: data_texto(v.ival, tmp); sb_append(en, buf, len, cap, tmp); return;
-        case V_BOOL: sb_append(en, buf, len, cap, v.bval ? "verdadeiro" : "falso"); return;
-        case V_STR: sb_append(en, buf, len, cap, v.str); return;
-        case V_NULO: sb_append(en, buf, len, cap, "nulo"); return;
+        case V_INT: snprintf(tmp, sizeof tmp, "%lld", v.ival); sb_append(en, buf, len, cap, tmp); return 0;
+        case V_DEC: dec_texto(v.dec, tmp); sb_append(en, buf, len, cap, tmp); return 0;
+        case V_DATA: data_texto(v.ival, tmp); sb_append(en, buf, len, cap, tmp); return 0;
+        case V_BOOL: sb_append(en, buf, len, cap, v.bval ? "verdadeiro" : "falso"); return 0;
+        case V_STR: sb_append(en, buf, len, cap, v.str); return 0;
+        case V_NULO: sb_append(en, buf, len, cap, "nulo"); return 0;
         case V_LIST: case V_TAGGED: case V_STRUCT: break;
-        default: sb_append(en, buf, len, cap, "<função>"); return;
+        default: sb_append(en, buf, len, cap, "<função>"); return 0;
     }
-    int n = v.list ? v.list->len : 0;
-    if (v.tipo != V_LIST) sb_append(en, buf, len, cap, v.str);
-    if (v.tipo == V_TAGGED && n == 0) return;
-    const char *abre = v.tipo == V_LIST ? "[" : "(", *fecha = v.tipo == V_LIST ? "]" : ")";
-    sb_append(en, buf, len, cap, abre);
-    if (v.list && v.list->visitando) sb_append(en, buf, len, cap, "...");
-    else if (v.list) {
-        v.list->visitando = 1;
-        for (int i = 0; i < n; i++) {
-            if (i) sb_append(en, buf, len, cap, ", ");
-            valor_para_texto_sb(en, *v.list->itens[i], buf, len, cap);
+    int n = v.list ? v.list->len : 0, lista = v.tipo == V_LIST;
+    if (!lista) sb_append(en, buf, len, cap, v.str);
+    if (n == 0) { if (v.tipo != V_TAGGED) sb_append(en, buf, len, cap, lista ? "[]" : "()"); return 0; }
+    if (v.list->visitando) { sb_append(en, buf, len, cap, lista ? "[...]" : "(...)"); return 0; }
+    v.list->visitando = 1;
+    sb_append(en, buf, len, cap, lista ? "[" : "(");
+    return 1;
+}
+/* texto de um valor, usado por imprimir() e pela interpolação. Sem recursão, como listas_iguais(). */
+void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap) {
+    typedef struct { RcList *l; int i; const char *fecha; } Aberta;
+    Aberta *pilha = NULL;
+    int n = 0, cap_pilha = 0;
+    for (;;) {
+        passo(en, NULL);
+        if (abrir_texto(en, v, buf, len, cap)) {
+            CRESCER(pilha, n, cap_pilha);
+            pilha[n++] = (Aberta){ v.list, 0, v.tipo == V_LIST ? "]" : ")" };
         }
-        v.list->visitando = 0;
+        while (n && pilha[n - 1].i == pilha[n - 1].l->len) {
+            pilha[--n].l->visitando = 0;
+            sb_append(en, buf, len, cap, pilha[n].fecha);
+        }
+        if (!n) break;
+        Aberta *a = &pilha[n - 1];
+        if (a->i) sb_append(en, buf, len, cap, ", ");
+        v = *a->l->itens[a->i++];
     }
-    sb_append(en, buf, len, cap, fecha);
+    xfree(en, pilha);
 }
 char *valor_para_texto(Enlace *en, Value v) {
     char *buf = xmalloc(en, 1); buf[0] = 0;

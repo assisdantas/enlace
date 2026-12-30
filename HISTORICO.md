@@ -245,4 +245,6 @@ mudanças para quem escreve programas:
 - **Um erro não deixa mais memória para trás:** o que uma expressão já tinha calculado é liberado quando um erro ou `?` a interrompe.
 - **Textos com valores dentro**, como `"{nome}: {total}"`, são montados com menos cópias.
 - **Limites de uso:** `enlace --memoria 256 --tempo 10 programa.enlace` encerra o programa que passar de 256 MB ou de 10 segundos, com o código 3.
+- **Estruturas com qualquer número de níveis** podem ser comparadas e impressas, e antes encerravam o programa. Isso inclui comparar listas que contêm a
+  si mesmas. Quando as mesmas partes aparecem muitas vezes, a comparação passou de anos a milissegundos.
 - **`ordenar` igual em todos os sistemas**, inclusive na posição de valores que empatam.

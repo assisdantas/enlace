@@ -354,6 +354,8 @@ verdadeiro
 - **Inteiro e decimal podem ser comparados**, e a comparação é exata: `1 == 1.0`.
 - **Datas** só podem ser comparadas entre si: `<` significa "antes de".
 - **`==` compara o conteúdo**, inclusive de listas e de valores de um `tipo`. Só compare valores do mesmo tipo.
+- **Não há limite de níveis** para comparar ou imprimir, a partir da v0.11. Listas que contêm a si mesmas são iguais se percorrer uma e outra
+  nunca mostra diferença, e aparecem com `...` no lugar da repetição.
 - **Textos** são ordenados pelos bytes em UTF-8: maiúsculas vêm antes de minúsculas, e letras acentuadas,
   depois do `z`.
 - **`e` e `ou`** só avaliam o lado direito quando precisam.

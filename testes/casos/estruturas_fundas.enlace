@@ -1,0 +1,51 @@
+// Comparar e imprimir funciona com qualquer número de níveis, com partes repetidas e com círculos
+tipo No(valor: inteiro, resto: Lista<No>)
+
+func corrente(n: inteiro, fundo: inteiro) -> No:
+    var a := No(fundo, [])
+    var i := 1
+    enquanto i < n:
+        a = No(i % 7, [a])
+        i = i + 1
+    retornar a
+
+// cada nível usa o anterior duas vezes: 2 elevado a 'n' caminhos
+func dobrada(n: inteiro, fundo: inteiro) -> No:
+    var a := No(fundo, [])
+    var i := 0
+    enquanto i < n:
+        a = No(0, [a, a])
+        i = i + 1
+    retornar a
+
+func anel(n: inteiro, ultimo: inteiro) -> No:
+    var primeiro := No(ultimo, [])
+    var a := primeiro
+    var i := 1
+    enquanto i < n:
+        a = No(1, [a])
+        i = i + 1
+    adicionar(primeiro.resto, a)
+    retornar primeiro
+
+func principal():
+    imprimir("corrente: {corrente(50000, 1) == corrente(50000, 1)} {corrente(50000, 1) == corrente(50000, 2)} {corrente(50000, 1) == corrente(49999, 1)}")
+    imprimir("copiada: {copiar(corrente(50000, 1)) == corrente(50000, 1)}")
+    var texto_dela := "{corrente(50000, 1)}"
+    imprimir("texto: {tamanho(texto_dela)}")
+    imprimir(corrente(4, 9))
+    imprimir("dobrada: {dobrada(60, 1) == dobrada(60, 1)} {dobrada(60, 1) == dobrada(60, 2)} {dobrada(60, 1) == dobrada(59, 1)}")
+    imprimir(dobrada(2, 5))
+
+    // em círculo, são iguais se percorrer uma e outra nunca mostra diferença
+    imprimir("anel: {anel(1, 1) == anel(1, 1)} {anel(3, 1) == anel(5, 1)} {anel(3, 2) == anel(3, 2)} {anel(3, 2) == anel(5, 2)}")
+    imprimir("anel longo: {anel(5000, 2) == anel(5000, 2)} {anel(4999, 1) == anel(5000, 1)} {anel(4999, 2) == anel(5000, 2)}")
+    imprimir(anel(3, 2))
+    imprimir("anel e corrente: {anel(1, 1) == corrente(50, 1)}")
+    var a := anel(2, 2)
+    imprimir(a == a)
+    imprimir(a)
+    tentar:
+        imprimir([corrente(3, 1), a][2])
+    capturar erro:
+        imprimir(erro)
