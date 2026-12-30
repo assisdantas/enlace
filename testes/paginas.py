@@ -139,6 +139,8 @@ def conferir_auditoria():
     feitos = sum(s == 'Corrigido' for _, s in situacoes)
     resto = len(situacoes) - feitos
     frase = f'dos {len(situacoes)} defeitos encontrados, {feitos} estão corrigidos, inclusive todos os críticos, e {resto} {"está planejado" if resto == 1 else "estão planejados"}'
+    if not resto:
+        frase = f'os {len(situacoes)} defeitos encontrados estão corrigidos'
     if frase not in ' '.join(texto.split()) or any(n == 'CRÍTICO' and s != 'Corrigido' for n, s in situacoes):
         falhas.append(f'projeto/AUDITORIA.md: a contagem não bate com as tabelas; o certo: "{frase}"')
 

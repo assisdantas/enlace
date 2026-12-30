@@ -112,6 +112,9 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E39 | Esperar, receber o resultado, cancelar e tratar o erro de uma tarefa (B4, B5) | Núcleo | Concluída no ramo `v0.11-memoria` (D62) | Os 25 testes pedidos, a suíte, os testes de memória e os cenários de falha; semântica na referência |
 | E40 | Módulos isolados (L14, L15, D63) | Núcleo | Concluída no ramo `v0.11-memoria` | Nomes de quem importa recusados em função, tipo, interface, método e módulo no meio do caminho; ERP Lab sem mudança; mesma velocidade |
 | E41 | Lançar a v0.11 com a extensão 0.4.0 | Núcleo | Pronta no ramo `v0.11-memoria`, aguardando autorização | Candidato aprovado no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_11.md)), notas e novidades no site; publicada só com autorização |
+| E42 | Permissões de leitura e escrita por pasta (B6, D65) | Núcleo | Concluída no ramo `v0.12-integracao` | Nenhum caminho sorteado sai das pastas autorizadas em Windows, Linux e macOS; programas sem as opções rodam como antes |
+| E43 | API em C para usar o Enlace dentro de outros programas | Núcleo | A fazer, depois da E42 | Um programa em C executa uma regra, passa e recebe valores e trata o erro sem cair |
+| E44 | Exemplos em Python, Delphi e Lazarus sobre a API | Núcleo | A fazer, depois da E43 | Cada exemplo executa uma regra e trata o erro dela |
 
 ## Riscos acompanhados
 

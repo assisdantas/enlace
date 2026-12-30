@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { sabeAnalisar } from './analise.js';
 
 /** Versões com que a extensão foi testada. */
-export const VERSOES_TESTADAS = ['0.7', '0.8', '0.9', '0.10', '0.11'];
+export const VERSOES_TESTADAS = ['0.7', '0.8', '0.9', '0.10', '0.11', '0.12'];
 
 export type Situacao =
   | { tipo: 'ausente'; mensagem: string }

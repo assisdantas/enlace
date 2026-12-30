@@ -259,3 +259,8 @@ mudanças para quem escreve programas:
 - **Apelido repetido** no mesmo arquivo é erro: os dois módulos se misturavam.
 - **Programas grandes ficam mais rápidos:** o custo de uma chamada não cresce mais com a quantidade de funções, métodos e tipos do programa.
 - **`ordenar` igual em todos os sistemas**, inclusive na posição de valores que empatam.
+
+## v0.12: integração
+
+- **Permissões:** `enlace --ler dados --gravar relatorios programa.enlace` só deixa o programa ler e gravar nessas pastas. `--restrito`
+  não deixa mexer em nenhum arquivo. Sem essas opções, nada muda.

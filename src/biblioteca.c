@@ -245,7 +245,9 @@ Value builtin_copiar(Enlace *en, Value *args, int nargs) {
 /* ---- stdlib básica: arquivo, tempo, aleatório, matemática extra ---- */
 static Value builtin_ler_arquivo_texto(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_STR) lancar_erro_na_chamada(en, "ler_arquivo_texto() espera 1 argumento texto");
-    FILE *f = abrir_arquivo(en, args[0].str, "rb");
+    int negado;
+    FILE *f = abrir_autorizado(en, args[0].str, LER, &negado);
+    if (negado) lancar_erro_na_chamada(en, "sem permissão para ler '%s'", args[0].str);
     if (!f) lancar_erro_na_chamada(en, "não foi possível abrir '%s' pra leitura", args[0].str);
     size_t n = 0;
     char *buf = ler_tudo(en, f, &n);
@@ -258,7 +260,9 @@ static Value builtin_ler_arquivo_texto(Enlace *en, Value *args, int nargs) {
 }
 static Value builtin_escrever_arquivo_texto(Enlace *en, Value *args, int nargs) {
     if (nargs != 2 || args[0].tipo != V_STR || args[1].tipo != V_STR) lancar_erro_na_chamada(en, "escrever_arquivo_texto() espera (caminho, conteudo)");
-    FILE *f = abrir_arquivo(en, args[0].str, "wb");
+    int negado;
+    FILE *f = abrir_autorizado(en, args[0].str, GRAVAR, &negado);
+    if (negado) lancar_erro_na_chamada(en, "sem permissão para gravar '%s'", args[0].str);
     if (!f) lancar_erro_na_chamada(en, "não foi possível abrir '%s' pra escrita", args[0].str);
     size_t n = strlen(args[1].str);
     int gravou = fwrite(args[1].str, 1, n, f) == n;

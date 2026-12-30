@@ -1292,7 +1292,8 @@ func principal():
 Esse arquivo não existe.
 ```
 
-Um programa acessa os mesmos arquivos que você. Leia programas de terceiros antes de executá-los.
+Sem outra indicação, um programa acessa os mesmos arquivos que você. Para autorizar só algumas pastas, veja
+[Limitar o acesso a arquivos](#limitar-o-acesso-a-arquivos).
 
 ## O que é conferido antes de executar
 
@@ -1406,6 +1407,37 @@ erro: linha 7: o programa passou do limite de 10 segundos
 - **O processo ocupa um pouco mais** do que o limite de memória, porque o próprio Enlace e a pilha de cada tarefa não entram na conta.
 - **O tempo não interrompe a espera por um arquivo**, como um que está em uma rede sem resposta.
 
+### Limitar o acesso a arquivos
+
+A partir da v0.12, quem executa um programa pode dizer em que pastas ele lê e grava:
+
+```bash
+./enlace --ler dados --gravar relatorios vendas.enlace
+```
+
+| Opção | O que o programa pode fazer |
+|---|---|
+| `--ler PASTA` | Ler o que está na pasta e nas de dentro dela |
+| `--gravar PASTA` | Criar e substituir arquivos na pasta e nas de dentro dela |
+| `--restrito` | Nada além do que as outras duas autorizam |
+
+`--ler` e `--gravar` podem ser repetidas, e basta uma delas para que todo o resto seja recusado. Para não autorizar nada, use só
+`--restrito`. Sem nenhuma das três, o programa acessa tudo o que você acessa. A pasta precisa existir, e o caminho dela parte da pasta em que
+você executa o Enlace.
+
+Um acesso recusado é um erro que `tentar` captura:
+
+```text
+linha 3: sem permissão para ler '../senhas.txt'
+```
+
+- **Ler e gravar são separados.** Para fazer os dois na mesma pasta, autorize os dois.
+- **Não há desvio pelo caminho:** `..`, atalhos e outros nomes do mesmo arquivo levam ao lugar de verdade, e é ele que precisa estar autorizado.
+- **`importar`** funciona na pasta do programa, nas de dentro dela e nas de `--ler`. Fora delas, é erro antes de executar.
+- **Não substitui o isolamento do sistema.** As permissões valem para o que a linguagem faz, e não protegem de um defeito do próprio Enlace. Para
+  um programa em que você não confia, use também um usuário sem privilégios, um contêiner ou uma máquina virtual, e os limites de memória e
+  de tempo.
+
 ## Limitações
 
 O que ainda não existe:
@@ -1417,7 +1449,6 @@ O que ainda não existe:
 - rede, banco de dados e expressões regulares;
 - uso de vários núcleos do processador;
 - em uma tarefa cancelada, um bloco de limpeza que rode sempre;
-- permissões: um programa acessa tudo o que você acessa;
 - uso do Enlace dentro de outros programas.
 
 O que pode surpreender:

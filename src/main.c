@@ -29,7 +29,7 @@ static void argumentos_utf8(int argc, char **argv) {
 #endif
 
 static int uso(const char *programa, int codigo) {
-    fprintf(stderr, "uso: %s [--memoria MB] [--tempo SEGUNDOS] <arquivo.enlace>\n"
+    fprintf(stderr, "uso: %s [--memoria MB] [--tempo SEGUNDOS] [--restrito] [--ler PASTA] [--gravar PASTA] <arquivo.enlace>\n"
                     "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
                     "     %s --formatar [--conferir] <arquivos>\n"
                     "     %s --formatar --entrada\n"
@@ -94,7 +94,18 @@ int main(int argc, char **argv) {
     }
     if (modo == EXECUTAR) {
         int i = 1;
+        limites.ler = alloca((size_t)(argc + 1) * sizeof *limites.ler);
+        limites.gravar = alloca((size_t)(argc + 1) * sizeof *limites.gravar);
         for (; i < argc && strncmp(argv[i], "--", 2) == 0; i += 2) {
+            int ler = strcmp(argv[i], "--ler") == 0;
+            if (strcmp(argv[i], "--restrito") == 0) { limites.restrito = 1; i--; continue; }
+            if (ler || strcmp(argv[i], "--gravar") == 0) {
+                if (i + 1 >= argc || !argv[i + 1][0]) { fprintf(stderr, "erro: %s espera uma pasta\n", argv[i]); return 2; }
+                limites.restrito = 1;
+                if (ler) limites.ler[limites.n_ler++] = argv[i + 1];
+                else limites.gravar[limites.n_gravar++] = argv[i + 1];
+                continue;
+            }
             int memoria = strcmp(argv[i], "--memoria") == 0 || strcmp(argv[i], "--memória") == 0;
             if (!memoria && strcmp(argv[i], "--tempo") != 0) return uso(argv[0], 2);
             if (i + 1 >= argc || !ler_limite(argv[i + 1], memoria ? &limites.memoria_mb : &limites.segundos)) {

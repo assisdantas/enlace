@@ -98,7 +98,7 @@ static void fechar(Enlace *en) {
 }
 
 /* Executa ou confere um arquivo numa instância nova e devolve o código de saída. Erros vão para
-   'erros'; nenhum encerra o processo. 'uso': os limites, ou NULL. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
+   'erros'; nenhum encerra o processo. 'uso': os limites e as permissões, ou NULL. 'biblioteca': o arquivo é um módulo, sem 'principal'. 'abertos': os
    arquivos abertos em um editor (ver ler_abertos), ou NULL; ao formatar, o próprio programa. */
 int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, const LimitesDeUso *uso, FILE *abertos, FILE *saida, FILE *erros) {
     Enlace *en = calloc(1, sizeof *en);
@@ -109,6 +109,7 @@ int enlace_rodar(const char *arquivo, Modo modo, int biblioteca, const LimitesDe
     en->base_pilha_analise = AQUI_NA_PILHA;
     if (setjmp(en->fim) == 0) {
         if (abertos && modo == ANALISAR) ler_abertos(en, abertos);
+        aplicar_permissoes(en, uso, arquivo);
         if (modo == DESCREVER) descrever_linguagem(en);
         else en->codigo = rodar(en, arquivo, biblioteca, abertos);
     }

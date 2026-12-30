@@ -254,12 +254,13 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Funções embutidas** | 46, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 | **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
+| **Permissões** | `--ler` e `--gravar` dizem em que pastas o programa mexe (na próxima versão, a 0.12) |
 
 ### Limitações de hoje
 
 - As tarefas se revezam em uma única thread; não há paralelismo.
 - Não há herança, rede, banco de dados nem expressões regulares.
-- Não há permissões: um programa acessa os mesmos arquivos que você. Não execute código de
+- Sem `--ler`, `--gravar` ou `--restrito`, um programa acessa os mesmos arquivos que você. Não execute código de
   terceiros sem ler.
 
 A lista completa está na [referência da linguagem](https://assisdantas.github.io/enlace/referencia/#limitações).
@@ -357,6 +358,7 @@ repetição, porque falhas nessas áreas podem ser intermitentes:
 testes/rodar.sh          # uma vez
 testes/rodar.sh -n 80    # 80 vezes cada programa
 testes/comando.sh        # opções da linha de comando
+python testes/permissoes.py   # tentativas de escapar das pastas autorizadas
 python testes/verificar.py   # --verificar aponta os mesmos erros da execução
 python testes/analise.py     # o que os editores recebem do programa
 python testes/formatador.py  # o formatador não muda o programa

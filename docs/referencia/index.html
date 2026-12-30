@@ -117,7 +117,7 @@ footer a { color: #fff; }
     <a href="https://github.com/assisdantas/enlace">GitHub</a>
   </nav>
   <h1>Referência da linguagem</h1>
-  <p class="versao">Enlace 0.11.0</p>
+  <p class="versao">Enlace 0.12.0-dev</p>
 </header>
 <div class="corpo">
 <nav class="menu" aria-label="Seções da página">
@@ -1017,7 +1017,7 @@ bonono verdadeiro</pre>
         imprimir(<span class="t">"Esse arquivo não existe."</span>)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">2 pão
 Esse arquivo não existe.</pre>
-<p>Um programa acessa os mesmos arquivos que você. Leia programas de terceiros antes de executá-los.</p>
+<p>Sem outra indicação, um programa acessa os mesmos arquivos que você. Para autorizar só algumas pastas, veja <a href="#limitar-o-acesso-a-arquivos">Limitar o acesso a arquivos</a>.</p>
 <h2 id="o-que-é-conferido-antes-de-executar">O que é conferido antes de executar<a class="elo" href="#o-que-é-conferido-antes-de-executar" aria-label="Link para esta seção">#</a></h2>
 <p>O Enlace mostra todos os erros de tipo de uma vez, com o número da linha e, se o erro está em um módulo, o arquivo:</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Conta(saldo: inteiro)
@@ -1083,6 +1083,25 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <li><strong>O processo ocupa um pouco mais</strong> do que o limite de memória, porque o próprio Enlace e a pilha de cada tarefa não entram na conta.</li>
 <li><strong>O tempo não interrompe a espera por um arquivo</strong>, como um que está em uma rede sem resposta.</li>
 </ul>
+<h3 id="limitar-o-acesso-a-arquivos">Limitar o acesso a arquivos<a class="elo" href="#limitar-o-acesso-a-arquivos" aria-label="Link para esta seção">#</a></h3>
+<p>A partir da v0.12, quem executa um programa pode dizer em que pastas ele lê e grava:</p>
+<pre class="bash" tabindex="0" role="region" aria-label="Texto">./enlace --ler dados --gravar relatorios vendas.enlace</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Opção</th><th scope="col">O que o programa pode fazer</th></tr></thead>
+<tbody>
+<tr><td><code>--ler PASTA</code></td><td>Ler o que está na pasta e nas de dentro dela</td></tr>
+<tr><td><code>--gravar PASTA</code></td><td>Criar e substituir arquivos na pasta e nas de dentro dela</td></tr>
+<tr><td><code>--restrito</code></td><td>Nada além do que as outras duas autorizam</td></tr>
+</tbody></table></div>
+<p><code>--ler</code> e <code>--gravar</code> podem ser repetidas, e basta uma delas para que todo o resto seja recusado. Para não autorizar nada, use só <code>--restrito</code>. Sem nenhuma das três, o programa acessa tudo o que você acessa. A pasta precisa existir, e o caminho dela parte da pasta em que você executa o Enlace.</p>
+<p>Um acesso recusado é um erro que <code>tentar</code> captura:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">linha 3: sem permissão para ler '../senhas.txt'</pre>
+<ul>
+<li><strong>Ler e gravar são separados.</strong> Para fazer os dois na mesma pasta, autorize os dois.</li>
+<li><strong>Não há desvio pelo caminho:</strong> <code>..</code>, atalhos e outros nomes do mesmo arquivo levam ao lugar de verdade, e é ele que precisa estar autorizado.</li>
+<li><strong><code>importar</code></strong> funciona na pasta do programa, nas de dentro dela e nas de <code>--ler</code>. Fora delas, é erro antes de executar.</li>
+<li><strong>Não substitui o isolamento do sistema.</strong> As permissões valem para o que a linguagem faz, e não protegem de um defeito do próprio Enlace. Para um programa em que você não confia, use também um usuário sem privilégios, um contêiner ou uma máquina virtual, e os limites de memória e de tempo.</li>
+</ul>
 <h2 id="limitações">Limitações<a class="elo" href="#limitações" aria-label="Link para esta seção">#</a></h2>
 <p>O que ainda não existe:</p>
 <ul>
@@ -1093,7 +1112,6 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <li>rede, banco de dados e expressões regulares;</li>
 <li>uso de vários núcleos do processador;</li>
 <li>em uma tarefa cancelada, um bloco de limpeza que rode sempre;</li>
-<li>permissões: um programa acessa tudo o que você acessa;</li>
 <li>uso do Enlace dentro de outros programas.</li>
 </ul>
 <p>O que pode surpreender:</p>

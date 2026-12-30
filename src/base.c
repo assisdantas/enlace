@@ -308,7 +308,9 @@ char *ler_arquivo(Enlace *en, const char *caminho, Lugar onde) {
     const Aberto *aberto = achar_aberto(en, caminho);
     if (aberto) { n = aberto->tam; buf = xstrndup(en, aberto->texto, n); }
     else {
-        FILE *f = abrir_arquivo(en, caminho, "rb");
+        int negado = 0;   /* o próprio programa (linha 0) foi escolhido por quem executa */
+        FILE *f = onde.linha > 0 ? abrir_autorizado(en, caminho, IMPORTAR, &negado) : abrir_arquivo(en, caminho, "rb");
+        if (negado) erro_arquivo(en, "E6009", onde, "sem permissão para ler '%s'", caminho);
         if (!f) erro_arquivo(en, "E6002", onde, "não foi possível abrir '%s'", caminho);
         buf = ler_tudo(en, f, &n);
         fechar_arquivo(en);

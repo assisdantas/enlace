@@ -76,6 +76,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Em vigor |
 | D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor |
 | D64 | Cada ponto do programa lembra onde achou o nome que usa | Em vigor |
+| D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -750,6 +751,24 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
   conferido antes do uso, e se não bate, a procura é refeita. A do tipo não muda, porque as declarações estão completas antes de executar.
 - **Resultado:** o custo de uma chamada não cresce mais com o tamanho do programa. Os nomes locais continuam sendo procurados em cada escopo.
 - **Alternativa recusada:** resolver todos os nomes antes de executar. Seria mais rápido, mas muda muito para uma versão pronta para sair.
+
+## D65 — Permissões por pasta, dadas por quem executa, e conferidas no caminho real
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.12 já previa.
+- **O que muda:** `--ler PASTA`, `--gravar PASTA` e `--restrito`, antes do arquivo. Nada muda na linguagem.
+- **Livre por padrão na linha de comando:** quem digita `enlace programa.enlace` já escolheu o programa, e uma restrição por padrão quebraria os
+  que gravam arquivos. Na API para outros programas será o contrário: nada é permitido até ser autorizado.
+- **`tentar` captura a recusa**, ao contrário dos limites (D60): quem captura não ganha o acesso, e um programa pode seguir sem o arquivo.
+- **Caminho real:** a conferência usa o caminho que o sistema devolve, sem `..`, atalhos nem nomes curtos, e é esse caminho que é aberto. Um atalho
+  quebrado é recusado, porque gravar nele criaria o arquivo no destino.
+- **Windows:** dispositivos (`NUL`), fluxos (`a.txt:oculto`) e nomes que terminam em ponto ou espaço são recusados. Uma pasta `livre `, com espaço no
+  fim, era lida de dois jeitos e deixava gravar fora; o teste com caminhos sorteados achou antes do lançamento. Um caminho de rede fora das pastas autorizadas é recusado sem ser
+  tocado, porque a simples tentativa envia credenciais do usuário ao servidor.
+- **A recusa não diz se o arquivo existe:** a mensagem é a mesma nos dois casos.
+- **`importar`:** vale a pasta do programa e as de `--ler`. Sem isso, a mensagem de erro de um arquivo qualquer mostraria um pedaço dele.
+- **O que não garante:** outro processo que troque uma pasta por um atalho no instante entre conferir e abrir. O programa em Enlace não cria
+  atalhos, então não faz isso sozinho. Também não protege de um defeito de memória no interpretador: para isso, o isolamento é do sistema.
+- **Alternativa recusada:** comparar o texto do caminho, depois de tirar os `..`. É mais simples, e qualquer atalho o contorna.
 
 ## Em aberto
 

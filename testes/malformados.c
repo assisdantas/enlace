@@ -75,6 +75,7 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 #define free contar_free
 /* tudo menos main.c, num arquivo só, para trocar as funções de memória */
 #include "../src/base.c"
+#include "../src/permissoes.c"
 #include "../src/analise.c"
 #include "../src/formatador.c"
 #include "../src/datas.c"
@@ -103,7 +104,8 @@ static FILE *saida, *erros;
 static char texto_erros[64 * 1024];
 static long falhas;
 
-static LimitesDeUso limites;   /* só ao executar */
+static const char *aqui[] = {"."};   /* com permissões, para que a conferência dos caminhos também fique sem memória */
+static LimitesDeUso limites = {.restrito = 1, .ler = aqui, .n_ler = 1, .gravar = aqui, .n_gravar = 1};   /* só ao executar */
 static int rodar_programa(const char *arquivo, Modo modo) {
     rewind(saida); rewind(erros);
     pedidos = bytes_pedidos = 0;

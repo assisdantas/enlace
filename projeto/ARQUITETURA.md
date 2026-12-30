@@ -32,6 +32,7 @@ arquivo .enlace
 | `main.c` | `main` | Linha de comando |
 | `instancia.c` | `enlace_rodar` | Uma instância, do arquivo ao código de saída |
 | `base.c` | `xmalloc`, `erro_fonte`, `ler_arquivo` | Memória da instância, diagnósticos e arquivos com nomes Unicode |
+| `permissoes.c` | `aplicar_permissoes`, `abrir_autorizado` | Que arquivos o programa pode abrir |
 | `lexador.c` | `lexar` | Tokens e indentação |
 | `parser.c` | `parse` | Árvore (`Node`), com escapes e interpolação de textos |
 | `modulos.c` | `mesclar_importado` | Junção dos módulos importados |
@@ -57,6 +58,7 @@ e chamadas o tempo todo ficam inteiras ali, para que a divisão não custe veloc
 - **Na dúvida, aceitar.** O checador não recusa o que não sabe, mas recusa o que sabe estar errado.
 - **Posse dos valores.** Ler de um recipiente devolve uma referência nova; guardar consome a
   recebida. Todo código novo segue essa regra.
+- **Arquivo pedido pelo programa só abre por `abrir_autorizado`** (D65). `abrir_arquivo` é para o que quem executa escolheu.
 - **Erro não vaza recurso.** O que está em uso durante a execução de um bloco fica registrado na
   tarefa, para ser liberado quando um erro salta para o `capturar`.
 - **Limite aplicado ao guardar.** O checador deixa no nó de cada atribuição e de cada `retornar` o tipo escrito na anotação, e o
@@ -111,6 +113,8 @@ Regras de `tarefas.c`:
 - **`falhas`** lista, na ordem em que ocorreram, as que `esperar` não entregou. Não conta como referência: quando a última some, `enterrar` deixa o
   registro vivo para o relato (`relatar_depois`), e a troca de tarefa seguinte o escreve. `relatar_falhas` não pede memória.
 - **`Tarefa` é um nome comum para o parser.** Quem decide se é o tipo da linguagem é `resolver_nomes`, no checador, que sabe o que cada arquivo declara.
+
+`testes/permissoes.py` sorteia caminhos para sair das pastas autorizadas, com atalhos e nomes especiais do Windows, e confere o disco depois.
 
 `testes/tarefas.py` compara programas sorteados com um modelo do escalonador escrito à parte, em Python.
 
@@ -212,7 +216,6 @@ detectores de erro de memória.
 |---|---|---|
 | Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | A definir (D63) |
-| Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |
 
 ## Ferramentas
 

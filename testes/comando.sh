@@ -8,7 +8,7 @@ falhas=0
 # conferir NOME CÓDIGO TRECHO_ESPERADO comando...   (a entrada padrão chega ao comando)
 conferir() {
     local nome="$1" codigo="$2" trecho="$3" saida obtido; shift 3
-    saida="$("$@" 2>&1)"; obtido=$?
+    saida="$("$@" 2>&1)"; obtido=$?; saida="${saida//$'\r'/}"
     if [ "$obtido" = "$codigo" ] && [[ "$saida" == *"$trecho"* ]]; then echo "ok $nome"
     else echo "FALHOU $nome: código $obtido, saída: $saida"; falhas=1; fi
 }
@@ -166,6 +166,44 @@ conferir tempo_em_esperar 3 "erro na tarefa da linha 7: linha 2: divisão por ze
 for v in 0 -1 1.5 abc 1000000 ""; do conferir "limite_invalido_'$v'" 2 "--memoria espera um número inteiro de MB, de 1 a 999999" "$bin" --memoria "$v" examples/01_ola.enlace; done
 conferir limite_sem_valor 2 "--tempo espera um número inteiro de segundos" "$bin" --tempo
 conferir limite_depois_do_arquivo 1 "uso:" "$bin" examples/01_ola.enlace --tempo 1
+
+# permissões: só as pastas autorizadas, por qualquer caminho; permissoes.py sorteia muitos outros
+mkdir -p "$temp/perm/livre" "$temp/perm/fechada" "$temp/perm/projeto/partes"
+echo -n segredo >"$temp/perm/fechada/a.txt"; echo -n publico >"$temp/perm/livre/a.txt"
+cat >"$temp/perm/projeto/p.enlace" <<'FIM'
+importar "partes/m.enlace" como m
+func ler(caminho: texto):
+    tentar:
+        imprimir(ler_arquivo_texto(caminho))
+    capturar erro:
+        imprimir(erro)
+func principal():
+    ler("livre/a.txt")
+    ler("livre/nao_existe.txt")
+    ler("livre/../fechada/a.txt")
+    tentar:
+        escrever_arquivo_texto("livre/novo.txt", m.nome())
+        imprimir("gravou")
+    capturar erro:
+        imprimir(erro)
+FIM
+printf 'func nome() -> texto:\n    retornar "módulo"\n' >"$temp/perm/projeto/partes/m.enlace"
+printf 'importar "../livre/fora.enlace" como f\nfunc principal():\n    imprimir(f.nome())\n' >"$temp/perm/projeto/importa.enlace"
+cp "$temp/perm/projeto/partes/m.enlace" "$temp/perm/livre/fora.enlace"
+p=projeto/p.enlace
+conferir sem_restricao 0 $'publico\nlinha 4: não foi possível abrir \'livre/nao_existe.txt\' pra leitura\nsegredo\ngravou' em perm "$abs" $p
+rm "$temp/perm/livre/novo.txt"
+conferir restrito 0 $'linha 4: sem permissão para ler \'livre/a.txt\'\nlinha 4: sem permissão para ler \'livre/nao_existe.txt\'\nlinha 4: sem permissão para ler \'livre/../fechada/a.txt\'\nlinha 12: sem permissão para gravar \'livre/novo.txt\'' em perm "$abs" --restrito $p
+conferir so_ler 0 $'publico\nlinha 4: não foi possível abrir \'livre/nao_existe.txt\' pra leitura\nlinha 4: sem permissão para ler \'livre/../fechada/a.txt\'\nlinha 12: sem permissão para gravar' em perm "$abs" --ler livre $p
+conferir nada_gravado 1 "" test -e "$temp/perm/livre/novo.txt"
+conferir so_gravar 0 $'linha 4: sem permissão para ler \'livre/../fechada/a.txt\'\ngravou' em perm "$abs" --gravar livre $p
+conferir duas_pastas 0 $'\nsegredo\ngravou' em perm "$abs" --tempo 60 --ler livre --ler fechada/ --memoria 64 --gravar livre $p
+conferir importar_sem_permissao 1 "linha 1: sem permissão para ler 'livre/fora.enlace'" em perm "$abs" --restrito projeto/importa.enlace
+conferir importar_com_permissao 0 módulo em perm "$abs" --ler livre projeto/importa.enlace
+conferir importar_da_pasta_do_programa 0 "sem permissão" em perm/projeto "$abs" --restrito p.enlace
+conferir pasta_que_nao_existe 2 "erro: não foi possível encontrar a pasta autorizada 'nada'" em perm "$abs" --ler nada $p
+conferir pasta_faltando 2 "erro: --gravar espera uma pasta" "$bin" --gravar
+conferir pasta_vazia 2 "erro: --ler espera uma pasta" "$bin" --ler "" examples/01_ola.enlace
 conferir opcao_desconhecida 2 "uso:" "$bin" --nada examples/01_ola.enlace
 
 if [ "$(uname)" = Linux ]; then

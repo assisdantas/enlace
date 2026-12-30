@@ -16,8 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 77 defeitos encontrados, 76 estão corrigidos, inclusive todos os críticos, e 1 está
-planejado para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 17 (M17, N13, N14,
+**Situação atual:** os 77 defeitos encontrados estão corrigidos; o último, B6, na v0.12, em desenvolvimento. A auditoria encontrou 60; os outros 17 (M17, N13, N14,
 T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.
 
 ## Conclusão
@@ -128,7 +127,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | B3 | MÉDIO | `agora_ms` tem origens diferentes no Windows e nos demais sistemas | Corrigido |
 | B4 | ALTO | Erro não capturado em uma tarefa encerra o programa inteiro | Corrigido |
 | B5 | ALTO | Não há como esperar, cancelar ou receber o resultado de uma tarefa | Corrigido |
-| B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões (os limites de memória e de tempo vieram na v0.11) | Planejado: v0.12 |
+| B6 | ALTO | Todo programa tem acesso irrestrito a arquivos; não há permissões (os limites de memória e de tempo vieram na v0.11) | Corrigido |
 | B7 | ALTO | Estado global e encerramento do processo em erros fatais impedem embutir o Enlace em outro sistema | Corrigido |
 | B8 | ALTO | No Windows, `importar` não acha arquivos com acento no nome, e `relatório.txt` é gravado como `relatÃ³rio.txt` | Corrigido |
 | B9 | MÉDIO | A saída que não vai para um terminal fica retida e se perde se o programa for interrompido | Corrigido |

@@ -9,7 +9,7 @@
 
      instancia.c -> lexador.c -> parser.c (com modulos.c) -> checador.c -> avaliador.c (em tarefas.c)
 
-   base.c, valores.c, ciclos.c e biblioteca.c servem às outras. O mapa está em projeto/ARQUITETURA.md. */
+   base.c, permissoes.c, valores.c, ciclos.c e biblioteca.c servem às outras. O mapa está em projeto/ARQUITETURA.md. */
 #ifndef ENLACE_H
 #define ENLACE_H
 
@@ -19,7 +19,7 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
-#define ENLACE_VERSAO "0.11.0"
+#define ENLACE_VERSAO "0.12.0-dev"
 
 #include <errno.h>
 #include <limits.h>
@@ -70,8 +70,14 @@ typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON, ANALISAR, DESCREVER, F
 
 /* Todo bloco de memória de uma instância fica numa lista, para ser devolvido quando ela termina: um
    erro fatal abandona a leitura ou a execução no meio, e ciclos de referência nunca são soltos. */
-/* O que o programa pode gastar; 0 = sem limite. Vale para a instância inteira, e só ao executar. */
-typedef struct { uint64_t memoria_mb, segundos; } LimitesDeUso;
+/* O que o programa pode gastar, 0 = sem limite, e que arquivos pode abrir. Vale para a instância inteira, e só ao executar. */
+typedef struct {
+    uint64_t memoria_mb, segundos;
+    int restrito;                      /* 1 = só abre o que está nas pastas abaixo; 0 = abre tudo que o usuário abre */
+    const char **ler, **gravar; int n_ler, n_gravar;
+} LimitesDeUso;
+typedef enum { LER, GRAVAR, IMPORTAR } Acesso;
+typedef struct { char **pastas; int n, cap; } Permissoes;   /* caminhos reais; ver permissoes.c */
 #define CODIGO_LIMITE 3                /* código de saída de quem passou de um deles */
 #define PASSOS_ENTRE_CONFERENCIAS 64   /* olhar o relógio custa quase o mesmo que uma instrução */
 
@@ -110,6 +116,7 @@ struct Enlace {
     FILE *arquivo_aberto;              /* no máximo um por vez; ver abrir_arquivo() */
     Bloco blocos;                      /* cabeça da lista de blocos, que é circular */
     LimitesDeUso uso;
+    int restrito; Permissoes pode[3];  /* por Acesso */
     size_t antes_do_bloco;             /* espaço antes de cada bloco, para o tamanho dele; 0 = sem limite de memória */
     uint64_t em_uso;                   /* bytes pedidos e ainda não soltos; só conta quando há limite de memória */
     int64_t passos;                    /* quantos faltam para olhar o relógio */
@@ -475,6 +482,10 @@ int fechar_arquivo(Enlace *en);
 char *ler_tudo(Enlace *en, FILE *f, size_t *n);
 FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso);
 char *ler_arquivo(Enlace *en, const char *caminho, Lugar onde);
+
+/* permissoes.c */
+void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo);
+FILE *abrir_autorizado(Enlace *en, const char *caminho, Acesso acesso, int *negado);
 
 /* lexador.c */
 void conferir_utf8(Enlace *en, const char *fonte);

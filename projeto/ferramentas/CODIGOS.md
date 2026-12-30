@@ -126,3 +126,4 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E6006` | `não foi possível abrir '…' para gravar` |
 | `E6007` | `falha ao gravar '…'` |
 | `E6008` | `já existe um módulo com o apelido '…' neste arquivo` |
+| `E6009` | `sem permissão para ler '…'` |

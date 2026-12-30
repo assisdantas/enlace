@@ -42,4 +42,4 @@ Três diferenciais decidem as prioridades:
 
 - Sintaxe estável: só a partir da v1.0.
 - Uso em produção: o cálculo já é exato, mas a linguagem ainda muda entre versões.
-- Execução segura de programas de terceiros: não há permissões antes da v0.12.
+- Isolamento de programas hostis só com o interpretador: as permissões e os limites reduzem o risco, e o isolamento é do sistema operacional.
