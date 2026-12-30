@@ -67,7 +67,7 @@ gcc -Isrc -o exemplo exemplo.c enlace.dll
 ```
 
 A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits, comum em Delphi, precisa da biblioteca compilada para 32
-bits, que não vem nos pacotes.
+bits, que não vem nos pacotes. Em 32 bits, cabem perto de 200 tarefas ao mesmo tempo.
 
 ## Outras linguagens
 

@@ -102,7 +102,7 @@ static __attribute__((noinline)) void *pedir_medido(Enlace *en, Bloco *b, size_t
     if (!p) { if (b) ligar_bloco(en, b); sem_memoria(en); }
     b = (Bloco *)(void *)(p + en->antes_do_bloco);
     *medida(en, b) = total;
-    en->em_uso += total - antigo;
+    en->em_uso = en->em_uso - antigo + total;   /* em 32 bits, total - antigo daria a volta quando o bloco encolhe */
     en->alocado += n;
     ligar_bloco(en, b);
     return b + 1;

@@ -174,7 +174,7 @@ Linux     gcc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA
 macOS     cc -std=c11 -O2 -shared -fPIC -fvisibility=hidden -DENLACE_BIBLIOTECA -o libenlace.dylib src/*.c -lm</pre>
 <p>O programa em C só precisa do cabeçalho e da biblioteca:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">gcc -Isrc -o exemplo exemplo.c enlace.dll</pre>
-<p>A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits, comum em Delphi, precisa da biblioteca compilada para 32 bits, que não vem nos pacotes.</p>
+<p>A biblioteca e o programa precisam ser da mesma arquitetura. Um programa de 32 bits, comum em Delphi, precisa da biblioteca compilada para 32 bits, que não vem nos pacotes. Em 32 bits, cabem perto de 200 tarefas ao mesmo tempo.</p>
 <h2 id="outras-linguagens">Outras linguagens<a class="elo" href="#outras-linguagens" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Linguagem</th><th scope="col">O que usar</th><th scope="col">Exemplo</th></tr></thead>

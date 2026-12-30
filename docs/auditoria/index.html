@@ -144,7 +144,7 @@ footer a { color: #fff; }
 <li>Medição de memória e tempo em 10 programas, no Windows.</li>
 </ul>
 <p><strong>Limites:</strong> a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou depois, na integração contínua. Não houve auditoria por terceiros.</p>
-<p><strong>Situação atual:</strong> os 77 defeitos encontrados estão corrigidos; o último, B6, na v0.12, em desenvolvimento. A auditoria encontrou 60; os outros 17 (M17, N13, N14, T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.</p>
+<p><strong>Situação atual:</strong> os 78 defeitos encontrados estão corrigidos; o último, B6, na v0.12, em desenvolvimento. A auditoria encontrou 60; os outros 18 (M17, M18, N13, N14, T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.</p>
 <h2 id="conclusão">Conclusão<a class="elo" href="#conclusão" aria-label="Link para esta seção">#</a></h2>
 <p>A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e nenhuma dependência. Mas <strong>não estava pronta para a v0.7</strong>. Programas curtos e válidos derrubavam o interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e não as combinações entre recursos.</p>
 <p>Classificação: <strong>CRÍTICO</strong> impede confiabilidade ou segurança; <strong>ALTO</strong> compromete a evolução ou a qualidade; <strong>MÉDIO</strong> precisa ser resolvido antes da 1.0; <strong>BAIXO</strong> é melhoria desejável.</p>
@@ -171,6 +171,7 @@ footer a { color: #fff; }
 <tr><td>M15</td><td>MÉDIO</td><td>Valores temporários de uma expressão interrompida por erro ou <code>?</code> vazam, inclusive argumentos de funções</td><td>Corrigido</td></tr>
 <tr><td>M16</td><td>MÉDIO</td><td>Falta de memória encerra o processo; não há limite configurável</td><td>Corrigido</td></tr>
 <tr><td>M17</td><td>BAIXO</td><td>Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de <code>tentar</code></td><td>Corrigido</td></tr>
+<tr><td>M18</td><td>MÉDIO</td><td>Em 32 bits, um bloco de memória que encolhe faz o limite de memória ser acusado sem motivo</td><td>Corrigido</td></tr>
 </tbody></table></div>
 <h3 id="números">Números<a class="elo" href="#números" aria-label="Link para esta seção">#</a></h3>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>

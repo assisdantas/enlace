@@ -2,7 +2,7 @@
 
     fpc exemplo_lazarus.lpr
 
-  A biblioteca (enlace.dll, libenlace.so ou libenlace.dylib) e regras.enlace ficam na pasta do programa. }
+  A biblioteca (enlace.dll, libenlace.so ou libenlace.dylib) e regras.enlace ficam na pasta do programa, de onde ele é executado. }
 program exemplo_lazarus;
 
 {$MODE DELPHI}{$H+}
@@ -43,7 +43,7 @@ procedure Executar;
 var
   Regras: IEnlace;
 begin
-  Regras := AbrirEnlace(ExtractFilePath(ParamStr(0)) + 'regras.enlace', 64, 5);
+  Regras := AbrirEnlace('regras.enlace', 64, 5);
   Cobrar(Regras, 'Ana', Regras.Lista([
     Regras.Novo('Item', [Regras.Texto('cadeira'), Regras.Inteiro(4), Regras.Dinheiro(189.90)]),
     Regras.Novo('Item', [Regras.Texto('mesa'), Regras.Inteiro(1), Regras.Dinheiro(640.40)])]));
@@ -53,7 +53,12 @@ begin
 end;
 
 begin
-  {$IFDEF MSWINDOWS}SetConsoleOutputCP(CP_UTF8);{$ENDIF}
+{$IFDEF MSWINDOWS}
+  { em um programa com janelas, o Lazarus já faz a primeira linha }
+  SetMultiByteConversionCodePage(CP_UTF8);
+  SetTextCodePage(Output, CP_UTF8);
+  SetConsoleOutputCP(CP_UTF8);
+{$ENDIF}
   try
     Executar;
   except

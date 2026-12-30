@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** os 77 defeitos encontrados estão corrigidos; o último, B6, na v0.12, em desenvolvimento. A auditoria encontrou 60; os outros 17 (M17, N13, N14,
+**Situação atual:** os 78 defeitos encontrados estão corrigidos; o último, B6, na v0.12, em desenvolvimento. A auditoria encontrou 60; os outros 18 (M17, M18, N13, N14,
 T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.
 
 ## Conclusão
@@ -55,6 +55,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Corrigido |
 | M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Corrigido |
 | M17 | BAIXO | Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de `tentar` | Corrigido |
+| M18 | MÉDIO | Em 32 bits, um bloco de memória que encolhe faz o limite de memória ser acusado sem motivo | Corrigido |
 
 ### Números
 

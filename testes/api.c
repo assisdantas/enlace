@@ -518,6 +518,16 @@ static void testar_mensagem_sem_memoria(void) {
     TEXTO(texto_dos_erros(en), "sem memória");
     enlace_fechar(en);
 }
+/* um bloco que encolhe diminui a memória em uso; em 32 bits, a conta já deu a volta */
+static void testar_bloco_que_encolhe(void) {
+    Enlace *en = enlace_abrir(EXECUTAR, &(LimitesDeUso){ .memoria_mb = 1 }, NULL, NULL);
+    uint64_t antes = en->em_uso;
+    char *p = xrealloc(en, xmalloc(en, 10000), 100);
+    IGUAL(en->em_uso > antes && en->em_uso < antes + 1000, 1);
+    xfree(en, p);
+    IGUAL(en->em_uso, antes);
+    enlace_fechar(en);
+}
 /* o tempo só conta durante uma chamada */
 static void testar_pausa(void) {
     I *i = enlace_criar();
@@ -546,6 +556,7 @@ int main(int argc, char **argv) {
     testar_contas_invalidas();
     testar_mensagem_sem_memoria();
     testar_pausa();
+    testar_bloco_que_encolhe();
     if (atomic_load(&blocos_vivos)) { printf("FALHOU: %ld bloco(s) não devolvidos\n", atomic_load(&blocos_vivos)); falhas++; atomic_store(&blocos_vivos, 0); }
     testar_acumulo();
     testar_falta_de_memoria();

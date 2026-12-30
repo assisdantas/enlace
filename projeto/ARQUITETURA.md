@@ -234,6 +234,7 @@ detectores de erro de memória.
 | Limite | Consequência | Versão |
 |---|---|---|
 | Uma regra não chama funções do sistema que a executa | Os dados vão todos como argumentos | A definir (D66) |
+| Em 32 bits, perto de 200 tarefas ao mesmo tempo | Cada uma reserva 8 MB de endereços; passar disso é um erro que encerra a instância | – |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | A definir (D63) |
 
 ## Ferramentas

@@ -268,3 +268,5 @@ mudanças para quem escreve programas:
   Um erro na regra não derruba o sistema, e nenhum arquivo é acessível sem autorização. O guia está em [INTEGRACAO.md](INTEGRACAO.md).
 - **Exemplos de integração** em C, Python, Delphi e Lazarus, com uma unidade Pascal e um módulo Python prontos para copiar.
 - **O ERP Lab dentro de outro programa:** uma loja em Python usa as regras dele, e a demonstração roda só com as permissões de que precisa.
+- **Corrigido:** compilado para 32 bits e com `--memoria`, o Enlace podia dizer que o limite tinha sido passado sem que fosse verdade. Os pacotes, de 64 bits, não
+  tinham o defeito.

@@ -68,6 +68,15 @@ jobs:
         run: testes/api.sh -t 20 -- ${{ matrix.flags }}
         env:
           CC: ${{ matrix.cc || 'gcc' }}
+      # Sem pacote, mas é como muitos programas em Delphi usam a biblioteca. A suíte inteira não cabe: cada tarefa reserva 8 MB de endereços.
+      - name: Testar em 32 bits
+        if: matrix.nome == 'linux-pthread'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends gcc-multilib g++-multilib
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -o enlace32 src/*.c -m32 ${{ matrix.flags }}
+          testes/comando.sh ./enlace32
+          testes/api.sh -t 15 -- -m32 ${{ matrix.flags }}
+          testes/integracao.sh -m32 ${{ matrix.flags }}
       - name: Instalar o Free Pascal (Linux)
         if: matrix.nome == 'linux-x64'
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends fp-compiler fp-units-rtl

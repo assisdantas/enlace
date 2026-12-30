@@ -12,7 +12,9 @@
       Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)]);
 
   Valores e regras são interfaces: são soltos sozinhos. Um erro na regra levanta EEnlace, e a próxima chamada funciona.
-  Os textos são 'string': no Delphi, convertidos de e para UTF-8; no Lazarus, já são UTF-8. }
+  Os textos são 'string': no Delphi, convertidos de e para UTF-8; no Lazarus, já são UTF-8. Um programa de
+  console em Free Pascal no Windows precisa começar por SetMultiByteConversionCodePage(CP_UTF8), que o Lazarus faz nos programas com janelas.
+  Para um caminho com acentos vindo de ParamStr, use ParamStrUTF8, da unidade LazUTF8. }
 unit enlace;
 
 {$IFDEF FPC}{$MODE DELPHI}{$H+}{$ENDIF}
