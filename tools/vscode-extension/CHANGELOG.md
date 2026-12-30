@@ -1,6 +1,6 @@
 # Mudanças
 
-## Próxima versão
+## 0.4.0
 
 - Reconhece o Enlace 0.11.
 - Cores e sugestões do tipo `Tarefa<T>` e das funções `esperar` e `cancelar`.

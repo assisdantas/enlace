@@ -4,7 +4,7 @@ O Enlace quer ser uma linguagem moderna, em português, para regras de negócio,
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
 viver dentro de sistemas que já existem.
 
-A v0.10 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
+A v0.11 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
 cumpre seus critérios.
 
 ## Visão geral
@@ -15,7 +15,7 @@ cumpre seus critérios.
 | v0.8 | Base | Interpretador pronto para viver dentro de outros programas |
 | v0.9 | Números | Decimal exato, com arredondamento à escolha, e datas |
 | v0.10 | Tipos | Genéricos conferidos de verdade e interfaces |
-| v0.11 | Memória | Limites configuráveis e módulos isolados |
+| v0.11 | Memória | Limites configuráveis, tarefas com resultado e módulos isolados |
 | v0.12 | Integração | API em C, permissões e a primeira aplicação real |
 | v1.0 | Estável | Linguagem especificada e compatível em toda a série 1 |
 | v2.0 | Uso profissional | Biblioteca e ferramentas maduras |
@@ -68,8 +68,6 @@ malformados não produzir nenhuma queda.
 
 ## v0.10: Tipos
 
-É a versão atual.
-
 - [x] `tipo Pilha<T>(...)` com `T` conferido em cada uso, inclusive nos métodos
 - [x] Funções e métodos com parâmetro de tipo: `func primeiro<T>(itens: Lista<T>) -> T`
 - [x] `decimal(P, E)` e `inteiro32` também dentro de listas e outros tipos com parâmetro
@@ -88,6 +86,8 @@ programas corretos.
 
 ## v0.11: Memória
 
+É a versão atual.
+
 - [x] Liberar da memória valores que se referem uns aos outros em círculo
 - [x] Liberar também o que sobra de uma expressão interrompida por um erro
 - [x] Limites de memória e de tempo, escolhidos por quem executa (`--memoria` e `--tempo`)
@@ -95,6 +95,7 @@ programas corretos.
 - [x] Módulos isolados: cada arquivo só enxerga o que declara e o que importa, e `privado` vale também para métodos
 - [x] Esperar uma tarefa, receber seu resultado e cancelá-la
 - [x] Tratar o erro de uma tarefa sem encerrar o programa inteiro
+- [ ] ERP Lab adaptado para os recursos novos, e candidato aprovado nele
 
 **Pronta quando:** um programa que cria círculos sem parar mantiver a memória estável.
 

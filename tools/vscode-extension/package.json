@@ -3,7 +3,7 @@
   "publisher": "enlace-language",
   "displayName": "Enlace for Visual Studio Code",
   "description": "Suporte à linguagem Enlace: erros, sugestões, navegação, formatação e execução de programas .enlace.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "preview": true,
   "license": "MPL-2.0",
   "icon": "images/icone.png",

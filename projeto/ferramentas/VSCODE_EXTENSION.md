@@ -1,6 +1,6 @@
 # Extensão para o VS Code
 
-**Situação:** versão 0.3.0, com erros, sugestões, navegação e formatação, publicada com a v0.10. Fora da loja do VS Code. Código em
+**Situação:** versão 0.4.0, com erros, sugestões, navegação e formatação, que acompanha a v0.11. Fora da loja do VS Code. Código em
 [`tools/vscode-extension`](../../tools/vscode-extension); como montar, em [BUILD.md](BUILD.md).
 
 ## Identificação
@@ -9,7 +9,7 @@
 |---|---|
 | Identificador | `enlace-language.enlace-vscode` (proposto; o publicador ainda não foi criado) |
 | Nome | Enlace for Visual Studio Code |
-| Versão | 0.3.0, prévia |
+| Versão | 0.4.0, prévia |
 | VS Code mínimo | 1.100 |
 | Dependências no pacote | nenhuma |
 

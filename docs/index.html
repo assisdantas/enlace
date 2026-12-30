@@ -173,7 +173,7 @@ footer a { color: #fff; }
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
       </div>
     </div>
-    <p class="estado">Versão 0.10, protótipo público. A sintaxe ainda pode mudar.</p>
+    <p class="estado">Versão 0.11, protótipo público. A sintaxe ainda pode mudar.</p>
   </div>
   <div class="painel" aria-hidden="true"></div>
 </header>
@@ -201,41 +201,35 @@ func principal():
 </section>
 
 <section class="novidades" id="novidades">
-  <h2>O que há de novo na 0.10</h2>
+  <h2>O que há de novo na 0.11</h2>
   <div class="duas">
     <div class="folha">
-      <pre class="codigo" tabindex="0" aria-label="Programa que soma produtos e serviços por uma interface">interface Cobravel:
-    func valor() -&gt; decimal
-
-tipo Produto(nome: texto, preco: decimal(10, 2))
-tipo Servico(horas, por_hora: decimal(10, 2))
-
-func valor(self: Produto) -&gt; decimal em Produto:
-    retornar self.preco
-
-func valor(self: Servico) -&gt; decimal em Servico:
-    retornar self.horas * self.por_hora
-
-func total&lt;T: Cobravel&gt;(itens: Lista&lt;T&gt;) -&gt; decimal:
-    var soma := 0.0
-    para cada item em itens:
-        soma = soma + item.valor()
-    retornar soma
+      <pre class="codigo" tabindex="0" aria-label="Programa que fecha dois caixas em tarefas e trata o erro de um deles">func fechar(vendas: Lista&lt;decimal&gt;, caixas: inteiro) -&gt; decimal:
+    var total := 0.0
+    para cada venda em vendas:
+        total = total + venda
+        ceder
+    retornar total / decimal(caixas)
 
 func principal():
-    fixo conta: Lista&lt;Cobravel&gt; = [
-        Produto("Teclado", 120.0),
-        Servico(1.5, 80.0)]
-    imprimir("Total:", formatar(total(conta), 2))</pre>
-      <pre class="saida">Total: 240,00</pre>
+    var centro := tarefa fechar([100.0, 50.5], 1)
+    var praia := tarefa fechar([80.0], 0)
+
+    para cada t em [centro, praia]:
+        tentar:
+            imprimir("média:", formatar(esperar(t), 2))
+        capturar falha:
+            imprimir("não fechou:", falha)</pre>
+      <pre class="saida">média: 150,50
+não fechou: linha 6: divisão por zero</pre>
     </div>
     <ul>
-      <li><strong>Interfaces.</strong> Diga quais métodos você precisa, e qualquer tipo que os tenha serve. Se faltar um, o erro diz qual, antes de rodar.</li>
-      <li><strong>Tipos e funções com parâmetro.</strong> Em <code>Pilha&lt;texto&gt;</code> só entra texto, e <code>func total&lt;T&gt;</code> serve para vários tipos sem perder a conferência.</li>
-      <li><strong>Valores fixos.</strong> O que nasce com <code>fixo</code> não muda, nem por dentro: preço, regra ou lista.</li>
-      <li><strong>Funções conferidas.</strong> <code>func(inteiro) -> texto</code> diz que função você espera receber.</li>
-      <li><strong>Cópia completa.</strong> <code>copiar(x)</code> copia uma lista ou um tipo com tudo o que há dentro.</li>
-      <li><strong>Menos repetição.</strong> <code>var a, b: inteiro64 = 0</code> cria as duas, cada uma com o próprio valor.</li>
+      <li><strong>Tarefas com resultado.</strong> <code>esperar(t)</code> traz o que a tarefa calculou, e <code>cancelar(t)</code> a interrompe.</li>
+      <li><strong>Um erro não derruba tudo.</strong> Ele chega a quem espera a tarefa, e as outras continuam. Se ninguém o tratar, ele aparece no fim.</li>
+      <li><strong>Limites de uso.</strong> <code>enlace --memoria 256 --tempo 10</code> encerra o programa que passar de 256 MB ou de 10 segundos.</li>
+      <li><strong>Memória estável.</strong> Valores que se referem em círculo são liberados com o programa rodando, e um erro não deixa sobras.</li>
+      <li><strong>Módulos isolados.</strong> Cada arquivo só enxerga o que declara e o que importa, e <code>privado</code> vale também para métodos.</li>
+      <li><strong>Estruturas sem fundo.</strong> Compare e imprima valores com qualquer número de níveis.</li>
     </ul>
   </div>
   <div class="velocidade">
@@ -366,12 +360,12 @@ B: 2</pre>
         <li>Tipos conferidos antes da execução, com interfaces e genéricos</li>
         <li>Falhas declaradas no tipo da função</li>
         <li>Contas exatas com dinheiro, que nunca passam do limite em silêncio</li>
+        <li>Limites de memória e de tempo, e tarefas com resultado, espera e cancelamento</li>
       </ul>
     </div>
     <div>
       <h3>No caminho da 1.0</h3>
       <ul>
-        <li>Limites de memória e de tempo, e tarefas com resultado, espera e cancelamento</li>
         <li>Permissões: o programa só acessa o que você autorizar</li>
         <li>Regras em Enlace dentro de sistemas em C, Python, Delphi e Lazarus</li>
       </ul>
@@ -382,13 +376,13 @@ B: 2</pre>
 
 <section id="versoes">
   <h2>Primeiro confiável, depois maior</h2>
-  <p class="intro">A 0.10 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
+  <p class="intro">A 0.11 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
   <ol class="versoes">
     <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública</span></li>
     <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
     <li><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento à escolha, e datas</span></li>
-    <li class="atual"><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
-    <li><strong>0.11</strong><span>Memória</span><span>Limites configuráveis e módulos isolados</span></li>
+    <li><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
+    <li class="atual"><strong>0.11</strong><span>Memória</span><span>Limites configuráveis, tarefas com resultado e módulos isolados</span></li>
     <li><strong>0.12</strong><span>Integração</span><span>API em C, permissões e a primeira aplicação real</span></li>
     <li><strong>1.0</strong><span>Estável</span><span>Linguagem especificada e compatível em toda a série 1</span></li>
   </ol>
@@ -398,10 +392,10 @@ B: 2</pre>
 <section class="instalar" id="instalar">
   <h2>Baixe, extraia e rode</h2>
   <p class="intro">Há pacotes para Windows, Linux e macOS. Extraia o do seu sistema, abra um terminal na pasta e rode <code>./enlace examples/01_ola.enlace</code> (no Windows, <code>.\enlace.exe examples\01_ola.enlace</code>).</p>
-  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.10</a></p>
+  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.11</a></p>
   <p class="nota">Os programas ainda não têm assinatura digital, então o Windows ou o macOS pode mostrar um aviso na primeira vez. <a href="https://github.com/assisdantas/enlace#baixar-pronto">Veja como proceder</a>, ou compile você mesmo.</p>
   <h2 class="compilar" id="vscode">Use no VS Code</h2>
-  <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. A extensão 0.3.0 acompanha o Enlace 0.10 e reconhece os recursos novos, como interfaces, valores fixos e tipos com parâmetro. É uma versão prévia.</p>
+  <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. A extensão 0.4.0 acompanha o Enlace 0.11 e reconhece os recursos novos, como tarefas com resultado. É uma versão prévia.</p>
   <ol class="passos">
     <li>Na <a href="https://github.com/assisdantas/enlace/releases/latest">página da versão</a>, baixe o arquivo que começa com <code>enlace-vscode</code>.</li>
     <li>No VS Code, abra Extensões, clique nos três pontos e escolha <strong>Instalar do VSIX...</strong></li>

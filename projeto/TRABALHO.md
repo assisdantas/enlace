@@ -111,6 +111,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E38 | Adaptar o ERP Lab aos recursos da v0.11 | Validação | Concluída no ramo `v0.11-memoria` | O validador executa com `--memoria` e `--tempo`; o sistema do ERP roda igual com limites folgados; estruturas de produto e plano de contas com muitos níveis; tarefas e módulos isolados |
 | E39 | Esperar, receber o resultado, cancelar e tratar o erro de uma tarefa (B4, B5) | Núcleo | Concluída no ramo `v0.11-memoria` (D62) | Os 25 testes pedidos, a suíte, os testes de memória e os cenários de falha; semântica na referência |
 | E40 | Módulos isolados (L14, L15, D63) | Núcleo | Concluída no ramo `v0.11-memoria` | Nomes de quem importa recusados em função, tipo, interface, método e módulo no meio do caminho; ERP Lab sem mudança; mesma velocidade |
+| E41 | Lançar a v0.11 com a extensão 0.4.0 | Núcleo | Em preparação no ramo `v0.11-memoria` | Candidato aprovado no ERP Lab, notas e novidades no site; publicada só com autorização |
 
 ## Riscos acompanhados
 
