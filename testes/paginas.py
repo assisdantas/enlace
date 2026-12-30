@@ -116,7 +116,9 @@ def conferir_versoes():
 
 
 def conferir_extensao():
-    """O site e o README dizem qual extensão acompanha qual versão do Enlace. As duas vêm do código."""
+    """O site e o README dizem qual extensão acompanha qual versão do Enlace. As duas vêm do código.
+    Durante o desenvolvimento, eles continuam falando da última publicada."""
+    if '-' in VERSAO: return
     extensao = re.search(r'"version": "([^"]+)"', ler('tools/vscode-extension/package.json')).group(1)
     enlace = '.'.join(VERSAO.split('.')[:2])
     frase = f'A extensão {extensao} acompanha o Enlace {enlace} '

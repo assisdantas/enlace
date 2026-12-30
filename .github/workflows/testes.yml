@@ -46,7 +46,7 @@ jobs:
           # AddressSanitizer não acompanha a troca de pilha própria. Poucas repetições: aqui um
           # erro aparece na primeira vez, sem depender de sorte.
           - { nome: linux-sanitizadores, sistema: ubuntu-latest, so_teste: true, repeticoes: 3,
-              flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
+              flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_CICLOS_SEMPRE -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
     defaults:
       run:
         shell: bash

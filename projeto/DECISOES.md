@@ -69,6 +69,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D55 | `copiar(x)` faz uma cópia completa; atribuir continua compartilhando | Em vigor |
 | D56 | Função anônima só guarda as variáveis em volta quando usa alguma | Em vigor |
 | D57 | `fixo` e `interface` são palavras contextuais, não reservadas | Em vigor |
+| D58 | Círculos são achados pela contagem de referências, sem procurar raízes | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -590,6 +591,20 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
   já eram recusadas, com mensagens que não ajudavam.
 - **`tipo` continua reservada** em qualquer lugar, como antes.
 - **Descartado:** reservar as duas, que impediria `tipo Custo(fixo, variavel: decimal)`; reservar só `interface`, que deixaria duas regras.
+
+## D58 — Círculos são achados pela contagem de referências, sem procurar raízes
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.11 já previa.
+- **O problema:** Dois valores que se referem um ao outro nunca chegam a zero referências (M14). Um programa que os cria sem parar crescia sem limite.
+- **Regra:** De tempos em tempos, o interpretador desconta de cada contador as referências que vêm de outros valores acompanhados. O que
+  ainda tem alguma está em uso, com tudo o que alcança. O resto só existe para si mesmo, e é liberado.
+- **Motivo:** O interpretador guarda valores na pilha do C, em cada tarefa. Partir dessas raízes exigiria registrar todas, e uma esquecida
+  liberaria um valor em uso. Aqui, o que falta registrar apenas mantém o valor vivo.
+- **Quando:** Entre duas instruções, depois de o programa pedir 16 MB desde a última procura, ou mais, se houver muitos valores em uso.
+- **O que não paga por isso:** Listas de números ou de textos, `tipo`s só com esses campos, e escopos que nenhuma função guarda ficam fora da procura.
+- **Consequência:** O momento da liberação de um círculo não é previsível. O Enlace não tem nada que dependa dele, como código que roda ao
+  liberar um valor; se um dia tiver, esta decisão precisa ser revista.
+- **Descartado:** Marcar a partir das raízes, pelo motivo acima; referências fracas escritas por quem programa, que são fáceis de esquecer.
 
 ## Em aberto
 

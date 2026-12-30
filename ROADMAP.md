@@ -88,7 +88,7 @@ programas corretos.
 
 ## v0.11: Memória
 
-- [ ] Liberar da memória valores que se referem uns aos outros em círculo
+- [x] Liberar da memória valores que se referem uns aos outros em círculo
 - [ ] Liberar também o que sobra de uma expressão interrompida por um erro
 - [ ] Limites de memória e de tempo configuráveis
 - [ ] Comparar e imprimir estruturas com qualquer número de níveis, sem encerrar o programa

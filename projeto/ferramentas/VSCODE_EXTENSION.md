@@ -59,7 +59,7 @@ A extensão pergunta a versão com `enlace --versao`, sem shell e com limite de 
 | Caminho configurado inexistente, relativo ou que não é um programa | Erro que cita o caminho |
 | Programa que não responde como o Enlace | Erro que cita o caminho |
 | 0.7.x | Versão, e a orientação de usar a 0.8 para ver os erros enquanto digita |
-| 0.8.x a 0.10.x | Versão |
+| 0.8.x a 0.11.x | Versão |
 | Outra versão | Versão, aviso de que não foi testada, e a execução continua liberada |
 
 Pastas relativas do `PATH` são ignoradas: dependeriam da pasta aberta, e um projeto poderia plantar ali

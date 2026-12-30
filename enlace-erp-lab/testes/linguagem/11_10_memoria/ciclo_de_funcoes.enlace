@@ -1,0 +1,16 @@
+// recurso: memória: funções que guardam o bloco de dentro em uma variável de fora
+// esperado: memória estável
+// memoria: 1
+func ligar(i: inteiro) -> inteiro:
+    var f := func() -> inteiro: i
+    se i >= 0:
+        var x := i
+        f = func() -> inteiro: x + 1
+    retornar f()
+
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        ligar(i)
+        i = i + 1
+    imprimir("fim")

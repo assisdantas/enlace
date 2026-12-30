@@ -237,3 +237,8 @@ mudanças para quem escreve programas:
 - **`fixo` e `interface` continuam servindo de nome,** como em `tipo Custo(fixo, variavel: decimal)`. Se faltar o nome depois delas, a mensagem diz.
 - **Editor:** os parâmetros dos métodos de uma interface não aparecem mais nas sugestões do resto do arquivo.
 - **Mensagens:** ao criar um valor com o tipo já declarado, como em `var c: Caixa<texto> = Caixa(1)`, o erro aponta o argumento.
+
+## v0.11: memória (em desenvolvimento)
+
+- **Valores em círculo são liberados** com o programa rodando. Criar um milhão de pares que se referem um ao outro ocupava 1,1 GB; agora
+  ocupa 20 MB, no mesmo tempo.

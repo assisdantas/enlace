@@ -1,5 +1,9 @@
 # Mudanças
 
+## Próxima versão
+
+- Reconhece o Enlace 0.11.
+
 ## 0.3.0
 
 - Reconhece o Enlace 0.10.

@@ -236,11 +236,10 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações `privado` |
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder` |
 | **Funções embutidas** | 44, entre texto, matemática, listas, arquivos, datas e números aleatórios |
-| **Memória** | Contagem de referências automática |
+| **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 
 ### Limitações de hoje
 
-- Ciclos indiretos de referência não são liberados da memória.
 - As tarefas se revezam em uma única thread; não há paralelismo.
 - Não há herança, rede, banco de dados nem expressões regulares.
 - Não há permissões: um programa acessa os mesmos arquivos que você. Não execute código de

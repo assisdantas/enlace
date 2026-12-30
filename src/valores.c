@@ -27,10 +27,21 @@ RcList *rclist_new(Enlace *en) {
 }
 /* O que chega a zero referências entra numa fila, e só o laço de enterrar() libera. Liberar
    direto, por recursão, estourava a pilha C numa estrutura encadeada longa. */
+static void morrer(Enlace *en, Elo *e) {
+    if (e->ant) { e->ant->prox = e->prox; e->prox->ant = e->ant; }
+    e->prox = en->mortos; en->mortos = e;
+    enterrar(en);
+}
 void rclist_release(Enlace *en, RcList *l) {
     if (!l || --l->rc > 0) return;
-    l->prox_morta = en->listas_mortas; en->listas_mortas = l;
-    enterrar(en);
+    morrer(en, &l->elo);
+}
+static int guarda_lista(Value v) { return (v.tipo == V_LIST || v.tipo == V_TAGGED || v.tipo == V_STRUCT) && v.list; }
+/* Quem guarda 'item' pode fazer parte de um círculo? Algo, Ok e Erro não mudam depois de prontos: só podem se já
+   guardam algo que pode. */
+static int pode_fechar_circulo(Enlace *en, Value item) {
+    if (item.tipo == V_FUNC) return item.closure != en->globais;
+    return guarda_lista(item) && (item.tipo != V_TAGGED || item.list->elo.ant);
 }
 /* posse de 'item' é consumida */
 void rclist_push(Enlace *en, RcList *l, Value item) {
@@ -38,6 +49,14 @@ void rclist_push(Enlace *en, RcList *l, Value item) {
     Value *slot = xmalloc(en, sizeof(Value));
     *slot = item;
     l->itens[l->len++] = slot;
+    if (!l->elo.ant && pode_fechar_circulo(en, item)) acompanhar(en, &l->elo);
+}
+/* posse de 'v' é consumida; o item que estava lá é solto */
+void rclist_trocar(Enlace *en, RcList *l, int idx, Value v) {
+    Value velho = *l->itens[idx];
+    *l->itens[idx] = v;
+    if (!l->elo.ant && pode_fechar_circulo(en, v)) acompanhar(en, &l->elo);
+    value_release(en, velho);
 }
 /* remove e devolve o item — posse transferida pra quem chamou, a lista libera só o slot interno */
 Value rclist_remove_at(RcList *l, int idx) {
@@ -52,7 +71,6 @@ Value rclist_remove_at(RcList *l, int idx) {
    uma estrutura encadeada pode ser longa. */
 typedef struct { RcList **de, **para; int n, cap_de, cap_para; } Copia;
 
-static int guarda_lista(Value v) { return (v.tipo == V_LIST || v.tipo == V_TAGGED || v.tipo == V_STRUCT) && v.list; }
 /* a cópia de 'l', com uma referência a mais */
 static RcList *copia_de(Enlace *en, Copia *c, RcList *l) {
     if (!l->marca) {
@@ -120,6 +138,7 @@ Value congelar(Enlace *en, Value v) {
 
 Env *env_new(Enlace *en, Env *pai) {
     Env *e = xmalloc(en, sizeof(Env));
+    e->elo.ant = NULL; e->elo.eh_env = 1;
     e->pai = pai; e->entradas = NULL; e->len = 0; e->cap = 0; e->rc = 1;
     if (pai) env_retain(pai);
     return e;
@@ -131,8 +150,7 @@ Env *env_new(Enlace *en, Env *pai) {
    específico como referência fraca: não conta pra rc do env nem na ida (aqui, cancelando
    o retain que ND_FUNC_LIT fez ao criar o fecho) nem na volta (em env_release, pulando a
    liberação dessas entradas em vez de tentar soltar uma referência que nunca foi contada).
-   Ciclos indiretos (fecho A preso a B, B preso a A) continuam não coletados — ver
-   LINGUAGEM.md. */
+   Os outros círculos ficam para ciclos.c. */
 static void desfaz_autorreferencia(Enlace *en, Env *e, Value v) {
     if (v.tipo == V_FUNC && v.closure == e) env_release(en, v.closure);
 }
@@ -142,25 +160,27 @@ static void soltar_slot(Enlace *en, Env *e, Value v) {
 }
 void env_release(Enlace *en, Env *e) {
     if (!e || --e->rc > 0) return;
-    e->prox_morto = en->envs_mortos; en->envs_mortos = e;
-    enterrar(en);
+    morrer(en, &e->elo);
+}
+void esvaziar_lista(Enlace *en, RcList *l) {
+    for (int i = 0; i < l->len; i++) { value_release(en, *l->itens[i]); xfree(l->itens[i]); }
+    xfree(l->itens);
+    l->itens = NULL; l->len = l->cap = 0;
+}
+void esvaziar_env(Enlace *en, Env *e) {
+    for (int i = 0; i < e->len; i++) { soltar_slot(en, e, e->entradas[i].valor); xfree(e->entradas[i].nome); }
+    xfree(e->entradas);
+    env_release(en, e->pai);
+    e->entradas = NULL; e->len = e->cap = 0; e->pai = NULL;
 }
 static void enterrar(Enlace *en) {
     if (en->enterrando) return;   /* chamada de dentro do laço abaixo: ele mesmo chega lá */
     en->enterrando = 1;
-    while (en->listas_mortas || en->envs_mortos) {
-        if (en->listas_mortas) {
-            RcList *l = en->listas_mortas; en->listas_mortas = l->prox_morta;
-            for (int i = 0; i < l->len; i++) { value_release(en, *l->itens[i]); xfree(l->itens[i]); }
-            xfree(l->itens);
-            xfree(l);
-        } else {
-            Env *e = en->envs_mortos; en->envs_mortos = e->prox_morto;
-            for (int i = 0; i < e->len; i++) { soltar_slot(en, e, e->entradas[i].valor); xfree(e->entradas[i].nome); }
-            xfree(e->entradas);
-            env_release(en, e->pai);
-            xfree(e);
-        }
+    while (en->mortos) {
+        Elo *e = en->mortos; en->mortos = e->prox;
+        e->ant = NULL;
+        if (e->eh_env) esvaziar_env(en, (Env *)e); else esvaziar_lista(en, (RcList *)e);
+        xfree(e);
     }
     en->enterrando = 0;
 }

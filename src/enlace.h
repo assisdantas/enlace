@@ -9,7 +9,7 @@
 
      instancia.c -> lexador.c -> parser.c (com modulos.c) -> checador.c -> avaliador.c (em tarefas.c)
 
-   base.c, valores.c e biblioteca.c servem às outras. O mapa está em projeto/ARQUITETURA.md. */
+   base.c, valores.c, ciclos.c e biblioteca.c servem às outras. O mapa está em projeto/ARQUITETURA.md. */
 #ifndef ENLACE_H
 #define ENLACE_H
 
@@ -19,7 +19,7 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
-#define ENLACE_VERSAO "0.10.0"
+#define ENLACE_VERSAO "0.11.0-dev"
 
 #include <errno.h>
 #include <limits.h>
@@ -145,7 +145,9 @@ struct Enlace {
     /* execução */
     struct Tipo **limites; int n_limites, cap_limites;   /* ver limite_canonico() */
     struct Env *globais;
-    struct RcList *listas_mortas; struct Env *envs_mortos; int enterrando;   /* ver enterrar() */
+    struct Elo *mortos; int enterrando;   /* ver enterrar() */
+    struct Elo *acompanhados;          /* o que pode formar um círculo, em uma lista circular; ver ciclos.c */
+    uint64_t alocado, procurar_em;     /* bytes pedidos até hoje, e com quantos vem a próxima procura */
     uint64_t estado_aleatorio;
     struct Tarefa *tarefa_atual;       /* NULL fora de uma tarefa */
     struct Tarefa *tarefas;            /* todas as que ainda não foram liberadas */
@@ -295,20 +297,26 @@ typedef enum { V_NULO, V_INT, V_DEC, V_BOOL, V_DATA, V_STR, V_LIST, V_TAGGED, V_
    precisa mudar). Listas (V_LIST/V_TAGGED payload/V_STRUCT campos) usam uma caixa explícita
    RcList: além do rc ela carrega 'len'/'cap' compartilhados entre todo alias da mesma lista —
    necessário pra mutação (adicionar/remover) ser visível em toda variável que aponta pra ela,
-   não só numa cópia stale de comprimento. Ciclos (ex.: struct que referencia a si mesma via
-   closure) não são coletados nesta versão — ver LINGUAGEM.md. */
+   não só numa cópia stale de comprimento. Valores que se referem em círculo ficam para ciclos.c. */
 typedef struct { int rc; } StrHdr;
 #define STR_HDR(s) (((StrHdr *)(void *)(s)) - 1)
 
+/* O que uma lista e um escopo têm em comum para a procura de círculos. Fica no começo dos dois. */
+typedef struct Elo {
+    struct Elo *ant, *prox;     /* na lista dos acompanhados; ant NULL = não está nela. Na fila de liberação, só prox */
+    int de_fora;                /* durante a procura, as referências que não vêm de outro acompanhado */
+    char eh_env;
+} Elo;
+
 typedef struct RcList {
+    Elo elo;
     int rc, len, cap;
-    int visitando;              /* sendo convertida em texto agora: evita laço numa lista que contém a si mesma */
-    struct Value **itens;
     int marca;                  /* posição em um percurso em andamento, a partir de 1; ver aplicar_limite() */
+    struct Value **itens;
     Tipo *limite;               /* Lista<decimal(10, 2)>, por exemplo: vale para tudo que for guardado aqui, por
                                    qualquer variável que aponte para cá. NULL = sem limite */
-    int fixo;                   /* não pode ser alterado, nem o que está dentro: ver congelar() */
-    struct RcList *prox_morta;  /* fila de liberação, ver enterrar() */
+    char fixo;                  /* não pode ser alterado, nem o que está dentro: ver congelar() */
+    char visitando;             /* sendo convertida em texto agora: evita laço numa lista que contém a si mesma */
 } RcList;
 
 typedef struct Value {
@@ -329,10 +337,10 @@ typedef struct Value {
 
 typedef struct EnvEntry { char *nome; Value valor; } EnvEntry;
 typedef struct Env {
+    Elo elo;
     struct Env *pai;
     EnvEntry *entradas; int len, cap;
     int rc;
-    struct Env *prox_morto;     /* fila de liberação, ver enterrar() */
 } Env;
 
 /* ---------------- tarefas ---------------- */
@@ -489,6 +497,9 @@ void rclist_push(Enlace *en, RcList *l, Value item);
 Value copiar_valor(Enlace *en, Value v, int *tem_fecho);
 Value congelar(Enlace *en, Value v);
 Value rclist_remove_at(RcList *l, int idx);
+void rclist_trocar(Enlace *en, RcList *l, int idx, Value v);
+void esvaziar_lista(Enlace *en, RcList *l);
+void esvaziar_env(Enlace *en, Env *e);
 Env *env_new(Enlace *en, Env *pai);
 void env_release(Enlace *en, Env *e);
 void env_definir(Enlace *en, Env *e, const char *nome, Value v);
@@ -500,6 +511,11 @@ int valores_iguais(Enlace *en, Value a, Value b);
 void sb_append(Enlace *en, char **buf, size_t *len, size_t *cap, const char *s);
 void valor_para_texto_sb(Enlace *en, Value v, char **buf, size_t *len, size_t *cap);
 char *valor_para_texto(Enlace *en, Value v);
+
+/* ciclos.c */
+void acompanhar(Enlace *en, Elo *e);
+void acompanhar_env(Enlace *en, Env *e);
+void liberar_ciclos(Enlace *en);
 
 /* avaliador.c */
 Env *abrir_escopo(Enlace *en, Env *pai);
@@ -591,6 +607,8 @@ static inline void checar_pilha(Enlace *en) {
 static inline void no_limite(Enlace *en, Tipo *t, Value *v, const Node *n) {
     if (t && t->limitado) aplicar_limite(en, t, v, n);
 }
+/* Chamada a cada instrução: ali nada está pela metade. */
+static inline void talvez_liberar_ciclos(Enlace *en) { if (en->alocado >= en->procurar_em) liberar_ciclos(en); }
 static inline Decimal em_decimal(Value v) { return v.tipo == V_DEC ? v.dec : dec_de_int(v.ival); }
 static inline int eh_numerico(Value v) { return v.tipo == V_INT || v.tipo == V_DEC; }
 

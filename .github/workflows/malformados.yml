@@ -35,7 +35,7 @@ jobs:
       matrix:
         include:
           - { nome: linux-sanitizadores, sistema: ubuntu-latest,
-              flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
+              flags: "-g -fsanitize=address,undefined -fno-sanitize-recover=all -DENLACE_CICLOS_SEMPRE -DENLACE_TAREFAS_PTHREAD -pthread -lm" }
           # a troca de pilha própria das tarefas, que o AddressSanitizer não acompanha
           - { nome: linux-ubsan, sistema: ubuntu-latest, flags: "-g -fsanitize=undefined -fno-sanitize-recover=all -lm" }
           - { nome: linux-arm64, sistema: ubuntu-24.04-arm, flags: "-lm" }

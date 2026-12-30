@@ -449,6 +449,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                quando ela própria é guardada ali */
             if (n->bval) env = en->globais;
             Value v = {0}; v.tipo = V_FUNC; v.func_decl = n; v.closure = env; env_retain(env);
+            acompanhar_env(en, env);
             return v;
         }
         case ND_CALL: {
@@ -608,6 +609,7 @@ static void executar_bloco(Enlace *en, Node **stmts, int len, Env *env) {
    os solta (ver Vivo). */
 static void executar(Enlace *en, Node *n, Env *env) {
     checar_pilha(en);
+    talvez_liberar_ciclos(en);
     switch (n->tipo) {
         case ND_VAR_DECL: {
             Value v = avaliar(en, n->a, env);
@@ -641,9 +643,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                     if (strcmp(alvo.field_names[i], n->a->str) == 0) {
                         if (alvo.list->fixo) { value_release(en, alvo); value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
                         no_limite(en, alvo.list->limite ? limite_de_dentro(en, alvo.list->limite, alvo.func_decl, i) : alvo.func_decl->tipos_lista[i], &v, n);
-                        Value velho = *alvo.list->itens[i];
-                        *alvo.list->itens[i] = v;
-                        value_release(en, velho);
+                        rclist_trocar(en, alvo.list, i, v);
                         achou = 1;
                         break;
                     }
@@ -661,9 +661,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 }
                 if (alvo.list->fixo) { value_release(en, alvo); value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
                 if (alvo.list->limite) no_limite(en, alvo.list->limite->p1, &v, n);
-                Value velho = *alvo.list->itens[idx.ival];
-                *alvo.list->itens[idx.ival] = v;
-                value_release(en, velho);
+                rclist_trocar(en, alvo.list, (int)idx.ival, v);
                 value_release(en, alvo);
             } else { value_release(en, v); erro_fatal_em(en, n, "alvo de atribuição inválido"); }
             return;

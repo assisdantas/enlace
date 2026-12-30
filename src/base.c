@@ -20,6 +20,7 @@ void *xmalloc(Enlace *en, size_t n) {
     Bloco *b = n > SIZE_MAX - sizeof(Bloco) ? NULL : malloc(sizeof(Bloco) + n);
     if (!b) sem_memoria(en);
     ligar_bloco(en, b);
+    en->alocado += n;
     return b + 1;
 }
 void xfree(void *p) {
@@ -35,6 +36,7 @@ void *xrealloc(Enlace *en, void *p, size_t n) {
     Bloco *novo = n > SIZE_MAX - sizeof(Bloco) ? NULL : realloc(b, sizeof(Bloco) + n);
     ligar_bloco(en, novo ? novo : b);
     if (!novo) sem_memoria(en);
+    en->alocado += n;
     return novo + 1;
 }
 char *xstrdup(Enlace *en, const char *s) {

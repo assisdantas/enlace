@@ -1,0 +1,23 @@
+// recurso: memória: círculos que se formam enquanto outros continuam em uso
+// esperado: memória estável
+// memoria: 1
+tipo No(v: inteiro, viz: Lista<No>)
+
+func par(v: inteiro) -> No:
+    var a := No(v, [])
+    adicionar(a.viz, No(v + 1, [a]))
+    retornar a
+
+func principal():
+    var usados: Lista<No> = []
+    enquanto tamanho(usados) < 1000:
+        adicionar(usados, par(tamanho(usados)))
+    var i := 0
+    enquanto i < 40000: // VOLTAS
+        usados[i % 1000] = par(i % 1000)
+        i = i + 1
+    var soma := 0
+    para cada u em usados:
+        soma = soma + u.viz[0].viz[0].v
+    imprimir(soma)
+    imprimir("fim")

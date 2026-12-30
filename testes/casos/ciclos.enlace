@@ -1,0 +1,114 @@
+// Valores que se referem em círculo: os que ainda são usados continuam inteiros, e os outros são liberados
+tipo No(nome: texto, vizinhos: Lista<No>)
+tipo Pai(nome: texto, filhos: Lista<Filho>)
+tipo Filho(nome: texto, pai: Opcional<Pai>)
+tipo Botao(nome: texto, ao_clicar: Lista<Funcao>)
+
+func par(i: inteiro) -> No:
+    var a := No("a{i}", [])
+    var b := No("b{i}", [a])
+    adicionar(a.vizinhos, b)
+    retornar a
+
+func familia(i: inteiro) -> Filho:
+    var p := Pai("pai{i}", [])
+    var f := Filho("filho{i}", Algo(p))
+    adicionar(p.filhos, f)
+    retornar f
+
+// duas funções que se chamam, cada uma guardada na outra
+func contador(inicio: inteiro) -> Funcao:
+    var total := inicio
+    var acoes := []
+    var somar := func() -> inteiro: total + tamanho(acoes)
+    adicionar(acoes, somar)
+    adicionar(acoes, func() -> inteiro: somar() * 2)
+    retornar acoes[1]
+
+func botao(i: inteiro) -> Botao:
+    var b := Botao("botão{i}", [])
+    se i % 2 == 0:
+        var rotulo := "clique em"
+        adicionar(b.ao_clicar, func() -> texto: "{rotulo} {b.nome}")
+    senao:
+        adicionar(b.ao_clicar, func() -> texto: b.nome)
+    retornar b
+
+// um anel longo: a procura não pode usar recursão
+func anel(n: inteiro) -> No:
+    var primeiro := No("primeiro", [])
+    var atual := primeiro
+    var i := 1
+    enquanto i < n:
+        atual = No("no{i}", [atual])
+        i = i + 1
+    adicionar(primeiro.vizinhos, atual)
+    retornar primeiro
+
+func interrompida(i: inteiro):
+    var a := par(i)
+    tentar:
+        para cada v em a.vizinhos:
+            se i % 3 == 0:
+                imprimir_se(v.vizinhos[5].nome)
+    capturar erro:
+        a.vizinhos[0].nome = erro
+    se i % 10 == 0:
+        imprimir(a.vizinhos[0].nome)
+
+func imprimir_se(t: texto):
+    imprimir("não deveria chegar aqui: " + t)
+
+func trabalhar(nome: texto):
+    var meu := par(1)
+    var i := 0
+    enquanto i < 30:
+        var outro := par(i)
+        outro.vizinhos[0].nome = nome
+        ceder
+        adicionar(meu.vizinhos, outro)
+        i = i + 1
+    imprimir("{nome}: {tamanho(meu.vizinhos)} {meu.vizinhos[30].vizinhos[0].nome}")
+
+func principal():
+    var guardados: Lista<No> = []
+    var i := 0
+    enquanto i < 30:
+        var a := par(i)
+        var f := familia(i)
+        var c := contador(i)
+        var b := botao(i)
+        se i % 10 == 0:
+            adicionar(guardados, a)
+            combinar f.pai:
+                caso Algo(p):
+                    imprimir("{p.nome} {p.filhos[0].nome}")
+                caso Nada:
+                    imprimir("sem pai")
+            imprimir("{c()} {b.ao_clicar[0]()}")
+        interrompida(i)
+        i = i + 1
+    para cada g em guardados:
+        imprimir("{g.nome} {g.vizinhos[0].nome} {g.vizinhos[0].vizinhos[0].nome}")
+
+    var volta := anel(300)
+    var passos := 1
+    var no := volta.vizinhos[0]
+    enquanto no.nome != "primeiro":
+        no = no.vizinhos[0]
+        passos = passos + 1
+    imprimir(passos)
+
+    // uma lista dentro dela mesma, e uma cópia completa de um círculo
+    var eu := []
+    adicionar(eu, eu)
+    var copia := copiar(guardados[0])
+    copia.vizinhos[0].nome = "outro"
+    imprimir("{eu} {guardados[0].vizinhos[0].nome} {copia.vizinhos[0].vizinhos[0].vizinhos[0].nome}")
+
+    tarefa trabalhar("tarefa 1")
+    tarefa trabalhar("tarefa 2")
+    var espera := 0
+    enquanto espera < 40:
+        ceder
+        espera = espera + 1

@@ -143,7 +143,7 @@ footer a { color: #fff; }
 <li>Medição de memória e tempo em 10 programas, no Windows.</li>
 </ul>
 <p><strong>Limites:</strong> a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou depois, na integração contínua. Não houve auditoria por terceiros.</p>
-<p><strong>Situação atual:</strong> dos 75 defeitos encontrados, 68 estão corrigidos, inclusive todos os críticos, e 7 estão planejados para as <a href="../versoes/">próximas versões</a>. A auditoria encontrou 60; os outros 15 (M17, N13, N14, T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.</p>
+<p><strong>Situação atual:</strong> dos 75 defeitos encontrados, 69 estão corrigidos, inclusive todos os críticos, e 6 estão planejados para as <a href="../versoes/">próximas versões</a>. A auditoria encontrou 60; os outros 15 (M17, N13, N14, T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.</p>
 <h2 id="conclusão">Conclusão<a class="elo" href="#conclusão" aria-label="Link para esta seção">#</a></h2>
 <p>A linguagem tem boa base: sintaxe coerente, checagem antes da execução, seis ambientes testados e nenhuma dependência. Mas <strong>não estava pronta para a v0.7</strong>. Programas curtos e válidos derrubavam o interpretador ou produziam resultado errado sem aviso. A suíte passava porque cobria os exemplos, e não as combinações entre recursos.</p>
 <p>Classificação: <strong>CRÍTICO</strong> impede confiabilidade ou segurança; <strong>ALTO</strong> compromete a evolução ou a qualidade; <strong>MÉDIO</strong> precisa ser resolvido antes da 1.0; <strong>BAIXO</strong> é melhoria desejável.</p>
@@ -166,7 +166,7 @@ footer a { color: #fff; }
 <tr><td>M11</td><td>CRÍTICO</td><td>Ler de um canal ou dispositivo sem tamanho definido pode gravar além do espaço reservado (só por leitura do código)</td><td>Corrigido</td></tr>
 <tr><td>M12</td><td>ALTO</td><td><code>retornar</code> de dentro de <code>se</code>, <code>para cada</code> ou <code>combinar</code> vaza escopo e valores: cerca de 500 MB em 300 mil chamadas</td><td>Corrigido</td></tr>
 <tr><td>M13</td><td>ALTO</td><td>Cada <code>tipo</code>, <code>Algo</code>, <code>Ok</code> ou <code>Erro</code> criado vaza o próprio nome</td><td>Corrigido</td></tr>
-<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados. Desde a v0.10, uma função anônima que não usa variáveis de fora não forma ciclo</td><td>Planejado: v0.11</td></tr>
+<tr><td>M14</td><td>ALTO</td><td>Ciclos indiretos de referência nunca são liberados</td><td>Corrigido</td></tr>
 <tr><td>M15</td><td>MÉDIO</td><td>Valores temporários de uma expressão interrompida por erro ou <code>?</code> vazam, inclusive argumentos de funções</td><td>Planejado: v0.11</td></tr>
 <tr><td>M16</td><td>MÉDIO</td><td>Falta de memória encerra o processo; não há limite configurável</td><td>Planejado: v0.11</td></tr>
 <tr><td>M17</td><td>BAIXO</td><td>Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de <code>tentar</code></td><td>Planejado: v0.11</td></tr>

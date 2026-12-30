@@ -83,6 +83,7 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 #include "../src/parser.c"
 #include "../src/modulos.c"
 #include "../src/valores.c"
+#include "../src/ciclos.c"
 #include "../src/avaliador.c"
 #include "../src/biblioteca.c"
 #include "../src/checador.c"

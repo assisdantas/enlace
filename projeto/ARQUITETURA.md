@@ -39,6 +39,7 @@ arquivo .enlace
 | `analise.c` | `criar_simbolo`, `usar_simbolo` | Nomes do programa e descrição da linguagem, para editores |
 | `formatador.c` | `formatar_arquivo` | Reescreve os espaços do programa, sem tocar nos tokens |
 | `valores.c` | `value_retain`, `value_release` | Contagem de referências, escopos (`Env`), comparação e texto de `Value` |
+| `ciclos.c` | `liberar_ciclos`, `acompanhar` | Liberação de valores que se referem em círculo |
 | `decimal.c` | `dec_somar`, `dec_dividir`, `dec_arredondar` | Contas com o decimal exato, em 256 bits |
 | `datas.c` | `data_montar`, `data_partes` | Calendário |
 | `avaliador.c` | `avaliar`, `executar`, `chamar_funcao` | Execução da árvore e erros |
@@ -100,8 +101,14 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
 - **A liberação usa uma fila**, não recursão, para suportar estruturas encadeadas longas.
 - **Função guardada na própria variável do escopo que ela captura** formaria um ciclo. Esse elo é tratado à parte
   e não conta como referência.
-- **O que só é devolvido no fim do programa:** ciclos indiretos, e os valores temporários de uma expressão interrompida no meio por erro
-  ou `?`.
+- **Os outros ciclos** ficam para `ciclos.c` ([D58](DECISOES.md)). Entre duas instruções, ele desconta de cada contador as referências que
+  vêm de dentro do próprio conjunto acompanhado. Quem fica sem nenhuma de fora, e não é alcançado por quem tem, é liberado.
+  - Só são acompanhados os valores que podem formar um círculo. Ao guardar algo em uma lista ou `tipo`, use `rclist_push` ou `rclist_trocar`,
+    que cuidam disso.
+  - Toda referência guardada em uma lista ou escopo precisa estar no contador. A que falta faria um valor em uso ser liberado; a que sobra só
+    o mantém vivo.
+  - Compilar com `-DENLACE_CICLOS_SEMPRE` faz a procura a cada instrução. É assim que o GitHub testa, com o detector de erros de memória.
+- **O que só é devolvido no fim do programa:** os valores temporários de uma expressão interrompida no meio por erro ou `?`.
 
 ## Chamadas, saltos e erros
 
@@ -171,7 +178,6 @@ detectores de erro de memória.
 |---|---|---|
 | Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
 | Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
-| Ciclos indiretos não são liberados | Memória cresce em alguns programas | v0.11 |
 | Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |
 
 ## Ferramentas

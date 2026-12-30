@@ -1,0 +1,15 @@
+// recurso: memória: dois valores ligados depois de prontos, por campo e por posição da lista
+// esperado: memória estável
+// memoria: 1
+tipo No(v: inteiro, outro: Opcional<No>, lista: Lista<Opcional<No>>)
+func principal():
+    var i := 0
+    enquanto i < 20000: // VOLTAS
+        var a := No(1, Nada, [Nada])
+        var b := No(2, Algo(a), [Nada])
+        se i % 2 == 0:
+            a.outro = Algo(b)
+        senao:
+            a.lista[0] = Algo(b)
+        i = i + 1
+    imprimir("fim")
