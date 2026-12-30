@@ -10,7 +10,8 @@ validar a linguagem.
 **Resultado:** a v0.7 foi [aprovada com ressalvas](RESULTADOS_VALIDACAO.md). O candidato
 da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 também foi
 [aprovado com ressalvas](RESULTADOS_V0_9.md). O da v0.10 também foi
-[aprovado com ressalvas](RESULTADOS_V0_10.md).
+[aprovado com ressalvas](RESULTADOS_V0_10.md). O da v0.11 também foi
+[aprovado com ressalvas](RESULTADOS_V0_11.md).
 
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).

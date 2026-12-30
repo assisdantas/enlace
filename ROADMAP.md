@@ -95,7 +95,7 @@ programas corretos.
 - [x] Módulos isolados: cada arquivo só enxerga o que declara e o que importa, e `privado` vale também para métodos
 - [x] Esperar uma tarefa, receber seu resultado e cancelá-la
 - [x] Tratar o erro de uma tarefa sem encerrar o programa inteiro
-- [ ] ERP Lab adaptado para os recursos novos, e candidato aprovado nele
+- [x] ERP Lab adaptado para os recursos novos, e candidato aprovado nele
 
 **Pronta quando:** um programa que cria círculos sem parar mantiver a memória estável.
 

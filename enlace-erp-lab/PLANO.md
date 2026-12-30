@@ -584,3 +584,5 @@ cenário de tarefas deixou de contar quantas estão ativas em um tipo compartilh
 Alguns esperados tinham enganos, como o alinhamento de uma coluna, e foram corrigidos depois de conferir a conta; nenhum revelou defeito.
 Vinte e uma falhas foram introduzidas de propósito em cópias do ERP. Uma escapou, porque nenhum teste repetia um produto em ramos vizinhos da
 estrutura. O teste `producao_repetida` passou a percebê-la.
+
+O resultado está em [RESULTADOS_V0_11.md](RESULTADOS_V0_11.md).
