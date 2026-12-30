@@ -71,19 +71,19 @@ jobs:
       - name: Instalar o Free Pascal (Linux)
         if: matrix.nome == 'linux-x64'
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends fp-compiler fp-units-rtl
-      - name: Instalar o Free Pascal (Windows)
+      - name: Instalar o Lazarus, com o Free Pascal (Windows)
         if: matrix.nome == 'windows-x64'
         run: |
-          choco install freepascal -y --no-progress
+          choco install lazarus -y --no-progress
           # sem pôr no PATH: a pasta tem um gcc antigo, que tomaria o lugar do certo
-          echo "FPC=$(find /c/tools/freepascal -name fpc.exe | head -1)" >> "$GITHUB_ENV"
-          find /c/tools/freepascal -name 'ppc*.exe'
+          fpc="$(find /c/lazarus /c/tools -path '*x86_64-win64/fpc.exe' 2>/dev/null | head -1 || true)"
+          [ "$fpc" ] || { echo "sem o Free Pascal de 64 bits"; find /c/lazarus /c/tools -name 'ppc*.exe'; exit 1; }
+          echo "FPC=$fpc" >> "$GITHUB_ENV"
       - name: Rodar os exemplos de integração
         if: matrix.nome != 'linux-sanitizadores'
         run: testes/integracao.sh ${{ (matrix.nome == 'linux-x64' || matrix.nome == 'windows-x64') && '-p' || '' }} ${{ matrix.biblioteca || matrix.flags }}
         env:
           CC: ${{ matrix.cc || 'gcc' }}
-          FPC_OPCOES: ${{ matrix.nome == 'windows-x64' && '-Px86_64 -Twin64' || '' }}
       - name: Compilar a biblioteca do pacote
         if: ${{ !matrix.so_teste }}
         run: gcc -std=c11 -Wall -Wextra -Werror -O2 -shared -fvisibility=hidden -DENLACE_BIBLIOTECA -o ${{ matrix.arquivo }} src/*.c ${{ matrix.biblioteca }}
