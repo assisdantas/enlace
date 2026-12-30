@@ -13,7 +13,7 @@ func principal():
 Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
 português. O interpretador é escrito em C11, sem dependências além da biblioteca padrão.
 
-> **Estado atual: protótipo público, versão 0.11.** A sintaxe ainda pode mudar.
+> **Estado atual: protótipo público, versão 0.12.** A sintaxe ainda pode mudar.
 > Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
 
 ## Propósito
@@ -27,9 +27,9 @@ Três diferenciais guiam o projeto:
 - **Programação empresarial em português.** Das palavras-chave às mensagens de erro, uma regra
   pode ser lida e conferida por quem a definiu.
 - **Segurança e previsibilidade.** Tipos conferidos antes da execução, erros explícitos,
-  decimal exato, valores fixos e interfaces já funcionam. Permissões de execução estão no caminho da 1.0.
-- **Integração com sistemas existentes.** O objetivo é executar regras em Enlace dentro de sistemas
-  em C, Python e Lazarus, sem reescrevê-los. Ainda não disponível.
+  decimal exato, valores fixos, interfaces e permissões por pasta.
+- **Integração com sistemas existentes.** Regras em Enlace rodam [dentro de sistemas](https://assisdantas.github.io/enlace/integracao/)
+  em C, Python e Lazarus, sem reescrevê-los.
 
 ## A linguagem em exemplos
 
@@ -204,7 +204,7 @@ Se preferir não liberar o aviso, compile você mesmo.
 ### Usar no VS Code
 
 A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa.
-A extensão 0.4.0 acompanha o Enlace 0.11 e reconhece os recursos novos dele. É uma versão prévia, que ainda não está na loja do VS Code.
+A extensão 0.4.1 acompanha o Enlace 0.12 e também funciona com as versões anteriores. É uma versão prévia, que ainda não está na loja do VS Code.
 
 1. Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o arquivo que começa com `enlace-vscode`.
 2. No VS Code, abra Extensões, clique nos três pontos e escolha **Instalar do VSIX...**
@@ -254,8 +254,8 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Funções embutidas** | 46, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 | **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
-| **Permissões** | `--ler` e `--gravar` dizem em que pastas o programa mexe (na próxima versão, a 0.12) |
-| **Integração** | Regras em Enlace [dentro de sistemas](https://assisdantas.github.io/enlace/integracao/) em C, Python e Lazarus (na próxima versão, a 0.12) |
+| **Permissões** | `--ler` e `--gravar` dizem em que pastas o programa mexe |
+| **Integração** | Regras em Enlace [dentro de sistemas](https://assisdantas.github.io/enlace/integracao/) em C, Python e Lazarus |
 
 ### Limitações de hoje
 
@@ -293,8 +293,8 @@ As próximas versões não têm data: saem quando cumprem seus critérios.
 | **v0.8** | Formatador, erros e sugestões no editor, e interpretador pronto para viver dentro de outros programas |
 | **v0.9** | Decimal exato, limites de valor, datas e conversão entre texto e número |
 | **v0.10** | Genéricos conferidos, interfaces, tipo de função, valores fixos e cópia completa |
-| **v0.11** (atual) | Tarefas com resultado, limites de memória e de tempo, valores em círculo e módulos isolados |
-| **v0.12** | Uso embutido em outros sistemas, com permissões |
+| **v0.11** | Tarefas com resultado, limites de memória e de tempo, valores em círculo e módulos isolados |
+| **v0.12** (atual) | Uso embutido em outros sistemas, com permissões |
 | **v1.0** | Linguagem estável, com especificação formal |
 
 O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em

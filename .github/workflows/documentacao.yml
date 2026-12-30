@@ -14,6 +14,7 @@ on:
       - "ROADMAP.md"
       - "projeto/AUDITORIA.md"
       - "testes/pagina*"
+      - "examples/integracao/enlace.py"
       - ".github/workflows/documentacao.yml"
   pull_request:
     paths: *caminhos

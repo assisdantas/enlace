@@ -139,7 +139,7 @@ footer a { color: #fff; }
 </nav>
 <main id="conteudo">
 <p>O Enlace quer ser uma linguagem moderna, em português, para regras de negócio, automação e aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de viver dentro de sistemas que já existem.</p>
-<p>A v0.11 é a versão atual. As outras são uma <strong>ordem</strong>, não um calendário: cada uma sai quando cumpre seus critérios.</p>
+<p>A v0.12 é a versão atual. As outras são uma <strong>ordem</strong>, não um calendário: cada uma sai quando cumpre seus critérios.</p>
 <h2 id="visão-geral">Visão geral<a class="elo" href="#visão-geral" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Versão</th><th scope="col">Tema</th><th scope="col">O que traz</th></tr></thead>
@@ -149,7 +149,7 @@ footer a { color: #fff; }
 <tr><td>v0.9</td><td>Números</td><td>Decimal exato, com arredondamento à escolha, e datas</td></tr>
 <tr><td>v0.10</td><td>Tipos</td><td>Genéricos conferidos de verdade e interfaces</td></tr>
 <tr><td>v0.11</td><td>Memória</td><td>Limites configuráveis, tarefas com resultado e módulos isolados</td></tr>
-<tr><td>v0.12</td><td>Integração</td><td>API em C, permissões e a primeira aplicação real</td></tr>
+<tr><td>v0.12</td><td>Integração</td><td>API em C para usar regras dentro de outros sistemas, e permissões por pasta</td></tr>
 <tr><td>v1.0</td><td>Estável</td><td>Linguagem especificada e compatível em toda a série 1</td></tr>
 <tr><td>v2.0</td><td>Uso profissional</td><td>Biblioteca e ferramentas maduras</td></tr>
 <tr><td>v3.0</td><td>Ecossistema</td><td>Pacotes e integração com outras linguagens</td></tr>
@@ -209,7 +209,6 @@ footer a { color: #fff; }
 <p>Herança de implementação não está prevista: interfaces e composição atendem aos mesmos casos e criam menos dependência entre os tipos.</p>
 <p><strong>Pronta quando:</strong> misturar tipos na mesma <code>Pilha&lt;T&gt;</code> for erro antes da execução, sem recusar programas corretos.</p>
 <h2 id="v011-memória">v0.11: Memória<a class="elo" href="#v011-memória" aria-label="Link para esta seção">#</a></h2>
-<p>É a versão atual.</p>
 <ul class="tarefas">
 <li class="feito"><span class="oculto">Pronto: </span>Liberar da memória valores que se referem uns aos outros em círculo</li>
 <li class="feito"><span class="oculto">Pronto: </span>Liberar também o que sobra de uma expressão interrompida por um erro</li>
@@ -222,16 +221,18 @@ footer a { color: #fff; }
 </ul>
 <p><strong>Pronta quando:</strong> um programa que cria círculos sem parar mantiver a memória estável.</p>
 <h2 id="v012-integração">v0.12: Integração<a class="elo" href="#v012-integração" aria-label="Link para esta seção">#</a></h2>
+<p>É a versão atual.</p>
 <ul class="tarefas">
 <li class="feito"><span class="oculto">Pronto: </span>API em C para executar regras em Enlace dentro de outros programas</li>
 <li class="feito"><span class="oculto">Pronto: </span>Permissões: um programa só acessa as pastas que quem executa autorizou (<code>--ler</code>, <code>--gravar</code> e <code>--restrito</code>)</li>
 <li class="feito"><span class="oculto">Pronto: </span>Exemplos em C, Python e Lazarus</li>
 <li class="feito"><span class="oculto">Pronto: </span>ERP Lab adaptado para os recursos novos, e usado por uma loja em Python</li>
-<li class="falta"><span class="oculto">A fazer: </span>Primeira aplicação real</li>
+<li class="falta"><span class="oculto">A fazer: </span>Candidato aprovado no ERP Lab</li>
 </ul>
 <p><strong>Pronta quando:</strong> um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem que uma falha na regra derrube o sistema.</p>
 <h2 id="v10-estável">v1.0: Estável<a class="elo" href="#v10-estável" aria-label="Link para esta seção">#</a></h2>
 <ul class="tarefas">
+<li class="falta"><span class="oculto">A fazer: </span>Primeira aplicação real, usada no dia a dia por alguém</li>
 <li class="falta"><span class="oculto">A fazer: </span>Especificação da linguagem, independente deste interpretador</li>
 <li class="falta"><span class="oculto">A fazer: </span>Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1</li>
 <li class="falta"><span class="oculto">A fazer: </span>Tutorial para iniciantes e guia para quem vem de outras linguagens</li>

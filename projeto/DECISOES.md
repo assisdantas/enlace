@@ -79,6 +79,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor |
 | D66 | API em C pequena, com instâncias e valores opacos, e nada permitido por padrão | Em vigor |
 | D67 | Suporte ao Delphi adiado, sem versão marcada | Em vigor |
+| D68 | A primeira aplicação real passa da v0.12 para a v1.0 | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -795,6 +796,14 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **O que muda:** a v0.12 sai com C, Python e Lazarus. O exemplo em Delphi e os trechos só dele em `enlace.pas` foram retirados, e o site não o promete mais.
 - **Situação:** não há compilador do Delphi nos testes, e o exemplo só tinha sido conferido pelo Free Pascal.
 - **Quando voltar:** sem versão marcada. A API em C não depende disso. O que foi escrito está no histórico do repositório, até o commit `6332881`.
+
+## D68 — A primeira aplicação real passa para a v1.0
+
+- **Quem decidiu:** Coordenação técnica.
+- **Por quê:** uma aplicação real depende de alguém usar a linguagem no trabalho, e a API que torna isso possível só chega aos usuários com a v0.12. Exigi-la antes
+  prenderia a versão a algo que ela mesma precisa permitir.
+- **O que continua valendo:** o critério de aceitação da v0.12 não muda: um programa em C e outro em Lazarus executam uma regra e tratam seus erros. A loja em Python do ERP Lab é uma
+  demonstração, e não conta como aplicação real.
 
 ## Em aberto
 

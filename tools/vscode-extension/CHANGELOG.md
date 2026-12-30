@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.4.1
+
+- Reconhece o Enlace 0.12.
+
 ## 0.4.0
 
 - Reconhece o Enlace 0.11.

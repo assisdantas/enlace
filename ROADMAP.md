@@ -4,7 +4,7 @@ O Enlace quer ser uma linguagem moderna, em português, para regras de negócio,
 aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de
 viver dentro de sistemas que já existem.
 
-A v0.11 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
+A v0.12 é a versão atual. As outras são uma **ordem**, não um calendário: cada uma sai quando
 cumpre seus critérios.
 
 ## Visão geral
@@ -16,7 +16,7 @@ cumpre seus critérios.
 | v0.9 | Números | Decimal exato, com arredondamento à escolha, e datas |
 | v0.10 | Tipos | Genéricos conferidos de verdade e interfaces |
 | v0.11 | Memória | Limites configuráveis, tarefas com resultado e módulos isolados |
-| v0.12 | Integração | API em C, permissões e a primeira aplicação real |
+| v0.12 | Integração | API em C para usar regras dentro de outros sistemas, e permissões por pasta |
 | v1.0 | Estável | Linguagem especificada e compatível em toda a série 1 |
 | v2.0 | Uso profissional | Biblioteca e ferramentas maduras |
 | v3.0 | Ecossistema | Pacotes e integração com outras linguagens |
@@ -86,8 +86,6 @@ programas corretos.
 
 ## v0.11: Memória
 
-É a versão atual.
-
 - [x] Liberar da memória valores que se referem uns aos outros em círculo
 - [x] Liberar também o que sobra de uma expressão interrompida por um erro
 - [x] Limites de memória e de tempo, escolhidos por quem executa (`--memoria` e `--tempo`)
@@ -101,17 +99,20 @@ programas corretos.
 
 ## v0.12: Integração
 
+É a versão atual.
+
 - [x] API em C para executar regras em Enlace dentro de outros programas
 - [x] Permissões: um programa só acessa as pastas que quem executa autorizou (`--ler`, `--gravar` e `--restrito`)
 - [x] Exemplos em C, Python e Lazarus
 - [x] ERP Lab adaptado para os recursos novos, e usado por uma loja em Python
-- [ ] Primeira aplicação real
+- [ ] Candidato aprovado no ERP Lab
 
 **Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem
 que uma falha na regra derrube o sistema.
 
 ## v1.0: Estável
 
+- [ ] Primeira aplicação real, usada no dia a dia por alguém
 - [ ] Especificação da linguagem, independente deste interpretador
 - [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1
 - [ ] Tutorial para iniciantes e guia para quem vem de outras linguagens

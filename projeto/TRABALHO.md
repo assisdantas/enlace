@@ -116,6 +116,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E43 | API em C para usar o Enlace dentro de outros programas | Núcleo | Concluída no ramo `v0.12-integracao` (D66) | Um programa em C executa uma regra, passa e recebe valores e trata o erro sem cair |
 | E44 | Exemplos em Python e Lazarus sobre a API | Núcleo | Concluída no ramo `v0.12-integracao`, sem o de Delphi, adiado (D67) | Cada exemplo executa uma regra e trata o erro dela |
 | E45 | Adaptar o ERP Lab aos recursos da v0.12 | Validação | Concluída no ramo `v0.12-integracao` | Uma loja em Python usa o ERP pela biblioteca, com os mesmos resultados do interpretador; a suíte roda igual só com as permissões necessárias |
+| E46 | Lançar a v0.12 com a extensão 0.4.1 | Núcleo | Em andamento | Candidato aprovado no ERP Lab, pacotes baixados e executados, e novidades no site |
 
 ## Riscos acompanhados
 

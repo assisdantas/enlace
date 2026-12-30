@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** os 78 defeitos encontrados estão corrigidos; o último, B6, na v0.12, em desenvolvimento. A auditoria encontrou 60; os outros 18 (M17, M18, N13, N14,
+**Situação atual:** os 78 defeitos encontrados estão corrigidos; o último, B6, na v0.12. A auditoria encontrou 60; os outros 18 (M17, M18, N13, N14,
 T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.
 
 ## Conclusão
@@ -201,5 +201,5 @@ fuzzing e um segundo compilador na integração contínua.
 | **v0.9 Números** | Decimal exato e larguras de inteiro | `0.1 + 0.2 == 0.3`; regras de arredondamento e limite especificadas e testadas |
 | **v0.10 Tipos** | Genéricos reais, interfaces, tipo de função, imutabilidade | Misturar tipos em `Pilha<T>` é erro antes da execução |
 | **v0.11 Memória** | Ciclos, limites, falhas de alocação, módulos isolados | Memória estável em programa que cria ciclos sem parar |
-| **v0.12 Incorporação** | API em C, permissões e primeira aplicação real | Um programa em C e outro em Lazarus executam uma regra e tratam seus erros |
+| **v0.12 Incorporação** | API em C e permissões | Um programa em C e outro em Lazarus executam uma regra e tratam seus erros |
 | **v1.0 Estabilidade** | Especificação independente do interpretador e compromisso de compatibilidade | Especificação completa, conferida por testes próprios |

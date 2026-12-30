@@ -4,7 +4,7 @@
 
 ## Ponto de partida
 
-Um programa Enlace tem os mesmos acessos do usuário: não há permissões nem isolamento antes da v0.12.
+Um programa Enlace executado pela extensão tem os mesmos acessos do usuário: ela não usa as permissões da v0.12.
 Por isso, **executar é sempre uma decisão explícita**, e analisar nunca pode executar.
 
 ## Regras
