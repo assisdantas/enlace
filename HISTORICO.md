@@ -242,3 +242,5 @@ mudanças para quem escreve programas:
 
 - **Valores em círculo são liberados** com o programa rodando. Criar um milhão de pares que se referem um ao outro ocupava 1,1 GB; agora
   ocupa 20 MB, no mesmo tempo.
+- **Um erro não deixa mais memória para trás:** o que uma expressão já tinha calculado é liberado quando um erro ou `?` a interrompe.
+- **Textos com valores dentro**, como `"{nome}: {total}"`, são montados com menos cópias.

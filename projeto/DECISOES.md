@@ -70,6 +70,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D56 | Função anônima só guarda as variáveis em volta quando usa alguma | Em vigor |
 | D57 | `fixo` e `interface` são palavras contextuais, não reservadas | Em vigor |
 | D58 | Círculos são achados pela contagem de referências, sem procurar raízes | Em vigor |
+| D59 | Uma expressão registra o que já calculou antes de avaliar o resto | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -605,6 +606,15 @@ vier a existir, entrega um resultado a cada variável, com regras próprias de q
 - **Consequência:** O momento da liberação de um círculo não é previsível. O Enlace não tem nada que dependa dele, como código que roda ao
   liberar um valor; se um dia tiver, esta decisão precisa ser revista.
 - **Descartado:** Marcar a partir das raízes, pelo motivo acima; referências fracas escritas por quem programa, que são fáceis de esquecer.
+
+## D59 — Uma expressão registra o que já calculou antes de avaliar o resto
+
+- **Quem decidiu:** Coordenação técnica, dentro do que a v0.11 já previa.
+- **O problema:** Um erro ou `?` sai da expressão com `longjmp`, e o que ela já tinha calculado ficava sem dono até o fim do programa (M15).
+- **Regra:** Esses valores passam pela pilha que os blocos já usavam, e quem recebe o salto solta tudo o que está acima da sua marca.
+- **Custo:** Só paga quem ocupa memória própria: textos, listas, `tipo`s e funções que guardam variáveis. Contas com números não mudam.
+- **Descartado:** Devolver o erro por retorno, no lugar de `longjmp`, que mudaria todas as funções do avaliador e custaria um teste em cada nível;
+  deixar para a procura de círculos, que não sabe quais valores a pilha do C abandonou.
 
 ## Em aberto
 

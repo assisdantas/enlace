@@ -1,0 +1,30 @@
+0: linha 12: índice fora dos limites
+1: linha 12: índice fora dos limites
+2: linha 12: índice fora dos limites
+3: linha 12: índice fora dos limites
+4: linha 12: índice fora dos limites
+5: linha 8: índice fora dos limites
+6: linha 12: índice fora dos limites
+7: linha 59: parâmetro 'b' não informado
+8: linha 61: função chamada com argumentos demais: espera 2, recebeu 3
+9: linha 12: índice fora dos limites
+10: linha 65: 12345 não cabe em decimal(4, 1)
+11: linha 12: índice fora dos limites
+12: linha 69: índice fora dos limites
+13: linha 12: índice fora dos limites
+14: linha 12: índice fora dos limites
+15: linha 12: índice fora dos limites
+16: linha 12: índice fora dos limites
+17: linha 79: 99999 não cabe em decimal(5, 2)
+18: linha 81: remover(): índice fora dos limites
+19: linha 12: índice fora dos limites
+20: linha 12: índice fora dos limites
+21: linha 27: o valor é fixo e não pode ser alterado; copiar(x) cria outro, que pode
+22: linha 91: 12345 não cabe em decimal(3, 1)
+propagou
+24: linha 12: índice fora dos limites
+25: linha 12: índice fora dos limites
+fim
+--- erros
+
+--- codigo 0

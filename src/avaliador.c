@@ -17,11 +17,11 @@ Env *abrir_escopo(Enlace *en, Env *pai) {
     t->vivos[t->n_vivos++] = (Vivo){ .env = e };
     return e;
 }
-/* a posse de 'v' passa pra pilha de vivos */
-static void guardar_vivo(Enlace *en, Value v) {
+/* a posse de 'v' passa pra pilha de vivos. Por ponteiro: uma cópia engordaria o quadro de quem chama, que é recursivo */
+static __attribute__((noinline)) void guardar_vivo(Enlace *en, const Value *v) {
     Tarefa *t = en->tarefa_atual;
     CRESCER(t->vivos, t->n_vivos, t->cap_vivos);
-    t->vivos[t->n_vivos++] = (Vivo){ .valor = v };
+    t->vivos[t->n_vivos++] = (Vivo){ .valor = *v };
 }
 void soltar_vivos(Enlace *en, int marca) {
     Tarefa *t = en->tarefa_atual;
@@ -30,6 +30,12 @@ void soltar_vivos(Enlace *en, int marca) {
         if (v.env) env_release(en, v.env); else value_release(en, v.valor);
     }
 }
+/* Enquanto uma expressão calcula o resto, o que ela já calculou fica aqui: se um erro ou '?' a interromper, é solto.
+   Depois de largar(), volta a ser de quem calculou. Um número não ocupa memória própria, e não custa nada. */
+static inline void segurar(Enlace *en, const Value *v) {
+    if (v->tipo >= V_STR && v->tipo != V_BUILTIN && (v->tipo == V_FUNC || v->tipo == V_STR || v->list)) guardar_vivo(en, v);
+}
+static inline void largar(Enlace *en, int marca) { en->tarefa_atual->n_vivos = marca; }
 /* descarta os 'tentar' acima da marca, com o erro guardado pelos que estavam em 'capturar' */
 static void soltar_tratadores(Enlace *en, int marca) {
     Tarefa *t = en->tarefa_atual;
@@ -176,6 +182,7 @@ static int limitar(Enlace *en, Tipo *t, Value *v, int muda, Percurso *p, char *m
     v->list->marca = p->n;
     return 1;
 }
+/* se 'v' não couber, ele é solto */
 __attribute__((noinline)) void aplicar_limite(Enlace *en, Tipo *t, Value *v, const Node *n) {
     char motivo[2 * TAM_NOME_TIPO + 100];
     Percurso p = {0};
@@ -193,7 +200,15 @@ __attribute__((noinline)) void aplicar_limite(Enlace *en, Tipo *t, Value *v, con
             limitar(en, limite_de_dentro(en, p.limites[i], p.decls[i], k), p.listas[i]->itens[k], 1, &p, motivo, sizeof motivo);
     }
     xfree(p.listas); xfree(p.limites); xfree(p.decls);
-    if (!cabe) lancar_erro(en, n, "%s", motivo);
+    if (!cabe) { value_release(en, *v); lancar_erro(en, n, "%s", motivo); }
+}
+
+/* os argumentos não servem: solta todos e lança o erro */
+static _Noreturn __attribute__((noinline)) void recusar_argumentos(Enlace *en, Value *args, int nargs, const char *fmt, ...) {
+    char buf[512];
+    va_list ap; va_start(ap, fmt); vsnprintf(buf, sizeof buf, fmt, ap); va_end(ap);
+    for (int i = 0; i < nargs; i++) value_release(en, args[i]);
+    lancar_erro_na_chamada(en, "%s", buf);
 }
 
 /* Liga 'args'/'arg_nomes' (paralelos — arg_nomes[j] é o nome usado em 'f(nome: valor)', ou
@@ -202,7 +217,7 @@ __attribute__((noinline)) void aplicar_limite(Enlace *en, Tipo *t, Value *v, con
    sem valor usa o default declarado, se houver; se 'decl->variadico', tudo que sobra além
    dos parâmetros fixos vira uma Lista no último parâmetro (mesmo que zero itens). O checador
    já confere tudo isso quando sabe qual função está sendo chamada; os erros daqui cobrem
-   funções guardadas em variáveis. */
+   funções guardadas em variáveis. A posse de 'args' é consumida, mesmo se houver erro. */
 Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **arg_nomes, int nargs) {
     checar_pilha(en);
     if (en->tarefa_atual->profundidade >= MAX_PROFUNDIDADE) erro_fatal(en, "pilha de chamadas excedida (recursão profunda demais)");
@@ -219,7 +234,6 @@ Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **ar
     Value *resolved = alloca(cap * sizeof(Value));
     int *preenchido = alloca(cap * sizeof(int));
     for (int i = 0; i < n_fixos; i++) preenchido[i] = 0;
-    RcList *extra = decl->variadico ? rclist_new(en) : NULL;
 
     const Node *no_chamada = en->tarefa_atual->no_chamada;
     int pos_fixo = 0;
@@ -228,30 +242,41 @@ Value chamar_funcao(Enlace *en, Node *decl, Env *closure, Value *args, char **ar
         int idx = -1;
         if (nome) for (int i = 0; i < n_fixos; i++) if (strcmp(decl->names[i], nome) == 0) { idx = i; break; }
         if (nome) {
-            if (idx < 0) lancar_erro_na_chamada(en, "argumento nomeado '%s' não existe nesta função", nome);
-            if (preenchido[idx]) lancar_erro_na_chamada(en, "parâmetro '%s' informado duas vezes", nome);
+            if (idx < 0) recusar_argumentos(en, args, nargs, "argumento nomeado '%s' não existe nesta função", nome);
+            if (preenchido[idx]) recusar_argumentos(en, args, nargs, "parâmetro '%s' informado duas vezes", nome);
             resolved[idx] = args[j]; preenchido[idx] = 1;
         } else if (pos_fixo < n_fixos) {
-            if (preenchido[pos_fixo]) lancar_erro_na_chamada(en, "parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
+            if (preenchido[pos_fixo]) recusar_argumentos(en, args, nargs, "parâmetro '%s' informado duas vezes", decl->names[pos_fixo]);
             resolved[pos_fixo] = args[j]; preenchido[pos_fixo] = 1; pos_fixo++;
-        } else if (decl->variadico) {
-            rclist_push(en, extra, args[j]);
-        } else lancar_erro_na_chamada(en, "função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
+        } else if (!decl->variadico) recusar_argumentos(en, args, nargs, "função chamada com argumentos demais: espera %d, recebeu %d", n_fixos, nargs);
+    }
+    RcList *extra = NULL;
+    if (decl->variadico) {
+        extra = rclist_new(en);
+        for (int j = 0, pos = 0; j < nargs; j++) if (!(arg_nomes && arg_nomes[j]) && pos++ >= n_fixos) rclist_push(en, extra, args[j]);
+    }
+    /* calcular um valor padrão ou aplicar um limite pode dar erro com os outros argumentos ainda fora do escopo */
+    int marca_args = en->tarefa_atual->n_vivos, protege = decl->variadico;
+    for (int i = 0; i < n_fixos; i++) protege |= !preenchido[i] || (decl->tipos_lista[i] && decl->tipos_lista[i]->limitado);
+    if (protege) {
+        for (int i = 0; i < n_fixos; i++) if (preenchido[i]) segurar(en, &resolved[i]);
+        if (extra) guardar_vivo(en, &(Value){ .tipo = V_LIST, .list = extra });
     }
     for (int i = 0; i < n_fixos; i++) {
         if (!preenchido[i]) {
             en->tarefa_atual->no_chamada = no_chamada;   /* o valor padrão de outro parâmetro pode ter feito chamadas */
             if (decl->defaults && decl->defaults[i]) resolved[i] = avaliar(en, decl->defaults[i], local);
             else lancar_erro_na_chamada(en, "parâmetro '%s' não informado", decl->names[i]);
-        }
+        } else if (protege) value_retain(resolved[i]);
         no_limite(en, decl->tipos_lista[i], &resolved[i], no_chamada);
         env_definir(en, local, decl->names[i], resolved[i]);
     }
     if (decl->variadico) {
-        Value v = {0}; v.tipo = V_LIST; v.list = extra;
+        Value v = {0}; v.tipo = V_LIST; v.list = rclist_retain(extra);
         no_limite(en, decl->tipo_variadico, &v, no_chamada);
         env_definir(en, local, decl->names[decl->names_len - 1], v);
     }
+    if (protege) soltar_vivos(en, marca_args);
 
     Value resultado = v_nulo();
     if (setjmp(en->tarefa_atual->pilha_retorno[minha_prof]) == 0) {
@@ -348,24 +373,31 @@ static Value aritmetica(Enlace *en, char op, Value a, Value b, const Node *n) {
 
 /* fora de avaliar() para não aumentar o quadro que toda expressão paga */
 static __attribute__((noinline)) Value texto_com_valores(Enlace *en, Node *n, Env *env) {
-    char *acc = xstrdup(en, "");
+    /* o texto cresce já no formato de um V_STR, depois do cabeçalho dele, que as cópias de 'buf' levam junto */
+    size_t len = sizeof(StrHdr), cap = len + 32;
+    char *buf = xmalloc(en, cap);
+    ((StrHdr *)(void *)buf)->rc = 1;
+    buf[len] = 0;
+    int marca = en->tarefa_atual->n_vivos;
+    guardar_vivo(en, &(Value){ .tipo = V_STR, .str = buf + sizeof(StrHdr) });
     for (int i = 0; i < n->list_len; i++) {
-        Value v = avaliar(en, n->list[i], env);
-        char *parte = valor_para_texto(en, v);
-        value_release(en, v);
-        size_t nl = strlen(acc) + strlen(parte) + 1;
-        char *novo = xmalloc(en, nl);
-        snprintf(novo, nl, "%s%s", acc, parte);
-        xfree(acc); xfree(parte);
-        acc = novo;
+        if (n->list[i]->tipo == ND_LIT_STR_PART) sb_append(en, &buf, &len, &cap, n->list[i]->str);
+        else {
+            Value v = avaliar(en, n->list[i], env);
+            valor_para_texto_sb(en, v, &buf, &len, &cap);
+            value_release(en, v);
+        }
+        en->tarefa_atual->vivos[marca].valor.str = buf + sizeof(StrHdr);
     }
-    Value v = v_str(en, acc);
-    xfree(acc);
-    return v;
+    largar(en, marca);
+    buf = xrealloc(en, buf, len + 1);
+    return (Value){ .tipo = V_STR, .str = buf + sizeof(StrHdr) };
 }
 static __attribute__((noinline)) Value fatiar(Enlace *en, Node *n, Env *env) {
     Value alvo = avaliar(en, n->a, env);
     if (alvo.tipo != V_LIST) { value_release(en, alvo); lancar_erro(en, n, "slice requer lista"); }
+    int marca = en->tarefa_atual->n_vivos;
+    segurar(en, &alvo);
     long long n_itens = alvo.list ? alvo.list->len : 0;
     long long ini = 0, fim = n_itens;
     if (n->b) { Value vi = avaliar(en, n->b, env); ini = indice(en, vi, n); }
@@ -379,7 +411,27 @@ static __attribute__((noinline)) Value fatiar(Enlace *en, Node *n, Env *env) {
         value_retain(item);
         rclist_push(en, r.list, item);
     }
-    value_release(en, alvo);
+    soltar_vivos(en, marca);
+    return r;
+}
+/* 'n' chama 'alvo', cuja posse é consumida. Entra no quadro de avaliar(), que assim não ganha outro nível por chamada. */
+static inline __attribute__((always_inline)) void calcular_argumentos(Enlace *en, Node *n, Env *env, Value *args, char **arg_nomes) {
+    for (int i = 0; i < n->list_len; i++) {
+        args[i] = avaliar(en, n->list[i], env);
+        arg_nomes[i] = n->names ? n->names[i] : NULL;
+        segurar(en, &args[i]);
+    }
+}
+static inline __attribute__((always_inline)) Value chamar_alvo(Enlace *en, Node *n, Env *env, Value alvo, Value *args, char **arg_nomes) {
+    int marca = en->tarefa_atual->n_vivos;
+    if (alvo.tipo == V_FUNC && alvo.closure == en->globais) env_release(en, en->globais);   /* dura até o fim do programa */
+    else segurar(en, &alvo);
+    int marca_args = en->tarefa_atual->n_vivos;
+    calcular_argumentos(en, n, env, args, arg_nomes);
+    en->tarefa_atual->no_chamada = n;
+    if (alvo.tipo == V_FUNC) largar(en, marca_args);   /* chamar_funcao fica com eles; uma função embutida, não */
+    Value r = chamar_valor(en, alvo, args, arg_nomes, n->list_len);
+    soltar_vivos(en, marca);
     return r;
 }
 /* Os vetores de argumentos de ND_CALL usam alloca, com o tamanho exato da chamada: um vetor
@@ -404,7 +456,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
             Value a = avaliar(en, n->a, env);
             if (strcmp(op, "e") == 0) return v_bool(condicao(en, a, n) && condicao(en, avaliar(en, n->b, env), n));
             if (strcmp(op, "ou") == 0) return v_bool(condicao(en, a, n) || condicao(en, avaliar(en, n->b, env), n));
+            int marca = en->tarefa_atual->n_vivos;
+            segurar(en, &a);
             Value b = avaliar(en, n->b, env);
+            largar(en, marca);
             Value r;
             if (strcmp(op, "==") == 0) r = v_bool(valores_iguais(en, a, b));
             else if (strcmp(op, "!=") == 0) r = v_bool(!valores_iguais(en, a, b));
@@ -439,7 +494,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
         }
         case ND_LIST_LIT: {
             Value v = {0}; v.tipo = V_LIST; v.list = rclist_new(en);
+            int marca = en->tarefa_atual->n_vivos;
+            guardar_vivo(en, &v);
             for (int i = 0; i < n->list_len; i++) rclist_push(en, v.list, avaliar(en, n->list[i], env));
+            largar(en, marca);
             return v;
         }
         case ND_FUNC_LIT: {
@@ -460,14 +518,17 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         if (n->names && n->names[i]) erro_fatal_em(en, n, "'%s' não aceita argumento nomeado", nome);
                     Value v = {0}; v.tipo = V_TAGGED; v.str = n->a->str;
                     if (n->list_len) v.list = rclist_new(en);
+                    int marca = en->tarefa_atual->n_vivos;
+                    segurar(en, &v);
                     for (int i = 0; i < n->list_len; i++) rclist_push(en, v.list, avaliar(en, n->list[i], env));
+                    largar(en, marca);
                     return v;
                 }
                 Node *tdecl = achar_tipo_decl(en, nome);
                 if (tdecl) {
                     Value v = {0}; v.tipo = V_STRUCT; v.str = tdecl->str;
                     v.field_names = tdecl->names; v.func_decl = tdecl;
-                    if (tdecl->names_len) v.list = rclist_new(en);
+                    int marca = en->tarefa_atual->n_vivos;
                     int cap = tdecl->names_len ? tdecl->names_len : 1;
                     Value *campos = alloca(cap * sizeof(Value));
                     int *preenchido = alloca(cap * sizeof(int));
@@ -486,7 +547,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         if (preenchido[idx]) erro_fatal_em(en, n, "campo '%s' de '%s' informado duas vezes", tdecl->names[idx], nome);
                         campos[idx] = val; preenchido[idx] = 1;
                         no_limite(en, tdecl->tipos_lista[idx], &campos[idx], n);
+                        segurar(en, &campos[idx]);
                     }
+                    largar(en, marca);
+                    if (tdecl->names_len) v.list = rclist_new(en);
                     for (int i = 0; i < tdecl->names_len; i++) {
                         if (!preenchido[i]) erro_fatal_em(en, n, "'%s' faltam campo(s)", nome);
                         rclist_push(en, v.list, campos[i]);
@@ -511,7 +575,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         Value *args = alloca((nargs + 1) * sizeof(Value));
                         char **arg_nomes = alloca((nargs + 1) * sizeof(char *));
                         args[0] = alvo; arg_nomes[0] = NULL;
-                        for (int i = 0; i < nargs; i++) { args[i + 1] = avaliar(en, n->list[i], env); arg_nomes[i + 1] = n->names ? n->names[i] : NULL; }
+                        int marca = en->tarefa_atual->n_vivos;
+                        segurar(en, &alvo);
+                        calcular_argumentos(en, n, env, args + 1, arg_nomes + 1);
+                        largar(en, marca);
                         en->tarefa_atual->no_chamada = n;
                         return chamar_funcao(en, m, en->globais, args, arg_nomes, nargs + 1);
                     }
@@ -520,31 +587,15 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     value_retain(alvo_chamavel);
                     value_release(en, alvo);
                     int nargs = n->list_len;
-                    Value *args = alloca((nargs + 1) * sizeof(Value));
-                    char **arg_nomes = alloca((nargs + 1) * sizeof(char *));
-                    for (int i = 0; i < nargs; i++) { args[i] = avaliar(en, n->list[i], env); arg_nomes[i] = n->names ? n->names[i] : NULL; }
-                    en->tarefa_atual->no_chamada = n;
-                    Value r = chamar_valor(en, alvo_chamavel, args, arg_nomes, nargs);
-                    if (alvo_chamavel.tipo == V_BUILTIN) for (int i = 0; i < nargs; i++) value_release(en, args[i]);
-                    value_release(en, alvo_chamavel);
-                    return r;
+                    return chamar_alvo(en, n, env, alvo_chamavel, alloca((nargs + 1) * sizeof(Value)), alloca((nargs + 1) * sizeof(char *)));
                 }
                 value_release(en, alvo);
                 lancar_erro(en, n, "campo '%s' não encontrado", n->a->str);
             }
             Value alvo = avaliar(en, n->a, env);
             int nargs = n->list_len;
-            Value *args = alloca((nargs + 1) * sizeof(Value));   /* +1: alloca(0) não é portável */
-            char **arg_nomes = alloca((nargs + 1) * sizeof(char *));
-            for (int i = 0; i < nargs; i++) { args[i] = avaliar(en, n->list[i], env); arg_nomes[i] = n->names ? n->names[i] : NULL; }
-            en->tarefa_atual->no_chamada = n;
-            Value r = chamar_valor(en, alvo, args, arg_nomes, nargs);
-            /* chamadas de função definida pelo usuário consomem args via env_definir dentro de
-               chamar_funcao; builtins não guardam args em lugar nenhum, então a chamada aqui é
-               que precisa devolver essas referências */
-            if (alvo.tipo == V_BUILTIN) for (int i = 0; i < nargs; i++) value_release(en, args[i]);
-            value_release(en, alvo);
-            return r;
+            /* +1: alloca(0) não é portável */
+            return chamar_alvo(en, n, env, alvo, alloca((nargs + 1) * sizeof(Value)), alloca((nargs + 1) * sizeof(char *)));
         }
         case ND_FIELD: {
             Value alvo = avaliar(en, n->a, env);
@@ -564,7 +615,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
         }
         case ND_INDEX: {
             Value alvo = avaliar(en, n->a, env);
+            int marca = en->tarefa_atual->n_vivos;
+            segurar(en, &alvo);
             Value idx = avaliar(en, n->b, env);
+            largar(en, marca);
             int n_itens = alvo.list ? alvo.list->len : 0;
             if (idx.tipo != V_INT) value_release(en, alvo);
             indice(en, idx, n);
@@ -636,33 +690,42 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 no_limite(en, n->tipo1, &v, n);   /* o checador deixou aqui o tipo declarado da variável */
                 if (!env_atribuir(en, env, n->a->str, v)) erro_fatal_em(en, n, "variável não definida: %s", n->a->str);
             } else if (n->a->tipo == ND_FIELD) {
+                int marca = en->tarefa_atual->n_vivos;
+                segurar(en, &v);
                 Value alvo = avaliar(en, n->a->a, env);
+                largar(en, marca);
+                segurar(en, &alvo);
                 int n_campos = alvo.list ? alvo.list->len : 0;
                 int achou = 0;
                 for (int i = 0; i < n_campos; i++)
                     if (strcmp(alvo.field_names[i], n->a->str) == 0) {
-                        if (alvo.list->fixo) { value_release(en, alvo); value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
+                        if (alvo.list->fixo) { value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
                         no_limite(en, alvo.list->limite ? limite_de_dentro(en, alvo.list->limite, alvo.func_decl, i) : alvo.func_decl->tipos_lista[i], &v, n);
                         rclist_trocar(en, alvo.list, i, v);
                         achou = 1;
                         break;
                     }
-                value_release(en, alvo);
+                soltar_vivos(en, marca);
                 if (!achou) { value_release(en, v); lancar_erro(en, n, "campo '%s' não encontrado", n->a->str); }
             } else if (n->a->tipo == ND_INDEX) {
+                int marca = en->tarefa_atual->n_vivos;
+                segurar(en, &v);
                 Value alvo = avaliar(en, n->a->a, env);
+                segurar(en, &alvo);
                 Value idx = avaliar(en, n->a->b, env);
+                largar(en, marca);
+                segurar(en, &alvo);
                 int n_itens = alvo.list ? alvo.list->len : 0;
-                if (idx.tipo != V_INT) { value_release(en, alvo); value_release(en, v); }
+                if (idx.tipo != V_INT) value_release(en, v);
                 indice(en, idx, n);
                 if (alvo.tipo != V_LIST || idx.ival < 0 || idx.ival >= n_itens) {
-                    value_release(en, alvo); value_release(en, v);
+                    value_release(en, v);
                     lancar_erro(en, n, "índice fora dos limites");
                 }
-                if (alvo.list->fixo) { value_release(en, alvo); value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
+                if (alvo.list->fixo) { value_release(en, v); lancar_erro(en, n, "%s", VALOR_FIXO); }
                 if (alvo.list->limite) no_limite(en, alvo.list->limite->p1, &v, n);
                 rclist_trocar(en, alvo.list, (int)idx.ival, v);
-                value_release(en, alvo);
+                soltar_vivos(en, marca);
             } else { value_release(en, v); erro_fatal_em(en, n, "alvo de atribuição inválido"); }
             return;
         }
@@ -677,7 +740,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
         case ND_MATCH: {
             int marca = en->tarefa_atual->n_vivos;
             Value alvo = avaliar(en, n->a, env);
-            guardar_vivo(en, alvo);
+            guardar_vivo(en, &alvo);
             for (int i = 0; i < n->list_len; i++) {
                 Node *clausula = n->list[i];
                 Env *local = abrir_escopo(en, env);
@@ -710,7 +773,7 @@ static void executar(Enlace *en, Node *n, Env *env) {
             int marca = en->tarefa_atual->n_vivos;
             Value it = avaliar(en, n->a, env);
             if (it.tipo != V_LIST) { value_release(en, it); lancar_erro(en, n, "'para cada' requer uma lista"); }
-            guardar_vivo(en, it);
+            guardar_vivo(en, &it);
             /* itens acrescentados durante o laço ficam de fora; removidos encurtam o laço */
             int n_itens = it.list ? it.list->len : 0;
             for (int i = 0; i < n_itens && i < it.list->len; i++) {

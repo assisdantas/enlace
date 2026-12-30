@@ -108,7 +108,8 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   - Toda referência guardada em uma lista ou escopo precisa estar no contador. A que falta faria um valor em uso ser liberado; a que sobra só
     o mantém vivo.
   - Compilar com `-DENLACE_CICLOS_SEMPRE` faz a procura a cada instrução. É assim que o GitHub testa, com o detector de erros de memória.
-- **O que só é devolvido no fim do programa:** os valores temporários de uma expressão interrompida no meio por erro ou `?`.
+- **Expressões** também usam a pilha `vivos` ([D59](DECISOES.md)). Quem calculou um valor e ainda vai avaliar outra coisa chama `segurar`, e depois
+  `largar`, para voltar a ser o dono. `chamar_funcao` e `aplicar_limite` ficam com o que recebem, mesmo quando dão erro.
 
 ## Chamadas, saltos e erros
 

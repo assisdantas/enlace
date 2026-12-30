@@ -976,7 +976,7 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <p>O que pode surpreender:</p>
 <ul>
 <li><strong>Erro em tarefa:</strong> um erro que uma tarefa não captura encerra o programa inteiro.</li>
-<li><strong>Memória:</strong> os valores já calculados de uma expressão que um erro interrompe só são liberados quando o programa termina: até algumas centenas de bytes por erro nos casos simples. Valores que se referem em círculo, como uma lista que contém a si mesma, são liberados com o programa rodando, mas não na hora: o Enlace os procura de tempos em tempos.</li>
+<li><strong>Memória:</strong> valores que se referem em círculo, como uma lista que contém a si mesma, não são liberados na hora: o Enlace os procura de tempos em tempos.</li>
 <li><strong>Números escritos sem ponto são inteiros:</strong> <code>var preco: decimal = 10</code> é recusado. Escreva <code>10.0</code>, ou converta com <code>decimal(x)</code>.</li>
 </ul>
 <p>O que está previsto, e em que ordem, está em <a href="../versoes/">Versões</a>.</p>

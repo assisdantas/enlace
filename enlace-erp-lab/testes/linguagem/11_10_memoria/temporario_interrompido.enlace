@@ -1,7 +1,6 @@
 // recurso: memória: valor em construção interrompido por erro
-// esperado: defeito planejado: hoje cresce
+// esperado: memória estável
 // memoria: 1
-// limitacao: M15
 func principal():
     var i := 0
     enquanto i < 40000: // VOLTAS

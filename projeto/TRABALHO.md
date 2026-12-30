@@ -105,6 +105,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E32 | Lançar a v0.10 com a extensão 0.3.0 | Núcleo | Concluída em 29 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
 | E33 | Palavras contextuais `fixo` e `interface`: mensagens quando falta o nome e testes de cada contexto (D57) | Núcleo | Concluída | Os mesmos programas aceitos e recusados que no candidato anterior, em mais de 12 mil programas gerados; só mudam as mensagens dos casos sem nome |
 | E34 | Liberar valores que se referem em círculo (M14, D58) | Núcleo | Concluída no ramo `v0.11-memoria` | Memória estável com círculos por campo, por lista e entre funções; suíte sem mudança com a procura a cada instrução e com o detector de erros de memória |
+| E35 | Liberar o que sobra de uma expressão interrompida (M15, D59) | Núcleo | Concluída no ramo `v0.11-memoria` | Nenhum bloco de memória a mais em 26 formas de interrupção; mesmas mensagens e mesma profundidade de recursão que na v0.10 |
 
 ## Riscos acompanhados
 

@@ -1246,9 +1246,8 @@ O que ainda não existe:
 O que pode surpreender:
 
 - **Erro em tarefa:** um erro que uma tarefa não captura encerra o programa inteiro.
-- **Memória:** os valores já calculados de uma expressão que um erro interrompe só são liberados quando o programa termina: até
-  algumas centenas de bytes por erro nos casos simples. Valores que se referem em círculo, como uma lista que contém a si mesma,
-  são liberados com o programa rodando, mas não na hora: o Enlace os procura de tempos em tempos.
+- **Memória:** valores que se referem em círculo, como uma lista que contém a si mesma, não são liberados na hora: o Enlace os
+  procura de tempos em tempos.
 - **Números escritos sem ponto são inteiros:** `var preco: decimal = 10` é recusado. Escreva `10.0`, ou converta com `decimal(x)`.
 
 O que está previsto, e em que ordem, está em [Versões](ROADMAP.md).

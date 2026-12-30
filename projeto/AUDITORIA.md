@@ -16,7 +16,7 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** dos 75 defeitos encontrados, 69 estão corrigidos, inclusive todos os críticos, e 6 estão
+**Situação atual:** dos 75 defeitos encontrados, 70 estão corrigidos, inclusive todos os críticos, e 5 estão
 planejados para as [próximas versões](../ROADMAP.md). A auditoria encontrou 60; os outros 15 (M17, N13, N14,
 T15 a T18, L10 a L13 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento da v0.8.
 
@@ -53,7 +53,7 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | M12 | ALTO | `retornar` de dentro de `se`, `para cada` ou `combinar` vaza escopo e valores: cerca de 500 MB em 300 mil chamadas | Corrigido |
 | M13 | ALTO | Cada `tipo`, `Algo`, `Ok` ou `Erro` criado vaza o próprio nome | Corrigido |
 | M14 | ALTO | Ciclos indiretos de referência nunca são liberados | Corrigido |
-| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Planejado: v0.11 |
+| M15 | MÉDIO | Valores temporários de uma expressão interrompida por erro ou `?` vazam, inclusive argumentos de funções | Corrigido |
 | M16 | MÉDIO | Falta de memória encerra o processo; não há limite configurável | Planejado: v0.11 |
 | M17 | BAIXO | Comparar ou imprimir uma estrutura com centenas de milhares de níveis encerra o programa, mesmo dentro de `tentar` | Planejado: v0.11 |
 
