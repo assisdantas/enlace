@@ -300,6 +300,8 @@ typedef struct Node {
                                            'em TipoNome' — é método, não função livre; o primeiro
                                            parâmetro é a instância (por convenção chamado 'self',
                                            não é palavra reservada) */
+    int achado;                        /* onde a execução achou, da última vez, o nome global (ND_IDENT), o tipo (ND_CALL) ou o
+                                           método (ND_FIELD) escrito aqui, contando de 1. 0: ainda não procurou; -1: não é um tipo */
 } Node;
 
 /* ---------------- valores ---------------- */
@@ -546,7 +548,7 @@ void esvaziar_env(Enlace *en, Env *e);
 Env *env_new(Enlace *en, Env *pai);
 void env_release(Enlace *en, Env *e);
 void env_definir(Enlace *en, Env *e, const char *nome, Value v);
-int env_obter(Env *e, const char *nome, Value *out);
+int env_obter(Env *e, const char *nome, Value *out, int *achado);
 int env_atribuir(Enlace *en, Env *e, const char *nome, Value v);
 int comparar_numeros(Value a, Value b);
 int comparar_valores(Value a, Value b);

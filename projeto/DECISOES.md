@@ -75,6 +75,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D61 | Estruturas em círculo são iguais se percorrê-las nunca mostra diferença | Em vigor |
 | D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Em vigor |
 | D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor |
+| D64 | Cada ponto do programa lembra onde achou o nome que usa | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -740,6 +741,15 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **Compatibilidade:** só deixa de funcionar o programa que dependia do vazamento, de um método privado ou de um apelido repetido. A mensagem diz o arquivo,
   a linha e o nome.
 - **Alternativa recusada:** uma tabela de nomes por módulo na execução. Custaria uma busca a mais em cada chamada; a conferência antes de executar dá a mesma garantia sem custo.
+
+## D64 — Cada ponto do programa lembra onde achou o nome que usa
+
+- **Contexto:** a comparação de velocidade da v0.11 mostrou o ERP até 18% mais lento. A linguagem custava uns 3%; o resto vinha do ERP ter
+  mais funções, mesmo sem chamá-las. Toda chamada percorria a lista de todas as funções, de todos os métodos ou de todos os tipos.
+- **Decisão:** o nó da árvore guarda a posição em que achou a função, o método ou o tipo. A posição de funções e métodos é só um palpite: o nome é
+  conferido antes do uso, e se não bate, a procura é refeita. A do tipo não muda, porque as declarações estão completas antes de executar.
+- **Resultado:** o custo de uma chamada não cresce mais com o tamanho do programa. Os nomes locais continuam sendo procurados em cada escopo.
+- **Alternativa recusada:** resolver todos os nomes antes de executar. Seria mais rápido, mas muda muito para uma versão pronta para sair.
 
 ## Em aberto
 

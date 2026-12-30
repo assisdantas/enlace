@@ -1,0 +1,12 @@
+miau 0 0 0
+au 3 2 2
+quá 2 6 4 4
+miau 9 6 6
+au 12 8 8
+quá 5 15 10 10
+miau 18 12 12
+miau verdadeiro
+miau falso
+--- erros
+
+--- codigo 0

@@ -257,4 +257,5 @@ mudanças para quem escreve programas:
 - **Uma função sua com nome de embutida**, como `tamanho`, não muda mais o que os módulos importados chamam.
 - **`privado` vale para métodos:** antes não tinha efeito neles. Um método privado só é chamado no próprio arquivo, e não conta para uma interface.
 - **Apelido repetido** no mesmo arquivo é erro: os dois módulos se misturavam.
+- **Programas grandes ficam mais rápidos:** o custo de uma chamada não cresce mais com a quantidade de funções, métodos e tipos do programa.
 - **`ordenar` igual em todos os sistemas**, inclusive na posição de valores que empatam.

@@ -105,6 +105,25 @@ Node *achar_metodo(Enlace *en, const char *tipo_nome, const char *metodo_nome) {
             return en->metodos_decls[i];
     return NULL;
 }
+/* As mesmas procuras, durante a execução, em que as declarações já não mudam: o nó lembra onde achou, para que o custo de uma
+   chamada não cresça com o programa. O tipo escrito em um lugar é sempre o mesmo; o método depende do valor, e é conferido. */
+static Node *tipo_chamado(Enlace *en, Node *n, const char *nome) {
+    if (!n->achado) {
+        Node *d = achar_tipo_escrito(en, nome, n->arquivo);
+        n->achado = -1;
+        for (int i = 0; d && i < en->n_decls_tipos; i++) if (en->decls_tipos[i] == d) n->achado = i + 1;
+    }
+    return n->achado > 0 ? en->decls_tipos[n->achado - 1] : NULL;
+}
+static Node *metodo_chamado(Enlace *en, Node *campo, const char *tipo_nome) {
+    if (campo->achado) {
+        Node *m = en->metodos_decls[campo->achado - 1];
+        if (strcmp(m->str, campo->str) == 0 && strcmp(m->dono, tipo_nome) == 0) return m;
+    }
+    Node *m = achar_metodo(en, tipo_nome, campo->str);
+    for (int i = 0; m && i < en->n_metodos_decls; i++) if (en->metodos_decls[i] == m) campo->achado = i + 1;
+    return m;
+}
 
 int eh_tag_construtora(const char *nome) {
     return strcmp(nome, "Algo") == 0 || strcmp(nome, "Nada") == 0 ||
@@ -463,7 +482,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
         case ND_IDENT: {
             if (eh_tag_construtora(n->str)) { Value v = {0}; v.tipo = V_TAGGED; v.str = n->str; return v; }
             Value v;
-            if (!env_obter(env, n->str, &v)) erro_fatal_em(en, n, "variável não definida: %s", n->str);
+            if (!env_obter(env, n->str, &v, &n->achado)) erro_fatal_em(en, n, "variável não definida: %s", n->str);
             return v;
         }
         case ND_BINARY: {
@@ -540,7 +559,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     largar(en, marca);
                     return v;
                 }
-                Node *tdecl = achar_tipo_escrito(en, nome, n->arquivo);
+                Node *tdecl = tipo_chamado(en, n, nome);
                 if (tdecl) {
                     Value v = {0}; v.tipo = V_STRUCT; v.str = tdecl->str;
                     v.field_names = tdecl->names; v.func_decl = tdecl;
@@ -585,7 +604,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     int idx_campo = -1;
                     for (int i = 0; i < n_campos; i++) if (strcmp(alvo.field_names[i], n->a->str) == 0) { idx_campo = i; break; }
                     if (idx_campo < 0) {
-                        Node *m = achar_metodo(en, alvo.str, n->a->str);
+                        Node *m = metodo_chamado(en, n->a, alvo.str);
                         if (!m) { value_release(en, alvo); lancar_erro(en, n, "'%s' não tem campo nem método '%s'", alvo.str, n->a->str); }
                         if (m->bval && m->arquivo != n->arquivo) { value_release(en, alvo); lancar_erro(en, n, "o método '%s' de '%s' é privado", m->str, m->dono); }
                         int nargs = n->list_len;

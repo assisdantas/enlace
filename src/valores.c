@@ -208,11 +208,18 @@ void env_definir(Enlace *en, Env *e, const char *nome, Value v) {
     e->entradas[e->len].valor = v;
     e->len++;
 }
-/* devolve uma referência retida — quem chama é dono da cópia */
-int env_obter(Env *e, const char *nome, Value *out) {
-    for (Env *a = e; a; a = a->pai)
-        for (int i = 0; i < a->len; i++)
-            if (strcmp(a->entradas[i].nome, nome) == 0) { *out = a->entradas[i].valor; value_retain(*out); return 1; }
+/* Devolve uma referência retida — quem chama é dono da cópia. O escopo de fora tem todas as funções do programa e as
+   embutidas: '*achado' lembra a posição, e o nome é conferido, porque ela é só um palpite. */
+int env_obter(Env *e, const char *nome, Value *out, int *achado) {
+    for (Env *a = e; a; a = a->pai) {
+        int i = 0;
+        if (!a->pai && *achado > 0 && *achado <= a->len && strcmp(a->entradas[*achado - 1].nome, nome) == 0) i = *achado - 1;
+        for (; i < a->len; i++)
+            if (strcmp(a->entradas[i].nome, nome) == 0) {
+                if (!a->pai) *achado = i + 1;
+                *out = a->entradas[i].valor; value_retain(*out); return 1;
+            }
+    }
     return 0;
 }
 /* 'v' é consumido (posse passa pro slot do escopo) */

@@ -148,6 +148,9 @@ o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a g
   pilha como numa exceção de C++. Isso é lento e derrubava o programa de vez em quando em código otimizado. Até a v0.7, o
   contorno era compilar `executar` e `chamar_funcao` sem otimização.
 
+O custo de uma chamada não depende do tamanho do programa: cada nó lembra onde achou a função, o método ou o tipo (`Node.achado`, D64). Como o nó é de
+uma instância só, isso não é estado compartilhado.
+
 ## Escolhas do parser e do checador
 
 - **Função criada no lugar é uma só expressão.** Dentro de parênteses o lexador não emite fim de linha, então não há
@@ -208,7 +211,7 @@ detectores de erro de memória.
 | Limite | Consequência | Versão |
 |---|---|---|
 | Sem biblioteca pública para outros programas | `enlace_rodar` é interna, e só recebe um arquivo | v0.12 |
-| Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | v0.11 |
+| Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | A definir (D63) |
 | Sem permissões | Um programa acessa tudo o que o usuário acessa | v0.12 |
 
 ## Ferramentas

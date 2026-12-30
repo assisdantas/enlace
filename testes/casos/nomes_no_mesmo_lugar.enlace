@@ -1,0 +1,40 @@
+// O mesmo ponto do programa chama métodos de tipos diferentes, em ordem alternada, e nomes locais e globais iguais
+interface Som:
+    func som() -> texto
+
+tipo Gato(nome: texto)
+tipo Cao(nome: texto)
+tipo Pato(nome: texto, som_dele: func() -> texto)
+
+func som(self: Gato) -> texto em Gato:
+    retornar "miau"
+
+func som(self: Cao) -> texto em Cao:
+    retornar "au"
+
+func som(self: Pato) -> texto em Pato:
+    retornar self.som_dele()
+
+func dobro(n: inteiro) -> inteiro:
+    retornar n * 2
+
+func triplo(n: inteiro) -> inteiro:
+    retornar n * 3
+
+func aplicar(dobro: func(inteiro) -> inteiro, n: inteiro) -> inteiro:
+    retornar dobro(n)
+
+func criar(qual: inteiro) -> Som:
+    combinar qual % 3:
+        caso 0: retornar Gato("g{qual}")
+        caso 1: retornar Cao("c{qual}")
+        caso _: retornar Pato("p{qual}", func(): "quá {qual}")
+
+func principal():
+    var i := 0
+    enquanto i < 7:
+        imprimir(criar(i).som(), aplicar(triplo, i), dobro(i), aplicar(dobro, i))
+        i = i + 1
+    // outro laço, com um tipo só
+    para cada x em [Gato("a"), Gato("b")]:
+        imprimir(x.som(), x == Gato("a"))
