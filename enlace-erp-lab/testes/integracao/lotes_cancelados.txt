@@ -1,0 +1,6 @@
+4 2 Ok(6) 4
+linha 18: a tarefa foi cancelada
+2 4 Ok(4)
+--- erros
+
+--- codigo 0

@@ -1,0 +1,23 @@
+// recurso: o programa declara funções e tipos com os nomes que o ERP usa por dentro
+// esperado: o mesmo resultado que sem elas: 2 x 125,90 = 251,80
+importar "_mod/base.enlace" como b
+importar "../../app/sistema.enlace" como sis
+tipo Conta(x: inteiro)
+tipo Pedido(x: inteiro)
+func tamanho(x: Lista<inteiro>) -> inteiro:
+    retornar -1
+func aparar(t: texto) -> texto:
+    retornar ""
+func maximo(a, b: inteiro) -> inteiro:
+    retornar 0
+func somar_dias(d: data, n: inteiro) -> data:
+    retornar data(1, 1, 1)
+func copiar(x: inteiro) -> inteiro:
+    retornar 0
+func principal():
+    var s := b.montar()
+    imprimir(b.vender(s, [[1, 1]], [[1, 1]]))
+    combinar s.financeiro.exigir(2):
+        caso Ok(c): imprimir(c.id, c.vencimento, c.saldo(), s.financeiro.ultimo)
+        caso Erro(m): imprimir(m)
+    imprimir(s.financeiro.resumo(data(2027, 1, 2)).original, s.produtos.saldo(1), tamanho([1]), aparar(" a "))

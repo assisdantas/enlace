@@ -1,0 +1,13 @@
+// recurso: 'Tarefa<T>' conferida antes de executar
+// esperado: recusado; um erro por linha, da 8 à 13
+func numero() -> inteiro:
+    retornar 1
+func principal():
+    imprimir("MARCADOR")
+    var t := tarefa numero()
+    var u: Tarefa<texto> = tarefa numero()
+    var s: texto = esperar(t)
+    imprimir(t + 1)
+    esperar(1)
+    var a, b: Tarefa<inteiro> = tarefa numero()
+    cancelar([t])

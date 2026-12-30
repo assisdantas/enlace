@@ -1,0 +1,12 @@
+Erro(COM-001: o produto 11 faz parte dele mesmo)
+Erro(COM-002: a quantidade do produto 2 precisa ser positiva)
+Erro(COM-002: a quantidade do produto 10 precisa ser positiva)
+Erro(COM-003: a quantidade do produto 2 passaria do limite)
+Erro(PRO-007: produto 77 não encontrado)
+Erro(PRO-008: o produto 3 está inativo)
+Erro(SIS-014: o produto 10 não tem partes)
+Erro(COM-001: o produto 11 faz parte dele mesmo)
+verdadeiro
+--- erros
+
+--- codigo 0

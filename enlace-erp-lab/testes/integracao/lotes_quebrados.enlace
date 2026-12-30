@@ -1,0 +1,11 @@
+// recurso: regra: um lote que para no meio não derruba os outros
+// esperado: o lote do meio divide por zero no segundo item: perde a contagem dele, e os outros dois contam 2 cada
+importar "../../app/comum/lotes.enlace" como lotes
+func operar(n: inteiro) -> Resultado<inteiro, texto>:
+    retornar Ok(100 / n)
+func principal():
+    var ts: Lista<Tarefa<lotes.Lote>> = []
+    para cada parte em lotes.dividir([1, 2, 3, 0, 5, 6], 2):
+        adicionar(ts, tarefa lotes.executar("lote {tamanho(ts) + 1}", parte, operar))
+    var r := lotes.reunir("tudo", ts)
+    imprimir(r.nome, r.feitos, r.recusas, r.quebras)

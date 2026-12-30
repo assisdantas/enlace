@@ -1,0 +1,5 @@
+verdadeiro 450000
+falso 450001
+--- erros
+
+--- codigo 0

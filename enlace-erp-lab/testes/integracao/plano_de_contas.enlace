@@ -1,0 +1,28 @@
+// recurso: regra: o saldo de uma conta é a soma das de baixo
+// esperado: 10 + 20 + 5 = 35 em 1; 30 em 1.1; recusas não mudam nada
+importar "../../app/plano.enlace" como pla
+func principal():
+    var p := pla.novo()
+    para cada c em ["1", "1.1", "1.1.1", "1.1.2", "1.2", "2"]:
+        p.abrir(c, "conta {c}")
+    p.lancar("1.1.1", 10.0)
+    p.lancar("1.1.2", 20.0)
+    p.lancar("1.2", 5.0)
+    combinar p.abrir("1.2", "de novo"):
+        caso Erro(m): imprimir(m)
+        caso Ok(_): imprimir("não deveria")
+    combinar p.abrir("3.1", "sem a de cima"):
+        caso Erro(m): imprimir(m)
+        caso Ok(_): imprimir("não deveria")
+    combinar p.lancar("9", 1.0):
+        caso Erro(m): imprimir(m)
+        caso Ok(_): imprimir("não deveria")
+    combinar p.lancar("1.1", 1.0):
+        caso Erro(m): imprimir(m)
+        caso Ok(_): imprimir("não deveria")
+    para cada l em p.linhas():
+        imprimir(unir_texto(l, "|"))
+    var outro := copiar(p)
+    imprimir(outro == p)
+    outro.lancar("2", 0.01)
+    imprimir(outro == p)

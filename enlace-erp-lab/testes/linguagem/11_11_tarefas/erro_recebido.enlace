@@ -1,0 +1,14 @@
+// recurso: o erro de uma tarefa chega a quem espera, sempre o mesmo
+// esperado: a linha é a do erro original; o programa termina com código 0
+func dividir(a, b: inteiro) -> inteiro:
+    ceder
+    retornar a / b
+func principal():
+    var ruim := tarefa dividir(1, 0)
+    var boa := tarefa dividir(8, 2)
+    para cada vez em [1, 2]:
+        tentar:
+            imprimir(esperar(ruim))
+        capturar falha:
+            imprimir(vez, falha)
+    imprimir(esperar(boa))

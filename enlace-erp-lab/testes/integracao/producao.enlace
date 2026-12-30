@@ -1,0 +1,24 @@
+// recurso: regra: produção baixa todos os níveis da estrutura
+// esperado: cesta = 2 kits + 1 café; kit = 3 pães + 4 balas. Custo 6 x 10,05 + 8 x 0,01 + 125,90 = 186,28. 3 cestas: 18 pães, 24 balas, 3 cafés; a quarta pede 6 pães e há 2
+importar "../../app/sistema.enlace" como sis
+func montar() -> sis.Sistema:
+    var s := sis.novo()
+    s.produtos.cadastrar(1, "Café", "kg", 125.9)
+    s.produtos.cadastrar(2, "Pão", "un", 10.05)
+    s.produtos.cadastrar(3, "Bala", "un", 0.01)
+    s.produtos.cadastrar(10, "Cesta", "un", 250.0)
+    s.produtos.cadastrar(11, "Kit", "un", 40.0)
+    s.produtos.entrada(data(2027, 1, 1), 1, 10)
+    s.produtos.entrada(data(2027, 1, 1), 2, 20)
+    s.produtos.entrada(data(2027, 1, 1), 3, 1000)
+    retornar s
+func principal():
+    var s := montar()
+    var cesta := sis.parte(10).com(sis.parte(11, 2).com(sis.parte(2, 3)).com(sis.parte(3, 4))).com(sis.parte(1))
+    var hoje := data(2027, 1, 2)
+    imprimir(s.custo(cesta))
+    imprimir(s.produzir(cesta, 3, hoje))
+    imprimir(s.produtos.saldo(1), s.produtos.saldo(2), s.produtos.saldo(3), s.produtos.saldo(11))
+    var antes := copiar(s)
+    imprimir(s.produzir(cesta, 1, hoje))
+    imprimir(s == antes, tamanho(s.produtos.movimentos), s.produtos.movimentos[6].motivo)

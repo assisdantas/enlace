@@ -1,0 +1,9 @@
+// recurso: comparar valores que contêm a si mesmos
+// esperado: iguais se percorrê-los nunca mostra diferença; diferentes se algum campo difere
+tipo No(valor: inteiro, outros: Lista<No>)
+func circulo(valor: inteiro) -> No:
+    var n := No(valor, [])
+    adicionar(n.outros, n)
+    retornar n
+func principal():
+    imprimir(circulo(1) == circulo(1), circulo(1) == circulo(2))

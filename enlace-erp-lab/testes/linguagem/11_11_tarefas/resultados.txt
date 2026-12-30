@@ -1,0 +1,6 @@
+aviso fim
+42 3.3
+2 Ok(sim) Erro(7)
+--- erros
+
+--- codigo 0

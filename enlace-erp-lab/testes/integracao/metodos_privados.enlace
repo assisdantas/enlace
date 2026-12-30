@@ -1,0 +1,7 @@
+// recurso: um método privado do cadastro não é alcançado por fora
+// esperado: recusado: cadastrar com 'incluir' pularia a regra de começar ativo e sem saldo
+importar "../../app/sistema.enlace" como sis
+func principal():
+    imprimir("MARCADOR")
+    var s := sis.novo()
+    s.produtos.incluir(1, "Café", "kg", 1.0, 0, falso)

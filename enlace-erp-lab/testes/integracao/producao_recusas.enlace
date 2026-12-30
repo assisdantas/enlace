@@ -1,0 +1,30 @@
+// recurso: regra: estruturas que não podem ser produzidas
+// esperado: círculo, quantidade zero, excesso, produto desconhecido, inativo e sem partes; nada muda no sistema
+importar "../../app/sistema.enlace" como sis
+func montar() -> sis.Sistema:
+    var s := sis.novo()
+    s.produtos.cadastrar(1, "Café", "kg", 125.9)
+    s.produtos.cadastrar(2, "Pão", "un", 10.05)
+    s.produtos.cadastrar(3, "Bala", "un", 0.01)
+    s.produtos.cadastrar(10, "Cesta", "un", 250.0)
+    s.produtos.cadastrar(11, "Kit", "un", 40.0)
+    s.produtos.entrada(data(2027, 1, 1), 1, 10)
+    s.produtos.entrada(data(2027, 1, 1), 2, 20)
+    s.produtos.entrada(data(2027, 1, 1), 3, 1000)
+    retornar s
+func principal():
+    var s := montar()
+    var hoje := data(2027, 1, 2)
+    s.produtos.inativar(3)
+    var antes := copiar(s)
+    var kit := sis.parte(11)
+    kit.com(sis.parte(10).com(kit))
+    imprimir(s.produzir(kit, 1, hoje))
+    imprimir(s.produzir(sis.parte(10).com(sis.parte(2, 0)), 1, hoje))
+    imprimir(s.produzir(sis.parte(10).com(sis.parte(2)), 0, hoje))
+    imprimir(s.produzir(sis.parte(10).com(sis.parte(11, 9_000_000_000).com(sis.parte(2, 9_000_000_000))), 1, hoje))
+    imprimir(s.produzir(sis.parte(10).com(sis.parte(77)), 1, hoje))
+    imprimir(s.produzir(sis.parte(10).com(sis.parte(3)), 1, hoje))
+    imprimir(s.produzir(sis.parte(10), 1, hoje))
+    imprimir(s.custo(kit))
+    imprimir(s == antes)

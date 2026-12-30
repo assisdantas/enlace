@@ -1,0 +1,71 @@
+// Plano de contas: cada conta conhece a de cima e as de baixo. O valor lançado em uma soma em todas as de cima.
+
+importar "comum/dinheiro.enlace" como dinheiro
+
+// O código diz o lugar: "1.2.7" fica abaixo de "1.2".
+tipo Conta(codigo, nome: texto, saldo: decimal, acima: Opcional<Conta>, abaixo: Lista<Conta>)
+tipo Plano(contas: Lista<Conta>)
+
+func novo() -> Plano:
+    retornar Plano([])
+
+func buscar(self: Plano, codigo: texto) -> Opcional<Conta> em Plano:
+    para cada c em self.contas:
+        se c.codigo == codigo:
+            retornar Algo(c)
+    retornar Nada
+
+func abrir(self: Plano, codigo, nome: texto) -> Resultado<Conta, texto> em Plano:
+    se self.buscar(codigo) != Nada:
+        retornar Erro("PLA-001: já existe a conta {codigo}")
+    var partes := dividir_texto(codigo, ".")
+    var c := Conta(codigo, nome, 0.0, Nada, [])
+    se tamanho(partes) > 1:
+        var codigo_acima := unir_texto(partes[0:tamanho(partes) - 1], ".")
+        combinar self.buscar(codigo_acima):
+            caso Nada: retornar Erro("PLA-002: a conta {codigo} precisa da {codigo_acima}")
+            caso Algo(acima):
+                c.acima = Algo(acima)
+                adicionar(acima.abaixo, c)
+    adicionar(self.contas, c)
+    retornar Ok(c)
+
+// Só uma conta sem outras abaixo recebe lançamento: o saldo das demais é sempre a soma.
+func lancar(self: Plano, codigo: texto, valor: decimal) -> Resultado<Conta, texto> em Plano:
+    combinar self.buscar(codigo):
+        caso Nada: retornar Erro("PLA-003: conta {codigo} não encontrada")
+        caso Algo(conta):
+            se tamanho(conta.abaixo) > 0:
+                retornar Erro("PLA-004: a conta {codigo} é a soma de outras e não recebe lançamento")
+            conta.saldo = conta.saldo + valor
+            var atual := conta.acima
+            enquanto atual != Nada:
+                combinar atual:
+                    caso Nada: atual = Nada
+                    caso Algo(c):
+                        c.saldo = c.saldo + valor
+                        atual = c.acima
+            retornar Ok(conta)
+
+privado func nivel(c: Conta) -> inteiro:
+    retornar tamanho(dividir_texto(c.codigo, ".")) - 1
+
+// Uma linha por conta, com as de baixo logo depois da de cima e um recuo por nível.
+func linhas(self: Plano) -> Lista<Lista<texto>> em Plano:
+    var saida: Lista<Lista<texto>> = []
+    var pendentes: Lista<Conta> = []
+    para cada c em self.contas:
+        se c.acima == Nada:
+            adicionar(pendentes, c)
+    inverter(pendentes)
+    enquanto tamanho(pendentes) > 0:
+        var c := remover(pendentes, tamanho(pendentes) - 1)
+        var recuo := ""
+        enquanto tamanho(recuo) < 2 * nivel(c):
+            recuo = recuo + "  "
+        adicionar(saida, [recuo + c.codigo, c.nome, dinheiro.moeda(c.saldo)])
+        var i := tamanho(c.abaixo) - 1
+        enquanto i >= 0:
+            adicionar(pendentes, c.abaixo[i])
+            i = i - 1
+    retornar saida

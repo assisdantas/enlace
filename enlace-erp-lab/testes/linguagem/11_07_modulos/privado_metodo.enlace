@@ -1,0 +1,6 @@
+// recurso: método privado chamado fora do arquivo
+// esperado: recusado
+importar "_mod/conta.enlace" como c
+func principal():
+    imprimir("MARCADOR")
+    imprimir(c.Conta(10).mudar(5))

@@ -1,0 +1,15 @@
+// recurso: espera em círculo de três tarefas
+// esperado: a terceira recebe um erro no lugar de esperar para sempre; as outras recebem o resultado
+func passo(nome: texto, tarefas: Lista<Tarefa<texto>>, qual: inteiro) -> texto:
+    ceder
+    tentar:
+        retornar nome + "<" + esperar(tarefas[qual]) + ">"
+    capturar falha:
+        imprimir(falha)
+        retornar nome + "!"
+func principal():
+    var ts: Lista<Tarefa<texto>> = []
+    adicionar(ts, tarefa passo("a", ts, 1))
+    adicionar(ts, tarefa passo("b", ts, 2))
+    adicionar(ts, tarefa passo("c", ts, 0))
+    imprimir(esperar(ts[0]))

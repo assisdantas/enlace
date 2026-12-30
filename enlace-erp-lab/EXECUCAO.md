@@ -17,7 +17,7 @@ O script compila o interpretador e grava os arquivos em `enlace-erp-lab/dados/sa
 | `operacao_normal` | Do cadastro aos relatórios, com gravação e leitura |
 | `dados_invalidos` | Operações recusadas e arquivos estragados, sem alterar o estado |
 | `grande_volume` | 1.000 clientes e 500 pedidos de 10 itens, com totais conferidos por fórmula |
-| `processamento_tarefas` | Pedidos em lotes, com tarefas que se revezam |
+| `processamento_tarefas` | Pedidos em lotes, com tarefas que devolvem resultado, um vigia cancelado e pedidos recusados |
 
 ## Testes
 
@@ -60,5 +60,5 @@ A medição roda um programa por vez e não faz parte da suíte. Os resultados e
 ## Escrever um teste
 
 Um programa `.enlace` e um `.txt` de mesmo nome, com a saída, uma linha `--- erros`, os erros e `--- codigo N`. O
-programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. As outras opções estão no
+programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --tempo 1` executa com esses limites. As outras opções estão no
 começo de `ferramentas/validar.py`.

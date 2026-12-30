@@ -1,0 +1,10 @@
+// recurso: tarefas pendentes no fim de principal
+// esperado: principal não espera por ninguém; a pendente não imprime mais nada, e o código é 0
+func teimosa():
+    enquanto verdadeiro:
+        imprimir("vez")
+        ceder
+func principal():
+    var t := tarefa teimosa()
+    ceder
+    imprimir("fim")

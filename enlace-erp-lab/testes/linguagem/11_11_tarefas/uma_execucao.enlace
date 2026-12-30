@@ -1,0 +1,13 @@
+// recurso: várias esperas e várias referências para uma execução só
+// esperado: a função roda uma vez; a lista devolvida é a mesma para todos
+func montar(vezes: Lista<inteiro>) -> Lista<inteiro>:
+    adicionar(vezes, 1)
+    ceder
+    retornar [10]
+func principal():
+    var vezes: Lista<inteiro> = []
+    var t := tarefa montar(vezes)
+    var u := t
+    adicionar(esperar(t), 20)
+    adicionar(esperar(u), 30)
+    imprimir(esperar(t), tamanho(vezes), t == u, copiar(t) == t, t == tarefa montar(vezes))

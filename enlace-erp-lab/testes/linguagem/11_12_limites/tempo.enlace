@@ -1,0 +1,9 @@
+// recurso: --tempo encerra um laço sem fim
+// esperado: código 3 e a linha do laço, sem passar por 'capturar'
+// limites: --tempo 1
+func principal():
+    imprimir("começo")
+    tentar:
+        enquanto verdadeiro: ceder
+    capturar falha:
+        imprimir("não deveria", falha)

@@ -1,0 +1,9 @@
+// recurso: 'Tarefa', 'esperar' e 'cancelar' não são palavras reservadas
+// esperado: valem os do programa
+tipo Tarefa(titulo: texto, feita: booleano)
+func esperar(t: Tarefa) -> texto:
+    retornar "à espera de {t.titulo}"
+func principal():
+    var cancelar := "nada"
+    var t: Tarefa = Tarefa("ligar", falso)
+    imprimir(esperar(t), cancelar)

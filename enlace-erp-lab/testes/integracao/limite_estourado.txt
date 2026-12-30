@@ -1,0 +1,4 @@
+
+--- erros
+erro: o programa passou do limite de 4 MB de memória
+--- codigo 3

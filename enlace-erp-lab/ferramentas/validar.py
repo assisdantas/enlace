@@ -12,6 +12,10 @@ Pastas começadas por '_' guardam módulos de apoio. O cabeçalho do programa ac
     // limitacao: ID                        (registra o comportamento de hoje; não conta como aprovado)
     // defeito: ID                          (exige o comportamento certo; enquanto falhar, é defeito confirmado)
     // tempo: segundos                      (padrão 30)
+    // limites: --memoria MB --tempo S      (opções do interpretador)
+
+Com mais de uma repetição, as pares rodam com limites folgados, que não podem mudar nada (menos nos testes de memória e
+nos que já têm limites).
 """
 import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +33,9 @@ if os.name == "nt":
 # No Linux, o pico que o sistema informa inclui a memória do Python que iniciou o programa. Iniciado pelo time, que é
 # pequeno, o pico é só do programa.
 TIME = "/usr/bin/time" if SISTEMA == "linux" and os.access("/usr/bin/time", os.X_OK) else None
+
+
+FOLGADOS = ["--memoria", "4000", "--tempo", "900"]
 
 
 def executar(comando, pasta, limite, ambiente=None, medir=False):
@@ -88,7 +95,7 @@ def montar(codigo, saida, erros):
 def cabecalho(fonte):
     h = {}
     for linha in fonte.splitlines():
-        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo): (.+)", linha)
+        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo|limites): (.+)", linha)
         if m:
             h[m[1]] = m[2].strip()
         elif not linha.startswith("//"):
@@ -128,10 +135,12 @@ def testar(arq, raiz, binario, repeticoes):
         ambiente = dict(os.environ, ASAN_OPTIONS=os.environ.get("ASAN_OPTIONS", "") + ":quarantine_size_mb=0:thread_local_quarantine_size_kb=0")
     pasta = pathlib.Path(tempfile.mkdtemp(prefix="erplab_"))
     try:
-        for _ in range(repeticoes):
+        opcoes = h.get("limites", "").split()
+        for volta in range(repeticoes):
             for sobra in list(pasta.iterdir()):   # cada repetição começa sem arquivos da anterior
                 shutil.rmtree(sobra) if sobra.is_dir() else sobra.unlink()
-            codigo, s, e, gasto, pico = executar([binario, arq.as_posix()], pasta, limite, ambiente, "memoria" in h)
+            codigo, s, e, gasto, pico = executar(
+                [binario, *(FOLGADOS if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix()], pasta, limite, ambiente, "memoria" in h)
             obtido = montar(codigo, texto(s, raiz), texto(e, raiz))
             r["execucoes"] += 1; r["segundos"] = max(r["segundos"], gasto); r["pico_mb"] = max(r["pico_mb"], pico)
             if obtido != quer or (recusado and b"MARCADOR" in s):
@@ -149,7 +158,7 @@ def testar(arq, raiz, binario, repeticoes):
             # a cópia fica em outra pasta, e 'importar' parte da pasta do arquivo
             copia = re.sub(r'^importar "([^"]+)"', lambda m: f'importar "{(arq.parent / m[1]).resolve().as_posix()}"', copia, flags=re.M)
             maior.write_text(copia, encoding="utf-8")
-            codigo, _, e, _, pico8 = executar([binario, maior.as_posix()], pasta, limite * 8, ambiente, True)
+            codigo, _, e, _, pico8 = executar([binario, *opcoes, maior.as_posix()], pasta, limite * 8, ambiente, True)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
             # o AddressSanitizer guarda cerca de 200 bytes por tarefa criada, até o fim do programa
@@ -225,6 +234,8 @@ def autoteste(binario):
         "codigo_errado": (c + p + "    imprimir(1)\n", "1\n--- erros\n\n--- codigo 1", "reprovado"),
         "erro_errado": (c + p + "    imprimir(1 / 0)\n", "\n--- erros\nerro: linha 4: outro\n--- codigo 1", "reprovado"),
         "laco": (c + "// tempo: 1\n" + p + "    enquanto verdadeiro:\n        ceder\n", ok, "reprovado"),
+        "limite_certo": (c + "// limites: --tempo 1\n" + p + "    enquanto verdadeiro: ceder\n", "\n--- erros\nerro: linha 5: o programa passou do limite de 1 segundo\n--- codigo 3", "aprovado"),
+        "limite_sem_efeito": (c + "// limites: --tempo 5\n" + p + "    imprimir(1)\n", "1\n--- erros\n\n--- codigo 3", "reprovado"),
         "marcador_ausente": (c + p + "    imprimir(1)\n    imprimir(x)\n", "\n--- erros\n" + tipo + "\n--- codigo 1", "reprovado"),
         "marcador_certo": (c + p + '    imprimir("MARCADOR")\n    imprimir(x)\n', "\n--- erros\n" + tipo + "\n--- codigo 1", "aprovado"),
         "marcador_executado": (c + p + '    imprimir("MARCADOR")\n', "MARCADOR\n--- erros\n1 erro(s) de tipo\n--- codigo 0", "reprovado"),

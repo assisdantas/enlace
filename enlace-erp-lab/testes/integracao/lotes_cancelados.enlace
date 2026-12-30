@@ -1,0 +1,22 @@
+// recurso: regra: cancelar o faturamento em andamento
+// esperado: duas voltas de dois lotes: 4 pedidos finalizados por inteiro; os outros 2 continuam abertos e podem ser finalizados depois
+importar "_mod/base.enlace" como b
+importar "../../app/sistema.enlace" como sis
+importar "../../app/comum/lotes.enlace" como lotes
+func principal():
+    var s := b.montar()
+    var hoje := data(2027, 1, 2)
+    enquanto tamanho(s.pedidos.lista) < 6:
+        s.criar_pedido(1, hoje, [[1, 1]])
+    var ts := s.iniciar_lotes([1, 2, 3, 4, 5, 6], hoje, 3)
+    ceder
+    ceder
+    lotes.cancelar_todas(ts)
+    ceder
+    imprimir(tamanho(s.pedidos.na_situacao("finalizado")), tamanho(s.pedidos.na_situacao("aberto")), s.produtos.saldo(1), tamanho(s.financeiro.lista))
+    tentar:
+        esperar(ts[0])
+    capturar falha:
+        imprimir(falha)
+    var r := s.finalizar_em_lotes([1, 2, 3, 4, 5, 6], hoje)
+    imprimir(r.feitos, tamanho(r.recusas), s.produtos.saldo(1))

@@ -1,0 +1,19 @@
+// recurso: comparar, copiar e imprimir uma estrutura com 50 mil níveis
+// esperado: "No(1, [" e "])" são 9 caracteres por nível: 450.000; trocar o 7 do fundo por 10 acrescenta um e desfaz a igualdade
+tipo No(valor: inteiro, dentro: Lista<No>)
+func montar(niveis: inteiro) -> No:
+    var n := No(7, [])
+    var i := 1
+    enquanto i < niveis:
+        n = No(1, [n])
+        i = i + 1
+    retornar n
+func principal():
+    var a := montar(50000)
+    var b := copiar(a)
+    imprimir(a == b, tamanho("{a}"))
+    var fundo := b
+    enquanto tamanho(fundo.dentro) > 0:
+        fundo = fundo.dentro[0]
+    fundo.valor = 10
+    imprimir(a == b, tamanho("{b}"))

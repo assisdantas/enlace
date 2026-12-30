@@ -1,0 +1,8 @@
+tipo Conta(saldo: inteiro)
+privado func mudar(self: Conta, quanto: inteiro) -> inteiro em Conta:
+    self.saldo = self.saldo + quanto
+    retornar self.saldo
+func depositar(self: Conta, quanto: inteiro) -> inteiro em Conta:
+    retornar self.mudar(maximo(quanto, 0))
+func contar(l: Lista<inteiro>) -> inteiro:
+    retornar tamanho(l)

@@ -1,0 +1,10 @@
+
+--- erros
+6 erro(s) de tipo -- o programa não foi executado:
+  linha 8: 'u' declarada como Tarefa<texto>, mas recebeu Tarefa<inteiro>
+  linha 9: 's' declarada como texto, mas recebeu inteiro
+  linha 10: operador '+' não se aplica entre Tarefa<inteiro> e inteiro
+  linha 11: argumento 1 de 'esperar' espera Tarefa, recebeu inteiro
+  linha 12: Tarefa<inteiro> pode guardar uma tarefa, que não pode ser copiada para cada variável; declare uma de cada vez
+  linha 13: argumento 1 de 'cancelar' espera Tarefa, recebeu Lista<Tarefa<inteiro>>
+--- codigo 1

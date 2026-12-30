@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  <TESTES>/linguagem/11_07_modulos/_mod/dependente.enlace, linha 2: função ou variável não definida: 'ajuda'
+  <TESTES>/linguagem/11_07_modulos/_mod/dependente.enlace, linha 3: tipo não existe: 'Nota'
+  <TESTES>/linguagem/11_07_modulos/_mod/dependente.enlace, linha 3: tipo não existe: 'Nota'
+--- codigo 1

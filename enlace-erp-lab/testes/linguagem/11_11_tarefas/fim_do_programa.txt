@@ -1,0 +1,5 @@
+vez
+fim
+--- erros
+
+--- codigo 0

@@ -1,0 +1,10 @@
+// recurso: --tempo com uma tarefa que nunca termina e uma falha que ninguém recebeu
+// esperado: código 3, e a falha também é relatada
+// limites: --tempo 1
+func falhar():
+    imprimir(1 / 0)
+func girar():
+    enquanto verdadeiro: ceder
+func principal():
+    var perdida := tarefa falhar()
+    esperar(tarefa girar())

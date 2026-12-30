@@ -1,0 +1,18 @@
+// recurso: memória de lotes esperados, cancelados e quebrados
+// esperado: nada fica de uma rodada para a outra
+// memoria: 2
+// tempo: 60
+importar "../../app/comum/lotes.enlace" como lotes
+func operar(n: inteiro) -> Resultado<inteiro, texto>:
+    retornar Ok(100 / n)
+func principal():
+    var i := 0
+    enquanto i < 300: // VOLTAS
+        var ts: Lista<Tarefa<lotes.Lote>> = []
+        para cada parte em lotes.dividir([1, 2, 3, 0, 5, 6], 2):
+            adicionar(ts, tarefa lotes.executar("lote", parte, operar))
+        se i % 2 == 0:
+            ceder
+            lotes.cancelar_todas(ts)
+        lotes.reunir("tudo", ts)
+        i = i + 1

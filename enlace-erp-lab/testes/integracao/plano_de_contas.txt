@@ -1,0 +1,15 @@
+PLA-001: já existe a conta 1.2
+PLA-002: a conta 3.1 precisa da 3
+PLA-003: conta 9 não encontrada
+PLA-004: a conta 1.1 é a soma de outras e não recebe lançamento
+1|conta 1|R$ 35,00
+  1.1|conta 1.1|R$ 30,00
+    1.1.1|conta 1.1.1|R$ 10,00
+    1.1.2|conta 1.1.2|R$ 20,00
+  1.2|conta 1.2|R$ 5,00
+2|conta 2|R$ 0,00
+verdadeiro
+falso
+--- erros
+
+--- codigo 0

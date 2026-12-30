@@ -1,0 +1,28 @@
+// recurso: cancelar antes de começar, no meio e depois do fim
+// esperado: nenhuma instrução roda depois do cancelamento, nem 'capturar'; quem já terminou mantém o resultado
+func contar(nome: texto) -> texto:
+    tentar:
+        para cada i em [1, 2, 3]:
+            imprimir(nome, i)
+            ceder
+    capturar falha:
+        imprimir("não deveria", falha)
+    retornar nome
+func situacao(t: Tarefa<texto>):
+    tentar:
+        imprimir("resultado", esperar(t))
+    capturar falha:
+        imprimir(falha)
+func principal():
+    var antes := tarefa contar("antes")
+    cancelar(antes)
+    var meio := tarefa contar("meio")
+    ceder
+    ceder
+    cancelar(meio)
+    cancelar(meio)
+    var fim := tarefa contar("fim")
+    esperar(fim)
+    cancelar(fim)
+    para cada t em [antes, meio, fim]:
+        situacao(t)

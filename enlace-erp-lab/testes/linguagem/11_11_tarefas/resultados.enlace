@@ -1,0 +1,24 @@
+// recurso: 'esperar' com cada tipo de resultado
+// esperado: 6 * 7 = 42; 1,10 + 2,20 = 3,30; a função sem retorno já imprimiu quando a espera acaba
+tipo Ponto(x, y: inteiro)
+func vezes(a, b: inteiro) -> inteiro:
+    ceder
+    retornar a * b
+func soma(a, b: decimal) -> decimal:
+    retornar a + b
+func avisar(t: texto):
+    ceder
+    imprimir("aviso", t)
+func ponto() -> Ponto:
+    retornar Ponto(1, 2)
+func talvez(ha: booleano) -> Resultado<texto, inteiro>:
+    se ha:
+        retornar Ok("sim")
+    retornar Erro(7)
+func principal():
+    var a: Tarefa<inteiro> = tarefa vezes(6, 7)
+    var b := tarefa soma(1.1, 2.2)
+    var c := tarefa avisar("fim")
+    imprimir(esperar(a), esperar(b))
+    esperar(c)
+    imprimir(esperar(tarefa ponto()).y, esperar(tarefa talvez(verdadeiro)), esperar(tarefa talvez(falso)))

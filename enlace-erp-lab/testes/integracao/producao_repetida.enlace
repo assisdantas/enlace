@@ -1,0 +1,6 @@
+// recurso: regra: um produto que aparece várias vezes na estrutura, sem estar dentro dele mesmo
+// esperado: 2 + 3 + 1 = 6 pães, em ramos vizinhos e em outro nível; não é um círculo
+importar "../../app/estrutura.enlace" como est
+func principal():
+    var cesta := est.nova(10).com(est.nova(2, 2)).com(est.nova(2, 3)).com(est.nova(11).com(est.nova(2)))
+    imprimir(cesta.necessidades(1))

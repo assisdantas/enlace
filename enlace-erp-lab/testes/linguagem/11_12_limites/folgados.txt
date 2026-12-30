@@ -1,0 +1,4 @@
+500500 linha 10: divisão por zero
+--- erros
+
+--- codigo 0

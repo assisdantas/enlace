@@ -1,0 +1,13 @@
+// recurso: memória de contas que se referem umas às outras em círculo
+// esperado: cada plano é liberado com o programa rodando
+// memoria: 2
+// tempo: 60
+importar "../../app/plano.enlace" como pla
+func principal():
+    var i := 0
+    enquanto i < 1500: // VOLTAS
+        var p := pla.novo()
+        para cada c em ["1", "1.1", "1.1.1", "1.1.2", "1.2"]:
+            p.abrir(c, "conta {c}")
+        p.lancar("1.1.1", 10.0)
+        i = i + 1

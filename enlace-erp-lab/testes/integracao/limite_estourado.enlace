@@ -1,0 +1,6 @@
+// recurso: o ERP que passa do limite de memória
+// esperado: código 3, sem relatório pela metade
+// limites: --memoria 4 --tempo 25
+importar "../../cenarios/grande_volume.enlace" como g
+func principal():
+    g.conferir(5000, 200, 500, 10)

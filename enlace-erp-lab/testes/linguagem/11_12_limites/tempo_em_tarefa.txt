@@ -1,0 +1,5 @@
+
+--- erros
+erro: linha 7: o programa passou do limite de 1 segundo
+erro na tarefa da linha 9: linha 5: divisão por zero
+--- codigo 3

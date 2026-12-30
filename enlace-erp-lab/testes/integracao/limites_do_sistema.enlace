@@ -1,0 +1,6 @@
+// recurso: o ERP com limite de memória
+// esperado: 200 clientes, 50 produtos e 100 pedidos cabem em 16 MB, com gravação e leitura
+// limites: --memoria 16 --tempo 25
+importar "../../cenarios/grande_volume.enlace" como g
+func principal():
+    g.conferir(200, 50, 100, 10)

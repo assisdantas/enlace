@@ -1,0 +1,9 @@
+// recurso: um módulo que usa nomes de quem o importa
+// esperado: recusado, com o arquivo e a linha do módulo
+importar "_mod/dependente.enlace" como d
+tipo Nota(valor: inteiro)
+func ajuda() -> inteiro:
+    retornar 1
+func principal():
+    imprimir("MARCADOR")
+    imprimir(d.usa(), d.guarda(Nota(1)))

@@ -1,0 +1,11 @@
+// recurso: --memoria encerra o programa que passa do limite
+// esperado: código 3, sem passar por 'capturar'
+// limites: --memoria 8
+func principal():
+    var l: Lista<texto> = []
+    imprimir("começo")
+    tentar:
+        enquanto verdadeiro:
+            adicionar(l, "um texto qualquer número {tamanho(l)}")
+    capturar falha:
+        imprimir("não deveria", falha)

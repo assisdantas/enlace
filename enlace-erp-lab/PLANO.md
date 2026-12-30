@@ -557,3 +557,30 @@ item ou pagamento sem dono no arquivo. Dois testes novos passaram a percebê-las
 `integracao/memoria_recusas` cresceu 387 MB e revelou o defeito, corrigido na mesma etapa (decisão D56).
 
 O resultado está em [RESULTADOS_V0_10.md](RESULTADOS_V0_10.md).
+
+## 13. Adaptação à v0.11
+
+| Recurso | Onde o ERP usa |
+|---|---|
+| `Tarefa<T>` e `esperar` | `finalizar_em_lotes`: uma tarefa por lote de pedidos, em `comum/lotes.enlace`. Cada uma devolve quantos fez e o que foi recusado |
+| Erro de uma tarefa | Um lote que para no meio é anotado em `quebras`, e os outros continuam valendo |
+| `cancelar` | `cancelar_todas`, e o vigia do estoque no cenário `processamento_tarefas` |
+| Muitos níveis | `estrutura.enlace`: de que um produto é feito, em quantos níveis for preciso. `produzir` baixa todos, e `custo` os soma |
+| Valores em círculo | `plano.enlace`: cada conta conhece a de cima e as de baixo. É a base do balancete, o relatório novo |
+| Módulos isolados | O ERP já não dependia de nomes de quem o importa. Os métodos `privado` dos cadastros agora são mesmo inacessíveis |
+| `--memoria` e `--tempo` | `// limites:` no cabeçalho de um teste. Com repetições, as pares rodam com limites folgados, e nada pode mudar |
+
+**O que muda:** nada do que existia. A demonstração imprime os mesmos relatórios, mais o balancete, e grava exatamente os mesmos arquivos. O
+cenário de tarefas deixou de contar quantas estão ativas em um tipo compartilhado: quem precisa do fim de uma tarefa a espera.
+
+**Decisões do ERP:**
+
+- `sistema.parte` cria as partes de uma estrutura. Uma parte criada por outra importação de `estrutura.enlace` teria um tipo diferente.
+- A estrutura e o plano de contas são percorridos sem recursão, porque uma função só pode chamar outra até 512 níveis.
+- O plano é montado a partir do estado, e a estrutura é informada por quem produz. Nenhum dos dois é gravado, e os arquivos continuam na versão 2.
+- `finalizar_em_lotes` passa a vez entre um pedido e outro. Por isso não deve ser usada dentro de `tudo_ou_nada`.
+
+**Testes:** 34 novos. O esperado foi escrito antes da primeira execução, menos o texto exato das recusas e o de `balancete`, lidos e conferidos depois.
+Alguns esperados tinham enganos, como o alinhamento de uma coluna, e foram corrigidos depois de conferir a conta; nenhum revelou defeito.
+Vinte e uma falhas foram introduzidas de propósito em cópias do ERP. Uma escapou, porque nenhum teste repetia um produto em ramos vizinhos da
+estrutura. O teste `producao_repetida` passou a percebê-la.

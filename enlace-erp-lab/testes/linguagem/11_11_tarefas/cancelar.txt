@@ -1,0 +1,11 @@
+meio 1
+meio 2
+fim 1
+fim 2
+fim 3
+linha 13: a tarefa foi cancelada
+linha 13: a tarefa foi cancelada
+resultado fim
+--- erros
+
+--- codigo 0

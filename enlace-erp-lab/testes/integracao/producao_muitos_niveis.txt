@@ -1,0 +1,5 @@
+Ok([est.Necessidade(2, 20000)]) verdadeiro
+Ok([est.Necessidade(2, 20004)]) falso
+--- erros
+
+--- codigo 0

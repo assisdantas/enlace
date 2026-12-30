@@ -1,0 +1,10 @@
+// recurso: funções do programa com nome de embutida não mudam o módulo
+// esperado: o módulo conta 3 itens e não aceita depósito negativo; o programa usa as próprias
+importar "_mod/conta.enlace" como c
+func tamanho(l: Lista<inteiro>) -> inteiro:
+    retornar 99
+func maximo(a, b: inteiro) -> inteiro:
+    retornar a
+func principal():
+    imprimir(c.contar([1, 2, 3]), tamanho([1, 2, 3]), maximo(1, 2))
+    imprimir(c.Conta(10).depositar(-5), c.Conta(10).depositar(5))

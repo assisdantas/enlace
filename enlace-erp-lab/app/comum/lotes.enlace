@@ -1,0 +1,45 @@
+// Trabalho dividido em lotes, com uma tarefa para cada um. Elas se revezam a cada item.
+
+// 'recusas' são itens que a operação recusou; 'quebras', lotes que pararam no meio por um erro.
+tipo Lote(nome: texto, feitos: inteiro, recusas, quebras: Lista<texto>)
+
+func novo(nome: texto) -> Lote:
+    retornar Lote(nome, 0, [], [])
+
+// Partes seguidas da lista, na mesma ordem, com até 'quantos' itens.
+func dividir<T>(itens: Lista<T>, quantos: inteiro) -> Lista<Lista<T>>:
+    var partes: Lista<Lista<T>> = []
+    var i := 0
+    enquanto i < tamanho(itens):
+        adicionar(partes, itens[i:minimo(i + maximo(quantos, 1), tamanho(itens))])
+        i = i + maximo(quantos, 1)
+    retornar partes
+
+// O corpo de uma tarefa. Passa a vez depois de cada item, nunca no meio de uma operação.
+func executar<T, U>(nome: texto, itens: Lista<T>, operacao: func(T) -> Resultado<U, texto>) -> Lote:
+    var l := novo(nome)
+    para cada item em itens:
+        combinar operacao(item):
+            caso Ok(_): l.feitos = l.feitos + 1
+            caso Erro(m): adicionar(l.recusas, "{nome}: {m}")
+        ceder
+    retornar l
+
+// Espera todos e soma. Um lote que quebrou ou foi cancelado é anotado, e os outros continuam valendo.
+func reunir(nome: texto, tarefas: Lista<Tarefa<Lote>>) -> Lote:
+    var soma := novo(nome)
+    para cada t em tarefas:
+        tentar:
+            var l := esperar(t)
+            soma.feitos = soma.feitos + l.feitos
+            para cada r em l.recusas:
+                adicionar(soma.recusas, r)
+            para cada q em l.quebras:
+                adicionar(soma.quebras, q)
+        capturar falha:
+            adicionar(soma.quebras, "LOT-001: {falha}")
+    retornar soma
+
+func cancelar_todas<T>(tarefas: Lista<Tarefa<T>>):
+    para cada t em tarefas:
+        cancelar(t)

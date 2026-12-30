@@ -1,17 +1,20 @@
 // Reúne os módulos e aplica as regras que cruzam cadastros. É o único que conhece todos.
 //
 // Cada operação confere tudo antes de alterar: se devolve Erro, nada mudou. Nenhuma contém 'ceder', então uma tarefa
-// nunca vê a operação de outra pela metade.
+// nunca vê a operação de outra pela metade. Só 'finalizar_em_lotes' passa a vez, entre um pedido e outro.
 
 importar "clientes.enlace" como cli
 importar "produtos.enlace" como pro
 importar "pedidos.enlace" como ped
 importar "financeiro.enlace" como fin
+importar "estrutura.enlace" como est
+importar "plano.enlace" como pla
 importar "relatorios.enlace" como rel
 importar "persistencia.enlace" como arq
 importar "comum/dinheiro.enlace" como dinheiro
 importar "comum/textos.enlace" como textos
 importar "comum/colecoes.enlace" como colecoes
+importar "comum/lotes.enlace" como lotes
 
 tipo Sistema(clientes: cli.Clientes, produtos: pro.Produtos, pedidos: ped.Pedidos, financeiro: fin.Financeiro, regras: Regras, gravacao: inteiro)
 // Desconto máximo em porcentagem do pedido; prazo em dias, da finalização ao vencimento.
@@ -75,6 +78,17 @@ func finalizar(self: Sistema, numero: inteiro, hoje: data) -> Resultado<inteiro,
     var c := self.financeiro.gerar(numero, p.cliente, p.total, vencimento)?
     retornar Ok(c.id)
 
+// Uma tarefa para cada lote de pedidos. Quem recebe a lista escolhe entre esperar e cancelar.
+func iniciar_lotes(self: Sistema, numeros: Lista<inteiro>, hoje: data, por_lote: inteiro = 50) -> Lista<Tarefa<lotes.Lote>> em Sistema:
+    var tarefas: Lista<Tarefa<lotes.Lote>> = []
+    para cada parte em lotes.dividir(numeros, por_lote):
+        adicionar(tarefas, tarefa lotes.executar("lote {tamanho(tarefas) + 1}", parte, func(n: inteiro): self.finalizar(n, hoje)))
+    retornar tarefas
+
+// Finaliza os pedidos em lotes e espera todos. Um pedido recusado não impede os outros.
+func finalizar_em_lotes(self: Sistema, numeros: Lista<inteiro>, hoje: data, por_lote: inteiro = 50) -> lotes.Lote em Sistema:
+    retornar lotes.reunir("faturamento", self.iniciar_lotes(numeros, hoje, por_lote))
+
 // Um pedido finalizado devolve o estoque e cancela a conta, desde que nada tenha sido recebido.
 func cancelar(self: Sistema, numero: inteiro, hoje: data) -> Resultado<ped.Pedido, texto> em Sistema:
     var p := self.pedidos.exigir(numero)?
@@ -98,6 +112,33 @@ func receber_pedido(self: Sistema, numero: inteiro, data: data, valor: decimal, 
     combinar self.financeiro.do_pedido(numero):
         caso Algo(c): retornar self.financeiro.receber(c.id, data, valor, comprovante)
         caso Nada: retornar Erro("SIS-006: o pedido {numero} não tem conta")
+
+// ---- Produção ----
+
+// Uma parte de estrutura. É criada aqui porque os tipos de outra importação de estrutura.enlace seriam diferentes.
+func parte(produto: inteiro, quantidade: inteiro = 1) -> est.Parte:
+    retornar est.nova(produto, quantidade)
+
+// Quanto custam, no preço atual, os produtos comprados para fazer uma unidade.
+func custo(self: Sistema, estrutura: est.Parte) -> Resultado<decimal, texto> em Sistema:
+    var total := 0.0
+    para cada n em estrutura.necessidades(1)?:
+        var p := self.produtos.exigir(n.produto)?
+        total = total + p.preco * decimal(n.quantidade)
+    retornar Ok(total)
+
+// Baixa o que a estrutura pede, em todos os níveis, e dá entrada no produto pronto. Devolve o saldo dele.
+func produzir(self: Sistema, estrutura: est.Parte, unidades: inteiro, hoje: data) -> Resultado<inteiro, texto> em Sistema:
+    se tamanho(estrutura.partes) == 0:
+        retornar Erro("SIS-014: o produto {estrutura.produto} não tem partes")
+    var pares: Lista<Lista<inteiro>> = []
+    para cada n em estrutura.necessidades(unidades)?:
+        self.produtos.exigir_ativo(n.produto)?
+        adicionar(pares, [n.produto, -n.quantidade])
+    var pronto := self.produtos.exigir_ativo(estrutura.produto)?
+    adicionar(pares, [pronto.codigo, unidades * estrutura.quantidade])
+    self.produtos.movimentar(hoje, pares, "produção de {pronto.descricao}")?
+    retornar Ok(pronto.saldo)
 
 // ---- Relatórios ----
 
@@ -174,6 +215,34 @@ func relatorio_pendente(self: Sistema, hoje: data) -> Lista<texto> em Sistema:
     var r := self.financeiro.resumo(hoje)
     var linhas := [["Original", dinheiro.moeda(r.original)], ["Recebido", dinheiro.moeda(r.recebido)], ["Pendente", dinheiro.moeda(r.pendente)], ["Vencido", dinheiro.moeda(r.vencido)]]
     retornar rel.tabela("Saldo financeiro pendente", ["Item", ">Valor"], linhas, "Clientes inadimplentes: {tamanho(self.financeiro.inadimplentes(hoje))}")
+
+// O que a empresa tem: recebido, a receber de cada cliente e estoque.
+func plano(self: Sistema, hoje: data) -> Resultado<pla.Plano, texto> em Sistema:
+    var p := pla.novo()
+    p.abrir("1", "Ativo")?
+    p.abrir("1.1", "Caixa")?
+    p.abrir("1.2", "Contas a receber")?
+    p.abrir("1.2.1", "A vencer")?
+    p.abrir("1.2.2", "Vencidas")?
+    p.abrir("1.3", "Estoque")?
+    para cada c em self.financeiro.lista:
+        se nao c.cancelada:
+            p.lancar("1.1", c.recebido)?
+        se c.saldo() > 0.0:
+            var codigo := "1.2.1.{c.cliente}"
+            se c.vencida(hoje):
+                codigo = "1.2.2.{c.cliente}"
+            se p.buscar(codigo) == Nada:
+                p.abrir(codigo, self.nome_cliente(c.cliente))?
+            p.lancar(codigo, c.saldo())?
+    para cada x em self.produtos.lista:
+        p.lancar("1.3", decimal(x.saldo) * x.preco)?
+    retornar Ok(p)
+
+func relatorio_balancete(self: Sistema, hoje: data) -> Lista<texto> em Sistema:
+    combinar self.plano(hoje):
+        caso Erro(m): retornar [m]
+        caso Ok(p): retornar rel.tabela("Balancete em {dia(hoje)}", ["Conta", "Nome", ">Saldo"], p.linhas(), "Contas: {tamanho(p.contas)}")
 
 func imprimir_relatorio(linhas: Lista<texto>):
     rel.imprimir_linhas(linhas)

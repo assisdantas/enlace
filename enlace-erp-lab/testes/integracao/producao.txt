@@ -1,0 +1,8 @@
+Ok(186.28)
+Ok(3)
+Ok(7) Ok(2) Ok(976) Ok(0)
+Erro(EST-002: saldo insuficiente do produto 2: há 2)
+verdadeiro 7 produção de Cesta
+--- erros
+
+--- codigo 0

@@ -3,7 +3,8 @@
 Um pequeno ERP escrito inteiramente em Enlace, e uma suíte de testes que usa o ERP e centenas de programas menores para
 validar a linguagem.
 
-- **Aplicação:** clientes, produtos, estoque, pedidos, contas a receber, dez relatórios e gravação em arquivos.
+- **Aplicação:** clientes, produtos, estoque, pedidos, contas a receber, onze relatórios e gravação em arquivos.
+- **Também:** faturamento em lotes com tarefas, produção com estrutura de vários níveis e balancete.
 - **Suíte:** cada recurso da linguagem, recursos combinados, programas inválidos, defeitos já corrigidos e o próprio ERP.
 
 **Resultado:** a v0.7 foi [aprovada com ressalvas](RESULTADOS_VALIDACAO.md). O candidato
@@ -21,9 +22,11 @@ app/
   principal.enlace       demonstração
   sistema.enlace         reúne os módulos e aplica as regras que cruzam cadastros
   clientes.enlace  produtos.enlace  pedidos.enlace  financeiro.enlace
+  estrutura.enlace       de que cada produto é feito
+  plano.enlace           plano de contas
   relatorios.enlace      montagem de tabelas e somas
   persistencia.enlace    formato dos arquivos
-  comum/                 dinheiro, textos, coleções, leitura de campos e índice de busca
+  comum/                 dinheiro, textos, coleções, leitura de campos, índice de busca e lotes
 cenarios/                quatro programas completos
 dados/exemplo/           base lida pela demonstração
 ```
@@ -41,6 +44,9 @@ importação de um arquivo cria tipos diferentes. Pelo mesmo motivo, a gravaçã
 - **Tudo ou nada.** Uma operação confere tudo antes de alterar. Se devolve `Erro`, nada mudou.
 - **Várias operações como uma só:** `sistema.tudo_ou_nada(operacoes)` trabalha em uma cópia do estado, que só substitui o original se tudo der
   certo.
+- **Faturar em lotes:** `sistema.finalizar_em_lotes(numeros, hoje)` usa uma tarefa por lote. Um pedido recusado, ou um lote que quebra, não
+  impede os outros.
+- **Produzir** baixa tudo o que a estrutura do produto pede, em todos os níveis, ou não baixa nada. Um produto que faz parte dele mesmo é recusado.
 - **As regras do sistema são fixas:** o desconto máximo e o prazo são definidos ao criar o sistema, e nada os muda depois.
 - **Finalizar** um pedido baixa o estoque e gera a conta a receber. **Cancelar** devolve o estoque e cancela a conta, mas
   só enquanto nada tiver sido recebido.

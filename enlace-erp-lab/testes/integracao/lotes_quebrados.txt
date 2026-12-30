@@ -1,0 +1,4 @@
+tudo 4 [] [LOT-001: linha 5: divisão por zero]
+--- erros
+
+--- codigo 0

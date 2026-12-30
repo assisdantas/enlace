@@ -1,0 +1,6 @@
+fim falso
+--- erros
+erro na tarefa da linha 12: linha 8: índice fora dos limites
+erro na tarefa da linha 11: linha 8: índice fora dos limites
+erro na tarefa da linha 10: linha 8: índice fora dos limites
+--- codigo 1

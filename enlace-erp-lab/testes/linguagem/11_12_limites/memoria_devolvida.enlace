@@ -1,0 +1,12 @@
+// recurso: --memoria conta o que está em uso, não o que já foi liberado
+// esperado: 20 mil pares em círculo e 20 mil textos cabem em 4 MB, porque são liberados
+// limites: --memoria 4
+tipo No(nome: texto, outros: Lista<No>)
+func principal():
+    var i := 0
+    enquanto i < 20000:
+        var a := No("primeiro {i}", [])
+        var b := No("segundo {i}", [a])
+        adicionar(a.outros, b)
+        i = i + 1
+    imprimir(i)

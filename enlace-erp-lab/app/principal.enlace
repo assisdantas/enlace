@@ -22,7 +22,7 @@ func principal():
                 caso Ok(c): imprimir("Conta {c} paga")
                 caso Erro(m): imprimir("Atendimento interrompido:", m)
             imprimir()
-            para cada r em [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(data(2027, 1, 1), data(2027, 12, 31)), s.relatorio_contas(), s.relatorio_vencidas(hoje), s.relatorio_recebido(), s.relatorio_pendente(hoje)]:
+            para cada r em [s.relatorio_clientes(), s.relatorio_produtos(), s.relatorio_estoque(), s.relatorio_abaixo_do_minimo(), s.relatorio_pedidos(), s.relatorio_faturamento(data(2027, 1, 1), data(2027, 12, 31)), s.relatorio_contas(), s.relatorio_vencidas(hoje), s.relatorio_recebido(), s.relatorio_pendente(hoje), s.relatorio_balancete(hoje)]:
                 sis.imprimir_relatorio(r)
                 imprimir()
             combinar s.gravar("dados/saida"):

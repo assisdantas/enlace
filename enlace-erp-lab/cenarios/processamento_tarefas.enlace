@@ -1,30 +1,12 @@
-// Processamento de pedidos em lotes com tarefas cooperativas. A troca só acontece em 'ceder': a ordem é sempre a mesma.
-// Não há espera, cancelamento nem captura do erro de outra tarefa: cada uma trata os próprios erros e avisa o fim em
-// um tipo compartilhado.
+// Processamento de pedidos em lotes, com uma tarefa para cada um. A troca só acontece em 'ceder' e em 'esperar': a ordem é
+// sempre a mesma. Duas tarefas acompanham os lotes: uma avisa do estoque baixo até ser cancelada; a outra os espera para
+// calcular o faturamento.
 
 importar "../app/sistema.enlace" como sis
 
-tipo Painel(ativas, finalizados, recusados: inteiro, faturado: decimal, avisos, diario: Lista<texto>)
-
-func anotar(self: Painel, t: texto) em Painel:
-    adicionar(self.diario, t)
-
-func processar_lote(s: sis.Sistema, p: Painel, nome: texto, numeros: Lista<inteiro>, hoje: data):
-    para cada n em numeros:
-        combinar s.finalizar(n, hoje):
-            caso Ok(conta):
-                p.finalizados = p.finalizados + 1
-                p.anotar("{nome}: pedido {n} gerou a conta {conta}")
-            caso Erro(m):
-                p.recusados = p.recusados + 1
-                p.anotar("{nome}: {m}")
-        ceder
-    p.ativas = p.ativas - 1
-
-// Roda enquanto houver outra tarefa além das duas de acompanhamento.
-func vigiar_estoque(s: sis.Sistema, p: Painel):
+func vigiar_estoque(s: sis.Sistema, avisos: Lista<texto>):
     var avisados: Lista<inteiro> = []
-    enquanto p.ativas > 2:
+    enquanto verdadeiro:
         para cada x em s.produtos.abaixo_do_minimo():
             var novo := verdadeiro
             para cada a em avisados:
@@ -32,20 +14,11 @@ func vigiar_estoque(s: sis.Sistema, p: Painel):
                     novo = falso
             se novo:
                 adicionar(avisados, x.codigo)
-                adicionar(p.avisos, "{x.descricao}: saldo {x.saldo}, mínimo {x.minimo}")
+                adicionar(avisos, "{x.descricao}: saldo {x.saldo}, mínimo {x.minimo}")
         ceder
-    p.ativas = p.ativas - 1
-
-func consolidar(s: sis.Sistema, p: Painel):
-    var voltas := 0
-    enquanto p.ativas > 2:
-        p.faturado = s.financeiro.resumo(data(2027, 1, 1)).original
-        voltas = voltas + 1
-        ceder
-    p.faturado = s.financeiro.resumo(data(2027, 1, 1)).original
-    p.ativas = p.ativas - 1
 
 func principal():
+    var hoje := data(2027, 1, 2)
     var s := sis.novo()
     s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
     s.produtos.cadastrar(1, "Café", "kg", 10.0, 4)
@@ -53,17 +26,28 @@ func principal():
     s.produtos.entrada(data(2027, 1, 1), 1, 10)
     s.produtos.entrada(data(2027, 1, 1), 2, 3)
     para cada itens em [[[1, 3]], [[1, 4]], [[2, 2]], [[1, 5]], [[2, 1], [1, 1]], [[2, 1]]]:
-        s.criar_pedido(1, data(2027, 1, 2), itens)
-    var p := Painel(4, 0, 0, 0.0, [], [])
-    tarefa processar_lote(s, p, "lote A", [1, 2, 3], data(2027, 1, 2))
-    tarefa processar_lote(s, p, "lote B", [4, 5, 6, 99], data(2027, 1, 2))
-    tarefa vigiar_estoque(s, p)
-    tarefa consolidar(s, p)
-    enquanto p.ativas > 0:
-        ceder
-    para cada t em p.diario:
-        imprimir(t)
-    para cada t em p.avisos:
+        s.criar_pedido(1, hoje, itens)
+
+    var avisos: Lista<texto> = []
+    var lotes := s.iniciar_lotes([1, 2, 3, 4, 5, 6, 99], hoje, 3)
+    var vigia := tarefa vigiar_estoque(s, avisos)
+    var faturado := tarefa faturar(s, lotes)
+
+    // Quem espera primeiro não muda o resultado: a tarefa de faturamento e este laço esperam os mesmos lotes.
+    var feitos := 0
+    para cada t em lotes:
+        var l := esperar(t)
+        feitos = feitos + l.feitos
+        imprimir("{l.nome}: {l.feitos} finalizado(s), {tamanho(l.recusas)} recusado(s)")
+        para cada r em l.recusas:
+            imprimir("  {r}")
+    cancelar(vigia)
+    para cada t em avisos:
         imprimir("aviso:", t)
-    imprimir("finalizados:", p.finalizados, "recusados:", p.recusados, "faturado:", p.faturado)
+    imprimir("finalizados:", feitos, "faturado:", esperar(faturado))
     imprimir(s.produtos.saldo(1), s.produtos.saldo(2), tamanho(s.financeiro.lista))
+
+func faturar<T>(s: sis.Sistema, lotes: Lista<Tarefa<T>>) -> decimal:
+    para cada t em lotes:
+        esperar(t)
+    retornar s.financeiro.resumo(data(2027, 1, 1)).original

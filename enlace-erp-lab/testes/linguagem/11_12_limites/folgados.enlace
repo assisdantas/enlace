@@ -1,0 +1,12 @@
+// recurso: limites que o programa não alcança não mudam nada
+// esperado: 1 + 2 + ... + 1000 = 500500; erro comum continua capturável e com código 0
+// limites: --memoria 100 --tempo 60
+func principal():
+    var i, soma: inteiro = 0
+    enquanto i < 1000:
+        i = i + 1
+        soma = soma + i
+    tentar:
+        imprimir(soma / 0)
+    capturar falha:
+        imprimir(soma, falha)

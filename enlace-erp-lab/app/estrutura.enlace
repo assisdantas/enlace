@@ -1,0 +1,74 @@
+// Estrutura de produto: de que um produto é feito, em quantos níveis for preciso.
+//
+// Nada aqui é recursivo: uma função pode chamar outra até 512 níveis, e uma estrutura pode ter mais.
+
+importar "comum/indice.enlace" como indice
+
+// Quantas unidades do produto entram em uma unidade do que está acima dele. Sem partes, é um produto comprado.
+tipo Parte(produto, quantidade: inteiro, partes: Lista<Parte>)
+tipo Necessidade(produto, quantidade: inteiro)
+privado tipo Passo(parte: Parte, vezes, nivel: inteiro)
+// Os produtos entre o topo e o passo atual, também divididos em grupos, para saber rápido se um deles se repete.
+privado tipo Caminho(produtos: Lista<inteiro>, grupos: Lista<Lista<inteiro>>)
+
+func nova(produto: inteiro, quantidade: inteiro = 1) -> Parte:
+    retornar Parte(produto, quantidade, [])
+
+// Acrescenta uma parte e devolve a própria estrutura, para montar várias em sequência.
+func com(self: Parte, parte: Parte) -> Parte em Parte:
+    adicionar(self.partes, parte)
+    retornar self
+
+privado func grupo(self: Caminho, produto: inteiro) -> Lista<inteiro> em Caminho:
+    retornar self.grupos[abs(produto % 1009)]
+
+privado func contem_produto(self: Caminho, produto: inteiro) -> booleano em Caminho:
+    para cada p em self.grupo(produto):
+        se p == produto:
+            retornar verdadeiro
+    retornar falso
+
+privado func descer(self: Caminho, produto: inteiro) em Caminho:
+    adicionar(self.produtos, produto)
+    adicionar(self.grupo(produto), produto)
+
+// Sai do que está mais fundo: em cada grupo, também é o último.
+privado func voltar(self: Caminho, nivel: inteiro) em Caminho:
+    enquanto tamanho(self.produtos) > nivel:
+        var g := self.grupo(remover(self.produtos, tamanho(self.produtos) - 1))
+        remover(g, tamanho(g) - 1)
+
+// Quanto comprar de cada produto para 'unidades' do que está no topo, na ordem em que aparecem.
+func necessidades(self: Parte, unidades: inteiro) -> Resultado<Lista<Necessidade>, texto> em Parte:
+    var lista: Lista<Necessidade> = []
+    var por_produto := indice.novo(lista, func(n: Necessidade): n.produto)
+    var grupos: Lista<Lista<inteiro>> = []
+    enquanto tamanho(grupos) < 1009:
+        adicionar(grupos, [])
+    var caminho := Caminho([], grupos)
+    var pendentes := [Passo(self, unidades, 0)]
+    enquanto tamanho(pendentes) > 0:
+        var passo := remover(pendentes, tamanho(pendentes) - 1)
+        var produto := passo.parte.produto
+        caminho.voltar(passo.nivel)
+        se caminho.contem_produto(produto):
+            retornar Erro("COM-001: o produto {produto} faz parte dele mesmo")
+        se passo.parte.quantidade <= 0 ou unidades <= 0:
+            retornar Erro("COM-002: a quantidade do produto {produto} precisa ser positiva")
+        tentar:
+            var total := passo.vezes * passo.parte.quantidade
+            caminho.descer(produto)
+            // A pilha devolve o último primeiro: as partes entram de trás para a frente.
+            var i := tamanho(passo.parte.partes) - 1
+            enquanto i >= 0:
+                adicionar(pendentes, Passo(passo.parte.partes[i], total, passo.nivel + 1))
+                i = i - 1
+            se tamanho(passo.parte.partes) == 0:
+                combinar por_produto.buscar(produto):
+                    caso Algo(n): n.quantidade = n.quantidade + total
+                    caso Nada:
+                        adicionar(lista, Necessidade(produto, total))
+                        por_produto.incluir_ultimo()
+        capturar falha:
+            retornar Erro("COM-003: a quantidade do produto {produto} passaria do limite")
+    retornar Ok(lista)

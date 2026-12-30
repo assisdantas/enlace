@@ -1,0 +1,17 @@
+// recurso: erro que ninguém recebeu
+// esperado: o programa termina, relata cada falha uma vez, na ordem em que ocorreram, e sai com código 1
+func falhar(depois: inteiro):
+    var i := 0
+    enquanto i < depois:
+        ceder
+        i = i + 1
+    imprimir([1][depois + 1])
+func principal():
+    var a := tarefa falhar(2)
+    var b := tarefa falhar(1)
+    tarefa falhar(0)
+    var i := 0
+    enquanto i < 5:
+        ceder
+        i = i + 1
+    imprimir("fim", a == b)

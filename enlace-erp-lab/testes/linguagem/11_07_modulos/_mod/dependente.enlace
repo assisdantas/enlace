@@ -1,0 +1,4 @@
+func usa() -> inteiro:
+    retornar ajuda() + tamanho([1])
+func guarda(n: Nota) -> Nota:
+    retornar n
