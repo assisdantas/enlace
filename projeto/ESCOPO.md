@@ -24,7 +24,7 @@ Três diferenciais decidem as prioridades:
 | Concorrência | Tarefas cooperativas com resultado, espera, cancelamento e erro tratável | Uso de vários núcleos, limpeza garantida ao cancelar |
 | Segurança | Checagem antes de executar, limites de memória e de tempo | Permissões |
 | Biblioteca | Texto, matemática, listas, arquivos de texto | Mapas, datas, JSON, rede e bancos de dados |
-| Integração | – | API em C, com exemplos em Python, Delphi e Lazarus |
+| Integração | – | API em C, com exemplos em Python e Lazarus |
 | Ferramentas | Verificador, análise para editores, formatador e extensão do VS Code | Erros e sugestões no editor, Enlace Studio e depurador |
 | Sistemas | Windows x64; Linux e macOS em x64 e ARM64 | – |
 

@@ -29,7 +29,7 @@ Três diferenciais guiam o projeto:
 - **Segurança e previsibilidade.** Tipos conferidos antes da execução, erros explícitos,
   decimal exato, valores fixos e interfaces já funcionam. Permissões de execução estão no caminho da 1.0.
 - **Integração com sistemas existentes.** O objetivo é executar regras em Enlace dentro de sistemas
-  em C, Python, Delphi e Lazarus, sem reescrevê-los. Ainda não disponível.
+  em C, Python e Lazarus, sem reescrevê-los. Ainda não disponível.
 
 ## A linguagem em exemplos
 

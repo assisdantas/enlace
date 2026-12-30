@@ -103,7 +103,7 @@ programas corretos.
 
 - [ ] API em C para executar regras em Enlace dentro de outros programas
 - [ ] Permissões: um programa só acessa o que foi autorizado
-- [ ] Primeira aplicação real, com exemplos em C, Python, Delphi e Lazarus
+- [ ] Primeira aplicação real, com exemplos em C, Python e Lazarus
 
 **Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem
 que uma falha na regra derrube o sistema.
@@ -140,6 +140,7 @@ Têm versões próprias e não atrasam as da linguagem.
 
 - **Vários núcleos ao mesmo tempo:** a forma depende de medições, depois da v0.8.
 - **Mais de um resultado por função:** `var a, b := funcao()`, um resultado para cada variável.
+- **Delphi:** exemplo e unidade próprios ficam para bem mais adiante, sem versão marcada.
 - **Máquina virtual:** só se a velocidade for um limite medido em programas reais.
 - **Compilar para um programa nativo:** fora dos planos. O mesmo arquivo `.enlace` deve rodar em qualquer
   sistema que tenha o interpretador.
