@@ -1,0 +1,6 @@
+// recurso: argumentos: quantidade errada e tipo do resultado
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    argumentos(1)
+    var n: Lista<inteiro> = argumentos()

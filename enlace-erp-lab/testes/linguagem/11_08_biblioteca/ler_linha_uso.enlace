@@ -1,0 +1,13 @@
+// recurso: ler_linha: somar valores digitados, com linha vazia, linha que não é número e fim da entrada
+// esperado: 10.50 + 2.25 = 12.75, com duas linhas recusadas; depois do fim, sempre Nada
+// entrada: 10.50\n\nação\n2.25
+func principal():
+    var total: decimal = 0.0
+    enquanto verdadeiro:
+        combinar ler_linha():
+            caso Algo(linha):
+                combinar decimal_de_texto(linha):
+                    caso Ok(v): total = total + v
+                    caso Erro(_motivo): imprimir("recusada: [{linha}]")
+            caso Nada: parar
+    imprimir(formatar(total, 2), ler_linha())

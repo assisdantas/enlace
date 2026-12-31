@@ -168,7 +168,17 @@ conferir memoria_com_tarefas 0 fim "$bin" --memoria 2 "$temp/tarefas.enlace"
 conferir tempo_em_esperar 3 "erro na tarefa da linha 7: linha 2: divisão por zero" no_tempo "$bin" --tempo 1 "$temp/espera.enlace"
 for v in 0 -1 1.5 abc 1000000 ""; do conferir "limite_invalido_'$v'" 2 "--memoria espera um número inteiro de MB, de 1 a 999999" "$bin" --memoria "$v" examples/01_ola.enlace; done
 conferir limite_sem_valor 2 "--tempo espera um número inteiro de segundos" "$bin" --tempo
-conferir limite_depois_do_arquivo 1 "uso:" "$bin" examples/01_ola.enlace --tempo 1
+# o que vem depois do arquivo é do programa, mesmo com nome de opção; entrada.py confere os acentos
+printf 'func principal():\n    imprimir(argumentos())\n    imprimir(ler_linha())\n' >"$temp/args.enlace"
+conferir argumentos_com_nome_de_opcao 0 $'[--tempo, 1, --versao]\nNada' "$bin" --memoria 64 "$temp/args.enlace" --tempo 1 --versao </dev/null
+conferir ler_linha_restrito 0 $'[]\nAlgo(olá)' "$bin" --restrito "$temp/args.enlace" <<<"olá"
+conferir ler_linha_sem_entrada 1 "linha 3: ler_linha(): falha ao ler a entrada" "$bin" "$temp/args.enlace" <&-
+conferir ler_linha_memoria 3 "passou do limite de 2 MB" "$bin" --memoria 2 "$temp/args.enlace" < <(head -c 9000000 /dev/zero | tr '\0' a)
+conferir ler_linha_tempo 3 "linha 3: o programa passou do limite de 1 segundo" "$bin" --tempo 1 "$temp/args.enlace" < <(sleep 2; echo tarde)
+# --formatar vale para '*', que no Linux e no macOS é trocado antes de chegar aqui
+mkdir -p "$temp/padrao/ação"; cp examples/01_ola.enlace "$temp/padrao/ação/a.enlace"; printf 'func  principal( ):\n    imprimir(1)\n' >"$temp/padrao/ação/b.enlace"
+conferir formatar_varios 1 "b.enlace: fora do formato" "$bin" --formatar --conferir "$temp"/padrao/ação/*.enlace
+[ "${OS:-}" != Windows_NT ] || conferir formatar_padrao 1 "b.enlace: fora do formato" "$bin" --formatar --conferir "$(cygpath -m "$temp")/padrao/ação/*.enlace"
 
 # permissões: só as pastas autorizadas, por qualquer caminho; permissoes.py sorteia muitos outros
 mkdir -p "$temp/perm/livre" "$temp/perm/fechada" "$temp/perm/projeto/partes"

@@ -9,7 +9,7 @@ Falha também se um exemplo do site, do README ou da referência não produz a s
 reservada, função embutida ou função da biblioteca não está no seu documento, ou se a página inicial e a auditoria não
 batem com as versões e os defeitos registrados. Usa só a biblioteca padrão.
 """
-import html, os, re, shutil, subprocess, sys, tempfile
+import html, os, re, shlex, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -43,9 +43,9 @@ VERSAO = re.search(r'#define ENLACE_VERSAO "(.*)"', codigo_c)[1]
 
 # ---------- exemplos ----------
 
-def executar(enlace, pasta, nome, programa, esperado):
+def executar(enlace, pasta, nome, programa, esperado, argumentos=(), digitado=''):
     (pasta / 'programa.enlace').write_text(programa, encoding='utf-8', newline='\n')
-    r = subprocess.run([enlace, 'programa.enlace'], cwd=pasta, capture_output=True, timeout=20)
+    r = subprocess.run([enlace, 'programa.enlace', *argumentos], cwd=pasta, input=digitado.encode(), capture_output=True, timeout=20)
     obtido = (r.stdout + r.stderr).decode('utf-8').replace('\r\n', '\n').strip('\n')
     if obtido != esperado.strip('\n'):
         falhas.append(f'{nome}: a saída mudou.\n--- no texto\n{esperado}\n--- do interpretador\n{obtido}')
@@ -89,6 +89,10 @@ def conferir_exemplos(enlace):
                 (temp / modulo[1]).write_text(texto, encoding='utf-8', newline='\n')
             elif i + 1 < len(blocos) and blocos[i + 1][0] == 'saida':
                 executar(enlace, temp, onde, texto, blocos[i + 1][1])
+                total += 1
+            elif i + 2 < len(blocos) and blocos[i + 1][1].startswith('./enlace programa.enlace ') and blocos[i + 2][0] == 'saida':
+                comando, _, digitado = blocos[i + 1][1].partition('\n')   # e, nas linhas seguintes, o que é digitado
+                executar(enlace, temp, onde, texto, blocos[i + 2][1], shlex.split(comando)[2:], digitado)
                 total += 1
             else:
                 falhas.append(f'{onde}: exemplo sem bloco "saida" logo depois')

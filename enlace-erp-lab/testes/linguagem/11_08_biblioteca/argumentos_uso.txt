@@ -1,0 +1,5 @@
+[Conceição, São João, --tempo, 10] 4 8
+4 Ok(10)
+--- erros
+
+--- codigo 0

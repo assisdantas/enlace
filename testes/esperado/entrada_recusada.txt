@@ -1,0 +1,9 @@
+
+--- erros
+5 erro(s) de tipo -- o programa não foi executado:
+  linha 3: 't' declarada como texto, mas recebeu Opcional<texto>
+  linha 4: 'n' declarada como Lista<inteiro>, mas recebeu Lista<texto>
+  linha 5: função 'ler_linha' espera 0 argumento(s), recebeu 1
+  linha 5: função 'argumentos' espera 0 argumento(s), recebeu 1
+  linha 6: 'combinar' não exaustivo: faltam os casos 'Algo' e/ou 'Nada' (ou um curinga '_')
+--- codigo 1

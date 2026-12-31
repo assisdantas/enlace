@@ -59,7 +59,7 @@ jobs:
       - name: Testar (${{ matrix.repeticoes || 80 }} repetições)
         run: testes/rodar.sh -n ${{ matrix.repeticoes || 80 }} ./enlace${{ matrix.ext }}
       - name: Testar a linha de comando
-        run: testes/comando.sh ./enlace${{ matrix.ext }}
+        run: testes/comando.sh ./enlace${{ matrix.ext }} && $(command -v python3 || command -v python) testes/entrada.py ./enlace${{ matrix.ext }}
       - name: Rodar vários programas no mesmo processo
         run: testes/instancias.sh ${{ matrix.flags }}
         env:

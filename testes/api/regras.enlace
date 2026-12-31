@@ -131,3 +131,7 @@ privado func escondida() -> inteiro:
 
 func nada():
     imprimir("olá, ação")
+
+func entradas() -> Opcional<texto>:
+    imprimir(argumentos())
+    retornar ler_linha()

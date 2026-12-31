@@ -5,6 +5,11 @@
 /* Funções embutidas. */
 
 #include "enlace.h"
+#ifdef _WIN32
+#include <io.h>
+#endif
+
+static Value resultado(Enlace *en, const char *tag, Value v);
 
 static Value builtin_imprimir(Enlace *en, Value *args, int nargs) {
     if (!en->saida) {   /* na biblioteca, quem a usa lê o texto depois */
@@ -279,6 +284,84 @@ static Value builtin_escrever_arquivo_texto(Enlace *en, Value *args, int nargs) 
     if (fechar_arquivo(en) != 0 || !gravou) lancar_erro_na_chamada(en, "falha ao gravar '%s'", args[0].str);
     return v_nulo();
 }
+
+/* ---- o que quem executa entrega ao programa ---- */
+static Value builtin_argumentos(Enlace *en, Value *args, int nargs) {
+    (void)args;
+    if (nargs != 0) lancar_erro_na_chamada(en, "argumentos() não espera argumentos");
+    Value r = {0}; r.tipo = V_LIST; r.list = rclist_new(en);
+    for (int i = 0; i < en->uso.n_argumentos; i++) rclist_push(en, r.list, v_str(en, en->uso.argumentos[i]));
+    return r;
+}
+#ifdef _WIN32
+/* Em UTF-16, o console entrega qualquer letra. Lido como arquivo, em UTF-8, só funciona nos Windows mais novos: os outros trocam por zero toda
+   letra fora do ASCII. Devolve a linha em UTF-8, com a quebra, ou NULL se a leitura falhou. */
+static char *ler_do_console(Enlace *en, HANDLE console, size_t *n) {
+    size_t cap = 0, len = 0;
+    wchar_t *w = NULL;
+    do {
+        if (cap - len < 512) { cap = cap ? cap * 2 : 1024; w = xrealloc(en, w, cap * sizeof(wchar_t)); }
+        DWORD lidos = 0;
+        if (!ReadConsoleW(console, w + len, (DWORD)(cap - len), &lidos, NULL)) { xfree(en, w); return NULL; }
+        if (!lidos) break;
+        len += lidos;
+    } while (w[len - 1] != L'\n');
+    if (len && w[0] == 0x1A) len = 0;   /* Ctrl+Z no começo da linha: a entrada acabou */
+    char *buf = xmalloc(en, len * 3 + 1);
+    *n = len ? (size_t)WideCharToMultiByte(CP_UTF8, 0, w, (int)len, buf, (int)(len * 3), NULL, NULL) : 0;
+    xfree(en, w);
+    return buf;
+}
+#endif
+/* até a quebra de linha, com ela, ou até o fim; NULL se a leitura falhou */
+static char *ler_ate_a_quebra(Enlace *en, FILE *f, size_t *n) {
+#ifdef _WIN32
+    DWORD modo;
+    HANDLE h = (HANDLE)_get_osfhandle(_fileno(f));
+    if (GetConsoleMode(h, &modo)) return ler_do_console(en, h, n);
+#endif
+    size_t cap = 256, len = 0;
+    char *buf = xmalloc(en, cap);
+    for (int c = 0; c != '\n' && (c = getc(f)) != EOF; ) {
+        if (len + 1 >= cap) buf = xrealloc(en, buf, cap *= 2);
+        buf[len++] = (char)c;
+        passo(en, NULL);
+    }
+    if (ferror(f)) { xfree(en, buf); return NULL; }
+    *n = len;
+    return buf;
+}
+/* Algo(linha), sem a quebra, ou Nada quando a entrada acaba. Enquanto espera, nenhuma tarefa anda. */
+static Value builtin_ler_linha(Enlace *en, Value *args, int nargs) {
+    (void)args;
+    if (nargs != 0) lancar_erro_na_chamada(en, "ler_linha() não espera argumentos");
+    size_t n = 0;
+    char *buf = NULL;
+    if (en->uso.entrada && !en->entrada_acabou) {
+        buf = ler_ate_a_quebra(en, en->uso.entrada, &n);
+        conferir_tempo(en, NULL);   /* a espera também conta */
+        if (!buf) lancar_erro_na_chamada(en, "ler_linha(): falha ao ler a entrada");
+    }
+    if (n == 0) {
+        xfree(en, buf);
+        en->entrada_acabou = 1;
+        Value r = {0}; r.tipo = V_TAGGED; r.str = "Nada";
+        return r;
+    }
+    if (buf[n - 1] == '\n') n--;
+    if (n && buf[n - 1] == '\r') n--;
+    buf[n] = 0;
+    /* marca invisível (BOM) que alguns programas põem no começo do que escrevem */
+    const char *linha = buf + (!en->entrada_comecou && strncmp(buf, "\xEF\xBB\xBF", 3) == 0 ? 3 : 0);
+    en->entrada_comecou = 1;
+    int certo = strlen(buf) == n;
+    for (const unsigned char *s = (const unsigned char *)linha; certo && *s; ) { int t = tamanho_utf8(s); certo = t > 0; s += t; }
+    Value v = certo ? v_str(en, linha) : v_nulo();
+    xfree(en, buf);
+    if (!certo) lancar_erro_na_chamada(en, "ler_linha(): a linha não é um texto em UTF-8");
+    return resultado(en, "Algo", v);
+}
+
 Value builtin_agora_ms(Enlace *en, Value *args, int nargs) {
     (void)args;
     if (nargs != 0) lancar_erro_na_chamada(en, "agora_ms() não espera argumentos");
@@ -457,6 +540,7 @@ static Tipo *bc_decimal(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return 
 static Tipo *bc_texto(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return tipo_new(en, TB_TEXTO); }
 static Tipo *bc_booleano(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return tipo_new(en, TB_BOOLEANO); }
 static Tipo *bc_lista_texto(Enlace *en, Tipo **a, int n) { (void)a; (void)n; Tipo *r = tipo_new(en, TB_LISTA); r->p1 = tipo_new(en, TB_TEXTO); return r; }
+static Tipo *bc_opcional_texto(Enlace *en, Tipo **a, int n) { (void)a; (void)n; Tipo *r = tipo_new(en, TB_OPCIONAL); r->p1 = tipo_new(en, TB_TEXTO); return r; }
 static Tipo *bc_data(Enlace *en, Tipo **a, int n) { (void)a; (void)n; return tipo_new(en, TB_DATA); }
 static Tipo *bc_arredondar(Enlace *en, Tipo **a, int n) { (void)a; return tipo_new(en, n > 1 ? TB_DECIMAL : TB_INT); }
 static Tipo *resultado_de(Enlace *en, TipoBase base) { Tipo *r = tipo_new(en, TB_RESULTADO); r->p1 = tipo_new(en, base); r->p2 = tipo_new(en, TB_TEXTO); return r; }
@@ -498,6 +582,8 @@ const BuiltinDef BUILTINS[] = {
     {"cancelar", "T", bc_desconhecido, builtin_cancelar},
     {"ler_arquivo_texto", "t", bc_texto, builtin_ler_arquivo_texto},
     {"escrever_arquivo_texto", "tt", bc_desconhecido, builtin_escrever_arquivo_texto},
+    {"argumentos", "", bc_lista_texto, builtin_argumentos},
+    {"ler_linha", "", bc_opcional_texto, builtin_ler_linha},
     {"agora_ms", "", bc_int, builtin_agora_ms},
     {"aleatorio", "", bc_decimal, builtin_aleatorio},
     {"aleatorio_inteiro", "ii", bc_int, builtin_aleatorio_inteiro},

@@ -154,7 +154,7 @@ footer a { color: #fff; }
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Olá, mundo!</pre>
 <p>Para executar, passe o arquivo ao interpretador:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">./enlace programa.enlace</pre>
-<p>No Windows, use <code>.\enlace.exe programa.enlace</code>. A opção <code>--versao</code> mostra a versão instalada.</p>
+<p>No Windows, use <code>.\enlace.exe programa.enlace</code>. O que vier depois do arquivo é <a href="#argumentos-e-teclado">do programa</a>. A opção <code>--versao</code> mostra a versão instalada.</p>
 <p>Antes de executar, o Enlace confere o programa inteiro. Se houver erro, nenhuma instrução roda. O programa termina com código 0 quando dá certo e 1 quando há erro.</p>
 <h2 id="estrutura-do-código">Estrutura do código<a class="elo" href="#estrutura-do-código" aria-label="Link para esta seção">#</a></h2>
 <p>Fora das funções só pode haver importações de <a href="#módulos">módulos</a>, funções e tipos. Não há variáveis globais. A ordem das funções e dos tipos não importa, mas um módulo precisa ser importado antes de ser usado.</p>
@@ -929,6 +929,8 @@ linha 13: a tarefa foi cancelada</pre>
 <tbody>
 <tr><td><code>imprimir(...)</code></td><td>Mostra os valores, separados por espaço, e pula de linha</td></tr>
 <tr><td><code>tamanho(x)</code></td><td>Quantidade de itens da lista ou de caracteres do texto</td></tr>
+<tr><td><code>argumentos()</code></td><td>O que foi escrito depois do nome do programa, como <code>Lista&lt;texto&gt;</code>: ver <a href="#argumentos-e-teclado">Argumentos e teclado</a></td></tr>
+<tr><td><code>ler_linha()</code></td><td>Uma linha digitada, como <code>Opcional&lt;texto&gt;</code>: ver <a href="#argumentos-e-teclado">Argumentos e teclado</a></td></tr>
 <tr><td><code>agora_ms()</code></td><td>Milissegundos desde 1970, como <code>inteiro</code></td></tr>
 <tr><td><code>esperar(tarefa)</code></td><td>Passa a vez até a <a href="#receber-o-resultado">tarefa</a> terminar, e dá o resultado ou o erro dela. Desde a v0.11</td></tr>
 <tr><td><code>cancelar(tarefa)</code></td><td>Impede que a <a href="#cancelar">tarefa</a> continue. Desde a v0.11</td></tr>
@@ -1052,6 +1054,34 @@ bonono verdadeiro</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">2 pão
 Esse arquivo não existe.</pre>
 <p>Sem outra indicação, um programa acessa os mesmos arquivos que você. Para autorizar só algumas pastas, veja <a href="#limitar-o-acesso-a-arquivos">Limitar o acesso a arquivos</a>.</p>
+<h3 id="argumentos-e-teclado">Argumentos e teclado<a class="elo" href="#argumentos-e-teclado" aria-label="Link para esta seção">#</a></h3>
+<p>Desde a v0.13. <code>argumentos()</code> dá o que foi escrito depois do nome do programa, e <code>ler_linha()</code> espera uma linha digitada:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">para</span> <span class="p">cada</span> nome <span class="p">em</span> argumentos():
+        imprimir(<span class="t">"Olá, {nome}!"</span>)
+    imprimir(<span class="t">"Quantos anos você tem?"</span>)
+    <span class="p">combinar</span> ler_linha():
+        <span class="p">caso</span> Algo(linha):
+            <span class="p">combinar</span> inteiro_de_texto(linha):
+                <span class="p">caso</span> Ok(anos): imprimir(<span class="t">"Daqui a dez anos, {anos + 10}."</span>)
+                <span class="p">caso</span> Erro(motivo): imprimir(motivo)
+        <span class="p">caso</span> Nada:
+            imprimir(<span class="t">"Nada foi digitado."</span>)</pre>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">./enlace programa.enlace "Ana Lúcia" João
+32</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Olá, Ana Lúcia!
+Olá, João!
+Quantos anos você tem?
+Daqui a dez anos, 42.</pre>
+<ul>
+<li><strong>Tudo chega como texto.</strong> Para fazer contas, use <code>inteiro_de_texto</code> ou <code>decimal_de_texto</code>.</li>
+<li><strong>As opções do Enlace vêm antes do arquivo.</strong> Depois dele, tudo é do programa: em <code>./enlace programa.enlace --tempo 5</code>, não há limite de tempo, e <code>argumentos()</code> dá <code>[--tempo, 5]</code>.</li>
+<li><strong>No Windows, um <code>*</code> chega como foi escrito.</strong> No Linux e no macOS, o terminal o troca antes pelos nomes dos arquivos.</li>
+<li><strong><code>ler_linha()</code> devolve a linha sem a quebra.</strong> Uma linha vazia é <code>Algo("")</code>.</li>
+<li><strong><code>Nada</code> quer dizer que a entrada acabou:</strong> o arquivo redirecionado terminou, ou alguém digitou Ctrl+D no Linux e no macOS, ou Ctrl+Z e Enter no Windows. Daí em diante, é sempre <code>Nada</code>.</li>
+<li><strong>Redirecionar funciona:</strong> <code>./enlace programa.enlace &lt; dados.txt</code> lê o arquivo, que precisa estar em UTF-8. Uma linha em outra codificação é um erro, que <code>tentar</code> captura, e a leitura continua na seguinte.</li>
+<li><strong>Enquanto espera, o programa inteiro para</strong>, inclusive as outras <a href="#tarefas">tarefas</a>. A espera conta para o limite de <code>--tempo</code>, mas o programa só termina por causa dele depois que a linha chega.</li>
+</ul>
 <h2 id="o-que-é-conferido-antes-de-executar">O que é conferido antes de executar<a class="elo" href="#o-que-é-conferido-antes-de-executar" aria-label="Link para esta seção">#</a></h2>
 <p>O Enlace mostra todos os erros de tipo de uma vez, com o número da linha e, se o erro está em um módulo, o arquivo:</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Conta(saldo: inteiro)
@@ -1147,7 +1177,6 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <ul>
 <li>herança: use interfaces e guarde um valor dentro do outro;</li>
 <li>hora e fuso junto com a data;</li>
-<li>argumentos da linha de comando e leitura do teclado;</li>
 <li>rede, banco de dados e expressões regulares;</li>
 <li>uso de vários núcleos do processador;</li>
 <li>em uma tarefa cancelada, um bloco de limpeza que rode sempre.</li>

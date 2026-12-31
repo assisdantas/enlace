@@ -12,25 +12,53 @@
 #endif
 
 #ifdef _WIN32
-/* troca os argumentos, que chegam na página de código do sistema, pelos originais em UTF-8 */
-static void argumentos_utf8(int argc, char **argv) {
+/* lida pela libc do MinGW: um '*' chega ao programa como foi escrito, como nos outros programas do Windows. Só --formatar o troca pelos arquivos */
+int _dowildcard = 0;
+
+static char *em_utf8(const wchar_t *w) {
+    int tam = WideCharToMultiByte(CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL);
+    char *r = malloc((size_t)tam + 1);
+    if (r) WideCharToMultiByte(CP_UTF8, 0, w, -1, r, tam, NULL, NULL);
+    return r;
+}
+/* Os argumentos em UTF-8: os de main() vêm na página de código do sistema, que não tem todas as letras. Valem até o fim do processo. */
+static char **argumentos_utf8(int *argc, char **argv) {
     int n = 0;
     wchar_t **w = CommandLineToArgvW(GetCommandLineW(), &n);
-    if (!w) return;
-    for (int i = 0; n == argc && i < n; i++) {   /* n difere se a libc expandiu um '*' */
-        int tam = WideCharToMultiByte(CP_UTF8, 0, w[i], -1, NULL, 0, NULL, NULL);
-        if (tam <= 0) continue;
-        char *utf8 = malloc((size_t)tam);
-        if (!utf8) break;
-        argv[i] = utf8;
-        WideCharToMultiByte(CP_UTF8, 0, w[i], -1, argv[i], tam, NULL, NULL);
-    }
+    char **r = w ? calloc((size_t)n + 1, sizeof *r) : NULL;
+    for (int i = 0; r && i < n; i++) if (!(r[i] = em_utf8(w[i]))) r = NULL;
     LocalFree(w);
+    if (!r) return argv;
+    *argc = n;
+    return r;
+}
+/* formata cada arquivo que casa com 'padrao', que tem '*' ou '?', proibidos em nomes do Windows. Devolve -1 se nenhum casar */
+static int formatar_padrao(const char *padrao, Modo modo) {
+    wchar_t w[1024];
+    WIN32_FIND_DATAW achado;
+    if (!MultiByteToWideChar(CP_UTF8, 0, padrao, -1, w, 1024)) return -1;
+    HANDLE busca = FindFirstFileW(w, &achado);
+    if (busca == INVALID_HANDLE_VALUE) return -1;
+    size_t pasta = strlen(padrao);
+    while (pasta && !strchr("/\\:", padrao[pasta - 1])) pasta--;
+    int codigo = -1;
+    do {
+        if (achado.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        char *nome = em_utf8(achado.cFileName), *caminho = nome ? malloc(pasta + strlen(nome) + 1) : NULL;
+        if (!caminho) { free(nome); break; }
+        memcpy(caminho, padrao, pasta);
+        strcpy(caminho + pasta, nome);
+        int c = enlace_rodar(caminho, modo, 1, NULL, NULL, stdout, stderr);
+        if (c > codigo) codigo = c;
+        free(caminho); free(nome);
+    } while (FindNextFileW(busca, &achado));
+    FindClose(busca);
+    return codigo;
 }
 #endif
 
 static int uso(const char *programa, int codigo) {
-    fprintf(stderr, "uso: %s [--memoria MB] [--tempo SEGUNDOS] [--restrito] [--ler PASTA] [--gravar PASTA] <arquivo.enlace>\n"
+    fprintf(stderr, "uso: %s [--memoria MB] [--tempo SEGUNDOS] [--restrito] [--ler PASTA] [--gravar PASTA] <arquivo.enlace> [argumentos]\n"
                     "     %s --verificar [--biblioteca] [--formato json] <arquivo.enlace>\n"
                     "     %s --formatar [--conferir] <arquivos>\n"
                     "     %s --formatar --entrada\n"
@@ -53,7 +81,12 @@ static int formatar(int argc, char **argv) {
     if (primeiro >= argc) return uso(argv[0], 2);
     for (int i = primeiro; i < argc; i++) if (strncmp(argv[i], "--", 2) == 0) return uso(argv[0], 2);
     for (int i = primeiro; i < argc; i++) {
-        int c = enlace_rodar(argv[i], conferir ? CONFERIR_FORMATO : FORMATAR, 1, NULL, NULL, stdout, stderr);
+        Modo modo = conferir ? CONFERIR_FORMATO : FORMATAR;
+        int c = -1;
+#ifdef _WIN32
+        if (strpbrk(argv[i], "*?")) c = formatar_padrao(argv[i], modo);
+#endif
+        if (c < 0) c = enlace_rodar(argv[i], modo, 1, NULL, NULL, stdout, stderr);
         if (c > codigo) codigo = c;
     }
     return codigo;
@@ -72,7 +105,7 @@ int main(int argc, char **argv) {
        porque o cmd/PowerShell por padrão usa CP850/1252, não UTF-8 */
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
-    argumentos_utf8(argc, argv);
+    argv = argumentos_utf8(&argc, argv);
 #endif
     Modo modo = EXECUTAR;
     const char *arquivo = NULL;
@@ -114,11 +147,16 @@ int main(int argc, char **argv) {
                 return 2;
             }
         }
-        if (i == argc - 1) arquivo = argv[i];
+        if (i < argc) {   /* o que vem depois do arquivo é do programa, mesmo que comece com '--' */
+            arquivo = argv[i];
+            limites.argumentos = argv + i + 1;
+            limites.n_argumentos = argc - i - 1;
+            limites.entrada = stdin;
+        }
     }
     if (!arquivo) return uso(argv[0], modo == EXECUTAR ? 1 : 2);
 #ifdef _WIN32
-    if (abertos) _setmode(_fileno(stdin), _O_BINARY);   /* o tamanho informado conta cada byte */
+    _setmode(_fileno(stdin), _O_BINARY);   /* cada byte conta: em --abertos, pelo tamanho informado; em ler_linha(), para valer o mesmo em todo sistema */
 #endif
     return enlace_rodar(arquivo, modo, biblioteca, modo == EXECUTAR ? &limites : NULL, abertos, stdout, stderr);
 }

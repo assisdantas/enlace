@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'argumentos' espera 0 argumento(s), recebeu 1
+  linha 6: 'n' declarada como Lista<inteiro>, mas recebeu Lista<texto>
+--- codigo 1

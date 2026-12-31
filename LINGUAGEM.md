@@ -27,7 +27,7 @@ Para executar, passe o arquivo ao interpretador:
 ./enlace programa.enlace
 ```
 
-No Windows, use `.\enlace.exe programa.enlace`. A opção `--versao` mostra a versão instalada.
+No Windows, use `.\enlace.exe programa.enlace`. O que vier depois do arquivo é [do programa](#argumentos-e-teclado). A opção `--versao` mostra a versão instalada.
 
 Antes de executar, o Enlace confere o programa inteiro. Se houver erro, nenhuma instrução roda. O programa
 termina com código 0 quando dá certo e 1 quando há erro.
@@ -1187,6 +1187,8 @@ Estão sempre disponíveis, sem importar nada. "Número" significa `inteiro` ou 
 |---|---|
 | `imprimir(...)` | Mostra os valores, separados por espaço, e pula de linha |
 | `tamanho(x)` | Quantidade de itens da lista ou de caracteres do texto |
+| `argumentos()` | O que foi escrito depois do nome do programa, como `Lista<texto>`: ver [Argumentos e teclado](#argumentos-e-teclado) |
+| `ler_linha()` | Uma linha digitada, como `Opcional<texto>`: ver [Argumentos e teclado](#argumentos-e-teclado) |
 | `agora_ms()` | Milissegundos desde 1970, como `inteiro` |
 | `esperar(tarefa)` | Passa a vez até a [tarefa](#receber-o-resultado) terminar, e dá o resultado ou o erro dela. Desde a v0.11 |
 | `cancelar(tarefa)` | Impede que a [tarefa](#cancelar) continue. Desde a v0.11 |
@@ -1343,6 +1345,48 @@ Esse arquivo não existe.
 
 Sem outra indicação, um programa acessa os mesmos arquivos que você. Para autorizar só algumas pastas, veja
 [Limitar o acesso a arquivos](#limitar-o-acesso-a-arquivos).
+
+### Argumentos e teclado
+
+Desde a v0.13. `argumentos()` dá o que foi escrito depois do nome do programa, e `ler_linha()` espera uma linha digitada:
+
+```enlace
+func principal():
+    para cada nome em argumentos():
+        imprimir("Olá, {nome}!")
+    imprimir("Quantos anos você tem?")
+    combinar ler_linha():
+        caso Algo(linha):
+            combinar inteiro_de_texto(linha):
+                caso Ok(anos): imprimir("Daqui a dez anos, {anos + 10}.")
+                caso Erro(motivo): imprimir(motivo)
+        caso Nada:
+            imprimir("Nada foi digitado.")
+```
+
+```text
+./enlace programa.enlace "Ana Lúcia" João
+32
+```
+
+```saida
+Olá, Ana Lúcia!
+Olá, João!
+Quantos anos você tem?
+Daqui a dez anos, 42.
+```
+
+- **Tudo chega como texto.** Para fazer contas, use `inteiro_de_texto` ou `decimal_de_texto`.
+- **As opções do Enlace vêm antes do arquivo.** Depois dele, tudo é do programa: em `./enlace programa.enlace --tempo 5`, não há limite de tempo, e
+  `argumentos()` dá `[--tempo, 5]`.
+- **No Windows, um `*` chega como foi escrito.** No Linux e no macOS, o terminal o troca antes pelos nomes dos arquivos.
+- **`ler_linha()` devolve a linha sem a quebra.** Uma linha vazia é `Algo("")`.
+- **`Nada` quer dizer que a entrada acabou:** o arquivo redirecionado terminou, ou alguém digitou Ctrl+D no Linux e no macOS, ou Ctrl+Z e Enter no Windows. Daí em
+  diante, é sempre `Nada`.
+- **Redirecionar funciona:** `./enlace programa.enlace < dados.txt` lê o arquivo, que precisa estar em UTF-8. Uma linha em outra codificação é um erro, que
+  `tentar` captura, e a leitura continua na seguinte.
+- **Enquanto espera, o programa inteiro para**, inclusive as outras [tarefas](#tarefas). A espera conta para o limite de `--tempo`, mas o programa só
+  termina por causa dele depois que a linha chega.
 
 ## O que é conferido antes de executar
 
@@ -1502,7 +1546,6 @@ O que ainda não existe:
 
 - herança: use interfaces e guarde um valor dentro do outro;
 - hora e fuso junto com a data;
-- argumentos da linha de comando e leitura do teclado;
 - rede, banco de dados e expressões regulares;
 - uso de vários núcleos do processador;
 - em uma tarefa cancelada, um bloco de limpeza que rode sempre.

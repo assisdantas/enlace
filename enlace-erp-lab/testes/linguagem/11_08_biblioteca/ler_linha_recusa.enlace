@@ -1,0 +1,6 @@
+// recurso: ler_linha: quantidade errada de argumentos e resultado usado como texto
+// esperado: recusados antes de executar
+func principal():
+    imprimir("MARCADOR")
+    ler_linha("nome")
+    var t: texto = ler_linha()

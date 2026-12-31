@@ -361,6 +361,7 @@ repetição, porque falhas nessas áreas podem ser intermitentes:
 testes/rodar.sh          # uma vez
 testes/rodar.sh -n 80    # 80 vezes cada programa
 testes/comando.sh        # opções da linha de comando
+python testes/entrada.py # argumentos e teclado, com acentos
 testes/api.sh            # a biblioteca para outros programas
 testes/integracao.sh     # os exemplos em C, Python e Pascal
 python testes/permissoes.py   # tentativas de escapar das pastas autorizadas

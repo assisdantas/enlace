@@ -1,0 +1,6 @@
+recusada: []
+recusada: [ação]
+12,75 Nada
+--- erros
+
+--- codigo 0

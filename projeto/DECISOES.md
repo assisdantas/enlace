@@ -87,6 +87,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D73 | `parar` e `continuar` nos laços | Em vigor |
 | D74 | Remover ou reordenar itens da lista percorrida é erro | Em vigor |
 | D75 | `escopo` deixa de ser palavra reservada | Em vigor |
+| D76 | `argumentos()` e `ler_linha()` | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -945,6 +946,21 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **Motivo:** a palavra só era aceita em `tipo escopo Nome(...)`, sem efeito nenhum, e impedia o uso do nome. Depois da 1.0, retirá-la quebraria programas.
 - **Regra:** é um nome como qualquer outro, em toda posição que aceita um. `tipo escopo(...)` declara um tipo chamado `escopo`, e `tipo escopo Nome(...)` é o erro `E2017`,
   que diz o que escrever.
+
+## D76 — `argumentos()` e `ler_linha()`
+
+- **Quem decidiu:** Mantenedor aprovou as duas funções em 31 de dezembro de 2026; os detalhes são da Coordenação técnica. Em vigor, na próxima versão.
+- **Depois do arquivo, tudo é do programa**, como em Python e Node, mesmo o que tem nome de opção do Enlace. Recusar `--tempo` ali impediria um programa de ter a própria
+  opção `--tempo`. O preço: `enlace p.enlace --restrito` roda sem restrição, e a referência avisa.
+- **`ler_linha()` dá `Opcional<texto>`:** o fim da entrada é esperado em qualquer programa que lê linhas, e não é um erro. Depois do primeiro `Nada`, é sempre `Nada`.
+- **Uma linha fora de UTF-8, ou com o caractere zero, é um erro que `tentar` captura**, em vez de virar um texto estragado. A leitura segue na próxima linha. Um argumento fora de
+  UTF-8, possível só no Linux e no macOS, chega como veio, porque pode ser o nome de um arquivo.
+- **No Windows**, os argumentos e o console são lidos em UTF-16 e convertidos: pela página de código, letras se perdem. A libc do MinGW não expande mais `*`, que antes
+  também desligava essa conversão; `--formatar *.enlace` continua funcionando, por conta própria. A entrada redirecionada é lida byte a byte, igual em todo sistema.
+- **Na biblioteca não há entrada nem argumentos:** a do processo é do sistema que usa a regra.
+- **`--restrito` não impede a leitura:** ele trata de arquivos, e a entrada é escolhida por quem executa.
+- **Limite conhecido:** `--tempo` só interrompe depois que a linha chega. Interromper a espera exigiria outra forma de ler em cada sistema, e o risco é só o de um programa parado.
+- **Teste:** `testes/entrada.py` digita em um console do Windows e em um pseudoterminal do Linux e do macOS.
 
 ## Em aberto
 

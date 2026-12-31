@@ -361,6 +361,7 @@ static void testar_erros(void) {
         TEXTO(CHAMA(i, "precos", LISTA(i, DEC("12345"))), "1: linha 60: 12345 não cabe em decimal(5, 2)");
         TEXTO(CHAMA(i, "ler", TXT("regras.enlace")), "1: linha 127: sem permissão para ler 'regras.enlace'");
         IGUAL(enlace_encerrada(i), 0);
+        TEXTO(CHAMA(i, "entradas"), "Nada"); TEXTO(enlace_saida(i), "[]\n");   /* a entrada e os argumentos do sistema não são da regra */
     }
     /* sem volta: a pilha acabou */
     V *guardado = TXT("guardado"), *lista_guardada = LISTA(i, INT(1));

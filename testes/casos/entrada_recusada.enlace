@@ -1,0 +1,7 @@
+// a linha lida é Opcional<texto>, e nenhuma das duas funções recebe argumentos (D76)
+func principal():
+    var t: texto = ler_linha()
+    var n: Lista<inteiro> = argumentos()
+    imprimir(ler_linha("nome: "), argumentos(1))
+    combinar ler_linha():
+        caso Algo(x): imprimir(x)

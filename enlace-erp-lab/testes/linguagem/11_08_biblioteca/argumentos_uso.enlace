@@ -1,0 +1,8 @@
+// recurso: argumentos: textos na ordem, com acentos, espaços e nomes de opção
+// esperado: os quatro argumentos abaixo; a lista é nova a cada chamada
+// argumentos: Conceição "São João" --tempo 10
+func principal():
+    var a := argumentos()
+    imprimir(a, tamanho(a), tamanho(a[1]))
+    remover(a, 0)
+    imprimir(tamanho(argumentos()), inteiro_de_texto(a[2]))

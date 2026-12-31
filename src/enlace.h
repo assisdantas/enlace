@@ -70,11 +70,14 @@ typedef enum { EXECUTAR, VERIFICAR_TEXTO, VERIFICAR_JSON, ANALISAR, DESCREVER, F
 
 /* Todo bloco de memória de uma instância fica numa lista, para ser devolvido quando ela termina: um
    erro fatal abandona a leitura ou a execução no meio, e ciclos de referência nunca são soltos. */
-/* O que o programa pode gastar, 0 = sem limite, e que arquivos pode abrir. Vale para a instância inteira, e só ao executar. */
+/* O que o programa pode gastar, 0 = sem limite, que arquivos pode abrir e o que recebe de quem o executa. Vale para a instância inteira, e só
+   ao executar. */
 typedef struct {
     uint64_t memoria_mb, segundos;
     int restrito;                      /* 1 = só abre o que está nas pastas abaixo; 0 = abre tudo que o usuário abre */
     const char **ler, **gravar; int n_ler, n_gravar;
+    char **argumentos; int n_argumentos;   /* para argumentos() */
+    FILE *entrada;                     /* para ler_linha(); NULL, como na biblioteca = nada a ler */
 } LimitesDeUso;
 typedef enum { LER, GRAVAR, IMPORTAR } Acesso;
 typedef struct { uint64_t disco, arquivo; } Identidade;      /* a que o sistema dá a uma pasta, seja qual for o nome dela */
@@ -187,6 +190,7 @@ struct Enlace {
     struct Elo *mortos; int enterrando;   /* ver enterrar() */
     struct Elo *acompanhados;          /* o que pode formar um círculo, em uma lista circular; ver ciclos.c */
     uint64_t alocado, procurar_em;     /* bytes pedidos até hoje, e com quantos vem a próxima procura */
+    int entrada_comecou, entrada_acabou;   /* ver ler_linha() */
     uint64_t estado_aleatorio;
     struct Tarefa *tarefa_atual;       /* NULL fora de uma tarefa */
     struct Tarefa *tarefas;            /* todas as que ainda não foram liberadas */

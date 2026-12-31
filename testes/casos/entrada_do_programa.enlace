@@ -1,0 +1,11 @@
+// argumentos() e ler_linha() sem argumentos e sem entrada (D76); com eles, ver testes/entrada.py
+func nome() -> texto:
+    combinar ler_linha():
+        caso Algo(linha): retornar linha
+        caso Nada: retornar "ninguém"
+func principal():
+    var a: Lista<texto> = argumentos()
+    adicionar(a, "novo")   // cada chamada dá uma lista nova
+    imprimir(a, argumentos(), nome(), ler_linha() == Nada)
+    var f := ler_linha
+    imprimir(f())

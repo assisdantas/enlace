@@ -1,0 +1,7 @@
+// quem já tinha funções com esses nomes continua com elas
+func argumentos(n: inteiro) -> inteiro:
+    retornar n * 2
+func ler_linha(l: Lista<texto>, i: inteiro) -> texto:
+    retornar l[i]
+func principal():
+    imprimir(argumentos(4), ler_linha(["a", "b"], 1))

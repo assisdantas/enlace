@@ -192,6 +192,7 @@ enlace_autorizar(regras, "tabelas", ENLACE_LER);
 enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);
 ```
 
+- **A entrada e os argumentos do seu sistema não chegam à regra:** nela, `ler_linha()` dá sempre `Nada`, e `argumentos()`, uma lista vazia.
 - **Os dois vêm antes de carregar**, e valem para a instância inteira. Um `0` em `enlace_limitar` é sem limite.
 - **O arquivo do programa e os módulos na pasta dele** não precisam de autorização. Um módulo de fora dela, como `../comum/datas.enlace`, precisa.
 - **A pasta autorizada é a que existe nessa hora.** Se ela for movida, ou se outra tomar o lugar dela, os acessos seguintes são recusados.

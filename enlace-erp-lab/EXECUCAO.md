@@ -81,5 +81,6 @@ A medição roda um programa por vez e não faz parte da suíte. Os resultados e
 ## Escrever um teste
 
 Um programa `.enlace` e um `.txt` de mesmo nome, com a saída, uma linha `--- erros`, os erros e `--- codigo N`. O
-programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --ler <LAB>` executa com essas opções. As outras opções estão no
+programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --ler <LAB>` executa com essas opções. `// argumentos:` e
+`// entrada:` dão o que o programa recebe depois do nome e o que lê do teclado, com `\n` entre as linhas. As outras opções estão no
 começo de `ferramentas/validar.py`.

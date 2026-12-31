@@ -1,0 +1,6 @@
+
+--- erros
+2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: função 'ler_linha' espera 0 argumento(s), recebeu 1
+  linha 6: 't' declarada como texto, mas recebeu Opcional<texto>
+--- codigo 1

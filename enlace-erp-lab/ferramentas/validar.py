@@ -18,7 +18,7 @@ Pastas começadas por '_' guardam módulos de apoio. O cabeçalho do programa ac
 Com mais de uma repetição, as pares rodam com limites folgados e permissão só para o que os testes usam, que não podem mudar nada (menos nos testes de memória e
 nos que já têm limites).
 """
-import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shutil, signal, subprocess, sys, tempfile, time
+import argparse, collections, ctypes, datetime, json, os, pathlib, platform, re, shlex, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 LAB = pathlib.Path(__file__).resolve().parent.parent
@@ -40,14 +40,15 @@ FOLGADOS = ["--memoria", "4000", "--tempo", "900"]
 SO_O_USADO = ["--ler", ".", "--gravar", ".", "--ler", str(LAB)]
 
 
-def executar(comando, pasta, limite, ambiente=None, medir=False):
+def executar(comando, pasta, limite, ambiente=None, medir=False, entrada=""):
     """Devolve (código ou 'tempo', saída, erros, segundos, pico de memória em MB)."""
     inicio = time.perf_counter()
-    with tempfile.TemporaryFile() as fs, tempfile.TemporaryFile() as fe:
+    with tempfile.TemporaryFile() as fs, tempfile.TemporaryFile() as fe, tempfile.TemporaryFile() as fi:
+        fi.write(entrada.encode()); fi.seek(0)
         medida = pathlib.Path(f"{pasta}.pico") if medir and TIME else None
         if medida:
             comando = [TIME, "-f", "%M", "-o", str(medida), *comando]
-        p = subprocess.Popen(comando, stdin=subprocess.DEVNULL, stdout=fs, stderr=fe, cwd=pasta, env=ambiente,
+        p = subprocess.Popen(comando, stdin=fi, stdout=fs, stderr=fe, cwd=pasta, env=ambiente,
                              start_new_session=bool(medida))
         pico = 0.0
         if os.name == "nt":
@@ -97,7 +98,7 @@ def montar(codigo, saida, erros):
 def cabecalho(fonte):
     h = {}
     for linha in fonte.splitlines():
-        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo|limites|acesso): (.+)", linha)
+        m = re.match(r"// (recurso|esperado|sistemas|memoria|limitacao|defeito|tempo|limites|acesso|argumentos|entrada): (.+)", linha)
         if m:
             h[m[1]] = m[2].strip()
         elif not linha.startswith("//"):
@@ -143,7 +144,8 @@ def testar(arq, raiz, binario, repeticoes):
             for sobra in list(pasta.iterdir()):   # cada repetição começa sem arquivos da anterior
                 shutil.rmtree(sobra) if sobra.is_dir() else sobra.unlink()
             codigo, s, e, gasto, pico = executar(
-                [binario, *(folgados if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix()], pasta, limite, ambiente, "memoria" in h)
+                [binario, *(folgados if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix(), *shlex.split(h.get("argumentos", ""))],
+                pasta, limite, ambiente, "memoria" in h, h.get("entrada", "").replace("\\n", "\n"))
             obtido = montar(codigo, texto(s, raiz), texto(e, raiz))
             r["execucoes"] += 1; r["segundos"] = max(r["segundos"], gasto); r["pico_mb"] = max(r["pico_mb"], pico)
             if obtido != quer or (recusado and b"MARCADOR" in s):

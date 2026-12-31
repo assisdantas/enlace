@@ -270,6 +270,7 @@ if (enlace_endereco(produto, &amp;endereco) == ENLACE_OK)
 enlace_autorizar(regras, "tabelas", ENLACE_LER);
 enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);</pre>
 <ul>
+<li><strong>A entrada e os argumentos do seu sistema não chegam à regra:</strong> nela, <code>ler_linha()</code> dá sempre <code>Nada</code>, e <code>argumentos()</code>, uma lista vazia.</li>
 <li><strong>Os dois vêm antes de carregar</strong>, e valem para a instância inteira. Um <code>0</code> em <code>enlace_limitar</code> é sem limite.</li>
 <li><strong>O arquivo do programa e os módulos na pasta dele</strong> não precisam de autorização. Um módulo de fora dela, como <code>../comum/datas.enlace</code>, precisa.</li>
 <li><strong>A pasta autorizada é a que existe nessa hora.</strong> Se ela for movida, ou se outra tomar o lugar dela, os acessos seguintes são recusados.</li>

@@ -295,3 +295,5 @@ mudanças para quem escreve programas:
   percorra `copiar(lista)`, ou saia do laço com `parar` logo depois de remover. Acrescentar e trocar itens continua permitido.
 - **`escopo` deixa de ser palavra reservada** e pode dar nome a variáveis, funções, campos e tipos. A forma antiga `tipo escopo Nome(...)`, que não tinha efeito, passa a
   ser erro: escreva `tipo Nome(...)`.
+- **`argumentos()` e `ler_linha()`:** o programa recebe o que foi escrito depois do nome dele, e lê o que é digitado ou redirecionado, com qualquer acento no Windows, no
+  Linux e no macOS. Antes, escrever algo depois do arquivo mostrava a ajuda; agora isso vai para o programa, e as opções do Enlace precisam vir antes.
