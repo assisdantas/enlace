@@ -7,6 +7,7 @@
 #include "enlace.h"
 
 Node *node_new(Enlace *en, NodeType tipo, Lugar onde) {
+    passo(en, NULL);
     Node *n = xmalloc(en, sizeof(Node));
     memset(n, 0, sizeof(Node));
     n->tipo = tipo;
@@ -50,6 +51,7 @@ static Token *pk(Parser *p) { return &p->t[p->pos]; }
 static int checa(Parser *p, TipoToken t) { return pk(p)->tipo == t; }
 static Token *avanca(Parser *p) { Token *tok = &p->t[p->pos]; if (tok->tipo != T_EOF) p->pos++; return tok; }
 static Token *espera(Enlace *en, Parser *p, TipoToken t, const char *desc) {
+    passo(en, NULL);
     if (!checa(p, t)) {
         /* o que falta no fim de uma linha é dela, mesmo que a leitura só perceba mais abaixo */
         int fim = checa(p, T_NEWLINE) || checa(p, T_EOF) || checa(p, T_DEDENT);

@@ -81,6 +81,7 @@ static int *esc_fixo(EscopoTipo *e, const char *nome) {
 }
 
 static Node *achar_funcao_decl(Enlace *en, const char *nome) {
+    passo(en, NULL);
     for (int i = 0; i < en->n_funcoes_decls; i++) if (strcmp(en->funcoes_decls[i]->str, nome) == 0) return visivel(en->funcoes_decls[i], en->arquivo_atual) ? en->funcoes_decls[i] : NULL;
     return NULL;
 }
@@ -145,6 +146,7 @@ static const char *parecido_visivel(Enlace *en, EscopoTipo *esc, const char *nom
 }
 /* 'tipo' com esse nome declarado no arquivo em conferência; os de um módulo têm prefixo no nome */
 static int tipo_do_arquivo(Enlace *en, const char *nome) {
+    passo(en, NULL);
     for (int i = 0; i < en->n_decls_tipos; i++) {
         const char *t = en->decls_tipos[i]->str, *fim = strrchr(t, '.'), *privado = strrchr(t, ':');
         if (privado > fim) fim = privado;
@@ -885,6 +887,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
 }
 
 static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
+    passo(en, NULL);
     checar_aninhamento(en, n->onde);
     switch (n->tipo) {
         case ND_LIT_INT: return tipo_new(en, TB_INT);
@@ -1106,6 +1109,7 @@ static int sempre_termina(Node **stmts, int len) {
 }
 
 static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
+    passo(en, NULL);
     checar_aninhamento(en, n->onde);
     switch (n->tipo) {
         case ND_VAR_DECL: {
@@ -1282,6 +1286,7 @@ static void checar_corpo(Enlace *en, Node *f, EscopoTipo *esc) {
    dois nomes que só diferem no acento */
 static void checar_repetidos(Enlace *en, Node **decls, int n, const char *oque) {
     for (int i = 0; i < n; i++) {
+        passo(en, NULL);
         en->arquivo_atual = decls[i]->arquivo;
         for (int k = 0; k < i; k++) {
             if (decls[i]->dono && strcmp(decls[i]->dono, decls[k]->dono) != 0) continue;
@@ -1363,6 +1368,7 @@ void checar_programa(Enlace *en, Node *programa) {
         checar_params_de_tipo(en, t, NULL);
         checar_interface(en, t);
         for (int j = 0; j < t->names_len; j++) {
+            passo(en, NULL);
             checar_tipo_do_nome(en, t, j);
             if (t->simbolo_nomes) simbolo_tipo(en, t->simbolo_nomes + j, t->tipos_lista[j]);
             for (int k = 0; k < j; k++)

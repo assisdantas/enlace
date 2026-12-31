@@ -86,6 +86,7 @@ _Noreturn void lancar_erro_na_chamada(Enlace *en, const char *fmt, ...) {
 }
 
 Node *achar_tipo_decl(Enlace *en, const char *nome) {
+    passo(en, NULL);
     for (int i = 0; i < en->n_decls_tipos; i++)
         if (strcmp(en->decls_tipos[i]->str, nome) == 0) return en->decls_tipos[i];
     return NULL;
@@ -99,6 +100,7 @@ Node *achar_tipo_escrito(Enlace *en, const char *nome, int arquivo) {
 }
 /* método de 'tipo_nome' chamado 'metodo_nome' (declarado com 'func ... em tipo_nome:') */
 Node *achar_metodo(Enlace *en, const char *tipo_nome, const char *metodo_nome) {
+    passo(en, NULL);
     for (int i = 0; i < en->n_metodos_decls; i++)
         if (strcmp(en->metodos_decls[i]->dono, tipo_nome) == 0 && strcmp(en->metodos_decls[i]->str, metodo_nome) == 0)
             return en->metodos_decls[i];

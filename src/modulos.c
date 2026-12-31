@@ -135,6 +135,7 @@ const char *como_escrito(const char *nome) {
 /* troca, num Tipo e nos seus parâmetros, os nomes do arquivo importado pelos novos */
 static void renomear_tipo(Enlace *en, Tipo *t, const Renomeacao *r) {
     if (!t) return;
+    passo(en, NULL);
     if (t->base == TB_NOMEADO) trocar_nome(en, &t->nome, r);
     for (int i = 0; i < t->n_args; i++) renomear_tipo(en, t->args[i], r);
 }
@@ -154,6 +155,7 @@ static void renomear_lista(Enlace *en, Node **itens, int len, const Renomeacao *
 /* mesma troca no código, respeitando o escopo das variáveis locais */
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
     if (!n) return;
+    passo(en, NULL);
     checar_aninhamento(en, n->onde);
     int marca = en->n_sombras;
     renomear_tipo(en, n->tipo1, r);

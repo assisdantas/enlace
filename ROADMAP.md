@@ -112,6 +112,9 @@ que uma falha na regra derrube o sistema.
 
 ## v1.0: Estável
 
+- [x] O limite de tempo vale também enquanto o programa é lido e conferido
+- [ ] Pastas autorizadas à prova de outro processo que as troque durante a abertura
+- [ ] Um arquivo importado por vários módulos tem os mesmos tipos em todos eles
 - [ ] Primeira aplicação real, usada no dia a dia por alguém
 - [ ] Especificação da linguagem, independente deste interpretador
 - [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1

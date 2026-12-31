@@ -16,8 +16,8 @@ documentação. Cada defeito listado foi reproduzido com um programa pequeno.
 **Limites:** a auditoria usou só o detector de comportamento indefinido; o AddressSanitizer entrou
 depois, na integração contínua. Não houve auditoria por terceiros.
 
-**Situação atual:** os 78 defeitos encontrados estão corrigidos; o último, B6, na v0.12. A auditoria encontrou 60; os outros 18 (M17, M18, N13, N14,
-T15 a T18, L10 a L15 e B10 a B13) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.
+**Situação atual:** dos 80 defeitos encontrados, 79 estão corrigidos, inclusive todos os críticos, e 1 está planejado. A auditoria encontrou 60; os outros 20 (M17, M18, N13, N14,
+T15 a T18, L10 a L15 e B10 a B15) vieram depois, da validação da v0.7 e do desenvolvimento das seguintes.
 
 ## Conclusão
 
@@ -136,6 +136,8 @@ planejado traz a versão em que será corrigido; as etapas estão no fim do docu
 | B11 | BAIXO | Erro vindo de função embutida ou dos argumentos de uma `Funcao` não informa a linha | Corrigido |
 | B13 | MÉDIO | Erro de execução dentro de um módulo informa a linha, mas não o arquivo | Corrigido |
 | B12 | MÉDIO | Os argumentos de `tarefa f(i)` só são calculados quando a tarefa começa: em um laço, todas recebem o último valor | Corrigido |
+| B14 | MÉDIO | O limite de tempo não vale enquanto o programa é lido e conferido: um arquivo grande, ou módulos que importam módulos, passam dele sem parar | Corrigido |
+| B15 | ALTO | Com as pastas limitadas, outro processo que troque uma pasta por um atalho no instante da abertura faz o programa ler ou criar um arquivo de fora | Planejado: v1.0 |
 
 ## Avaliação por área
 

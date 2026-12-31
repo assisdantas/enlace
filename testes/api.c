@@ -545,6 +545,20 @@ static void testar_pausa(void) {
     enlace_destruir(i);
 }
 
+/* a carga também respeita o limite, e a resposta é a mesma das chamadas */
+static void testar_tempo_da_carga(void) {
+    enum { FUNCOES = 40000 };
+    char *programa = malloc(FUNCOES * 80), *p = programa;
+    for (int k = 0; k < FUNCOES; k++) p += sprintf(p, "func f%d(n: inteiro) -> inteiro:\n    retornar n + %d\n", k, k);
+    I *i = enlace_criar();
+    enlace_limitar(i, 0, 1);
+    IGUAL(enlace_carregar_texto(i, NULL, programa), ENLACE_LIMITE);
+    TEXTO(enlace_erro(i), "o programa passou do limite de 1 segundo ao carregar");
+    IGUAL(enlace_encerrada(i), 1);
+    enlace_destruir(i);
+    free(programa);
+}
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -556,6 +570,7 @@ int main(int argc, char **argv) {
     testar_contas_invalidas();
     testar_mensagem_sem_memoria();
     testar_pausa();
+    testar_tempo_da_carga();
     testar_bloco_que_encolhe();
     if (atomic_load(&blocos_vivos)) { printf("FALHOU: %ld bloco(s) não devolvidos\n", atomic_load(&blocos_vivos)); falhas++; atomic_store(&blocos_vivos, 0); }
     testar_acumulo();

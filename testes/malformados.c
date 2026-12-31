@@ -2,12 +2,13 @@
    License, v. 2.0. If a copy of the MPL was not distributed with this
    file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-/* Programas malformados aos milhares, e falta de memória em cada ponto possível.
+/* Programas malformados aos milhares, e falta de memória e de tempo em cada ponto possível.
 
    Uso: malformados <segundos> <semente> <programa.enlace>...   (testes/malformados.sh compila e chama)
 
    Primeiro, cada programa roda uma vez para cada pedido de memória que ele faz, com aquele pedido
-   recusado: precisa terminar com o erro "sem memória". Depois, até acabar o tempo, trechos dos programas
+   recusado: precisa terminar com o erro "sem memória". O mesmo com o tempo, que acaba em cada passo da carga e da
+   execução. Depois, até acabar o tempo, trechos dos programas
    são apagados, repetidos, trocados e misturados; cada resultado é conferido e executado.
 
    Em todos os casos o interpretador precisa devolver um código de saída conhecido e toda a memória. O
@@ -73,6 +74,22 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 #define calloc contar_calloc
 #define realloc contar_realloc
 #define free contar_free
+/* um relógio que só anda quando o teste manda, e que o interpretador olha a cada passo */
+#define PASSOS_ENTRE_CONFERENCIAS 1
+#define LIMITE_PASSOS 60000
+static long olhadas, acabar_na;            /* em que olhada o tempo acaba; 0 = nunca */
+static uint64_t relogio_do_teste(void) { olhadas++; return (acabar_na && olhadas > acabar_na) || olhadas > LIMITE_PASSOS ? 1000000 : 0; }
+#ifdef _WIN32
+#include <windows.h>
+#define GetTickCount64 relogio_do_teste
+#else
+static int ler_relogio(clockid_t qual, struct timespec *ts) {
+    if (qual != CLOCK_MONOTONIC) return clock_gettime(qual, ts);
+    *ts = (struct timespec){ (time_t)(relogio_do_teste() / 1000), 0 };
+    return 0;
+}
+#define clock_gettime ler_relogio
+#endif
 /* tudo menos main.c, num arquivo só, para trocar as funções de memória */
 #include "../src/base.c"
 #include "../src/permissoes.c"
@@ -97,6 +114,8 @@ static int fechar_teste(FILE *f) { return f == atual ? 0 : fclose(f); }
 #undef calloc
 #undef realloc
 #undef free
+#undef GetTickCount64
+#undef clock_gettime
 
 /* ---------------- execução ---------------- */
 
@@ -108,7 +127,7 @@ static const char *aqui[] = {"."};   /* com permissões, para que a conferência
 static LimitesDeUso limites = {.restrito = 1, .ler = aqui, .n_ler = 1, .gravar = aqui, .n_gravar = 1};   /* só ao executar */
 static int rodar_programa(const char *arquivo, Modo modo) {
     rewind(saida); rewind(erros);
-    pedidos = bytes_pedidos = 0;
+    pedidos = bytes_pedidos = olhadas = 0;
     int codigo = enlace_rodar(arquivo, modo, modo != EXECUTAR, modo == EXECUTAR ? &limites : NULL, NULL, saida, erros);
     long n = ftell(erros);
     if (n > (long)sizeof texto_erros - 1) n = (long)sizeof texto_erros - 1;
@@ -148,6 +167,26 @@ static long faltar_memoria(const char *arquivo) {
         feitos++;
     }
     recusar_pedido = recusar_seguintes = 0;
+    return feitos;
+}
+
+/* ---------------- falta de tempo ---------------- */
+
+static long faltar_tempo(const char *arquivo, long *na_carga) {
+    limites.segundos = 1;   /* acabar_na = 0: só para contar */
+    rodar_programa(arquivo, EXECUTAR);
+    long total = olhadas < LIMITE_PASSOS ? olhadas : LIMITE_PASSOS, passo = total / PONTOS_POR_PROGRAMA + 1, feitos = 0;
+    /* a primeira olhada é a que marca o começo */
+    for (long k = 1 + (passo > 1 ? (long)acaso((uint64_t)passo) : 0); k < total; k += passo) {
+        acabar_na = k;
+        int codigo = rodar_programa(arquivo, EXECUTAR);
+        const char *erro = strstr(texto_erros, "o programa passou do limite de 1 segundo");
+        if (atomic_load(&blocos_vivos) != 0) falhou("memória não devolvida, sem tempo", arquivo, codigo);
+        else if (olhadas > k && (codigo != CODIGO_LIMITE || !erro)) falhou("falta de tempo não percebida", arquivo, codigo);
+        *na_carga += erro && strstr(erro, "ao carregar");
+        feitos++;
+    }
+    limites.segundos = acabar_na = 0;
     return feitos;
 }
 
@@ -259,12 +298,15 @@ int main(int argc, char **argv) {
     corpus = malloc((size_t)n_corpus * sizeof *corpus);
 
     estado = semente;
-    long pontos = 0;
+    long pontos = 0, paradas = 0, na_carga = 0;
     for (int i = 0; i < n_corpus; i++) {
         corpus[i] = cortar(ler_programa(argv[i + 3]));
         pontos += faltar_memoria(argv[i + 3]);
+        paradas += faltar_tempo(argv[i + 3], &na_carga);
     }
     printf("falta de memória: %ld pontos em %d programas, %ld falha(s)\n", pontos, n_corpus, falhas);
+    printf("falta de tempo: %ld pontos, %ld na carga\n", paradas, na_carga);
+    if (na_carga < paradas / 10) { printf("quase nada parou na carga: o teste não testou\n"); return 1; }
 
     time_t fim = time(NULL) + segundos;
     long feitos = 0, aceitos = 0, interrompidos = 0;

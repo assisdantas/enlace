@@ -123,6 +123,9 @@ no_tempo() { local ini=$SECONDS codigo; "$@"; codigo=$?; [ $((SECONDS - ini)) -l
 conferir tempo_laco 3 "erro: linha 4: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/laco.enlace"
 conferir comparacao_com_repeticao 0 verdadeiro no_tempo "$bin" --tempo 10 "$temp/igual.enlace"
 conferir tempo_procura 3 "erro: linha 7: o programa passou do limite de 1 segundo" no_tempo "$bin" --tempo 1 "$temp/procura.enlace"
+# a carga também para: muitas funções em um arquivo, e módulos que importam módulos, lidos de novo a cada vez
+awk 'BEGIN { for (i = 0; i < 40000; i++) printf "func f%d(n: inteiro) -> inteiro:\n    retornar n + %d\n", i, i; print "func principal():\n    imprimir(1)" }' >"$temp/muitas.enlace"
+conferir tempo_ao_carregar 3 "erro: o programa passou do limite de 1 segundo ao carregar" no_tempo "$bin" --tempo 1 "$temp/muitas.enlace"
 conferir tempo_folgado 0 "Olá" "$bin" --tempo 600 examples/01_ola.enlace
 for p in cresce dobra imprime; do conferir "memoria_$p" 3 "erro: o programa passou do limite de 32 MB de memória" "$bin" --memoria 32 "$temp/$p.enlace"; done
 conferir memoria_com_circulos 0 fim "$bin" --memoria 2 "$temp/circulos.enlace"

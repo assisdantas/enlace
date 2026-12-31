@@ -178,7 +178,7 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);
 | `enlace_versao()` | A versão da biblioteca |
 | `enlace_criar()` | Uma instância vazia, ou `NULL` se faltar memória |
 | `enlace_destruir(instancia)` | Solta a instância e todos os valores dela |
-| `enlace_limitar(instancia, memoria_mb, segundos)` | Limites de memória e de tempo |
+| `enlace_limitar(instancia, memoria_mb, segundos)` | Limites de memória e de tempo. O tempo vale para cada chamada, inclusive a que carrega o programa |
 | `enlace_autorizar(instancia, pasta, acesso)` | Deixa ler ou gravar em uma pasta |
 | `enlace_carregar_arquivo(instancia, caminho)` | Lê e confere um programa |
 | `enlace_carregar_texto(instancia, nome, programa)` | O mesmo, com o programa em um texto |

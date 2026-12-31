@@ -80,7 +80,8 @@ processo, uma depois da outra ou em threads diferentes ao mesmo tempo ([D34](DEC
 - **Memória:** todo bloco de `xmalloc` fica numa lista da instância. `enlace_fechar` devolve o que sobrou, inclusive ciclos e o que um
   erro abandonou. `free` direto não serve para esses blocos: use `xfree`.
 - **Limites de uso** ([D60](DECISOES.md)): `enlace_rodar` recebe `LimitesDeUso`. Com limite de memória, cada bloco guarda antes dele o
-  próprio tamanho, por um caminho separado em `base.c`. Para o tempo, `passo` conta instruções e olha o relógio a cada 64. Todo laço em C
+  próprio tamanho, por um caminho separado em `base.c`. Para o tempo, `passo` conta instruções e olha o relógio a cada 64. Na
+  carga, conta tokens, nós, nomes trocados e procuras por nome, que são a parte que cresce com o quadrado do programa. Todo laço em C
   cujo tamanho depende dos dados, e não só do que já está na memória, precisa chamar `passo`.
 - **O que continua dividido** é do processo: pasta de trabalho e arquivos em disco.
 
@@ -204,9 +205,11 @@ segundo.
 
 - **Falta de memória:** cada programa da suíte roda de novo para cada pedido de memória que faz (até 1.500 pontos por
   programa), com aquele pedido recusado. Precisa terminar com `erro: sem memória` e código 1.
+- **Falta de tempo:** o mesmo, com um relógio falso que acaba em cada passo, da leitura do arquivo ao fim da execução. Precisa terminar com
+  código 3.
 - **Malformados:** trechos dos programas são apagados, repetidos, trocados, misturados e aninhados. Cada resultado é conferido
   e executado. Um limite de memória encerra os que ficariam em laço sem fim.
-- **Nos dois casos,** o interpretador não pode cair, precisa devolver toda a memória, e o que `--verificar` aceita não pode ser
+- **Em todos os casos,** o interpretador não pode cair, precisa devolver toda a memória, e o que `--verificar` aceita não pode ser
   recusado por erro de tipo na execução.
 
 No GitHub ([`malformados.yml`](../.github/workflows/malformados.yml)), roda dois minutos a cada mudança e uma hora por semana, com

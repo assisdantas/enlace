@@ -1403,6 +1403,7 @@ erro: linha 7: o programa passou do limite de 10 segundos
 
 - **`tentar` não captura** esses erros: o limite é de quem executa, não do programa.
 - **A linha** é a da instrução em andamento, que pode ser qualquer uma do laço. No limite de memória ela não aparece.
+- **Ler e conferir o programa também conta.** Se o tempo acabar antes de ele começar, a mensagem termina com `ao carregar`, sem a linha.
 - **O que já foi feito continua feito:** um arquivo gravado antes do limite fica como está.
 - **O processo ocupa um pouco mais** do que o limite de memória, porque o próprio Enlace e a pilha de cada tarefa não entram na conta.
 - **O tempo não interrompe a espera por um arquivo**, como um que está em uma rede sem resposta.

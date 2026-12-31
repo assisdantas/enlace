@@ -47,8 +47,8 @@ static _Noreturn void sem_memoria(Enlace *en) {
     encerrar(en, en->modo == EXECUTAR ? 1 : 2);
 }
 /* o programa passou de um limite dado por quem o executa, que 'tentar' não captura */
-static _Noreturn void passou_do_limite(Enlace *en, const char *lugar, uint64_t limite, const char *unidade) {
-    escrever_erros(en, "erro: %so programa passou do limite de %llu %s\n", lugar, (unsigned long long)limite, unidade);
+static _Noreturn void passou_do_limite(Enlace *en, const char *lugar, uint64_t limite, const char *unidade, const char *quando) {
+    escrever_erros(en, "erro: %so programa passou do limite de %llu %s%s\n", lugar, (unsigned long long)limite, unidade, quando);
     encerrar(en, CODIGO_LIMITE);
 }
 static uint64_t relogio_ms(void) {
@@ -79,7 +79,7 @@ __attribute__((noinline)) void conferir_tempo(Enlace *en, const Node *n) {
     if (relogio_ms() < en->acaba_em) return;
     if (!n && en->tarefa_atual) n = en->tarefa_atual->no_chamada;   /* a última chamada iniciada: perto o bastante */
     if (n) escrever_lugar(en, lugar, sizeof lugar, n->arquivo, n->onde.linha, "");
-    passou_do_limite(en, lugar, en->uso.segundos, en->uso.segundos == 1 ? "segundo" : "segundos");
+    passou_do_limite(en, lugar, en->uso.segundos, en->uso.segundos == 1 ? "segundo" : "segundos", en->carregando ? " ao carregar" : "");
 }
 
 static void ligar_bloco(Enlace *en, Bloco *b) {
@@ -96,7 +96,7 @@ static size_t *medida(Enlace *en, Bloco *b) { return (size_t *)(void *)((char *)
 static __attribute__((noinline)) void *pedir_medido(Enlace *en, Bloco *b, size_t n) {
     size_t antigo = b ? *medida(en, b) : 0, total = n + sizeof(Bloco) + en->antes_do_bloco;
     if (total < n) sem_memoria(en);
-    if (en->em_uso - antigo + total > en->uso.memoria_mb << 20) passou_do_limite(en, "", en->uso.memoria_mb, "MB de memória");
+    if (en->em_uso - antigo + total > en->uso.memoria_mb << 20) passou_do_limite(en, "", en->uso.memoria_mb, "MB de memória", "");
     if (b) desligar_bloco(b);
     char *p = b ? realloc(medida(en, b), total) : malloc(total);
     if (!p) { if (b) ligar_bloco(en, b); sem_memoria(en); }
@@ -315,6 +315,7 @@ char *ler_tudo(Enlace *en, FILE *f, size_t *n) {
     char *buf = NULL;
     do {
         if (cap - len < 4096) { cap = cap ? cap * 2 : 8192; buf = xrealloc(en, buf, cap); }
+        passo(en, NULL);
         lido = fread(buf + len, 1, cap - len - 1, f);
         len += lido;
     } while (lido > 0);

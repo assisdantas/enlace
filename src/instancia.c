@@ -19,6 +19,7 @@ int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *ent
     /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
        'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
        (só arquivos que passaram por mesclar_importado ficavam na pilha) */
+    en->carregando = 1;
     pilha_importacao_push(en, arquivo);
     normalizar_caminho(en->pilha_importacao[0]);
     en->arquivo_atual = registrar_arquivo(en, en->pilha_importacao[0]);
@@ -43,6 +44,7 @@ int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *ent
     *principal = NULL;
     for (int i = 0; i < programa->list_len; i++) {
         Node *d = programa->list[i];
+        passo(en, NULL);   /* env_definir procura entre os que já existem */
         if (d->tipo == ND_FUNC_DECL && d->dono) {
             CRESCER(en->metodos_decls, en->n_metodos_decls, en->cap_metodos_decls);
             en->metodos_decls[en->n_metodos_decls++] = d;
@@ -74,6 +76,7 @@ int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *ent
         return 1;
     }
 
+    en->carregando = 0;
     return 0;
 }
 

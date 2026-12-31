@@ -7,6 +7,7 @@
 #include "enlace.h"
 
 static void tokens_push(Enlace *en, Tokens *t, TipoToken tipo, const char *texto, Lugar onde) {
+    passo(en, NULL);
     if (t->len >= t->cap) {
         t->cap = t->cap ? t->cap * 2 : 64;
         t->itens = xrealloc(en, t->itens, t->cap * sizeof(Token));
@@ -114,6 +115,7 @@ Tokens lexar(Enlace *en, const char *fonte, int linha, int coluna, int interpola
                 if (!isspace((unsigned char)*q)) { so_comentario_ou_vazio = 0; break; }
             }
             if (so_comentario_ou_vazio) {
+                passo(en, NULL);
                 p = fim_linha;
                 if (*p == '\n') { p++; NOVA_LINHA(p); }
                 continue;

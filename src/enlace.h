@@ -79,7 +79,9 @@ typedef struct {
 typedef enum { LER, GRAVAR, IMPORTAR } Acesso;
 typedef struct { char **pastas; int n, cap; } Permissoes;   /* caminhos reais; ver permissoes.c */
 #define CODIGO_LIMITE 3                /* código de saída de quem passou de um deles */
+#ifndef PASSOS_ENTRE_CONFERENCIAS     /* os testes olham a cada passo */
 #define PASSOS_ENTRE_CONFERENCIAS 64   /* olhar o relógio custa quase o mesmo que uma instrução */
+#endif
 
 typedef struct Bloco { _Alignas(max_align_t) struct Bloco *ant; struct Bloco *prox; } Bloco;
 
@@ -123,6 +125,7 @@ struct Enlace {
     uint64_t em_uso;                   /* bytes pedidos e ainda não soltos; só conta quando há limite de memória */
     int64_t passos;                    /* quantos faltam para olhar o relógio */
     uint64_t acaba_em;                 /* no relógio de relogio_ms() */
+    int carregando;                    /* o programa ainda não começou: não há instrução a apontar */
     jmp_buf fim;                       /* onde encerrar() cai fora de uma tarefa */
     int codigo, encerrando;            /* código de saída; se uma tarefa pediu para encerrar */
 
@@ -686,7 +689,7 @@ static inline void checar_pilha(Enlace *en) {
 static inline void no_limite(Enlace *en, Tipo *t, Value *v, const Node *n) {
     if (t && t->limitado) aplicar_limite(en, t, v, n);
 }
-/* Um passo do programa. Também em cada volta de um laço em C que pode demorar por causa dos dados. 'n' é a instrução, ou NULL. */
+/* Um passo do programa. Na carga, cada token, nó e procura por nome é um. Também em cada volta de um laço em C que pode demorar por causa dos dados. 'n' é a instrução, ou NULL. */
 static inline void passo(Enlace *en, const Node *n) { if (--en->passos <= 0) conferir_tempo(en, n); }
 /* Chamada a cada instrução: ali nada está pela metade. */
 static inline void talvez_liberar_ciclos(Enlace *en) { if (en->alocado >= en->procurar_em) liberar_ciclos(en); }
