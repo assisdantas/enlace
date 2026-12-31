@@ -104,8 +104,8 @@ programas corretos.
 - [x] API em C para executar regras em Enlace dentro de outros programas
 - [x] Permissões: um programa só acessa as pastas que quem executa autorizou (`--ler`, `--gravar` e `--restrito`)
 - [x] Exemplos em C, Python e Lazarus
-- [x] ERP Lab adaptado para os recursos novos, e usado por uma loja em Python
-- [ ] Candidato aprovado no ERP Lab
+- [x] ERP Lab adaptado para os recursos novos, usado por uma loja em Python e por um caixa em C
+- [x] Candidato aprovado no ERP Lab
 
 **Pronta quando:** um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem
 que uma falha na regra derrube o sistema.

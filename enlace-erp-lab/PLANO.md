@@ -628,4 +628,4 @@ Vinte e três falhas foram introduzidas de propósito em cópias do ERP, das per
 Uma chamada custa o mesmo com 1 ou com 5.000 clientes. No
 caixa em C, um caminho com acento não abria no Windows, porque os argumentos de `main` não vêm em UTF-8. O programa os converte, e o guia agora avisa.
 
-O parecer sobre a v0.12 será feito com o candidato pronto.
+O resultado está em [RESULTADOS_V0_12.md](RESULTADOS_V0_12.md).
