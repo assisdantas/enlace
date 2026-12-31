@@ -3,6 +3,7 @@
 # que nomes reais e diferentes, tirados dos programas do repositório, quase nunca recebem uma sugestão.   Uso: testes/sugestoes.py [-s SEMENTE] [enlace]
 import json, os, pathlib, random, re, subprocess, sys, tempfile
 
+sys.stdout.reconfigure(encoding='utf-8')   # o console do Windows pode não ser UTF-8
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 args = sys.argv[1:]
 semente = int(args.pop(args.index('-s') + 1)) if '-s' in args else random.randrange(10**6)

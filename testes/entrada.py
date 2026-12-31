@@ -3,6 +3,7 @@
 # (o console do Windows, ou um pseudoterminal no Linux e no macOS).   Uso: testes/entrada.py [caminho/do/enlace]
 import os, pathlib, random, subprocess, sys, tempfile
 
+sys.stdout.reconfigure(encoding='utf-8')   # o console do Windows pode não ser UTF-8
 WINDOWS = os.name == 'nt'
 PROGRAMA = '''func principal():
     para cada a em argumentos(): imprimir("arg [{a}] {tamanho(a)}")
