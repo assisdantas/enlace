@@ -1000,9 +1000,9 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *
                 n->bval = 1;   /* parte de uma data, que não pode receber valor */
                 return tipo_new(en, TB_INT);
             } else if (tipo_conhecido(alvo)) {
-                static char *const PARTES[] = {"ano", "mes", "dia", "dia_semana"};
+                static char *const PARTES_DA_DATA[] = {"ano", "mes", "dia", "dia_semana"};
                 erro_tipo(en, "E3008", n->onde, "%s não tem campo '%s'%s", tipo_nome_legivel(en, alvo), n->str,
-                          alvo->base == TB_DATA ? voce_quis_dizer(en, parecido_em(en, (char **)PARTES, 4, n->str)) : "");
+                          alvo->base == TB_DATA ? voce_quis_dizer(en, parecido_em(en, (char **)PARTES_DA_DATA, 4, n->str)) : "");
             }
             return tipo_new(en, TB_DESCONHECIDO);
         }

@@ -69,6 +69,7 @@ static void vez(void);   /* chamada antes de cada pedido ao sistema */
 #include "ciclos.c"
 #include "avaliador.c"
 #include "biblioteca.c"
+#include "sugestoes.c"
 #include "checador.c"
 #include "tarefas.c"
 #include "instancia.c"

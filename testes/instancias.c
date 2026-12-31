@@ -39,6 +39,7 @@ static void *contar_calloc(size_t n, size_t t) { return contar_novo(calloc(n, t)
 #include "../src/ciclos.c"
 #include "../src/avaliador.c"
 #include "../src/biblioteca.c"
+#include "../src/sugestoes.c"
 #include "../src/checador.c"
 #include "../src/tarefas.c"
 #include "../src/instancia.c"

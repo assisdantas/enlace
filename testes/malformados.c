@@ -104,6 +104,7 @@ static int ler_relogio(clockid_t qual, struct timespec *ts) {
 #include "../src/ciclos.c"
 #include "../src/avaliador.c"
 #include "../src/biblioteca.c"
+#include "../src/sugestoes.c"
 #include "../src/checador.c"
 #include "../src/tarefas.c"
 #include "../src/instancia.c"
