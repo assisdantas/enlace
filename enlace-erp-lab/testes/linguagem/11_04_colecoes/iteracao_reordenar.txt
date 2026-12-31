@@ -1,0 +1,8 @@
+1
+linha 6: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+1
+linha 11: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+[3, 2, 1]
+--- erros
+
+--- codigo 0

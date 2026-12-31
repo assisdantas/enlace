@@ -1,0 +1,12 @@
+casa! Projeto(casa!, 3) 4
+ponte 2 7
+função fixo do módulo
+2 2
+2 2
+2 2
+9
+linha 27: índice fora dos limites
+2
+--- erros
+
+--- codigo 0

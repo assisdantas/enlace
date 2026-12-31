@@ -129,7 +129,7 @@ parte. A saída do interpretador nunca é gravada como esperada. Quando os dois 
 
 | Categoria | Testes | Pontos principais |
 |---|---|---|
-| 11.1 Léxico e sintaxe | 40 | 33 palavras, acentos, escapes, interpolação, indentação, arquivo vazio, literais nos limites |
+| 11.1 Léxico e sintaxe | 40 | palavras, acentos, escapes, interpolação, indentação, arquivo vazio, literais nos limites |
 | 11.2 Tipos | 72 | 18 funcionalidades, cada uma com caso positivo, negativo, limite e combinado |
 | 11.3 Funções e escopos | 26 | 511, 512 e 513 chamadas; 1000 argumentos; captura; sombra; retorno em cada tipo de bloco |
 | 11.4 Coleções | 34 | Vazia, um, 100 mil itens; fatias; compartilhamento; alteração durante o laço |
@@ -246,6 +246,8 @@ conhecida. Onde for possível observar, um programa registra o comportamento de 
 | C58 | `enquanto` cuja condição chama método que altera estado |
 | C59 | Função recursiva que devolve closure sobre a closure anterior |
 | C60 | Fila entre produtor e consumidor com `Resultado` em cada item |
+| C61 | `parar` e `continuar` dentro de `combinar`, em `tentar`, em laço de tarefa que cede |
+| C62 | Lista de um campo mudada por closure, em laços um dentro do outro sobre a mesma lista |
 
 Cenários com tarefas e exceções também rodam em separado, com 80 repetições próprias.
 

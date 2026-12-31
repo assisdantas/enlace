@@ -117,10 +117,11 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E44 | Exemplos em Python e Lazarus sobre a API | Núcleo | Concluída, sem o de Delphi, adiado (D67) | Cada exemplo executa uma regra e trata o erro dela |
 | E45 | Adaptar o ERP Lab aos recursos da v0.12 | Validação | Concluída | Uma loja em Python usa o ERP pela biblioteca, com os mesmos resultados do interpretador; a suíte roda igual só com as permissões necessárias |
 | E46 | Lançar a v0.12 com a extensão 0.4.1 | Núcleo | Concluída em 30 de dezembro de 2026 | Candidato aprovado no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_12.md)); pacotes baixados e executados, e novidades no site |
-| E47 | Revisar a linguagem antes de congelar e planejar a v1.0 | Coordenação | Identidade dos módulos aprovada e feita (D70 a D72); o resto da D69 aguarda aprovação | [Plano](V1_0.md) com o que muda, o que fica e as etapas |
+| E47 | Revisar a linguagem antes de congelar e planejar a v1.0 | Coordenação | Mudanças da linguagem aprovadas e feitas (D70 a D75); faltam as etapas seguintes do plano | [Plano](V1_0.md) com o que muda, o que fica e as etapas |
 | E48 | `--tempo` vale também durante a carga | Núcleo | Concluída | Etapa 1 do [plano](V1_0.md#commits-e-critérios-de-aceitação) |
 | E49 | Abertura segura de arquivos (D72) | Núcleo | Concluída | Etapa 2 do plano, comprovada em Windows, Linux e macOS |
 | E50 | Identidade única dos módulos (D70, D71) | Núcleo | Feito em 31 de dezembro de 2026 | Etapas 3 a 6 do plano |
+| E51 | `parar` e `continuar`, lista mudada no laço e `escopo` (D73 a D75) | Núcleo | Feito em 31 de dezembro de 2026 | Regras das três decisões em testes, com os programas antigos adaptados e nenhum apagado |
 
 ## Riscos acompanhados
 

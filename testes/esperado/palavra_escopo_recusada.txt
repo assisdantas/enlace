@@ -1,0 +1,6 @@
+
+--- erros
+2 erros de escrita -- o programa não foi executado:
+  linha 2: 'escopo' não é mais aceita antes do nome; escreva 'tipo Ponto(...)'
+  linha 3: 'escopo' não é mais aceita antes do nome; escreva 'tipo Outro(...)'
+--- codigo 1

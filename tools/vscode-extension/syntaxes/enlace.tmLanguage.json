@@ -313,15 +313,12 @@
       ]
     },
     "declaracao-tipo": {
-      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(tipo|interface(?!\\s+(?:e|ou|em|se)(?![\\w\\x{80}-\\x{10FFFF}])))(?:\\s+(escopo))?\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
+      "begin": "(?<![\\w\\x{80}-\\x{10FFFF}])(tipo|interface(?!\\s+(?:e|ou|em|se)(?![\\w\\x{80}-\\x{10FFFF}])))\\s+([A-Za-z_\\x{80}-\\x{10FFFF}][\\w\\x{80}-\\x{10FFFF}]*)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.enlace"
         },
         "2": {
-          "name": "storage.modifier.enlace"
-        },
-        "3": {
           "name": "entity.name.type.enlace"
         }
       },
@@ -586,7 +583,7 @@
           "name": "storage.type.enlace"
         },
         {
-          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:privado|escopo)(?![\\w\\x{80}-\\x{10FFFF}])",
+          "match": "(?<![\\w\\x{80}-\\x{10FFFF}])(?:privado)(?![\\w\\x{80}-\\x{10FFFF}])",
           "name": "storage.modifier.enlace"
         }
       ]

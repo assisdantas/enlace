@@ -13,3 +13,9 @@ func principal():
     enquanto i < 3:
         imprimir("contagem: {i}")
         i = i + 1
+
+    // 'continuar' passa ao próximo item, e 'parar' sai do laço
+    para cada v em vendas:
+        se v < 1000: continuar
+        se v > 3000: parar
+        imprimir("Venda comum: {v}")

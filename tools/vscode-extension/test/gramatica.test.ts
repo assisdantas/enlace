@@ -124,6 +124,8 @@ const CASOS: [descricao: string, fonte: string, texto: string, escopo: string, n
   ['parar como nome', '    parar = 1', 'parar', 'variable.other.readwrite'],
   ['continuar como função', '    continuar()', 'continuar', 'entity.name.function.call'],
   ['parar em uma conta', '    x + parar', 'parar', 'variable.other.readwrite'],
+  ['escopo como nome', '    var escopo := 1', 'escopo', 'variable.other.declaration'],
+  ['escopo como tipo', 'tipo escopo(n: inteiro)', 'escopo', 'entity.name.type'],
   ['tipo de função', 'func f(g: func(texto, data) -> booleano, y: texto):', 'data', 'support.type.primitive'],
   ['func no tipo', 'func f(g: func(texto, data) -> booleano, y: texto):', 'func', 'storage.type.function', 1],
   ['parâmetro após tipo de função', 'func f(g: func(texto, data) -> booleano, y: texto):', 'y', 'variable.parameter'],

@@ -65,14 +65,14 @@ func principal():
 ### Palavras reservadas
 
 ```text
-func  funcao  tipo  escopo  privado  importar  como  var
+func  funcao  tipo  privado  importar  como  var
 se  senao  senaose  enquanto  para  cada  em  combinar  caso  retornar
 tentar  capturar  relancar  tarefa  ceder
 verdadeiro  falso  e  ou  nao
 ```
 
 `func` e `funcao` são a mesma palavra. As formas com acento também valem: `função`, `senão`, `senãose`,
-`não` e `relançar`. A palavra `escopo`, aceita em `tipo escopo Nome(...)`, está reservada e não tem efeito.
+`não` e `relançar`.
 
 `fixo` e `interface` não são reservadas. Só têm função especial antes de outro nome, como em `fixo x := 1` e `interface Nome:`. Nos outros
 lugares, servem de nome para campos, parâmetros, variáveis e o que mais você precisar:

@@ -1,5 +1,10 @@
 # Mudanças
 
+## Próxima versão
+
+- Cores de `parar` e `continuar`, só quando são instruções, e recuo da linha seguinte.
+- `escopo` passa a ter a cor de um nome comum.
+
 ## 0.4.1
 
 - Reconhece o Enlace 0.12.

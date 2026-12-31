@@ -1,7 +1,7 @@
-// recurso: as 33 palavras reservadas em um programa
+// recurso: as palavras reservadas em um programa; 'escopo', que era uma delas até a v0.12, é um nome (D75)
 // esperado: contas à mão
 importar "_mod/simples.enlace" como m
-tipo escopo P(a: inteiro)
+tipo P(a: inteiro)
 privado func oculta() -> inteiro:
     retornar 1
 funcao soma(self: P, x: inteiro) -> inteiro em P:
@@ -11,6 +11,8 @@ func trab(l: Lista<inteiro>):
     ceder
     adicionar(l, 2)
 func principal():
+    var escopo := 5
+    imprimir("escopo", escopo)
     var l: Lista<inteiro> = []
     tarefa trab(l)
     enquanto tamanho(l) < 2:

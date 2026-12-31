@@ -1,0 +1,4 @@
+escopo(5) escopo(1) 5
+--- erros
+
+--- codigo 0

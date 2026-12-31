@@ -33,6 +33,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2014` | `falta o nome da variável, como em 'fixo x := 1'` |
 | `E2015` | `falta o nome da interface, como em 'interface Nome:'` |
 | `E2016` | `para guardar uma tarefa, 'tarefa' precisa de uma chamada, como em 'tarefa f(x)'` |
+| `E2017` | `'escopo' não é mais aceita antes do nome; escreva 'tipo …(...)'` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |

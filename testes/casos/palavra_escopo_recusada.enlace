@@ -1,0 +1,5 @@
+// a forma antiga, sem efeito, deixou de ser aceita (D75)
+tipo escopo Ponto(x: inteiro)
+privado tipo escopo Outro<T>(x: T)
+func principal():
+    imprimir("nunca")

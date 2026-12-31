@@ -293,3 +293,5 @@ mudanças para quem escreve programas:
 - **Remover itens da lista que está sendo percorrida é erro.** Antes, `para cada` pulava itens em silêncio. Vale também para `ordenar` e `inverter`, para mudanças feitas
   em funções chamadas pelo laço ou por outra tarefa, e quando a lista termina com o mesmo tamanho. `tentar` captura o erro. **Muda programas que faziam isso:**
   percorra `copiar(lista)`, ou saia do laço com `parar` logo depois de remover. Acrescentar e trocar itens continua permitido.
+- **`escopo` deixa de ser palavra reservada** e pode dar nome a variáveis, funções, campos e tipos. A forma antiga `tipo escopo Nome(...)`, que não tinha efeito, passa a
+  ser erro: escreva `tipo Nome(...)`.

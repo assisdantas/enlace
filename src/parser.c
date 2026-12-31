@@ -441,9 +441,14 @@ static Node *parse_func_lit(Enlace *en, Parser *p) {
     return n;
 }
 
+/* 'fixo' e 'interface' não são reservadas (D57): só abrem uma declaração quando vêm antes de outro nome */
+static int palavra_antes_de(Parser *p, const char *palavra, TipoToken seguinte) {
+    return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == seguinte && strcmp(pk(p)->texto, palavra) == 0;
+}
 static Node *parse_tipo_decl(Enlace *en, Parser *p) {
     avanca(p); /* tipo */
-    if (checa(p, T_ESCOPO)) avanca(p);
+    /* até a v0.12, 'escopo' era aceita aqui, sem efeito */
+    if (palavra_antes_de(p, "escopo", T_IDENT)) erro_fonte(en, "E2017", pk(p)->onde, "'escopo' não é mais aceita antes do nome; escreva 'tipo %s(...)'", p->t[p->pos + 1].texto);
     Token *nome = espera(en, p, T_IDENT, "nome do tipo");
     Node *n = node_new(en, ND_TIPO_DECL, nome->onde);
     n->str = xstrdup(en, nome->texto);
@@ -474,10 +479,6 @@ static Node *parse_assinatura(Enlace *en, Parser *p) {
     espera(en, p, T_NEWLINE, "quebra de linha");
     n->fim = nome->onde.linha + 1;
     return n;
-}
-/* 'fixo' e 'interface' não são reservadas (D57): só abrem uma declaração quando vêm antes de outro nome */
-static int palavra_antes_de(Parser *p, const char *palavra, TipoToken seguinte) {
-    return checa(p, T_IDENT) && p->t[p->pos + 1].tipo == seguinte && strcmp(pk(p)->texto, palavra) == 0;
 }
 static int eh_interface(Parser *p) { return palavra_antes_de(p, "interface", T_IDENT); }
 static int eh_interface_sem_nome(Parser *p) { return palavra_antes_de(p, "interface", T_DOISPONTOS) || palavra_antes_de(p, "interface", T_MENOR); }

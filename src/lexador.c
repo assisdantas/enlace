@@ -21,7 +21,7 @@ static void tokens_push(Enlace *en, Tokens *t, TipoToken tipo, const char *texto
 typedef struct { const char *palavra; TipoToken tipo; } Keyword;
 static const Keyword KEYWORDS[] = {
     {"func", T_FUNC}, {"funcao", T_FUNC}, {"var", T_VAR}, {"tipo", T_TIPO},
-    {"escopo", T_ESCOPO}, {"se", T_SE}, {"senao", T_SENAO}, {"senaose", T_SENAOSE},
+    {"se", T_SE}, {"senao", T_SENAO}, {"senaose", T_SENAOSE},
     {"combinar", T_COMBINAR}, {"caso", T_CASO}, {"retornar", T_RETORNAR},
     {"enquanto", T_ENQUANTO}, {"para", T_PARA}, {"cada", T_CADA}, {"em", T_EM},
     {"tarefa", T_TAREFA}, {"verdadeiro", T_VERDADEIRO}, {"falso", T_FALSO},

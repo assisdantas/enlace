@@ -1,3 +1,4 @@
+escopo 5
 um 2
 dois 4
 algo verdadeiro

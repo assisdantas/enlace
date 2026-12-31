@@ -1,0 +1,22 @@
+// recurso: parar e continuar de dentro de combinar, em tentar, em laço de tarefa que cede
+// esperado: cada tarefa pula o 2 e para no 4; o erro do 3 é tratado, e a volta segue
+func anda(nome: texto, l: Lista<inteiro>) -> texto:
+    var visto := nome
+    para cada x em l:
+        ceder
+        tentar:
+            combinar x:
+                caso 2: continuar
+                caso 3: visto = visto + "{1 / 0}"
+                caso 4: parar
+                caso _: visto = visto + " {x}"
+        capturar erro:
+            visto = visto + " erro"
+        visto = visto + "."
+    retornar visto
+func principal():
+    var l := [1, 2, 3, 1, 4, 5]
+    var a := tarefa anda("a", l)
+    var b := tarefa anda("b", l)
+    imprimir(esperar(a))
+    imprimir(esperar(b))

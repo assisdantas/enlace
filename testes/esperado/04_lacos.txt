@@ -2,6 +2,7 @@ Total de vendas: 5770
 contagem: 0
 contagem: 1
 contagem: 2
+Venda comum: 1200
 --- erros
 
 --- codigo 0

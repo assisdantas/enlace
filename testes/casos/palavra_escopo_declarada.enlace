@@ -1,0 +1,7 @@
+// um tipo e uma função chamados 'escopo' (D75)
+importar "modulos/escopo.enlace" como m
+func escopo() -> m.escopo:
+    var x: m.escopo = m.escopo(5)
+    retornar x
+func principal():
+    imprimir(escopo(), m.criar(), escopo().n)

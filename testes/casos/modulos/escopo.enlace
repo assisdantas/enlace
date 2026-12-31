@@ -1,0 +1,3 @@
+tipo escopo(n: inteiro)
+func criar() -> escopo:
+    retornar escopo(1)

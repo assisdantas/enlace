@@ -80,12 +80,13 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D66 | API em C pequena, com instâncias e valores opacos, e nada permitido por padrão | Em vigor |
 | D67 | Suporte ao Delphi adiado, sem versão marcada | Em vigor |
 | D68 | A primeira aplicação real passa da v0.12 para a v1.0 | Em vigor |
-| D69 | Últimas mudanças da linguagem antes de congelar, com uma v0.13 no caminho | Proposta |
+| D69 | Últimas mudanças da linguagem antes de congelar, com uma v0.13 no caminho | Aprovada: as mudanças estão nas D70 a D75, e a v0.13 depende de revisão da candidata |
 | D70 | Módulos: uma identidade por arquivo (revê a D63) | Em vigor |
 | D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Em vigor |
 | D72 | Abertura segura de arquivos (revê a D65) | Em vigor |
 | D73 | `parar` e `continuar` nos laços | Em vigor |
 | D74 | Remover ou reordenar itens da lista percorrida é erro | Em vigor |
+| D75 | `escopo` deixa de ser palavra reservada | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -815,7 +816,8 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D69 — Últimas mudanças da linguagem antes de congelar
 
-- **Quem decidiu:** ainda ninguém, exceto os tipos de um arquivo importado por dois módulos, aprovados pelo Mantenedor na D70. O resto é proposta da Coordenação técnica.
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da Coordenação técnica: a identidade dos módulos na D70, e as outras três nas D73, D74 e D75.
+- **O que a aprovação não inclui:** a v0.13, que exige revisão da candidata, e o congelamento e a v1.0, que exigem aprovação própria.
 - **O que propõe:** `parar` e `continuar` em laços; os mesmos tipos quando dois módulos importam um arquivo; erro ao remover itens da lista que está sendo percorrida;
   `escopo` deixa de ser reservada. E lançar uma v0.13 com isso, para a primeira aplicação real usar antes da 1.0.
 - **Por quê:** depois da 1.0, o que quebra programas não pode mais mudar. Detalhes, medições e etapas em [Plano da v1.0](V1_0.md).
@@ -936,6 +938,13 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
   e a comparação de tamanhos não veria. O contador é da lista, e não da variável: vale por qualquer nome que aponte para ela.
 - **Uma função embutida nova** que tire itens ou os mude de posição precisa aumentar o contador (`RcList.mudancas`).
 - **Alternativas recusadas:** erro no próprio `remover`, que impediria remover e sair do laço; percorrer uma cópia escondida, que custaria memória em todo laço.
+
+## D75 — `escopo` deixa de ser palavra reservada
+
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69. Em vigor, na próxima versão.
+- **Motivo:** a palavra só era aceita em `tipo escopo Nome(...)`, sem efeito nenhum, e impedia o uso do nome. Depois da 1.0, retirá-la quebraria programas.
+- **Regra:** é um nome como qualquer outro, em toda posição que aceita um. `tipo escopo(...)` declara um tipo chamado `escopo`, e `tipo escopo Nome(...)` é o erro `E2017`,
+  que diz o que escrever.
 
 ## Em aberto
 

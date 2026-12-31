@@ -246,7 +246,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Valores** | `fixo` para o que não pode mudar, `copiar(x)` para uma cópia completa, `var a, b: inteiro64 = 0` |
 | **Ferramentas** | `--verificar`, `--formatar` e extensão do VS Code com erros, sugestões e navegação |
 | **Funções** | Closures, funções anônimas, argumentos nomeados, valores padrão, argumentos variáveis |
-| **Controle de fluxo** | `se`, `enquanto`, `para cada`, `combinar` com guardas, propagação de erro com `?` |
+| **Controle de fluxo** | `se`, `enquanto`, `para cada`, `parar`, `continuar`, `combinar` com guardas, propagação de erro com `?` |
 | **Listas** | Alteração no lugar, ordenação, fatias (`lista[1:3]`) |
 | **Erros** | `tentar`, `capturar`, `relancar` |
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações e métodos `privado`; um módulo só enxerga o que declara e importa |
@@ -318,7 +318,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
   - `01_ola.enlace` — interpolação de texto básica.
   - `02_opcional.enlace` — `Opcional` (`Algo`/`Nada`) buscando num registro.
   - `03_resultado.enlace` — `Resultado` com propagação de erro via `?`.
-  - `04_lacos.enlace` — `para cada` / `enquanto`.
+  - `04_lacos.enlace` — `para cada` / `enquanto`, `parar` e `continuar`.
   - `05_faturas.enlace` — `tipo` + `Resultado` + `combinar` + `para cada`.
   - `06_lista_multilinha.enlace` — mesmo cenário de `05`, mas com a lista
     literal quebrada em várias linhas.

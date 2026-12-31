@@ -1,0 +1,38 @@
+// 'escopo' é um nome comum (D75): módulo, tipo, campo, função, método, parâmetro, variável e padrão
+importar "modulos/palavras.enlace" como escopo
+
+tipo Projeto(escopo: texto, prazo: inteiro)
+tipo Meta<escopo>(valor: escopo)
+interface ComEscopo:
+    func escopo(escopo: inteiro) -> texto
+tipo Obra(nome: texto)
+func escopo(self: Obra, escopo: inteiro) -> texto em Obra:
+    retornar "{self.nome} {escopo}"
+
+func mostrar(c: ComEscopo) -> texto:
+    retornar c.escopo(2)
+func dobrar(escopo: inteiro, outro: inteiro = 1) -> inteiro:
+    retornar escopo * 2 + outro
+
+func variaveis():
+    var escopo := 1
+    escopo = escopo + 1
+    var a, b: inteiro = escopo
+    fixo limite := escopo
+    para cada escopo em [a, b, limite]:
+        imprimir(escopo, "{escopo}")
+    combinar Algo(9):
+        caso Algo(escopo): imprimir(escopo)
+        caso Nada: imprimir("nada")
+    tentar: imprimir([1][3])
+    capturar escopo: imprimir(escopo)
+    var f := func(escopo: inteiro): escopo + 1
+    imprimir(f(1))
+
+func principal():
+    var p := Projeto(escopo: "casa", prazo: 3)
+    p.escopo = p.escopo + "!"
+    imprimir(p.escopo, p, Meta(4).valor)
+    imprimir(mostrar(Obra("ponte")), dobrar(escopo: 3))
+    imprimir(escopo.fixo())
+    variaveis()

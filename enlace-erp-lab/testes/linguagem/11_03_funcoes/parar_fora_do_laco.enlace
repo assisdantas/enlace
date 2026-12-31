@@ -1,0 +1,18 @@
+// recurso: parar e continuar não alcançam o laço de quem chama, e parar deixa enquanto verdadeiro acabar (D73)
+// esperado: três erros, nas linhas 4, 7 e 11
+func ajuda():
+    parar
+
+func ajuda2():
+    se verdadeiro: continuar
+
+// o laço pode acabar: falta retornar depois dele
+
+func procura() -> inteiro:
+    enquanto verdadeiro:
+        parar
+
+func principal():
+    imprimir("MARCADOR")
+    para cada x em [1]:
+        ajuda()

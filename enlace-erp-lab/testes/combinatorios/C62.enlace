@@ -1,0 +1,22 @@
+// recurso: um campo de lista percorrido por um laço, e mudado por closure guardada em outro campo
+// esperado: o laço de fora percebe a mudança feita no de dentro, que saiu com parar; percorrendo a cópia, não há erro
+tipo Mesa(itens: Lista<texto>, ao_servir: func(Lista<texto>))
+func servir(m: Mesa) -> inteiro:
+    var servidos := 0
+    para cada x em m.itens:
+        para cada y em m.itens:
+            m.ao_servir(m.itens)
+            parar
+        servidos = servidos + 1
+    retornar servidos
+func principal():
+    var troca := func(l: Lista<texto>): adicionar(l, remover(l, 0))
+    var m := Mesa(["a", "b", "c"], troca)
+    tentar: imprimir(servir(m))
+    capturar erro: imprimir(erro)
+    imprimir(m.itens)
+    var n := 0
+    para cada x em copiar(m.itens):
+        m.ao_servir(m.itens)
+        n = n + 1
+    imprimir(n, m.itens)

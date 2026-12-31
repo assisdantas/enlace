@@ -446,7 +446,7 @@ gcc -std=c11 -O2 -o enlace.exe src/*.c
 
 <script>
 // Cores do código: palavras-chave, textos e comentários
-const PALAVRAS = 'func funcao var tipo escopo se senao senaose combinar caso retornar enquanto para cada em tarefa verdadeiro falso e ou nao importar como tentar capturar ceder relancar privado função senão senãose não relançar'.split(' ');
+const PALAVRAS = 'func funcao var tipo se senao senaose combinar caso retornar enquanto para cada em tarefa verdadeiro falso e ou nao importar como tentar capturar ceder relancar privado função senão senãose não relançar'.split(' ');
 const escapar = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const colorir = s => s.replace(/("(?:\\.|[^"\\])*")|(\/\/.*)|([\p{L}_][\p{L}\p{N}_]*)|[^"\/\p{L}_]+|./gu, (m, texto, coment, nome, onde, tudo) =>
   texto ? `<span class="t">${escapar(m)}</span>` : coment ? `<span class="c">${escapar(m)}</span>` :

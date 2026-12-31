@@ -115,6 +115,9 @@ que uma falha na regra derrube o sistema.
 - [x] O limite de tempo vale também enquanto o programa é lido e conferido
 - [x] Pastas autorizadas à prova de outro processo que as troque durante a abertura
 - [x] Um arquivo importado por vários módulos tem os mesmos tipos em todos eles
+- [x] `parar` e `continuar` nos laços
+- [x] Remover itens da lista que está sendo percorrida é erro, em vez de pular itens em silêncio
+- [ ] Argumentos da linha de comando e leitura do teclado
 - [ ] Primeira aplicação real, usada no dia a dia por alguém
 - [ ] Especificação da linguagem, independente deste interpretador
 - [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1

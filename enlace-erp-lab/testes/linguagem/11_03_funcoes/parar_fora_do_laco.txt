@@ -1,0 +1,7 @@
+
+--- erros
+3 erro(s) de tipo -- o programa não foi executado:
+  linha 4: 'parar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+  linha 7: 'continuar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+  linha 11: função 'procura' declara -> inteiro, mas pode terminar sem 'retornar'
+--- codigo 1
