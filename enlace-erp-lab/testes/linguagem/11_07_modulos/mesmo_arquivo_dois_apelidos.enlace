@@ -1,8 +1,9 @@
 // recurso: um arquivo com dois apelidos
-// esperado: funções iguais, tipos diferentes
+// esperado: as mesmas funções e os mesmos tipos (D70)
 importar "_mod/base.enlace" como a
 importar "_mod/base.enlace" como b
 func principal():
     imprimir("MARCADOR")
     imprimir(a.nome() == b.nome())
     var c: a.Conta = b.nova()
+    imprimir(c == a.nova(), a.nova == b.nova)

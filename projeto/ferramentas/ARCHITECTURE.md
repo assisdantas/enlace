@@ -217,7 +217,7 @@ Regras do contrato:
   servidor converte para UTF-16, a codificação padrão do LSP.
 - `codigo` é estável; a mensagem pode mudar. É também a chave para traduções futuras.
 - Campo novo não muda `formato`; remover ou mudar o sentido de um campo muda.
-- Os nomes mostrados são os que o usuário escreveu, nunca `apelido::nome`.
+- Os nomes mostrados são os da declaração, sem o apelido. Em `tipo`, se houver dois tipos com o mesmo nome, o arquivo vem junto: `Conta (comum/conta.enlace)`.
 - Um arquivo importado por dois caminhos aparece uma vez só.
 - Funções embutidas não são símbolos: vêm de `--descrever-linguagem`.
 

@@ -218,7 +218,7 @@ conhecida. Onde for possível observar, um programa registra o comportamento de 
 | C30 | Fatia de lista de `tipo`s: lista nova com itens compartilhados |
 | C31 | Lista dentro de `tipo` dentro de lista, com atribuição em cadeia |
 | C32 | `==` entre estruturas com `Opcional`, lista e `tipo` |
-| C33 | `==` entre tipos de mesmo nome vindos de importações diferentes |
+| C33 | `==` entre valores de um tipo cujo arquivo foi importado duas vezes |
 | C34 | `Opcional<Resultado<Lista<T>, texto>>` desmontado em um só `combinar` |
 | C35 | Argumentos variáveis que recebem closures e as executam |
 | C36 | Argumentos nomeados fora de ordem que alteram estado: ordem de avaliação |

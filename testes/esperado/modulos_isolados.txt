@@ -3,7 +3,7 @@ LISTA 3 3 1002
 7 2 3 verdadeiro
 pessoa Ana [pessoa Ana, pessoa Ana]
 42 5
-linha 31: o método 'nome' de 'pes.Pessoa' é privado
+linha 31: o método 'nome' de 'Pessoa' é privado
 --- erros
 
 --- codigo 0

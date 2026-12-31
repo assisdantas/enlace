@@ -1,0 +1,7 @@
+// recurso: dois arquivos com o mesmo conteúdo
+// esperado: são módulos diferentes, e a mensagem diz de qual arquivo é cada tipo (D70)
+importar "_mod/base.enlace" como a
+importar "_mod/base_copia.enlace" como b
+func principal():
+    imprimir("MARCADOR")
+    var c: a.Conta = b.nova()

@@ -1,5 +1,5 @@
-
+MARCADOR
+verdadeiro falso
 --- erros
-1 erro(s) de tipo -- o programa não foi executado:
-  linha 7: '==' entre a.Conta e b.Conta: os tipos são diferentes
---- codigo 1
+
+--- codigo 0

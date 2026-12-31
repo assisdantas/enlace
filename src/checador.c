@@ -166,7 +166,7 @@ static int tipo_do_arquivo(Enlace *en, const char *nome) {
     }
     return 0;
 }
-/* o que se sabe do tipo de um símbolo; o prefixo de um tipo privado de um módulo não é mostrado como tal */
+/* o que se sabe do tipo de um símbolo */
 static void simbolo_tipo(Enlace *en, int simbolo, Tipo *t) {
     if (!simbolo || !t || (t->base == TB_DESCONHECIDO && !t->aberto)) return;
     Simbolo *s = &en->simbolos[simbolo - 1];
@@ -179,9 +179,6 @@ static void escrever_tipos_dos_simbolos(Enlace *en) {
         Tipo *t = s->visto;
         if (!t || t->base == TB_DESCONHECIDO) continue;
         s->tipo = xstrdup(en, tipo_nome_legivel(en, t));
-        char *dst = s->tipo;
-        for (const char *p = s->tipo; *p; p++) { if (p[0] == ':' && p[1] == ':') { *dst++ = '.'; p++; } else *dst++ = *p; }
-        *dst = 0;
         Node *decl = t->base == TB_NOMEADO ? achar_tipo_decl(en, t->nome) : NULL;
         if (decl) s->simbolo_do_tipo = decl->simbolo;
     }
@@ -465,10 +462,14 @@ static void resolver_nomes(Enlace *en, Tipo *t, Node *dono) {
    ali, e não acompanha o valor */
 static Tipo *sem_limite(Enlace *en, Tipo *t) { return t && t->precisao ? tipo_new(en, t->base) : t; }
 
-/* acrescenta a 'out' o tipo como se escreve no código; o que não se sabe, ou está fundo demais, vira "..." */
+static void dizer_arquivo(char *out, const char *arquivo) {
+    size_t len = strlen(out);
+    if (arquivo) snprintf(out + len, TAM_NOME_TIPO - len, " (%s)", arquivo);
+}
+/* acrescenta a 'out' o tipo como se escreve no código, sem o apelido; o que não se sabe, ou está fundo demais, vira "..." */
 static void escrever_tipo(Enlace *en, char *out, Tipo *t, int nivel) {
     char com_limite[24];
-    const char *nome = "...";
+    const char *nome = "...", *arquivo = NULL;
     Tipo *p1 = NULL, *p2 = NULL;
     if (t && nivel < 5 && t->base == TB_FUNCAO && t->n_args) {
         size_t n = strlen(out);
@@ -498,14 +499,15 @@ static void escrever_tipo(Enlace *en, char *out, Tipo *t, int nivel) {
         case TB_RESULTADO: nome = "Resultado"; p1 = t->p1; p2 = t->p2; break;
         case TB_TAREFA: nome = "Tarefa"; p1 = t->p1; break;
         case TB_FUNCAO: nome = "Funcao"; break;
-        case TB_NOMEADO: case TB_PARAM: nome = nome_mostrado(en, t->nome); break;
+        case TB_NOMEADO: nome = nome_simples(t->nome); arquivo = arquivo_do_tipo(en, t->nome); break;
+        case TB_PARAM: nome = t->nome; break;
         default: break;
     }
     int nomeado = nome[0] != '.' && t->base == TB_NOMEADO && t->n_args;
     int composto = nomeado || (nome[0] != '.' && (t->base == TB_LISTA || t->base == TB_OPCIONAL || t->base == TB_RESULTADO || t->base == TB_TAREFA));
     size_t len = strlen(out);
     snprintf(out + len, TAM_NOME_TIPO - len, "%s%s", nome, composto ? "<" : "");
-    if (!composto) return;
+    if (!composto) { dizer_arquivo(out, arquivo); return; }
     escrever_tipo(en, out, nomeado ? t->args[0] : p1, nivel + 1);
     for (int i = 1; nomeado && i < t->n_args; i++) {
         len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ", ");
@@ -516,11 +518,12 @@ static void escrever_tipo(Enlace *en, char *out, Tipo *t, int nivel) {
         escrever_tipo(en, out, p2, nivel + 1);
     }
     len = strlen(out); snprintf(out + len, TAM_NOME_TIPO - len, ">");
+    dizer_arquivo(out, arquivo);
 }
-/* o texto vale até a quarta chamada seguinte: uma mensagem cita no máximo três tipos */
+/* o texto vale como diz texto_de_tipo() */
 const char *tipo_nome_legivel(Enlace *en, Tipo *t) {
     if (!t || t->base == TB_DESCONHECIDO) return "desconhecido";
-    char *out = en->textos_tipo[en->vez_texto_tipo = (en->vez_texto_tipo + 1) % 4];
+    char *out = texto_de_tipo(en);
     out[0] = 0;
     escrever_tipo(en, out, t, 0);
     return out;
@@ -1156,7 +1159,7 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
             else if (n->a->tipo == ND_FIELD && n->a->bval)
                 erro_tipo(en, "E4029", n->onde, "uma data não pode ser alterada; crie outra com data(ano, mes, dia)");
             else if (n->a->tipo == ND_IDENT && !esc_buscar(esc, n->a->str) && (achar_funcao_decl(en, n->a->str) || achar_builtin(n->a->str)))
-                erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", como_escrito(nome_mostrado(en, n->a->str)));
+                erro_tipo(en, "E3010", n->onde, "'%s' é uma função e não pode ser trocada", como_escrito(n->a->str));
             else if (fixo && n->a->tipo == ND_IDENT) erro_tipo(en, "E4032", n->onde, "'%s' é fixo e não pode receber outro valor", fixo);
             else if (fixo) acusar_conteudo_fixo(en, fixo, n->onde);
             else if (!tipos_compativeis(en, alvo, valor))
@@ -1402,7 +1405,7 @@ void checar_programa(Enlace *en, Node *programa) {
         Node *m = en->metodos_decls[i];
         en->arquivo_atual = m->arquivo;
         if (!achar_tipo_escrito(en, m->dono, m->arquivo))
-            erro_tipo(en, "E3016", m->onde, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, nome_mostrado(en, m->dono), nome_mostrado(en, m->dono));
+            erro_tipo(en, "E3016", m->onde, "método '%s' declarado 'em %s', mas '%s' não é um tipo conhecido", m->str, m->dono, m->dono);
         if (m->names_len == 0) erro_tipo(en, "E5015", m->onde, "método '%s' precisa receber a instância como primeiro parâmetro", m->str);
         en->tipo_do_metodo = achar_tipo_escrito(en, m->dono, m->arquivo);
         en->funcao_atual = m;

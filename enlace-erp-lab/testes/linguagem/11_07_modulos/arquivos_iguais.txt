@@ -1,0 +1,5 @@
+
+--- erros
+1 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'c' declarada como Conta (_mod/base.enlace), mas recebeu Conta (_mod/base_copia.enlace)
+--- codigo 1

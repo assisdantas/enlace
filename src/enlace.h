@@ -116,11 +116,13 @@ typedef struct {
     int pronto;                /* um módulo que já foi lido até o fim */
     Apelido *apelidos; int n_apelidos, cap_apelidos;
     struct Node **decls; int n_decls;   /* de um módulo, o que está no topo dele, menos os métodos */
-    char *prefixo;             /* os apelidos por onde foi lido a primeira vez */
-    int sem_relativo;          /* não há caminho a partir da pasta do programa: está em outra unidade, por exemplo */
+    char *relativo;            /* a partir da pasta do programa, para distinguir tipos de mesmo nome */
+    int sem_relativo;          /* esse caminho não existe: está em outra unidade, por exemplo. Vale o final que o distingue */
 } Arquivo;
+typedef struct { int de, para; Lugar onde; } Importacao;
 
 #define TAM_NOME_TIPO 240
+#define TEXTOS_DE_TIPO 6   /* uma mensagem cita no máximo cinco */
 
 /* Todo o estado de uma instância. Não há variável global que mude: duas instâncias, na mesma thread
    uma depois da outra ou em threads diferentes ao mesmo tempo, nunca se encontram. */
@@ -151,6 +153,7 @@ struct Enlace {
     int arquivo_atual;                 /* arquivo em leitura ou da declaração em conferência */
     uintptr_t base_pilha_analise;
     char **generic_params_ativos; int n_generic_params_ativos, cap_generic_params_ativos;
+    Importacao *importacoes; int n_importacoes, cap_importacoes, ha_ciclo;
     int *pilha_importacao; int n_pilha_importacao, cap_pilha_importacao;
     char **sombras; int n_sombras, cap_sombras;   /* variáveis locais que escondem uma função na renomeação */
 
@@ -161,7 +164,6 @@ struct Enlace {
     int ha_erro_de_escrita;            /* o checador só resolve os nomes, sem acusar nada */
 
     /* declarações */
-    char **nomes_mostrados; int n_nomes_mostrados, cap_nomes_mostrados;   /* o interno e, depois dele, o que as mensagens mostram */
     struct Node **decls_tipos; int n_decls_tipos, cap_decls_tipos;
     struct Node **metodos_decls; int n_metodos_decls, cap_metodos_decls;
     struct Node **funcoes_decls; int n_funcoes_decls, cap_funcoes_decls;
@@ -175,7 +177,7 @@ struct Enlace {
     int em_capturar;                   /* dentro de um bloco 'capturar' da função atual */
     char texto_sugestao[300];          /* resultado de voce_quis_dizer() */
     char texto_porque[600];            /* resultado de porque() */
-    char textos_tipo[4][TAM_NOME_TIPO]; int vez_texto_tipo;   /* resultados de tipo_nome_legivel() */
+    char textos_tipo[TEXTOS_DE_TIPO][TAM_NOME_TIPO]; int vez_texto_tipo;   /* resultados de tipo_nome_legivel() e nome_mostrado() */
 
     /* execução */
     struct Tipo **limites; int n_limites, cap_limites;   /* ver limite_canonico() */
@@ -528,7 +530,11 @@ const Apelido *achar_apelido(Enlace *en, int arquivo, const char *nome, size_t n
 char *nome_de_modulo(Enlace *en, const char *apelido, const char *nome);
 const char *nome_por_caminho(Enlace *en, const char *caminho);
 const char *nome_simples(const char *nome);
+const char *arquivo_do_tipo(Enlace *en, const char *nome);
 const char *nome_mostrado(Enlace *en, const char *nome);
+char *texto_de_tipo(Enlace *en);
+void acusar_ciclos(Enlace *en);
+void ordenar_por_arquivo(Enlace *en);
 const char *como_escrito(const char *nome);
 void separar_embutidas(Enlace *en, Node *programa);
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);

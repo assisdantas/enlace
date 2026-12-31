@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Programas em várias pastas, com o mesmo módulo pedido por caminhos diferentes. testes/modulos.sh compila o interpretador que conta as
 leituras, e chama este arquivo."""
+import itertools
 import json
 import os
 import re
@@ -98,8 +99,14 @@ def ciclos(b):
                'app/a/y.enlace': 'importar "../volta/q.enlace" como q\n'})
     atalho(b / 'app', b / 'app' / 'volta')
     igual('ciclo por atalho', rodar(b, 'app/p.enlace')[:3], (1, '', "erro: app/a/x.enlace, linha 1: importação cíclica envolvendo 'app/a/x.enlace'\n"))
-    igual('ciclo com o programa', rodar(b, 'app/q.enlace')[:3], (1, '', "erro: app/a/y.enlace, linha 1: importação cíclica envolvendo 'app/q.enlace'\n"))
-    igual('ciclo com o programa por outro nome', rodar(b, 'app/volta/q.enlace')[:3], (1, '', "erro: app/volta/a/y.enlace, linha 1: importação cíclica envolvendo 'app/volta/q.enlace'\n"))
+    igual('ciclo com o programa', rodar(b, 'app/q.enlace')[:3], (1, '', """2 erros de escrita -- o programa não foi executado:
+  app/q.enlace, linha 1: importação cíclica envolvendo 'app/a/y.enlace'
+  app/a/y.enlace, linha 1: importação cíclica envolvendo 'app/q.enlace'
+""".replace('  app/q.enlace, ', '  ')))
+    igual('ciclo com o programa por outro nome', rodar(b, 'app/volta/q.enlace')[:3], (1, '', """2 erros de escrita -- o programa não foi executado:
+  linha 1: importação cíclica envolvendo 'app/volta/a/y.enlace'
+  app/volta/a/y.enlace, linha 1: importação cíclica envolvendo 'app/volta/q.enlace'
+"""))
 
 
 def pasta_base(b):
@@ -138,6 +145,41 @@ def mensagens(b):
     igual('arquivos para o editor', r['arquivos'], ['app/q.enlace', 'comum/n.enlace'])
 
 
+def ordem(b):
+    """A ordem dos 'importar' não muda a saída, nem os erros."""
+    modulo = 'tipo Produto(valor: inteiro)\nfunc novo() -> Produto:\n    retornar Produto({n})\n\nfunc dividir(p: Produto) -> inteiro:\n    retornar p.valor / 0\n'
+    montar(b, {f'{p}/m.enlace': modulo.format(n=n) for n, p in enumerate(('zebra', 'abelha', 'lobo'))})
+    montar(b, {'ruim1.enlace': 'importar "abelha/m.enlace" como z\nfunc f() -> z.Produto:\n    retornar 1\n\nfunc a() -> texto:\n    retornar 2\n',
+               'ruim2.enlace': 'importar "lobo/m.enlace" como z\nfunc f() -> z.Produto:\n    retornar nada\n',
+               'volta1.enlace': 'importar "volta2.enlace" como v\n', 'volta2.enlace': 'importar "volta3.enlace" como v\n', 'volta3.enlace': 'importar "volta1.enlace" como v\n',
+               'escrita1.enlace': 'func (\n', 'escrita2.enlace': 'importar "falta.enlace" como f\nfunc )\n'})
+    grupos = {
+        'saída': (['a:zebra/m', 'b:abelha/m', 'c:lobo/m'], 'imprimir(a.novo(), [b.novo()], Algo(c.novo()))\n    imprimir(b.dividir(b.novo()))', (1, 'Produto(0) [Produto(1)] Algo(Produto(2))\n')),
+        'tipos': (['a:zebra/m', 'b:abelha/m', 'x:ruim2', 'y:ruim1'], 'var p: a.Produto = b.novo()\n    imprimir(p == 1)', (1, '')),
+        'círculo': (['a:volta1', 'b:volta2', 'c:volta3'], 'imprimir(1)', (1, '')),
+        'escrita': (['a:escrita1', 'b:escrita2', 'c:falta'], 'imprimir(1)', (1, '')),
+    }
+    for nome, (modulos, corpo, certo) in grupos.items():
+        vistos = set()
+        for lista in itertools.permutations(modulos):
+            montar(b, {'p.enlace': ''.join('importar "{1}.enlace" como {0}\n'.format(*m.split(':')) for m in lista) + f'func principal():\n    {corpo}\n'})
+            for args in ((), ('--verificar',)):
+                codigo, saida, erros, _ = rodar(b, *args, 'p.enlace')
+                # o que falta é acusado na linha do próprio 'importar'
+                vistos.add((args, codigo, saida, re.sub(r'(p\.enlace:|linha )\d+(: (?:E6002: )?não foi)', r'\1N\2', erros)))
+        igual(f'ordem, {nome}', len(vistos), 2)
+        igual(f'resultado, {nome}', certo in {v[1:3] for v in vistos}, True)
+        for v in sorted(vistos):
+            if not v[0]:
+                igual(f'sem nome interno nem apelido, {nome}', re.findall(r"\b\d+(?:\.|::)\w|\b[abcxyz]\.[A-Zn]", v[3]), [])
+    # o texto exato, com os três tipos de mesmo nome
+    montar(b, {'p.enlace': 'importar "zebra/m.enlace" como a\nimportar "abelha/m.enlace" como b\ntipo Produto(n: inteiro)\nfunc principal():\n    var p: a.Produto = b.novo()\n    p = Produto(1)\n'})
+    igual('tipos de mesmo nome', rodar(b, 'p.enlace')[2], """2 erro(s) de tipo -- o programa não foi executado:
+  linha 5: 'p' declarada como Produto (zebra/m.enlace), mas recebeu Produto (abelha/m.enlace)
+  linha 6: 'p' é Produto (zebra/m.enlace), mas recebeu Produto (p.enlace)
+""")
+
+
 def editor(b):
     """O texto aberto no editor vale no lugar do arquivo, por qualquer caminho."""
     montar(b, {'app/p.enlace': 'importar "m.enlace" como m\nfunc principal():\n    m.nova()\n', 'app/m.enlace': 'func velha():\n    imprimir(1)\n'})
@@ -153,7 +195,7 @@ def editor(b):
     igual('nunca salvo', r['diagnosticos'], [])
 
 
-TESTES = [leituras, camadas, cem_modulos, ciclos, pasta_base, mensagens, editor]
+TESTES = [leituras, camadas, cem_modulos, ciclos, pasta_base, mensagens, ordem, editor]
 for teste in TESTES:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as pasta:
         base = Path(pasta).resolve()

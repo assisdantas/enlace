@@ -211,7 +211,7 @@ static void testar_usos_errados(void) {
     TEXTO(CHAMA0(i, "com_frete"), "2: 'com_frete' espera pelo menos 1 argumento(s), e recebeu 0");
     TEXTO(CHAMA(i, "falhar", INT(1), INT(2)), "2: 'falhar' espera 1 argumento(s), e recebeu 2");
     TEXTO(CHAMA(i, "falhar", TXT("1")), "2: o argumento 'divisor' de 'falhar' espera inteiro, mas recebeu texto");
-    TEXTO(CHAMA(i, "fretes.frete", INT(1)), "2: o argumento 'peso' de 'fretes.frete' espera decimal, mas recebeu inteiro; use enlace_novo_decimal");
+    TEXTO(CHAMA(i, "fretes.frete", INT(1)), "2: o argumento 'peso' de 'frete' espera decimal, mas recebeu inteiro; use enlace_novo_decimal");
     TEXTO(CHAMA(i, "total", INT(1)), "2: o argumento 'p' de 'total' espera Pedido, mas recebeu inteiro");
     TEXTO(CHAMA(i, "juntar", TXT(","), TXT("a"), INT(1)), "2: o argumento 'partes' de 'juntar' espera texto, mas recebeu inteiro");
     TEXTO(CHAMA(i, "acrescentar", LISTA(i, INT(1), TXT("x"))), "2: o argumento 'lista' de 'acrescentar' espera Lista<inteiro>, mas dentro dele há texto");

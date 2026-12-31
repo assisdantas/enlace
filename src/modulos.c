@@ -104,7 +104,7 @@ static int mesmo_texto(const char *a, const char *b) {
 #endif
 }
 /* o fim de cada caminho que não tem relativo, o bastante para não haver dois iguais */
-static void mostrar_finais(Enlace *en) {
+static void mostrar_finais(Enlace *en, int nas_mensagens) {
     for (int i = 1; i < en->n_arquivos; i++) {
         if (!en->arquivos[i].sem_relativo) continue;
         char *este = caminho_limpo(en, en->arquivos[i].real), *fim = este + strlen(este);
@@ -121,8 +121,9 @@ static void mostrar_finais(Enlace *en) {
                 xfree(en, outro);
             }
         }
-        xfree(en, en->arquivos[i].caminho);
-        en->arquivos[i].caminho = xstrdup(en, *fim == '/' ? fim + 1 : fim);
+        fim += *fim == '/';
+        char **textos[] = { &en->arquivos[i].relativo, &en->arquivos[i].caminho };
+        for (int k = 0; k <= nas_mensagens; k++) { char *novo = xstrdup(en, fim); xfree(en, *textos[k]); *textos[k] = novo; }
         xfree(en, este);
     }
 }
@@ -146,10 +147,12 @@ static int registrar_modulo(Enlace *en, char *real) {
     }
     if (relativo && por_texto) mostrado = caminho_importado(en, dada, relativo);
     else if (!relativo || editor) mostrado = xstrdup(en, limpo);
+    if (mostrado == relativo) mostrado = xstrdup(en, relativo);
     int arquivo = registrar_arquivo(en, mostrado, real);
-    if (mostrado != relativo) xfree(en, relativo);
+    en->arquivos[arquivo].relativo = relativo;
+    en->arquivos[arquivo].sem_relativo = !relativo;
     xfree(en, limpo); xfree(en, dada);
-    if (!relativo && !editor) { en->arquivos[arquivo].sem_relativo = 1; mostrar_finais(en); }
+    mostrar_finais(en, !editor);
     return arquivo;
 }
 
@@ -213,10 +216,27 @@ const char *nome_por_caminho(Enlace *en, const char *caminho) {
     }
     return nome_publico(en, arquivo, caminho);
 }
-/* o nome de uma declaração, como as mensagens o mostram */
+/* O arquivo que declara o tipo, se o programa tiver outro com o mesmo nome; senão, NULL. 'nome' é o interno. */
+const char *arquivo_do_tipo(Enlace *en, const char *nome) {
+    const char *simples = nome_simples(nome);
+    const Node *este = NULL;
+    int outros = 0;
+    for (int i = 0; i < en->n_decls_tipos; i++) {
+        const Node *d = en->decls_tipos[i];
+        if (strcmp(d->str, nome) == 0) este = d;
+        else outros |= strcmp(nome_simples(d->str), simples) == 0;
+    }
+    return este && outros ? en->arquivos[este->arquivo].relativo : NULL;
+}
+/* lugar para um texto curto, que vale até ser reaproveitado, TEXTOS_DE_TIPO vezes depois */
+char *texto_de_tipo(Enlace *en) { return en->textos_tipo[en->vez_texto_tipo = (en->vez_texto_tipo + 1) % TEXTOS_DE_TIPO]; }
+/* O nome de uma declaração, como as mensagens o mostram: "Produto" ou, se houver outro tipo com esse nome, "Produto (comum/produto.enlace)" */
 const char *nome_mostrado(Enlace *en, const char *nome) {
-    for (int i = 0; *nome >= '0' && *nome <= '9' && i < en->n_nomes_mostrados; i += 2) if (strcmp(en->nomes_mostrados[i], nome) == 0) return en->nomes_mostrados[i + 1];
-    return nome;
+    const char *arquivo = arquivo_do_tipo(en, nome);
+    if (!arquivo) return nome_simples(nome);
+    char *texto = texto_de_tipo(en);
+    snprintf(texto, TAM_NOME_TIPO, "%s (%s)", nome_simples(nome), arquivo);
+    return texto;
 }
 
 static const char *nome_novo(const Renomeacao *r, const char *nome) {
@@ -228,12 +248,7 @@ static void trocar_nome(Enlace *en, char **nome, const Renomeacao *r) {
     if (novo) { char *outro = xstrdup(en, novo); xfree(en, *nome); *nome = outro; }
 }
 /* um nome que não foi encontrado, como está no código */
-const char *como_escrito(const char *nome) {
-    const char *p = strrchr(nome, '.');
-    if (!p) return strncmp(nome, "::", 2) == 0 ? nome + 2 : nome;
-    while (p > nome && p[-1] != '.' && p[-1] != ':') p--;
-    return p;
-}
+const char *como_escrito(const char *nome) { return strncmp(nome, "::", 2) == 0 ? nome + 2 : nome_simples(nome); }
 /* troca, num Tipo e nos seus parâmetros, os nomes do arquivo importado pelos novos */
 static void renomear_tipo(Enlace *en, Tipo *t, const Renomeacao *r) {
     if (!t) return;
@@ -361,9 +376,6 @@ static void dar_nomes_internos(Enlace *en, Node *modulo, int arquivo) {
         r.de[r.n] = xstrdup(en, d->str);
         r.para[r.n++] = juntar_nomes(en, numero, d->bval ? "::" : ".", d->str);
         list_add(en, &decls, &n, d);
-        CRESCER(en->nomes_mostrados, en->n_nomes_mostrados + 1, en->cap_nomes_mostrados);
-        en->nomes_mostrados[en->n_nomes_mostrados++] = xstrdup(en, r.para[r.n - 1]);
-        en->nomes_mostrados[en->n_nomes_mostrados++] = juntar_nomes(en, en->arquivos[arquivo].prefixo, d->bval ? "::" : ".", d->str);
     }
     for (int i = 0; i < modulo->list_len; i++) {
         Node *d = modulo->list[i];
@@ -380,10 +392,10 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *
     char *fonte = NULL;
     int arquivo = achar_ou_ler_modulo(en, pedido, onde, &fonte), de = en->arquivo_atual;
     for (int i = 0; i < en->n_pilha_importacao; i++)
-        if (en->pilha_importacao[i] == arquivo) erro_arquivo(en, "E6001", onde, "importação cíclica envolvendo '%s'", en->arquivos[arquivo].caminho);
+        if (en->pilha_importacao[i] == arquivo) en->ha_ciclo = 1;
+    CRESCER(en->importacoes, en->n_importacoes, en->cap_importacoes);
+    en->importacoes[en->n_importacoes++] = (Importacao){ de, arquivo, onde };
     if (fonte) {
-        const char *acima = en->arquivos[de].prefixo;
-        en->arquivos[arquivo].prefixo = acima ? juntar_nomes(en, acima, ".", apelido->texto) : xstrdup(en, apelido->texto);
         pilha_importacao_push(en, arquivo);
         en->arquivo_atual = arquivo;
         conferir_utf8(en, fonte);
@@ -395,6 +407,30 @@ void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *
         en->n_pilha_importacao--;
     }
     registrar_apelido(en, apelido, en->arquivos[arquivo].pronto ? arquivo : -1);   /* os erros de um que não ficou pronto já estão na lista */
+}
+/* Depois de ler tudo: cada 'importar' que faz parte de um círculo é um erro, qualquer que tenha sido lido primeiro. */
+void acusar_ciclos(Enlace *en) {
+    if (!en->ha_ciclo) return;
+    int *alcanca = xmalloc(en, (size_t)en->n_arquivos * sizeof *alcanca), de_antes = en->arquivo_atual;
+    for (int inicio = 0; inicio < en->n_arquivos; inicio++) {   /* os que se alcançam a partir de 'inicio' */
+        int n = 1;
+        alcanca[0] = inicio;
+        for (int k = 0; k < n; k++)
+            for (int i = 0; i < en->n_importacoes; i++) {
+                int ja = en->importacoes[i].de != alcanca[k];
+                passo(en, NULL);
+                for (int j = 0; !ja && j < n; j++) ja = alcanca[j] == en->importacoes[i].para;
+                if (!ja) alcanca[n++] = en->importacoes[i].para;
+            }
+        for (int i = 0; i < en->n_importacoes; i++)
+            for (int k = 0; en->importacoes[i].para == inicio && k < n; k++) {
+                if (en->importacoes[i].de != alcanca[k]) continue;
+                en->arquivo_atual = alcanca[k];
+                anotar_erro(en, "E6001", en->importacoes[i].onde, "importação cíclica envolvendo '%s'", en->arquivos[inicio].caminho);
+            }
+    }
+    en->arquivo_atual = de_antes;
+    xfree(en, alcanca);
 }
 
 /* Uma função ou um tipo do programa com nome de função embutida vale só no arquivo dele. O resto do programa passa a chamar a

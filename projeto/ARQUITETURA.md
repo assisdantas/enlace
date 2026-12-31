@@ -202,6 +202,9 @@ uma instância só, isso não é estado compartilhado.
 - **Módulos** são juntados na leitura: cada declaração recebe um nome interno, `3.nome`, com o número do arquivo, ou `3::nome` se é `privado` ([D70](DECISOES.md)).
   Nenhum dos dois pode ser escrito no código. `apelido.nome` vira o nome interno assim que é lido (`nome_de_modulo`). Cada arquivo entra uma vez, e os apelidos
   dele ficam em `Arquivo.apelidos`, onde `nome_por_caminho` os segue para a biblioteca.
+- **Nomes nas mensagens:** `imprimir` usa `nome_simples`, e as mensagens, `nome_mostrado` ou `tipo_nome_legivel`, que acrescentam o arquivo se houver outro tipo com o
+  mesmo nome. Nunca mostre `decl->str`, `dono` ou `t->nome` direto: são nomes internos. Os erros saem pela ordem dos caminhos, e um círculo é acusado depois da
+  leitura, em cada `importar` que faz parte dele (`acusar_ciclos`): a ordem das importações não muda a saída.
 - **Isolamento dos módulos** ([D63](DECISOES.md)): depois da junção, um nome interno só pode ter vindo do próprio módulo ou de um `importar`, e um nome simples só vale
   no arquivo da declaração. `visivel` confere isso, comparando `decl->arquivo` com o arquivo em que o nome está escrito. Para procurar um tipo por um nome
   **escrito**, use `achar_tipo_escrito`; `achar_tipo_decl` é para um tipo já resolvido. Um `apelido.nome` que não existe fica como foi escrito, e

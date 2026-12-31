@@ -283,3 +283,6 @@ mudanças para quem escreve programas:
 - **Um arquivo é um módulo só:** dois arquivos que importam o mesmo recebem os mesmos tipos e funções, por qualquer caminho e com qualquer apelido. Antes, cada
   importação criava tipos incompatíveis, e o programa crescia a cada nível. Com isso, `==` entre valores iguais, ou entre a mesma função, obtidos por apelidos
   diferentes passa de `falso` a `verdadeiro`. Cem módulos em dez camadas, que antes não terminavam de carregar, carregam em menos de um décimo de segundo.
+- **O nome de um tipo não leva mais o apelido:** `imprimir` mostra `Produto(1)`, e não `p.Produto(1)`, e as mensagens de erro também. Se o programa tiver dois tipos com
+  o mesmo nome, a mensagem diz o arquivo de cada um: `Produto (vendas/produto.enlace)`. A ordem das importações não muda a saída nem os erros, e um círculo é
+  mostrado em todos os `importar` que fazem parte dele.

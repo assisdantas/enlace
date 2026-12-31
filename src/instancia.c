@@ -25,12 +25,15 @@ int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *ent
     char *real = (aberto && !aberto->real) || formata ? NULL : identificar_arquivo(en, arquivo, 0, &negado);
     if (!aberto) aberto = achar_aberto(en, NULL, real);
     en->arquivo_atual = registrar_arquivo(en, caminho, real);
+    const char *pasta = strrchr(caminho, '/');
+    en->arquivos[0].relativo = xstrdup(en, pasta ? pasta + 1 : caminho);
     pilha_importacao_push(en, en->arquivo_atual);
     if (formata) encerrar(en, formatar_arquivo(en, arquivo, entrada));
     char *fonte = ler_fonte(en, aberto, aberto ? NULL : abrir_arquivo(en, arquivo, "rb"), arquivo, (Lugar){0});   /* escolhido por quem executa */
     conferir_utf8(en, fonte);
     Tokens toks = lexar(en, fonte, 1, 0, 0);
     Node *programa = parse(en, toks);
+    acusar_ciclos(en);
     en->ha_erro_de_escrita = en->n_diagnosticos > 0;
     if (en->ha_erro_de_escrita && en->modo != ANALISAR) terminar_leitura(en);   /* o editor quer os nomes assim mesmo */
     en->n_pilha_importacao--;
@@ -69,6 +72,7 @@ int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *ent
     checar_programa(en, programa);
     if (en->modo != EXECUTAR) terminar_verificacao(en);
     if (en->n_diagnosticos > 0) {
+        ordenar_por_arquivo(en);
         escrever_erros(en, "%d erro(s) de tipo -- o programa não foi executado:\n", en->n_diagnosticos);
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];

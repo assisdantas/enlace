@@ -765,6 +765,7 @@ por fora: linha 4: divisão por zero</pre>
 <li><strong>Dois arquivos não podem se importar</strong> um ao outro, nem em círculo.</li>
 <li><strong>Um arquivo é um módulo só:</strong> se dois arquivos importam o mesmo, por qualquer caminho, recebem os mesmos tipos e funções, e os valores de um servem no outro. Arquivos diferentes são módulos diferentes, mesmo com o conteúdo igual.</li>
 <li><strong>Cada apelido é de um módulo só</strong> no arquivo. Repetir um é erro.</li>
+<li><strong>O apelido não faz parte do nome do tipo:</strong> <code>imprimir</code> mostra <code>Ponto(1, 2)</code>, e não <code>geo.Ponto(1, 2)</code>. Nas mensagens de erro, se o programa tiver dois tipos com o mesmo nome, o arquivo vem junto: <code>Ponto (comum/geometria.enlace)</code>.</li>
 </ul>
 <h3 id="o-que-um-módulo-enxerga">O que um módulo enxerga<a class="elo" href="#o-que-um-módulo-enxerga" aria-label="Link para esta seção">#</a></h3>
 <p>A partir da v0.11, um arquivo enxerga só o que ele declara, o que ele importa e as <a href="#funções-embutidas">funções embutidas</a>. Nunca o que está em quem o importa:</p>

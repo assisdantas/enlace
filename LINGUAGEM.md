@@ -953,6 +953,8 @@ func principal():
 - **Um arquivo é um módulo só:** se dois arquivos importam o mesmo, por qualquer caminho, recebem os mesmos tipos e funções, e os valores de um
   servem no outro. Arquivos diferentes são módulos diferentes, mesmo com o conteúdo igual.
 - **Cada apelido é de um módulo só** no arquivo. Repetir um é erro.
+- **O apelido não faz parte do nome do tipo:** `imprimir` mostra `Ponto(1, 2)`, e não `geo.Ponto(1, 2)`. Nas mensagens de erro, se o programa tiver dois tipos
+  com o mesmo nome, o arquivo vem junto: `Ponto (comum/geometria.enlace)`.
 
 ### O que um módulo enxerga
 

@@ -212,18 +212,27 @@ void imprimir_json(Enlace *en, const char *texto) {
 void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem) {
     snprintf(buf, tam, "%s%slinha %d: %s", arquivo ? en->arquivos[arquivo].caminho : "", arquivo ? ", " : "", linha, mensagem);
 }
-static void ordenar_diagnosticos(Enlace *en) {
+/* o programa e, depois, os módulos pelo caminho: a ordem em que foram importados não conta */
+static int comparar_arquivos(Enlace *en, int a, int b) {
+    if (a == b || !a || !b) return a - b;
+    int r = strcmp(en->arquivos[a].relativo, en->arquivos[b].relativo);
+    return r ? r : a - b;
+}
+static void ordenar(Enlace *en, int so_por_arquivo) {
     for (int i = 1; i < en->n_diagnosticos; i++) {   /* ordenação estável; são poucos */
         Diagnostico d = en->diagnosticos[i];
         int j = i;
         for (; j > 0; j--) {
             Diagnostico *a = &en->diagnosticos[j - 1];
-            if (a->arquivo < d.arquivo || (a->arquivo == d.arquivo && (a->onde.linha < d.onde.linha || (a->onde.linha == d.onde.linha && a->onde.coluna <= d.onde.coluna)))) break;
+            int antes = comparar_arquivos(en, a->arquivo, d.arquivo);
+            if (antes < 0 || (antes == 0 && (so_por_arquivo || a->onde.linha < d.onde.linha || (a->onde.linha == d.onde.linha && a->onde.coluna <= d.onde.coluna)))) break;
             en->diagnosticos[j] = *a;
         }
         en->diagnosticos[j] = d;
     }
 }
+static void ordenar_diagnosticos(Enlace *en) { ordenar(en, 0); }
+void ordenar_por_arquivo(Enlace *en) { ordenar(en, 1); }
 /* mostra o que a conferência achou, por arquivo e linha, e encerra */
 _Noreturn void terminar_verificacao(Enlace *en) {
     ordenar_diagnosticos(en);

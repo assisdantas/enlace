@@ -1,6 +1,10 @@
 
 --- erros
 14 erro(s) de tipo -- o programa não foi executado:
+  linha 20: o método 'nome' de 'Pessoa' é privado: só pode ser usado no arquivo dele
+  linha 21: 'n' de 'mostrar' espera Nomeado, recebeu Pessoa; o método 'nome' é privado
+  linha 22: variável não definida: 'i.v'
+  testes/casos/modulos/isolados/fundo.enlace, linha 2: função ou variável não definida: 'segredo'
   testes/casos/modulos/isolados/intruso.enlace, linha 5: função ou variável não definida: 'segredo'
   testes/casos/modulos/isolados/intruso.enlace, linha 8: variável não definida: 'segredo'
   testes/casos/modulos/isolados/intruso.enlace, linha 11: tipo não existe: 'Cliente'
@@ -9,10 +13,6 @@
   testes/casos/modulos/isolados/intruso.enlace, linha 24: função ou variável não definida: 'v.segredo'
   testes/casos/modulos/isolados/intruso.enlace, linha 26: tipo não existe: 'v.Cliente'
   testes/casos/modulos/isolados/intruso.enlace, linha 30: função ou variável não definida: 'segrêdo'
-  testes/casos/modulos/isolados/fundo.enlace, linha 2: função ou variável não definida: 'segredo'
-  linha 20: o método 'nome' de 'pes.Pessoa' é privado: só pode ser usado no arquivo dele
-  linha 21: 'n' de 'mostrar' espera Nomeado, recebeu pes.Pessoa; o método 'nome' é privado
-  linha 22: variável não definida: 'i.v'
   testes/casos/modulos/isolados/intruso.enlace, linha 17: método 'extra' declarado 'em Cliente', mas 'Cliente' não é um tipo conhecido
   testes/casos/modulos/isolados/intruso.enlace, linha 17: tipo não existe: 'Cliente'
 --- codigo 1

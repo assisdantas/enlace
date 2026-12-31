@@ -1,5 +1,6 @@
-
+MARCADOR
+verdadeiro
+verdadeiro verdadeiro
 --- erros
-1 erro(s) de tipo -- o programa não foi executado:
-  linha 8: 'c' declarada como a.Conta, mas recebeu b.Conta
---- codigo 1
+
+--- codigo 0

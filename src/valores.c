@@ -343,7 +343,7 @@ static int abrir_texto(Enlace *en, Value v, char **buf, size_t *len, size_t *cap
         default: sb_append(en, buf, len, cap, "<função>"); return 0;
     }
     int n = v.list ? v.list->len : 0, lista = v.tipo == V_LIST;
-    if (!lista) sb_append(en, buf, len, cap, nome_mostrado(en, v.str));
+    if (!lista) sb_append(en, buf, len, cap, nome_simples(v.str));
     if (n == 0) { if (v.tipo != V_TAGGED) sb_append(en, buf, len, cap, lista ? "[]" : "()"); return 0; }
     if (v.list->visitando) { sb_append(en, buf, len, cap, lista ? "[...]" : "(...)"); return 0; }
     v.list->visitando = 1;

@@ -180,7 +180,7 @@ int enlace_carregar_texto(EnlaceInstancia *i, const char *nome, const char *prog
 static const char *nome_do_valor(Enlace *en, Value v) {
     static const char *const NOMES[] = { [V_NULO] = "nulo", [V_INT] = "inteiro", [V_DEC] = "decimal", [V_BOOL] = "booleano", [V_DATA] = "data", [V_STR] = "texto",
                                          [V_LIST] = "Lista", [V_FUNC] = "função", [V_BUILTIN] = "função", [V_TAREFA] = "Tarefa" };
-    return v.tipo == V_TAGGED || v.tipo == V_STRUCT ? como_escrito(nome_mostrado(en, v.str)) : NOMES[v.tipo];
+    return v.tipo == V_TAGGED || v.tipo == V_STRUCT ? nome_mostrado(en, v.str) : NOMES[v.tipo];
 }
 typedef struct { Tipo *tipo; Value v; } Resta;   /* o que há dentro de 'v' ainda precisa ser conferido */
 typedef struct { Node *decl; Resta *pilha; int n, cap; RcList **vistos; int n_vistos, cap_vistos; Value culpado; Tipo *pedido; } Conferencia;
@@ -330,7 +330,7 @@ static int conferir_tipos(Enlace *en, Pedido *p, const char *oque) {
         Conferencia c = { .decl = d };
         if (serve_inteiro(en, &c, t, p->valores[k]->v)) continue;
         if (t->base == TB_PARAM) t = c.pedido;   /* a interface pedida para o T */
-        recusar(p->i, "%s '%s' de '%s' espera %s, mas %s %s%s", oque, d->names[onde], como_escrito(nome_mostrado(en, d->str)), tipo_nome_legivel(en, t),
+        recusar(p->i, "%s '%s' de '%s' espera %s, mas %s %s%s", oque, d->names[onde], nome_mostrado(en, d->str), tipo_nome_legivel(en, t),
                 c.pedido == t ? "recebeu" : "dentro dele há", nome_do_valor(en, c.culpado),
                 c.pedido->base == TB_DECIMAL && c.culpado.tipo == V_INT ? "; use enlace_novo_decimal" : "");
         p->uso = 1;
@@ -406,7 +406,7 @@ int enlace_tipo(const EnlaceValor *v) {
 }
 int64_t enlace_inteiro(const EnlaceValor *v) { return v && v->v.tipo == V_INT ? v->v.ival : 0; }
 int enlace_booleano(const EnlaceValor *v) { return v && v->v.tipo == V_BOOL && v->v.bval; }
-const char *enlace_nome(const EnlaceValor *v) { return v && (v->v.tipo == V_TAGGED || v->v.tipo == V_STRUCT) ? como_escrito(nome_mostrado(v->dona->en, v->v.str)) : ""; }
+const char *enlace_nome(const EnlaceValor *v) { return v && (v->v.tipo == V_TAGGED || v->v.tipo == V_STRUCT) ? nome_simples(v->v.str) : ""; }
 int enlace_tamanho(const EnlaceValor *v) { return v && (v->v.tipo == V_LIST || v->v.tipo == V_STRUCT) && v->v.list ? v->v.list->len : 0; }
 const char *enlace_nome_do_campo(const EnlaceValor *v, int posicao) {
     return v && v->v.tipo == V_STRUCT && posicao >= 0 && posicao < enlace_tamanho(v) ? v->v.field_names[posicao] : "";

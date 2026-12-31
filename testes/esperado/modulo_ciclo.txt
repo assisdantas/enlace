@@ -1,4 +1,6 @@
 
 --- erros
-erro: testes/casos/modulos/pasta/volta.enlace, linha 1: importação cíclica envolvendo 'testes/casos/modulo_ciclo.enlace'
+2 erros de escrita -- o programa não foi executado:
+  linha 2: importação cíclica envolvendo 'testes/casos/modulos/pasta/volta.enlace'
+  testes/casos/modulos/pasta/volta.enlace, linha 1: importação cíclica envolvendo 'testes/casos/modulo_ciclo.enlace'
 --- codigo 1

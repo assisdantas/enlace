@@ -1,7 +1,7 @@
-// recurso: igualdade entre tipos de importações diferentes
-// esperado: não são iguais, e com tipo conhecido são recusados
+// recurso: igualdade entre valores do mesmo arquivo, importado duas vezes
+// esperado: é o mesmo tipo, e a comparação é do conteúdo (D70)
 importar "_mod/conta.enlace" como a
 importar "_mod/conta.enlace" como b
 func principal():
     imprimir("MARCADOR")
-    imprimir(a.Conta("x", []) == b.Conta("x", []))
+    imprimir(a.Conta("x", []) == b.Conta("x", []), a.Conta("x", []) == b.Conta("y", []))
