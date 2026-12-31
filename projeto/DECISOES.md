@@ -74,13 +74,16 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D60 | Limites de memória e de tempo são de quem executa, e o programa não os captura | Em vigor |
 | D61 | Estruturas em círculo são iguais se percorrê-las nunca mostra diferença | Em vigor |
 | D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Em vigor |
-| D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor |
+| D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor; "O que não mudou" substituído pela D70 |
 | D64 | Cada ponto do programa lembra onde achou o nome que usa | Em vigor |
-| D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor |
+| D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor; revisão preparada na D72 |
 | D66 | API em C pequena, com instâncias e valores opacos, e nada permitido por padrão | Em vigor |
 | D67 | Suporte ao Delphi adiado, sem versão marcada | Em vigor |
 | D68 | A primeira aplicação real passa da v0.12 para a v1.0 | Em vigor |
 | D69 | Últimas mudanças da linguagem antes de congelar, com uma v0.13 no caminho | Proposta |
+| D70 | Módulos: uma identidade por arquivo (revê a D63) | Aprovada; ainda não implementada |
+| D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Aprovada; ainda não implementada |
+| D72 | Abertura segura de arquivos (revê a D65) | Aprovada; vale quando comprovada nos três sistemas |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -741,7 +744,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
     Se o tipo do valor não é conhecido antes, a recusa é um erro capturável na execução.
   - Dois `importar` com o mesmo apelido no mesmo arquivo são erro.
   - `em` só aceita um tipo do próprio arquivo. A sintaxe já não permitia `em apelido.Tipo`; faltava recusar o tipo de quem importa.
-- **O que não mudou:** cada `importar` continua fazendo a própria cópia, e os tipos de duas cópias são diferentes. Compartilhar uma cópia mudaria a
+- **O que não mudou** (substituído pela [D70](#d70--módulos-uma-identidade-por-arquivo)): cada `importar` continua fazendo a própria cópia, e os tipos de duas cópias são diferentes. Compartilhar uma cópia mudaria a
   linguagem, e não é preciso para isolar.
 - **Compatibilidade:** só deixa de funcionar o programa que dependia do vazamento, de um método privado ou de um apelido repetido. A mensagem diz o arquivo,
   a linha e o nome.
@@ -770,7 +773,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
   tocado, porque a simples tentativa envia credenciais do usuário ao servidor.
 - **A recusa não diz se o arquivo existe:** a mensagem é a mesma nos dois casos.
 - **`importar`:** vale a pasta do programa e as de `--ler`. Sem isso, a mensagem de erro de um arquivo qualquer mostraria um pedaço dele.
-- **O que não garante:** outro processo que troque uma pasta por um atalho no instante entre conferir e abrir. O programa em Enlace não cria
+- **O que não garante** (em revisão pela [D72](#d72--abertura-segura-de-arquivos)): outro processo que troque uma pasta por um atalho no instante entre conferir e abrir. O programa em Enlace não cria
   atalhos, então não faz isso sozinho. Também não protege de um defeito de memória no interpretador: para isso, o isolamento é do sistema.
 - **Alternativa recusada:** comparar o texto do caminho, depois de tirar os `..`. É mais simples, e qualquer atalho o contorna.
 
@@ -808,10 +811,95 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D69 — Últimas mudanças da linguagem antes de congelar
 
-- **Quem decidiu:** ainda ninguém. Proposta da Coordenação técnica, à espera do Mantenedor.
+- **Quem decidiu:** ainda ninguém, exceto os tipos de um arquivo importado por dois módulos, aprovados pelo Mantenedor na D70. O resto é proposta da Coordenação técnica.
 - **O que propõe:** `parar` e `continuar` em laços; os mesmos tipos quando dois módulos importam um arquivo; erro ao remover itens da lista que está sendo percorrida;
   `escopo` deixa de ser reservada. E lançar uma v0.13 com isso, para a primeira aplicação real usar antes da 1.0.
 - **Por quê:** depois da 1.0, o que quebra programas não pode mais mudar. Detalhes, medições e etapas em [Plano da v1.0](V1_0.md).
+
+## D70 — Módulos: uma identidade por arquivo
+
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Revê a D63, da qual só o item "O que não mudou" deixa de valer.
+- **Situação:** aprovada. Vale para o interpretador quando as etapas 2 a 5 do [Plano da v1.0](V1_0.md) estiverem prontas.
+- **Isolamento:** um nome simples vale só no arquivo que o declara; `apelido.nome`, só no arquivo que faz o `importar`. As embutidas valem em todos.
+- **`privado`** vale para funções, tipos, interfaces e métodos. Um método privado não cumpre interface. Se o tipo do valor não é conhecido antes, a
+  recusa é um erro capturável na execução.
+- **Apelidos:** repetir um no mesmo arquivo é erro. O apelido é um nome local: não faz parte da identidade nem aparece como nome do tipo.
+- **`em`** só aceita um tipo do próprio arquivo.
+- **Identidade:** em um programa carregado, um módulo é identificado pelo caminho real do arquivo, sem `.`, `..` nem atalhos, conferido no momento em que ele
+  é aberto. O mesmo caminho real é o mesmo módulo, lido uma vez, com os mesmos tipos e funções para todos. Caminhos reais diferentes são módulos
+  diferentes, mesmo com conteúdo igual ou ligados ao mesmo arquivo físico.
+- **Alcance:** cada instância tem um só programa e o próprio registro de módulos, descartado com ela. Nada é compartilhado entre instâncias nem guardado no
+  processo. Um módulo contém só declarações, e não tem estado.
+- **Pasta-base:** as importações de um módulo partem da pasta do caminho real dele. As do programa principal partem da pasta pela qual ele foi chamado, que é
+  a autorizada.
+- **Código em texto:** o programa principal carregado de um texto tem identidade própria, diferente da de qualquer arquivo. A parte de pasta do nome dado a
+  ele é a pasta-base; sem ela, vale a pasta atual do processo. Módulos fornecidos em texto não existem, e não são necessários para a v1.0.
+- **Autorização:** quando há restrição, cada módulo precisa estar em uma pasta autorizada (D65). A autorização, a identidade e a leitura usam o mesmo arquivo
+  aberto (D72).
+- **Funções:** duas são iguais quando vêm da mesma declaração **e** têm o mesmo ambiente de captura, que é o próprio conjunto de variáveis em volta, e não os
+  valores que elas têm. Por isso:
+  - a mesma função por dois apelidos é igual, porque a declaração passa a ser uma só;
+  - duas funções de corpo idêntico, em declarações diferentes, são diferentes;
+  - `soma(1) == soma(1)` é `falso`: cada chamada cria um ambiente, mesmo com valores iguais;
+  - uma função continua igual à própria cópia depois que uma variável capturada muda, porque as duas veem a mesma variável;
+  - uma função anônima que não captura nada não tem ambiente próprio, e é igual a outra criada pela mesma declaração.
+
+  O operador não muda. Tipos seguem uma regra mais simples: só a declaração conta.
+- **Representação:** `imprimir` mostra só o nome do tipo. Um diagnóstico acrescenta o caminho relativo à pasta-base do programa quando ele tem outro tipo com
+  o mesmo nome. Se não houver caminho relativo, mostra o final que distingue os arquivos. O resultado não depende da ordem das importações.
+- **Ciclos** são erro.
+- **Compatibilidade:** valores passam entre módulos que importam o mesmo arquivo, e `==` entre eles compara o conteúdo. A saída deixa de mostrar apelidos. Um
+  módulo aberto por atalho passa a importar a partir da pasta real.
+- **Alternativas recusadas:** uma cópia por importação, que gera tipos incompatíveis e leituras que crescem sem controle com os níveis; identidade pelo número
+  do arquivo no sistema, que não define uma pasta-base; tabela de nomes consultada na execução, que custaria uma busca por chamada.
+
+## D71 — API em C na v1.0: caminhos, nome simples e `enlace_endereco`
+
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Completa a D66. Entra na etapa 5 do [Plano da v1.0](V1_0.md); até lá, nada muda na biblioteca.
+- **Caminhos:** `enlace_chamar` e `enlace_novo_tipo` aceitam `apelido.nome` e `apelido.apelido.nome`, em qualquer profundidade. Cada apelido é procurado no
+  arquivo em que foi escrito, e por isso não há ambiguidade. O que é `privado` em um módulo é recusado.
+- **`enlace_nome` muda:** devolve o nome simples, `Produto`, e não mais `p.Produto`. **Quem usava esse texto para devolver o valor ao Enlace, com
+  `enlace_novo_tipo`, passa a usar `enlace_endereco`.** `enlace_texto` mostra o mesmo que `imprimir`.
+- **Função nova:**
+
+  ```c
+  int enlace_endereco(EnlaceValor *valor, const char **endereco);
+  ```
+
+  Põe em `*endereco` um caminho que `enlace_novo_tipo` aceita na mesma instância, como `vendas.p.Produto`. O texto é da biblioteca e vale até o valor ser
+  solto. Em qualquer outro resultado, `*endereco` recebe `NULL`; nunca um texto vazio.
+
+  | Resultado | Quando |
+  |---|---|
+  | `ENLACE_OK` | Há endereço |
+  | `ENLACE_SEM_ENDERECO` (novo) | O valor não é de um `tipo` declarado: número, texto, lista, `Algo`, `Ok`, função... |
+  | `ENLACE_PRIVADO` (novo) | O `tipo` é `privado` em um módulo, e de fora não pode ser criado |
+  | `ENLACE_SEM_MEMORIA` (novo) | Faltou memória. A instância terminou, como em toda falta de memória |
+  | `ENLACE_LIMITE` | Passou do limite de memória dado por quem usa. A instância terminou |
+  | `ENLACE_ENCERRADA` | A instância já tinha terminado antes |
+  | `ENLACE_USO` | `valor` ou `endereco` é `NULL` |
+
+  Os três códigos novos vêm depois dos atuais, que não mudam de número, e só esta função os devolve.
+- **Que caminho, se houver mais de um:** o que passa por menos apelidos. Entre os de mesma quantidade, o primeiro na ordem dos bytes do texto em UTF-8. A ordem
+  das importações no arquivo não influi, nem o idioma do sistema.
+- **O endereço não é para guardar:** depende dos apelidos do programa, e vale para o programa carregado. Em um banco de dados, grave o que o sistema precisa, não o endereço.
+- **Compatibilidade na série 1.x:** assinaturas e valores numéricos não mudam, e só há acréscimos: quem usa deve aceitar códigos que não conhece. O formato de
+  `enlace_nome`, `enlace_texto` e `enlace_endereco` é estável; o texto de `enlace_erro`, não. O que for desaconselhado continua funcionando até a 2.0.
+- **Alternativa recusada:** devolver o texto direto, com `""` quando não houver. Quem usa não saberia se o valor não tem endereço, se o tipo é privado ou se
+  faltou memória.
+
+## D72 — Abertura segura de arquivos
+
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Revê a D65, da qual só o item "O que não garante" muda.
+- **Situação:** aprovada e em implementação. **Só passa a valer depois de comprovada em Windows, Linux e macOS**; até lá, vale o texto da D65.
+- **Problema:** o caminho era conferido, e o arquivo, aberto depois pelo nome. Outro processo que trocasse uma pasta por um atalho nesse intervalo fazia o programa
+  ler e criar arquivos fora das pastas autorizadas. Demonstrado no Linux e no Windows.
+- **Regra:** a autorização, a identidade e a leitura ou gravação usam o mesmo arquivo aberto. Nada é criado nem apagado antes da conferência.
+- **Pasta autorizada:** é a que existia quando o programa começou, reconhecida pela identidade que o sistema dá a ela, e não só pelo nome. Se ela sair do lugar,
+  ou outra tomar o nome dela, o acesso é recusado. Um arquivo que já estava aberto continua sendo o mesmo.
+- **Texto que substituirá "O que não garante":** o arquivo lido ou gravado é o que foi autorizado, mesmo que outro processo troque ou mova pastas durante a
+  abertura. Ligações físicas não são detectadas, porque os dois nomes são o mesmo arquivo. Também não protege de um defeito de memória no interpretador: para
+  isso, o isolamento é do sistema.
 
 ## Em aberto
 
