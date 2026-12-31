@@ -1,0 +1,25 @@
+interface Precificavel:
+    func preco() -> inteiro
+
+tipo Produto(nome: texto, valor: inteiro)
+tipo Caixa<T>(conteudo: T)
+
+privado tipo Interno(n: inteiro)
+
+func novo(nome: texto) -> Produto:
+    retornar Produto(nome, 10)
+
+func preco(p: Produto) -> inteiro em Produto:
+    retornar p.valor
+
+func dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+
+func triplo(x: inteiro) -> inteiro:
+    retornar x * 3
+
+func outro_dobro(x: inteiro) -> inteiro:
+    retornar x * 2
+
+func escondido() -> Interno:
+    retornar Interno(1)

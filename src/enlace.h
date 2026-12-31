@@ -107,11 +107,16 @@ typedef struct {
 } Simbolo;
 typedef struct { int simbolo, arquivo; Lugar onde; } Ocorrencia;
 typedef struct { const char *caminho, *texto; size_t tam; char *real; } Aberto;   /* 'real' NULL: não é o texto de um arquivo */
+/* 'importar "..." como nome', e o arquivo que ele representa, ou -1 se não pôde ser lido */
+typedef struct { char *nome; int modulo, simbolo; } Apelido;
 /* Um arquivo do programa; o principal é sempre o 0. Um módulo é reconhecido pelo caminho real, e lido uma vez só (D70). */
 typedef struct {
     char *caminho;             /* como aparece em mensagens e em --analisar */
     char *real;                /* NULL no programa que veio de um texto: não é nenhum arquivo */
-    char *fonte;               /* de um módulo, o que foi lido */
+    int pronto;                /* um módulo que já foi lido até o fim */
+    Apelido *apelidos; int n_apelidos, cap_apelidos;
+    struct Node **decls; int n_decls;   /* de um módulo, o que está no topo dele, menos os métodos */
+    char *prefixo;             /* os apelidos por onde foi lido a primeira vez */
     int sem_relativo;          /* não há caminho a partir da pasta do programa: está em outra unidade, por exemplo */
 } Arquivo;
 
@@ -146,11 +151,6 @@ struct Enlace {
     int arquivo_atual;                 /* arquivo em leitura ou da declaração em conferência */
     uintptr_t base_pilha_analise;
     char **generic_params_ativos; int n_generic_params_ativos, cap_generic_params_ativos;
-    /* apelidos dos arquivos em leitura; os do arquivo atual vão de 'inicio_aliases' em diante, e os
-       anteriores são de quem o importa, que ele não enxerga */
-    char **aliases_importados; int n_aliases_importados, cap_aliases_importados;
-    int *simbolos_aliases; int cap_simbolos_aliases;   /* paralelo a aliases_importados */
-    int inicio_aliases;
     int *pilha_importacao; int n_pilha_importacao, cap_pilha_importacao;
     char **sombras; int n_sombras, cap_sombras;   /* variáveis locais que escondem uma função na renomeação */
 
@@ -161,6 +161,7 @@ struct Enlace {
     int ha_erro_de_escrita;            /* o checador só resolve os nomes, sem acusar nada */
 
     /* declarações */
+    char **nomes_mostrados; int n_nomes_mostrados, cap_nomes_mostrados;   /* o interno e, depois dele, o que as mensagens mostram */
     struct Node **decls_tipos; int n_decls_tipos, cap_decls_tipos;
     struct Node **metodos_decls; int n_metodos_decls, cap_metodos_decls;
     struct Node **funcoes_decls; int n_funcoes_decls, cap_funcoes_decls;
@@ -460,17 +461,11 @@ extern const BuiltinDef BUILTINS[];   /* termina com um nome NULL */
 
 /* ---------------- módulos ---------------- */
 
-/* Nomes declarados no topo de um arquivo importado e o nome que cada um passa a ter no
-   programa: "apelido.nome" pros públicos e "apelido::nome" pros 'privado'. '::' não existe na
-   sintaxe, então quem importa não consegue escrever o nome de um privado, e privados iguais de
-   módulos diferentes não colidem.
-   O que vem de um módulo importado por esse arquivo já tem nomes compostos ("b.nome"): só eles são trocados ali, e um que não
-   existe também recebe o apelido, para não coincidir com o de outro arquivo (D63). */
+/* Nomes declarados no topo de um módulo e o nome interno que cada um passa a ter no programa: "3.nome", com o número do arquivo, ou
+   "3::nome" se é 'privado' (D70). Nenhum dos dois pode ser escrito no código, e é o mesmo para todos que importam o arquivo. */
 typedef struct {
     char **de, **para; int n, cap_de, cap_para;
-    const char *apelido;   /* do arquivo importado; NULL nos outros usos */
-    int so_compostos;
-    int apelidos;   /* 1 = trocar 'apelido.nome' pelo nome qualificado, em vez de renomear */
+    int apelidos;   /* 1 = trocar 'apelido.nome' pelo nome interno, em vez de renomear */
 } Renomeacao;
 
 /* ---------------- funções de cada parte ---------------- */
@@ -529,7 +524,11 @@ void normalizar_caminho(char *c);
 void registrar_apelido(Enlace *en, const Token *apelido, int arquivo);
 void usar_apelido(Enlace *en, const char *nome, Lugar onde);
 int eh_alias_importado(Enlace *en, const char *nome);
-char *nome_qualificado(Enlace *en, const char *apelido, const char *nome);
+const Apelido *achar_apelido(Enlace *en, int arquivo, const char *nome, size_t n);
+char *nome_de_modulo(Enlace *en, const char *apelido, const char *nome);
+const char *nome_por_caminho(Enlace *en, const char *caminho);
+const char *nome_simples(const char *nome);
+const char *nome_mostrado(Enlace *en, const char *nome);
 const char *como_escrito(const char *nome);
 void separar_embutidas(Enlace *en, Node *programa);
 void renomear_nos(Enlace *en, Node *n, const Renomeacao *r);

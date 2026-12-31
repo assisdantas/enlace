@@ -1,0 +1,49 @@
+// D70: um arquivo é um módulo só, com os mesmos tipos e funções para todos que o importam
+importar "modulos/produto.enlace" como a
+importar "./modulos/../modulos/produto.enlace" como b
+importar "modulos/vendas.enlace" como vendas
+
+func mostrar(p: a.Produto) -> texto:
+    retornar p.nome
+
+func soma(n: inteiro) -> func(inteiro) -> inteiro:
+    retornar func(x: inteiro) -> inteiro: x + n
+
+func anonima() -> func(inteiro) -> inteiro:
+    retornar func(x: inteiro) -> inteiro: x + 1
+
+func outra_anonima() -> func(inteiro) -> inteiro:
+    retornar func(x: inteiro) -> inteiro: x + 1
+
+func principal():
+    // valores passam de um apelido para o outro, e por outro módulo
+    var p: a.Produto = b.novo("caneta")
+    imprimir(mostrar(b.Produto("lápis", 2)), vendas.nome(p), vendas.total(vendas.Venda(p, 3)))
+    imprimir(vendas.guardar(b.Caixa(a.novo("bloco"))).preco(), vendas.escondido().conteudo)
+    var lista: Lista<a.Produto> = [b.novo("x")]
+    adicionar(lista, a.novo("y"))
+    var i: b.Precificavel = lista[1]
+    imprimir(tamanho(lista), i.preco())
+
+    // '==' compara o conteúdo
+    imprimir(a.novo("x") == b.novo("x"), a.Produto("x", 1) == b.Produto("x", 2), [a.novo("x")] == [b.novo("x")])
+    imprimir(a.Caixa(1) == b.Caixa(1), a.escondido() == b.escondido())
+
+    // a mesma função por dois apelidos, e por dentro de outro módulo
+    imprimir(a.dobro == b.dobro, vendas.conta() == a.dobro)
+    // corpo igual, em outra declaração
+    imprimir(a.dobro == b.outro_dobro, a.dobro == a.triplo)
+
+    // cada chamada cria as próprias variáveis
+    imprimir(soma(1) == soma(1), soma(1) == soma(2))
+    var f := soma(1)
+    var g := f
+    imprimir(f == g)
+    // as duas veem a mesma variável, que muda depois
+    var n := 1
+    var h := func(x: inteiro) -> inteiro: x + n
+    var k := h
+    n = 5
+    imprimir(h == k, h(1), k(1))
+    // sem capturar nada, não há variáveis em volta: só a declaração conta
+    imprimir(anonima() == anonima(), anonima() == outra_anonima())

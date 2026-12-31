@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ENLACE = str(Path(sys.argv[1]).resolve())
@@ -78,6 +79,18 @@ def camadas(b, niveis=5, por_nivel=2):
     igual('camadas', rodar(b, 'p.enlace'), (0, f'{por_nivel ** (niveis - 1)}\n', '', niveis * por_nivel + 1))
 
 
+def cem_modulos(b):
+    """10 camadas de 10, em que cada módulo importa todos os da camada seguinte: com uma cópia por importação, seriam dez bilhões."""
+    for n in range(10):
+        for k in range(10):
+            imp = ''.join(f'importar "m{n + 1}_{j}.enlace" como m{j}\n' for j in range(10)) if n < 9 else ''
+            montar(b, {f'm{n}_{k}.enlace': f'{imp}tipo T(x: inteiro)\nfunc f(t: T) -> inteiro:\n    retornar {"m0.g()" if imp else "1"} + t.x\n\nfunc g() -> inteiro:\n    retornar f(T({n}))\n'})
+    montar(b, {'p.enlace': ''.join(f'importar "m0_{j}.enlace" como m{j}\n' for j in range(10)) + 'func principal():\n    imprimir(m0.g())\n'})
+    inicio = time.perf_counter()
+    igual('cem módulos', rodar(b, 'p.enlace'), (0, '46\n', '', 101))
+    print(f'cem módulos em 10 camadas: {(time.perf_counter() - inicio) * 1000:.0f} ms, com o início do processo')
+
+
 def ciclos(b):
     montar(b, {'app/p.enlace': 'importar "a/x.enlace" como x\nfunc principal():\n    imprimir(1)\n',
                'app/a/x.enlace': 'importar "../volta/a/x.enlace" como x\n',
@@ -140,7 +153,7 @@ def editor(b):
     igual('nunca salvo', r['diagnosticos'], [])
 
 
-TESTES = [leituras, camadas, ciclos, pasta_base, mensagens, editor]
+TESTES = [leituras, camadas, cem_modulos, ciclos, pasta_base, mensagens, editor]
 for teste in TESTES:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as pasta:
         base = Path(pasta).resolve()

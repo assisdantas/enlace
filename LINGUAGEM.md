@@ -950,8 +950,8 @@ func principal():
 - **`privado`** impede o uso de uma função, tipo, interface ou método fora do próprio arquivo. Um método privado também não conta para
   cumprir uma [interface](#interfaces).
 - **Dois arquivos não podem se importar** um ao outro, nem em círculo.
-- **Cada importação é independente:** se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são
-  diferentes entre si.
+- **Um arquivo é um módulo só:** se dois arquivos importam o mesmo, por qualquer caminho, recebem os mesmos tipos e funções, e os valores de um
+  servem no outro. Arquivos diferentes são módulos diferentes, mesmo com o conteúdo igual.
 - **Cada apelido é de um módulo só** no arquivo. Repetir um é erro.
 
 ### O que um módulo enxerga

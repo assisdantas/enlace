@@ -1,0 +1,18 @@
+importar "../modulos/produto.enlace" como itens
+
+tipo Venda(produto: itens.Produto, quantidade: inteiro)
+
+func total(v: Venda) -> inteiro:
+    retornar v.produto.preco() * v.quantidade
+
+func nome(p: itens.Produto) -> texto:
+    retornar p.nome
+
+func guardar(c: itens.Caixa<itens.Produto>) -> itens.Produto:
+    retornar c.conteudo
+
+func conta() -> func(inteiro) -> inteiro:
+    retornar itens.dobro
+
+func escondido() -> itens.Caixa<inteiro>:
+    retornar itens.Caixa(itens.escondido().n)

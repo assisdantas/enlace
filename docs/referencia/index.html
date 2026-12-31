@@ -763,7 +763,7 @@ por fora: linha 4: divisão por zero</pre>
 <li><strong>O apelido</strong> vale só no arquivo que faz o <code>importar</code>. Uma variável local com o mesmo nome o esconde.</li>
 <li><strong><code>privado</code></strong> impede o uso de uma função, tipo, interface ou método fora do próprio arquivo. Um método privado também não conta para cumprir uma <a href="#interfaces">interface</a>.</li>
 <li><strong>Dois arquivos não podem se importar</strong> um ao outro, nem em círculo.</li>
-<li><strong>Cada importação é independente:</strong> se dois módulos importam o mesmo arquivo, os tipos que cada um recebe são diferentes entre si.</li>
+<li><strong>Um arquivo é um módulo só:</strong> se dois arquivos importam o mesmo, por qualquer caminho, recebem os mesmos tipos e funções, e os valores de um servem no outro. Arquivos diferentes são módulos diferentes, mesmo com o conteúdo igual.</li>
 <li><strong>Cada apelido é de um módulo só</strong> no arquivo. Repetir um é erro.</li>
 </ul>
 <h3 id="o-que-um-módulo-enxerga">O que um módulo enxerga<a class="elo" href="#o-que-um-módulo-enxerga" aria-label="Link para esta seção">#</a></h3>

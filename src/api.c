@@ -177,10 +177,10 @@ int enlace_carregar_texto(EnlaceInstancia *i, const char *nome, const char *prog
 /* ---------------- conferência de valores ----------------
    O checador só conhece o programa. O que vem de fora é conferido aqui, contra os tipos declarados. */
 
-static const char *nome_do_valor(Value v) {
+static const char *nome_do_valor(Enlace *en, Value v) {
     static const char *const NOMES[] = { [V_NULO] = "nulo", [V_INT] = "inteiro", [V_DEC] = "decimal", [V_BOOL] = "booleano", [V_DATA] = "data", [V_STR] = "texto",
                                          [V_LIST] = "Lista", [V_FUNC] = "função", [V_BUILTIN] = "função", [V_TAREFA] = "Tarefa" };
-    return v.tipo == V_TAGGED || v.tipo == V_STRUCT ? como_escrito(v.str) : NOMES[v.tipo];
+    return v.tipo == V_TAGGED || v.tipo == V_STRUCT ? como_escrito(nome_mostrado(en, v.str)) : NOMES[v.tipo];
 }
 typedef struct { Tipo *tipo; Value v; } Resta;   /* o que há dentro de 'v' ainda precisa ser conferido */
 typedef struct { Node *decl; Resta *pilha; int n, cap; RcList **vistos; int n_vistos, cap_vistos; Value culpado; Tipo *pedido; } Conferencia;
@@ -290,7 +290,7 @@ int enlace_adicionar(EnlaceValor *lista, EnlaceValor *item) {
     EnlaceInstancia *i = lista->dona;
     int r = pronta(i);
     if (r) return r;
-    if (lista->v.tipo != V_LIST) return recusar(i, "o valor é %s, e não uma lista", nome_do_valor(lista->v));
+    if (lista->v.tipo != V_LIST) return recusar(i, "o valor é %s, e não uma lista", nome_do_valor(i->en, lista->v));
     if (!lista->montando) return recusar(i, "a lista já foi usada, e só o programa pode mudá-la");
     if (item == lista) return recusar(i, "uma lista não pode ser colocada nela mesma");
     if ((r = conferir_valores(i, &item, 1))) return r;
@@ -330,8 +330,8 @@ static int conferir_tipos(Enlace *en, Pedido *p, const char *oque) {
         Conferencia c = { .decl = d };
         if (serve_inteiro(en, &c, t, p->valores[k]->v)) continue;
         if (t->base == TB_PARAM) t = c.pedido;   /* a interface pedida para o T */
-        recusar(p->i, "%s '%s' de '%s' espera %s, mas %s %s%s", oque, d->names[onde], como_escrito(d->str), tipo_nome_legivel(en, t),
-                c.pedido == t ? "recebeu" : "dentro dele há", nome_do_valor(c.culpado),
+        recusar(p->i, "%s '%s' de '%s' espera %s, mas %s %s%s", oque, d->names[onde], como_escrito(nome_mostrado(en, d->str)), tipo_nome_legivel(en, t),
+                c.pedido == t ? "recebeu" : "dentro dele há", nome_do_valor(en, c.culpado),
                 c.pedido->base == TB_DECIMAL && c.culpado.tipo == V_INT ? "; use enlace_novo_decimal" : "");
         p->uso = 1;
     }
@@ -354,8 +354,8 @@ static void montar_tipo(Enlace *en, void *dado) {
 }
 EnlaceValor *enlace_novo_tipo(EnlaceInstancia *i, const char *nome, EnlaceValor *const *campos, int n) {
     if (pronta(i) || conferir_valores(i, campos, n)) return NULL;
-    Pedido p = { .i = i, .valores = campos, .n = n, .decl = nome ? achar_tipo_decl(i->en, nome) : NULL };
-    if (!p.decl || p.decl->tipo != ND_TIPO_DECL || strstr(nome, "::")) { recusar(i, "o programa não tem um tipo '%s'", nome ? nome : ""); return NULL; }
+    Pedido p = { .i = i, .valores = campos, .n = n, .decl = nome && nome_por_caminho(i->en, nome) ? achar_tipo_decl(i->en, nome_por_caminho(i->en, nome)) : NULL };
+    if (!p.decl || p.decl->tipo != ND_TIPO_DECL) { recusar(i, "o programa não tem um tipo '%s'", nome ? nome : ""); return NULL; }
     if (n != p.decl->names_len) { recusar(i, "'%s' tem %d campo(s), e não %d", nome, p.decl->names_len, n); return NULL; }
     if (executar_aqui(i, montar_tipo, &p) == ENLACE_OK) return p.resultado;
     enlace_soltar(p.resultado);
@@ -377,7 +377,8 @@ int enlace_chamar(EnlaceInstancia *i, const char *funcao, EnlaceValor *const *ar
     if (r || (r = conferir_valores(i, argumentos, n))) return r;
     Value f = v_nulo();
     int achado = 0;
-    if (funcao && !strstr(funcao, "::") && env_obter(i->en->globais, funcao, &f, &achado)) value_release(i->en, f);
+    const char *interno = funcao ? nome_por_caminho(i->en, funcao) : NULL;
+    if (interno && env_obter(i->en->globais, interno, &f, &achado)) value_release(i->en, f);
     if (f.tipo != V_FUNC) return recusar(i, "o programa não tem uma função '%s'", funcao ? funcao : "");
     Node *d = f.func_decl;
     if (d->bval) return recusar(i, "a função '%s' é privada", funcao);
@@ -405,7 +406,7 @@ int enlace_tipo(const EnlaceValor *v) {
 }
 int64_t enlace_inteiro(const EnlaceValor *v) { return v && v->v.tipo == V_INT ? v->v.ival : 0; }
 int enlace_booleano(const EnlaceValor *v) { return v && v->v.tipo == V_BOOL && v->v.bval; }
-const char *enlace_nome(const EnlaceValor *v) { return v && (v->v.tipo == V_TAGGED || v->v.tipo == V_STRUCT) ? como_escrito(v->v.str) : ""; }
+const char *enlace_nome(const EnlaceValor *v) { return v && (v->v.tipo == V_TAGGED || v->v.tipo == V_STRUCT) ? como_escrito(nome_mostrado(v->dona->en, v->v.str)) : ""; }
 int enlace_tamanho(const EnlaceValor *v) { return v && (v->v.tipo == V_LIST || v->v.tipo == V_STRUCT) && v->v.list ? v->v.list->len : 0; }
 const char *enlace_nome_do_campo(const EnlaceValor *v, int posicao) {
     return v && v->v.tipo == V_STRUCT && posicao >= 0 && posicao < enlace_tamanho(v) ? v->v.field_names[posicao] : "";
@@ -429,7 +430,7 @@ static EnlaceValor *de_dentro(EnlaceValor *v, int posicao) {
 }
 EnlaceValor *enlace_item(EnlaceValor *v, int posicao) {
     if (!v) return NULL;
-    if (v->v.tipo != V_LIST) { recusar(v->dona, "o valor é %s, e não uma lista", nome_do_valor(v->v)); return NULL; }
+    if (v->v.tipo != V_LIST) { recusar(v->dona, "o valor é %s, e não uma lista", nome_do_valor(v->dona->en, v->v)); return NULL; }
     if (posicao < 0 || posicao >= v->v.list->len) { recusar(v->dona, "não há item %d: a lista tem %d", posicao, v->v.list->len); return NULL; }
     return de_dentro(v, posicao);
 }
@@ -437,13 +438,13 @@ EnlaceValor *enlace_campo(EnlaceValor *v, const char *nome) {
     if (!v) return NULL;
     for (int k = 0; nome && v->v.tipo == V_STRUCT && v->v.list && k < v->v.list->len; k++)
         if (strcmp(v->v.field_names[k], nome) == 0) return de_dentro(v, k);
-    recusar(v->dona, "%s não tem um campo '%s'", nome_do_valor(v->v), nome ? nome : "");
+    recusar(v->dona, "%s não tem um campo '%s'", nome_do_valor(v->dona->en, v->v), nome ? nome : "");
     return NULL;
 }
 EnlaceValor *enlace_conteudo(EnlaceValor *v) {
     if (!v) return NULL;
     if (v->v.tipo == V_TAGGED && v->v.list && v->v.list->len) return de_dentro(v, 0);
-    recusar(v->dona, "%s não tem conteúdo", nome_do_valor(v->v));
+    recusar(v->dona, "%s não tem conteúdo", nome_do_valor(v->dona->en, v->v));
     return NULL;
 }
 void enlace_soltar(EnlaceValor *v) {

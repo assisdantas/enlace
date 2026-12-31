@@ -76,13 +76,12 @@ static void pula_newlines(Parser *p) { while (checa(p, T_NEWLINE)) avanca(p); }
    erros: com um que seja, o programa não passa desta fase. */
 typedef struct {
     jmp_buf ponto, *anterior;
-    int arquivo, inicio_aliases, n_aliases, n_pilha_importacao, n_generic_params, n_sombras;
+    int arquivo, n_pilha_importacao, n_generic_params, n_sombras;
 } Retomada;
 
 static void marcar_retomada(Enlace *en, Retomada *r) {
     r->anterior = en->retomada;
     r->arquivo = en->arquivo_atual;
-    r->inicio_aliases = en->inicio_aliases; r->n_aliases = en->n_aliases_importados;
     r->n_pilha_importacao = en->n_pilha_importacao;
     r->n_generic_params = en->n_generic_params_ativos;
     r->n_sombras = en->n_sombras;
@@ -91,7 +90,6 @@ static void marcar_retomada(Enlace *en, Retomada *r) {
 static void retomar(Enlace *en, const Retomada *r) {
     en->retomada = r->anterior;
     en->arquivo_atual = r->arquivo;
-    en->inicio_aliases = r->inicio_aliases; en->n_aliases_importados = r->n_aliases;
     en->n_pilha_importacao = r->n_pilha_importacao;
     en->n_generic_params_ativos = r->n_generic_params;
     en->n_sombras = r->n_sombras;
@@ -200,7 +198,7 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
         avanca(p);
         usar_apelido(en, nome, escrito->onde);
         escrito = espera(en, p, T_IDENT, "nome de tipo");
-        char *q = nome_qualificado(en, nome, escrito->texto);
+        char *q = nome_de_modulo(en, nome, escrito->texto);
         xfree(en, nome); nome = q;
     }
 
@@ -351,7 +349,7 @@ static Node *parse_importar(Enlace *en, Parser *p) {
 /* uma declaração, com 'apelido.nome' já resolvido */
 static Node *parse_declaracao(Enlace *en, Parser *p) {
     Node *d = parse_declaracao_topo(en, p);
-    if (en->n_aliases_importados > en->inicio_aliases) renomear_nos(en, d, &(Renomeacao){ .apelidos = 1 });
+    if (en->arquivos[en->arquivo_atual].n_apelidos) renomear_nos(en, d, &(Renomeacao){ .apelidos = 1 });
     return d;
 }
 

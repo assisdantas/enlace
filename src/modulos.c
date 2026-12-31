@@ -7,8 +7,8 @@
 #include "enlace.h"
 
 /* ---- 'importar "caminho.enlace" como apelido' ----
-   Lê e junta o arquivo importado imediatamente, e ele pode ter os próprios 'importar'. As declarações dele entram na lista do programa,
-   renomeadas com o prefixo "apelido.": funções e tipos ficam "apelido.nome"; métodos mantêm o nome, e têm o 'dono' prefixado.
+   Lê e junta o arquivo importado imediatamente, e ele pode ter os próprios 'importar'. As declarações dele entram uma vez na lista do
+   programa, com um nome interno (ver Renomeacao); métodos mantêm o nome, e têm o do 'dono' trocado.
 
    Um módulo é reconhecido pelo caminho real do arquivo, dentro desta instância, e lido uma vez só. O caminho pedido parte da pasta do
    arquivo que importa: a real, se for um módulo; a que quem executa escreveu, se for o programa. Já os arquivos que o programa lê e grava
@@ -155,45 +155,79 @@ static int registrar_modulo(Enlace *en, char *real) {
 
 /* 'arquivo': o que o apelido representa, ou -1 se não pôde ser lido */
 void registrar_apelido(Enlace *en, const Token *apelido, int arquivo) {
-    CRESCER(en->aliases_importados, en->n_aliases_importados, en->cap_aliases_importados);
-    CRESCER(en->simbolos_aliases, en->n_aliases_importados, en->cap_simbolos_aliases);
-    int s = en->simbolos_aliases[en->n_aliases_importados] = criar_simbolo(en, "modulo", apelido->texto, apelido->onde, 0);
+    int s = criar_simbolo(en, "modulo", apelido->texto, apelido->onde, 0);
     if (s) en->simbolos[s - 1].modulo = arquivo;
-    en->aliases_importados[en->n_aliases_importados++] = xstrdup(en, apelido->texto);
+    char *nome = xstrdup(en, apelido->texto);
+    Arquivo *de = &en->arquivos[en->arquivo_atual];
+    CRESCER(de->apelidos, de->n_apelidos, de->cap_apelidos);
+    de->apelidos[de->n_apelidos++] = (Apelido){ nome, arquivo, s };
+}
+/* o apelido escrito em 'arquivo' com as 'n' primeiras letras de 'nome', ou NULL */
+const Apelido *achar_apelido(Enlace *en, int arquivo, const char *nome, size_t n) {
+    const Arquivo *a = &en->arquivos[arquivo];
+    for (int i = 0; i < a->n_apelidos; i++) if (strncmp(a->apelidos[i].nome, nome, n) == 0 && !a->apelidos[i].nome[n]) return &a->apelidos[i];
+    return NULL;
 }
 void usar_apelido(Enlace *en, const char *nome, Lugar onde) {
-    for (int i = en->inicio_aliases; i < en->n_aliases_importados; i++)
-        if (strcmp(en->aliases_importados[i], nome) == 0) { usar_simbolo(en, en->simbolos_aliases[i], onde); return; }
+    const Apelido *a = achar_apelido(en, en->arquivo_atual, nome, strlen(nome));
+    if (a) usar_simbolo(en, a->simbolo, onde);
 }
-int eh_alias_importado(Enlace *en, const char *nome) {
-    for (int i = en->inicio_aliases; i < en->n_aliases_importados; i++) if (strcmp(en->aliases_importados[i], nome) == 0) return 1;
-    return 0;
+int eh_alias_importado(Enlace *en, const char *nome) { return achar_apelido(en, en->arquivo_atual, nome, strlen(nome)) != NULL; }
+
+/* de um nome interno, o que está escrito na declaração */
+const char *nome_simples(const char *nome) {
+    const char *p = strrchr(nome, *nome >= '0' && *nome <= '9' ? strchr(nome, '.') ? '.' : ':' : 0);
+    return p && *p ? p + 1 : nome;
 }
-char *nome_qualificado(Enlace *en, const char *apelido, const char *nome) {
-    size_t tam = strlen(apelido) + strlen(nome) + 2;
+/* o nome interno do que 'modulo' declara, sem ser 'privado', como 'nome'; NULL se não houver */
+static const char *nome_publico(Enlace *en, int modulo, const char *nome) {
+    passo(en, NULL);
+    for (int i = 0; modulo >= 0 && i < en->arquivos[modulo].n_decls; i++) {
+        const Node *d = en->arquivos[modulo].decls[i];
+        if (!d->bval && strcmp(nome_simples(d->str), nome) == 0) return d->str;
+    }
+    return NULL;
+}
+static char *juntar_nomes(Enlace *en, const char *antes, const char *entre, const char *nome) {
+    size_t tam = strlen(antes) + strlen(entre) + strlen(nome) + 1;
     char *r = xmalloc(en, tam);
-    snprintf(r, tam, "%s.%s", apelido, nome);
+    snprintf(r, tam, "%s%s%s", antes, entre, nome);
     return r;
+}
+/* O nome interno de 'apelido.nome', escrito no arquivo atual. O que não existe fica como foi escrito, e ninguém o encontra. */
+char *nome_de_modulo(Enlace *en, const char *apelido, const char *nome) {
+    const Apelido *a = achar_apelido(en, en->arquivo_atual, apelido, strlen(apelido));
+    const char *interno = a ? nome_publico(en, a->modulo, nome) : NULL;
+    return interno ? xstrdup(en, interno) : juntar_nomes(en, apelido, ".", nome);
+}
+/* O mesmo para um caminho a partir do programa, com qualquer número de apelidos. Cada um é procurado no arquivo em que foi escrito.
+   Não pede memória. NULL se não houver; um nome sem apelido é o próprio nome. */
+const char *nome_por_caminho(Enlace *en, const char *caminho) {
+    int arquivo = 0;
+    const char *ponto = strchr(caminho, '.');
+    if (!ponto) return strchr(caminho, ':') ? NULL : caminho;
+    for (; ponto; caminho = ponto + 1, ponto = strchr(caminho, '.')) {
+        const Apelido *a = achar_apelido(en, arquivo, caminho, (size_t)(ponto - caminho));
+        if (!a || a->modulo < 0) return NULL;
+        arquivo = a->modulo;
+    }
+    return nome_publico(en, arquivo, caminho);
+}
+/* o nome de uma declaração, como as mensagens o mostram */
+const char *nome_mostrado(Enlace *en, const char *nome) {
+    for (int i = 0; *nome >= '0' && *nome <= '9' && i < en->n_nomes_mostrados; i += 2) if (strcmp(en->nomes_mostrados[i], nome) == 0) return en->nomes_mostrados[i + 1];
+    return nome;
 }
 
-static char *nome_privado(Enlace *en, const char *apelido, const char *nome) {
-    size_t tam = strlen(apelido) + strlen(nome) + 3;
-    char *r = xmalloc(en, tam);
-    snprintf(r, tam, "%s::%s", apelido, nome);
-    return r;
-}
 static const char *nome_novo(const Renomeacao *r, const char *nome) {
     for (int i = 0; i < r->n; i++) if (strcmp(r->de[i], nome) == 0) return r->para[i];
     return NULL;
 }
-static int composto(const char *nome) { return strpbrk(nome, ".:") != NULL; }
 static void trocar_nome(Enlace *en, char **nome, const Renomeacao *r) {
-    if (!*nome || (r->so_compostos && !composto(*nome))) return;
-    const char *novo = nome_novo(r, *nome);
-    char *outro = novo ? xstrdup(en, novo) : r->apelido && composto(*nome) ? nome_qualificado(en, r->apelido, *nome) : NULL;
-    if (outro) { xfree(en, *nome); *nome = outro; }
+    const char *novo = *nome ? nome_novo(r, *nome) : NULL;
+    if (novo) { char *outro = xstrdup(en, novo); xfree(en, *nome); *nome = outro; }
 }
-/* um nome que não foi encontrado, como está no código: sem os apelidos que a junção pôs na frente */
+/* um nome que não foi encontrado, como está no código */
 const char *como_escrito(const char *nome) {
     const char *p = strrchr(nome, '.');
     if (!p) return strncmp(nome, "::", 2) == 0 ? nome + 2 : nome;
@@ -234,12 +268,12 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
             if (!eh_tag_construtora(n->str) && !eh_sombra(en, n->str)) trocar_nome(en, &n->str, r);
             return;
         case ND_FIELD:
-            /* 'apelido.nome' vira um identificador só, "apelido.nome", e segue o despacho de
+            /* 'apelido.nome' vira um identificador só, com o nome interno, e segue o despacho de
                função e de tipo que já existe: o apelido não é um valor em tempo de execução.
                Uma variável local com o nome do apelido o esconde. */
             if (r->apelidos && n->a->tipo == ND_IDENT && eh_alias_importado(en, n->a->str) && !eh_sombra(en, n->a->str)) {
                 usar_apelido(en, n->a->str, n->a->onde);
-                char *q = nome_qualificado(en, n->a->str, n->str);
+                char *q = nome_de_modulo(en, n->a->str, n->str);
                 xfree(en, n->str);
                 n->str = q;
                 n->tipo = ND_IDENT;
@@ -291,8 +325,8 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
     en->n_sombras = marca;
 }
 
-/* O arquivo pedido por um 'importar': o que já está no registro, ou um novo, lido agora. */
-static int achar_ou_ler_modulo(Enlace *en, const char *pedido, Lugar onde) {
+/* O arquivo pedido por um 'importar': o que já está no registro, ou um novo, lido agora em '*fonte'. */
+static int achar_ou_ler_modulo(Enlace *en, const char *pedido, Lugar onde, char **fonte) {
     const Arquivo *de = &en->arquivos[en->arquivo_atual];
     char *base = en->arquivo_atual ? caminho_limpo(en, de->real) : xstrdup(en, de->caminho);
     char *caminho = caminho_importado(en, base, pedido), *citado = caminho_importado(en, de->caminho, pedido);
@@ -305,53 +339,62 @@ static int achar_ou_ler_modulo(Enlace *en, const char *pedido, Lugar onde) {
         const Aberto *aberto = achar_aberto(en, NULL, real);
         FILE *f = aberto ? NULL : abrir_modulo(en, real, &negado);
         if (negado) erro_arquivo(en, "E6009", onde, "sem permissão para ler '%s'", citado);
-        char *fonte = ler_fonte(en, aberto, f, citado, onde);
+        *fonte = ler_fonte(en, aberto, f, citado, onde);
         registrar_modulo(en, real);
-        en->arquivos[arquivo].fonte = fonte;
     } else xfree(en, real);
     xfree(en, base); xfree(en, caminho); xfree(en, citado);
     return arquivo;
 }
-void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *tok_apelido, Lugar onde) {
-    const char *apelido = tok_apelido->texto;
-    int arquivo = achar_ou_ler_modulo(en, pedido, onde);
-    for (int i = 0; i < en->n_pilha_importacao; i++)
-        if (en->pilha_importacao[i] == arquivo) erro_arquivo(en, "E6001", onde, "importação cíclica envolvendo '%s'", en->arquivos[arquivo].caminho);
-    pilha_importacao_push(en, arquivo);
-    int arquivo_de_quem_importa = en->arquivo_atual;
-    en->arquivo_atual = arquivo;
-    conferir_utf8(en, en->arquivos[arquivo].fonte);
-    Tokens toks = lexar(en, en->arquivos[arquivo].fonte, 1, 0, 0);
-    int inicio_de_quem_importa = en->inicio_aliases;
-    en->inicio_aliases = en->n_aliases_importados;
-    Node *sub = parse(en, toks);
-    while (en->n_aliases_importados > en->inicio_aliases) xfree(en, en->aliases_importados[--en->n_aliases_importados]);
-    en->inicio_aliases = inicio_de_quem_importa;
-    en->arquivo_atual = arquivo_de_quem_importa;
-    registrar_apelido(en, tok_apelido, arquivo);
-    en->n_pilha_importacao--;
-
+/* Dá a cada declaração do módulo que acabou de ser lido o nome interno, e o troca em todo o código dele. */
+static void dar_nomes_internos(Enlace *en, Node *modulo, int arquivo) {
+    char numero[16];
+    snprintf(numero, sizeof numero, "%d", arquivo);
     /* métodos ficam de fora: são acessados pela instância, nunca por nome livre. Os nomes são
        cópias, porque o laço seguinte troca os originais. */
-    Renomeacao r = { .apelido = apelido };
-    for (int i = 0; i < sub->list_len; i++) {
-        Node *d = sub->list[i];
-        if (d->tipo == ND_FUNC_DECL && d->dono) continue;
+    Renomeacao r = {0};
+    Node **decls = NULL; int n = 0;
+    for (int i = 0; i < modulo->list_len; i++) {
+        Node *d = modulo->list[i];
+        if (d->arquivo != arquivo || (d->tipo == ND_FUNC_DECL && d->dono)) continue;
         CRESCER(r.de, r.n, r.cap_de);
         CRESCER(r.para, r.n, r.cap_para);
         r.de[r.n] = xstrdup(en, d->str);
-        r.para[r.n++] = d->bval ? nome_privado(en, apelido, d->str) : nome_qualificado(en, apelido, d->str);
+        r.para[r.n++] = juntar_nomes(en, numero, d->bval ? "::" : ".", d->str);
+        list_add(en, &decls, &n, d);
+        CRESCER(en->nomes_mostrados, en->n_nomes_mostrados + 1, en->cap_nomes_mostrados);
+        en->nomes_mostrados[en->n_nomes_mostrados++] = xstrdup(en, r.para[r.n - 1]);
+        en->nomes_mostrados[en->n_nomes_mostrados++] = juntar_nomes(en, en->arquivos[arquivo].prefixo, d->bval ? "::" : ".", d->str);
     }
-    for (int i = 0; i < sub->list_len; i++) {
-        Node *d = sub->list[i];
-        r.so_compostos = d->arquivo != arquivo;
+    for (int i = 0; i < modulo->list_len; i++) {
+        Node *d = modulo->list[i];
+        if (d->arquivo != arquivo) continue;   /* de um módulo que ele importa, e já pronto */
         renomear_nos(en, d, &r);
-        if (d->tipo == ND_FUNC_DECL && d->dono) trocar_nome(en, &d->dono, &r);
-        else trocar_nome(en, &d->str, &r);
-        list_add(en, &prog->list, &prog->list_len, d);
+        trocar_nome(en, d->tipo == ND_FUNC_DECL && d->dono ? &d->dono : &d->str, &r);
     }
+    en->arquivos[arquivo].decls = decls; en->arquivos[arquivo].n_decls = n;
     for (int i = 0; i < r.n; i++) { xfree(en, r.de[i]); xfree(en, r.para[i]); }
     xfree(en, r.de); xfree(en, r.para);
+}
+/* Põe em 'prog' as declarações do módulo, e as dos que ele importa, se ainda não estão no programa. */
+void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *apelido, Lugar onde) {
+    char *fonte = NULL;
+    int arquivo = achar_ou_ler_modulo(en, pedido, onde, &fonte), de = en->arquivo_atual;
+    for (int i = 0; i < en->n_pilha_importacao; i++)
+        if (en->pilha_importacao[i] == arquivo) erro_arquivo(en, "E6001", onde, "importação cíclica envolvendo '%s'", en->arquivos[arquivo].caminho);
+    if (fonte) {
+        const char *acima = en->arquivos[de].prefixo;
+        en->arquivos[arquivo].prefixo = acima ? juntar_nomes(en, acima, ".", apelido->texto) : xstrdup(en, apelido->texto);
+        pilha_importacao_push(en, arquivo);
+        en->arquivo_atual = arquivo;
+        conferir_utf8(en, fonte);
+        Node *modulo = parse(en, lexar(en, fonte, 1, 0, 0));
+        dar_nomes_internos(en, modulo, arquivo);
+        for (int i = 0; i < modulo->list_len; i++) list_add(en, &prog->list, &prog->list_len, modulo->list[i]);
+        en->arquivos[arquivo].pronto = 1;
+        en->arquivo_atual = de;
+        en->n_pilha_importacao--;
+    }
+    registrar_apelido(en, apelido, en->arquivos[arquivo].pronto ? arquivo : -1);   /* os erros de um que não ficou pronto já estão na lista */
 }
 
 /* Uma função ou um tipo do programa com nome de função embutida vale só no arquivo dele. O resto do programa passa a chamar a
@@ -364,7 +407,7 @@ void separar_embutidas(Enlace *en, Node *programa) {
         CRESCER(r.de, r.n, r.cap_de);
         CRESCER(r.para, r.n, r.cap_para);
         r.de[r.n] = xstrdup(en, d->str);
-        r.para[r.n++] = nome_privado(en, "", d->str);
+        r.para[r.n++] = juntar_nomes(en, "::", "", d->str);
         Value f = {0}; f.tipo = V_BUILTIN; f.builtin = achar_builtin(d->str)->fn;
         env_definir(en, en->globais, r.para[r.n - 1], f);
     }

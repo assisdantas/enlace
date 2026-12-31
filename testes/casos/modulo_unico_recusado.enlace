@@ -1,0 +1,15 @@
+// D70: arquivos diferentes são módulos diferentes, mesmo com o conteúdo igual
+importar "modulos/produto.enlace" como a
+importar "modulos/produto_copia.enlace" como copia
+
+func mostrar(p: a.Produto) -> texto:
+    retornar p.nome
+
+func principal():
+    imprimir(mostrar(copia.novo("x")))
+    var p: a.Produto = copia.Produto("x", 1)
+    imprimir(a.novo("x") == copia.novo("x"))
+    var l: Lista<copia.Caixa<inteiro>> = [a.Caixa(1)]
+    // o que é privado continua assim, e um nome interno não se escreve
+    var i := a.Interno(1)
+    a.nao_existe()

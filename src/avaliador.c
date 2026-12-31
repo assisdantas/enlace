@@ -91,7 +91,7 @@ Node *achar_tipo_decl(Enlace *en, const char *nome) {
         if (strcmp(en->decls_tipos[i]->str, nome) == 0) return en->decls_tipos[i];
     return NULL;
 }
-/* Um arquivo só enxerga o que ele declara e o que importou, que tem nome composto ("apelido.nome") */
+/* Um arquivo só enxerga o que ele declara e o que importou, que tem um nome interno */
 int visivel(Node *decl, int arquivo) { return decl->arquivo == arquivo || strpbrk(decl->str, ".:") != NULL; }
 /* o tipo que um nome escrito em 'arquivo' indica */
 Node *achar_tipo_escrito(Enlace *en, const char *nome, int arquivo) {
@@ -577,10 +577,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                         if (argnome) {
                             idx = -1;
                             for (int k = 0; k < tdecl->names_len; k++) if (strcmp(tdecl->names[k], argnome) == 0) { idx = k; break; }
-                            if (idx < 0) erro_fatal_em(en, n, "'%s' não tem campo '%s'", nome, argnome);
+                            if (idx < 0) erro_fatal_em(en, n, "'%s' não tem campo '%s'", nome_mostrado(en, nome), argnome);
                         } else idx = pos++;
-                        if (idx >= tdecl->names_len) erro_fatal_em(en, n, "'%s' recebeu argumentos demais", nome);
-                        if (preenchido[idx]) erro_fatal_em(en, n, "campo '%s' de '%s' informado duas vezes", tdecl->names[idx], nome);
+                        if (idx >= tdecl->names_len) erro_fatal_em(en, n, "'%s' recebeu argumentos demais", nome_mostrado(en, nome));
+                        if (preenchido[idx]) erro_fatal_em(en, n, "campo '%s' de '%s' informado duas vezes", tdecl->names[idx], nome_mostrado(en, nome));
                         campos[idx] = val; preenchido[idx] = 1;
                         no_limite(en, tdecl->tipos_lista[idx], &campos[idx], n);
                         segurar(en, &campos[idx]);
@@ -588,7 +588,7 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     largar(en, marca);
                     if (tdecl->names_len) v.list = rclist_new(en);
                     for (int i = 0; i < tdecl->names_len; i++) {
-                        if (!preenchido[i]) erro_fatal_em(en, n, "'%s' faltam campo(s)", nome);
+                        if (!preenchido[i]) erro_fatal_em(en, n, "'%s' faltam campo(s)", nome_mostrado(en, nome));
                         rclist_push(en, v.list, campos[i]);
                     }
                     return v;
@@ -606,8 +606,8 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
                     for (int i = 0; i < n_campos; i++) if (strcmp(alvo.field_names[i], n->a->str) == 0) { idx_campo = i; break; }
                     if (idx_campo < 0) {
                         Node *m = metodo_chamado(en, n->a, alvo.str);
-                        if (!m) { value_release(en, alvo); lancar_erro(en, n, "'%s' não tem campo nem método '%s'", alvo.str, n->a->str); }
-                        if (m->bval && m->arquivo != n->arquivo) { value_release(en, alvo); lancar_erro(en, n, "o método '%s' de '%s' é privado", m->str, m->dono); }
+                        if (!m) { value_release(en, alvo); lancar_erro(en, n, "'%s' não tem campo nem método '%s'", nome_mostrado(en, alvo.str), n->a->str); }
+                        if (m->bval && m->arquivo != n->arquivo) { value_release(en, alvo); lancar_erro(en, n, "o método '%s' de '%s' é privado", m->str, nome_mostrado(en, m->dono)); }
                         int nargs = n->list_len;
                         Value *args = alloca((nargs + 1) * sizeof(Value));
                         char **arg_nomes = alloca((nargs + 1) * sizeof(char *));

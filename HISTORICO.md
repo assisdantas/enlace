@@ -280,3 +280,6 @@ mudanças para quem escreve programas:
   ou se outra tomar o lugar dela, os acessos seguintes também são recusados.
 - **Módulos por atalhos:** um módulo aberto por um atalho do sistema importa a partir da pasta em que ele realmente está, e um círculo que passe por atalhos é
   reconhecido. Cada arquivo é lido uma vez, por mais que seja importado.
+- **Um arquivo é um módulo só:** dois arquivos que importam o mesmo recebem os mesmos tipos e funções, por qualquer caminho e com qualquer apelido. Antes, cada
+  importação criava tipos incompatíveis, e o programa crescia a cada nível. Com isso, `==` entre valores iguais, ou entre a mesma função, obtidos por apelidos
+  diferentes passa de `falso` a `verdadeiro`. Cem módulos em dez camadas, que antes não terminavam de carregar, carregam em menos de um décimo de segundo.

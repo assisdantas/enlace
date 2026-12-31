@@ -199,12 +199,13 @@ uma instância só, isso não é estado compartilhado.
   sempre com um código. `arquivo_atual` diz o arquivo; cada nó guarda o seu. `--verificar` mostra a lista e encerra antes de
   criar a tarefa principal.
 - **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa, que não alcança o de quem a criou.
-- **Módulos** são juntados na leitura: `apelido.nome` vira um único nome qualificado. Um nome `privado` recebe a
-  forma interna `apelido::nome`, que não pode ser escrita no código. Cada `importar` faz a própria cópia.
-- **Isolamento dos módulos** ([D63](DECISOES.md)): depois da junção, um nome composto (`a.b`) só pode ter vindo de um `importar`, e um nome simples só vale
+- **Módulos** são juntados na leitura: cada declaração recebe um nome interno, `3.nome`, com o número do arquivo, ou `3::nome` se é `privado` ([D70](DECISOES.md)).
+  Nenhum dos dois pode ser escrito no código. `apelido.nome` vira o nome interno assim que é lido (`nome_de_modulo`). Cada arquivo entra uma vez, e os apelidos
+  dele ficam em `Arquivo.apelidos`, onde `nome_por_caminho` os segue para a biblioteca.
+- **Isolamento dos módulos** ([D63](DECISOES.md)): depois da junção, um nome interno só pode ter vindo do próprio módulo ou de um `importar`, e um nome simples só vale
   no arquivo da declaração. `visivel` confere isso, comparando `decl->arquivo` com o arquivo em que o nome está escrito. Para procurar um tipo por um nome
-  **escrito**, use `achar_tipo_escrito`; `achar_tipo_decl` é para um tipo já resolvido. Um nome composto que não existe recebe o apelido assim mesmo, e
-  `como_escrito` o mostra nas mensagens como está no código. Se o programa declara um nome de função embutida, `separar_embutidas` faz os módulos
+  **escrito**, use `achar_tipo_escrito`; `achar_tipo_decl` é para um tipo já resolvido. Um `apelido.nome` que não existe fica como foi escrito, e
+  nenhuma declaração tem esse nome. Se o programa declara um nome de função embutida, `separar_embutidas` faz os módulos
   chamarem `::nome`.
 - **Registro de módulos** ([D70](DECISOES.md)): `en->arquivos`, um por arquivo, reconhecido pelo caminho real (`identificar_arquivo`) e lido uma vez. O programa é o
   0, e não tem caminho real se veio de um texto. O caminho pedido parte da pasta real de quem importa; o do programa, da pasta pela qual ele foi chamado. O arquivo
@@ -258,7 +259,6 @@ detectores de erro de memória.
 |---|---|---|
 | Uma regra não chama funções do sistema que a executa | Os dados vão todos como argumentos | A definir (D66) |
 | Em 32 bits, perto de 200 tarefas ao mesmo tempo | Cada uma reserva 8 MB de endereços; passar disso é um erro que encerra a instância | – |
-| Módulos juntados em uma árvore, com nomes prefixados | Um arquivo importado duas vezes vira duas cópias, com tipos diferentes | A definir (D63) |
 
 ## Ferramentas
 

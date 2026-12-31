@@ -1,0 +1,14 @@
+lápis caneta 30
+10 1
+2 10
+verdadeiro falso verdadeiro
+verdadeiro verdadeiro
+verdadeiro verdadeiro
+falso falso
+falso falso
+verdadeiro
+verdadeiro 6 6
+verdadeiro falso
+--- erros
+
+--- codigo 0

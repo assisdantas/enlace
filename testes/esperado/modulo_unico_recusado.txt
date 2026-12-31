@@ -1,0 +1,10 @@
+
+--- erros
+6 erro(s) de tipo -- o programa não foi executado:
+  linha 9: 'p' de 'mostrar' espera a.Produto, recebeu copia.Produto
+  linha 10: 'p' declarada como a.Produto, mas recebeu copia.Produto
+  linha 11: '==' entre a.Produto e copia.Produto: os tipos são diferentes
+  linha 12: 'l' declarada como Lista<copia.Caixa<inteiro>>, mas recebeu Lista<a.Caixa<inteiro>>
+  linha 14: função ou variável não definida: 'a.Interno'
+  linha 15: função ou variável não definida: 'a.nao_existe'
+--- codigo 1

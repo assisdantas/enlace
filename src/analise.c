@@ -9,15 +9,14 @@
 
 #include "enlace.h"
 
-/* Número do símbolo, a partir de 1; 0 fora de --analisar. Um arquivo importado duas vezes passa duas vezes
-   por aqui: o mesmo lugar é o mesmo símbolo. */
+/* Número do símbolo, a partir de 1; 0 fora de --analisar. O checador pode passar mais de uma vez pelo mesmo lugar, que é o mesmo símbolo. */
 int criar_simbolo(Enlace *en, const char *classe, const char *nome, Lugar onde, int dono) {
     if (en->modo != ANALISAR || onde.linha == 0) return 0;
     for (int i = en->n_simbolos - 1; i >= 0; i--) {
         Simbolo *s = &en->simbolos[i];
         if (s->onde.linha == onde.linha && s->onde.coluna == onde.coluna && s->arquivo == en->arquivo_atual) return i + 1;
     }
-    for (const char *p = nome; *p; p++) if (*p == '.' || *p == ':') nome = p + 1;   /* sem o apelido */
+    nome = nome_simples(nome);
     CRESCER(en->simbolos, en->n_simbolos, en->cap_simbolos);
     en->simbolos[en->n_simbolos++] = (Simbolo){ .classe = classe, .nome = xstrdup(en, nome), .arquivo = en->arquivo_atual,
                                                 .onde = onde, .dono = dono, .modulo = -1 };
