@@ -80,6 +80,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D66 | API em C pequena, com instâncias e valores opacos, e nada permitido por padrão | Em vigor |
 | D67 | Suporte ao Delphi adiado, sem versão marcada | Em vigor |
 | D68 | A primeira aplicação real passa da v0.12 para a v1.0 | Em vigor |
+| D69 | Últimas mudanças da linguagem antes de congelar, com uma v0.13 no caminho | Proposta |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -804,6 +805,13 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
   prenderia a versão a algo que ela mesma precisa permitir.
 - **O que continua valendo:** o critério de aceitação da v0.12 não muda: um programa em C e outro em Lazarus executam uma regra e tratam seus erros. A loja em Python do ERP Lab é uma
   demonstração, e não conta como aplicação real.
+
+## D69 — Últimas mudanças da linguagem antes de congelar
+
+- **Quem decidiu:** ainda ninguém. Proposta da Coordenação técnica, à espera do Mantenedor.
+- **O que propõe:** `parar` e `continuar` em laços; os mesmos tipos quando dois módulos importam um arquivo; erro ao remover itens da lista que está sendo percorrida;
+  `escopo` deixa de ser reservada. E lançar uma v0.13 com isso, para a primeira aplicação real usar antes da 1.0.
+- **Por quê:** depois da 1.0, o que quebra programas não pode mais mudar. Detalhes, medições e etapas em [Plano da v1.0](V1_0.md).
 
 ## Em aberto
 
