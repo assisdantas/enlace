@@ -1,0 +1,30 @@
+// 'parar' e 'continuar' fora de um laço, inclusive de um que está em quem chama, são recusados antes de executar (D73)
+func chamada():
+    parar
+
+func so_no_se(x: inteiro):
+    para cada i em [1]:
+        imprimir(i)
+    se x == 1: continuar
+    tentar: parar
+    capturar e1: continuar
+
+// aqui o laço acaba, e a função pode chegar ao fim
+func pode_terminar() -> inteiro:
+    enquanto verdadeiro:
+        se 1 == 1: parar
+        retornar 1
+
+func pode_terminar_no_capturar() -> inteiro:
+    enquanto verdadeiro:
+        combinar 1:
+            caso 1:
+                tentar: retornar 1
+                capturar e2: parar
+            caso _: retornar 2
+
+func principal():
+    imprimir("nunca")
+    para cada i em [1]:
+        chamada()
+    parar

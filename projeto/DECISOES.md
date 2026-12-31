@@ -84,6 +84,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D70 | Módulos: uma identidade por arquivo (revê a D63) | Em vigor |
 | D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Em vigor |
 | D72 | Abertura segura de arquivos (revê a D65) | Em vigor |
+| D73 | `parar` e `continuar` nos laços | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -908,6 +909,17 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **Custo:** só com restrição. No Windows, abrir, ler e fechar um arquivo pequeno passou de 0,06 para 0,14 milésimo de segundo. Sem as opções, nada muda.
 - **Alternativas recusadas:** conferir o caminho outra vez depois de abrir pelo nome, porque na gravação o arquivo de fora já teria sido criado; impedir que outros
   mexam nas pastas durante todo o programa, porque atrapalharia quem usa o computador, e nem todo sistema permite.
+
+## D73 — `parar` e `continuar` nos laços
+
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69. Em vigor, na próxima versão.
+- **Regra:** `parar` encerra o `enquanto` ou `para cada` mais próximo; `continuar` passa à próxima volta dele. Fora de um laço da própria função, são erro
+  antes de executar (`E4038`): uma função, com nome ou anônima, não alcança o laço de quem a chama, e uma tarefa, o de quem a criou.
+- **Palavras contextuais** (D57): só têm função sozinhas na linha, ou sozinhas depois de `:`. Uma linha só com o nome de uma variável já não fazia nada.
+- **Término da função:** `enquanto verdadeiro` só dispensa o `retornar` no fim se nenhum `parar` dele puder ser alcançado. A conta diferencia "segue para a próxima
+  instrução" de "sai do laço", e ignora o que vem depois de um `retornar`.
+- **Como funciona:** cada instrução devolve como terminou, e os blocos no caminho soltam o que é deles. Não usa o salto de `retornar` e dos erros.
+- **Alternativas recusadas:** palavras reservadas, que quebrariam nomes em uso; sair de vários laços com um rótulo, que uma função com `retornar` já resolve.
 
 ## Em aberto
 

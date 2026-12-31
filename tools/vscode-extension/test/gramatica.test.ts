@@ -62,9 +62,10 @@ function tabela(inicio: string, linha: RegExp): string[] {
 test('toda palavra-chave do interpretador tem cor de palavra-chave', () => {
   const palavras = tabela('const Keyword KEYWORDS[]', /\{"([^"]+)", T_/g);
   assert(palavras.length >= 30);
-  // as que não são reservadas só têm cor no começo de uma declaração
+  // as que não são reservadas só têm cor no começo de uma declaração, ou sozinhas na linha
   const soltas = new Set(tabela('const Keyword KEYWORDS[]', /\{"([^"]+)", T_IDENT/g));
-  for (const p of palavras) assert.match(escopo(soltas.has(p) ? `${p} nome` : `    ${p}`, p), /^(keyword|storage|constant\.language)/, p);
+  const sozinhas = ['parar', 'continuar'];
+  for (const p of palavras) assert.match(escopo(soltas.has(p) && !sozinhas.includes(p) ? `${p} nome` : `    ${p}`, p), /^(keyword|storage|constant\.language)/, p);
 });
 
 test('a gramática não inventa palavras-chave', () => {
@@ -117,6 +118,12 @@ const CASOS: [descricao: string, fonte: string, texto: string, escopo: string, n
   ['parâmetro após exigência', 'func maior<T: Comparavel<T>>(a, b: T) -> T:', 'b', 'variable.parameter'],
   ['fixo', '    fixo total: inteiro64 = 1', 'total', 'variable.other.declaration'],
   ['fixo como nome', '    imprimir(fixo e x)', 'fixo', 'variable.other.readwrite'],
+  ['parar', '    parar', 'parar', 'keyword.control'],
+  ['parar depois do se', '    se x: parar  // fim', 'parar', 'keyword.control'],
+  ['continuar em uma linha só', 'para cada x em l: continuar', 'continuar', 'keyword.control'],
+  ['parar como nome', '    parar = 1', 'parar', 'variable.other.readwrite'],
+  ['continuar como função', '    continuar()', 'continuar', 'entity.name.function.call'],
+  ['parar em uma conta', '    x + parar', 'parar', 'variable.other.readwrite'],
   ['tipo de função', 'func f(g: func(texto, data) -> booleano, y: texto):', 'data', 'support.type.primitive'],
   ['func no tipo', 'func f(g: func(texto, data) -> booleano, y: texto):', 'func', 'storage.type.function', 1],
   ['parâmetro após tipo de função', 'func f(g: func(texto, data) -> booleano, y: texto):', 'y', 'variable.parameter'],

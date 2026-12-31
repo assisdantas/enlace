@@ -1,0 +1,17 @@
+Algo(1) Nada Nada
+3 retornou um outro
+3
+a1 b1
+a2 b1
+a2 b3
+comum Caixa(c-ok, [ok, ok])
+fim de ok
+erro [linha 76: divisão por zero]
+relancar [linha 82: índice fora dos limites]
+fim de relancar
+linha 99: índice fora dos limites
+[a1, b1, a3, b3]
+20001
+--- erros
+
+--- codigo 0

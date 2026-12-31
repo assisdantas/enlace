@@ -1097,31 +1097,36 @@ static void checar_exaustividade(Enlace *en, Node *match, Tipo *alvo) {
         erro_tipo(en, "E4018", match->onde, "'combinar' não exaustivo: faltam os casos '%s' e/ou '%s' (ou um curinga '_')", nome_a, nome_b);
 }
 
-/* 1 se a execução nunca passa do fim desta lista de instruções: todo caminho retorna, relança
-   ou fica num laço sem fim. 'combinar' sem caso que sirva já é erro em execução, então basta
-   que todos os casos terminem. */
-static int sempre_termina(Node **stmts, int len) {
+/* Por onde a execução pode sair de uma instrução: SEGUE para a seguinte, ou PARA o laço em volta dela. Sem nenhum dos dois, todo
+   caminho retorna, relança, volta ao começo do laço ou fica em um que não acaba. O que vem depois disso não é alcançado, e não
+   conta. 'combinar' sem caso que sirva já é erro em execução, então basta olhar os casos. Um percurso só, para que o custo
+   não cresça com os laços dentro de laços. */
+enum { SEGUE = 1, PARA = 2 };
+static int saidas(Node **stmts, int len) {
+    int para = 0;
     for (int i = 0; i < len; i++) {
         Node *n = stmts[i];
+        int s = SEGUE;
         switch (n->tipo) {
-            case ND_RETURN: case ND_RELANCAR: return 1;
-            case ND_WHILE: if (n->a->tipo == ND_LIT_BOOL && n->a->bval) return 1; break;
-            case ND_TRY: if (sempre_termina(n->list, n->list_len) && sempre_termina(n->b->list, n->b->list_len)) return 1; break;
+            case ND_RETURN: case ND_RELANCAR: case ND_CONTINUAR: s = 0; break;
+            case ND_PARAR: s = PARA; break;
+            case ND_WHILE: if (n->a->tipo == ND_LIT_BOOL && n->a->bval) s = saidas(n->list, n->list_len) & PARA ? SEGUE : 0; break;
+            case ND_TRY: s = saidas(n->list, n->list_len) | saidas(n->b->list, n->b->list_len); break;
             case ND_IF:
-                if (n->b && sempre_termina(n->list, n->list_len) &&
-                    (n->b->tipo == ND_IF ? sempre_termina(&n->b, 1) : sempre_termina(n->b->list, n->b->list_len))) return 1;
+                s = saidas(n->list, n->list_len) | (!n->b ? SEGUE : n->b->tipo == ND_IF ? saidas(&n->b, 1) : saidas(n->b->list, n->b->list_len));
                 break;
-            case ND_MATCH: {
-                int todos = n->list_len > 0;
-                for (int j = 0; j < n->list_len; j++) if (!sempre_termina(n->list[j]->list, n->list[j]->list_len)) todos = 0;
-                if (todos) return 1;
+            case ND_MATCH:
+                if (n->list_len) s = 0;
+                for (int j = 0; j < n->list_len; j++) s |= saidas(n->list[j]->list, n->list[j]->list_len);
                 break;
-            }
             default: break;
         }
+        para |= s & PARA;
+        if (!(s & SEGUE)) return para;
     }
-    return 0;
+    return para | SEGUE;
 }
+static int sempre_termina(Node **stmts, int len) { return !(saidas(stmts, len) & SEGUE); }
 
 static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_esperado) {
     passo(en, NULL);
@@ -1200,14 +1205,18 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         }
         case ND_WHILE:
             exigir_booleano(en, checar_expr(en, n->a, esc), n->onde, "a condição de 'enquanto'");
+            en->em_laco++;
             checar_stmt_lista(en, n->list, n->list_len, esc_new(en, esc, n->fim), retorno_esperado);
+            en->em_laco--;
             return;
         case ND_FOREACH: {
             Tipo *it = checar_expr(en, n->a, esc);
             if (tipo_conhecido(it) && it->base != TB_LISTA) erro_tipo(en, "E4027", n->onde, "'para cada' percorre uma lista, mas recebeu %s", tipo_nome_legivel(en, it));
             EscopoTipo *local = esc_new(en, esc, n->fim);
             declarar_variavel(en, local, n->str, it && it->base == TB_LISTA ? sem_limite(en, it->p1) : tipo_new(en, TB_DESCONHECIDO), n->onde_nome, 0);
+            en->em_laco++;
             checar_stmt_lista(en, n->list, n->list_len, local, retorno_esperado);
+            en->em_laco--;
             return;
         }
         case ND_TRY: {
@@ -1221,6 +1230,9 @@ static void checar_stmt(Enlace *en, Node *n, EscopoTipo *esc, Tipo *retorno_espe
         }
         case ND_TASK: checar_expr(en, n, esc); return;
         case ND_CEDER: return;
+        case ND_PARAR: case ND_CONTINUAR:
+            if (!en->em_laco) erro_tipo(en, "E4038", n->onde, "'%s' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'", n->tipo == ND_PARAR ? "parar" : "continuar");
+            return;
         case ND_RELANCAR:
             if (!en->em_capturar) erro_tipo(en, "E4024", n->onde, "'relancar' só pode ser usado dentro de um bloco 'capturar'");
             return;
@@ -1283,9 +1295,9 @@ static void esc_definir_parametros(Enlace *en, EscopoTipo *esc, Node *decl) {
 /* parâmetros e corpo de uma função, método ou função anônima */
 static void checar_corpo(Enlace *en, Node *f, EscopoTipo *esc) {
     Tipo *retorno_salvo = en->retorno_atual;
-    int tarefa_salva = en->em_tarefa, capturar_salvo = en->em_capturar;
+    int tarefa_salva = en->em_tarefa, capturar_salvo = en->em_capturar, laco_salvo = en->em_laco;
     en->retorno_atual = f->tipo1;
-    en->em_tarefa = en->em_capturar = 0;
+    en->em_tarefa = en->em_capturar = en->em_laco = 0;   /* daqui não se para um laço de quem chama */
     checar_tipo_existe(en, f->tipo1);
     simbolo_tipo(en, f->simbolo, f->tipo1);
     esc_definir_parametros(en, esc, f);
@@ -1295,6 +1307,7 @@ static void checar_corpo(Enlace *en, Node *f, EscopoTipo *esc) {
     en->retorno_atual = retorno_salvo;
     en->em_tarefa = tarefa_salva;
     en->em_capturar = capturar_salvo;
+    en->em_laco = laco_salvo;
 }
 
 /* o mesmo nome declarado duas vezes (no programa inteiro a segunda venceria em silêncio) ou

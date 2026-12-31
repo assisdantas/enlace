@@ -1,0 +1,119 @@
+// 'parar' e 'continuar' (D73): só mudam o laço mais próximo, e soltam o que cada bloco no caminho guardava
+tipo Caixa(nome: texto, itens: Lista<texto>)
+
+func achar(l: Lista<inteiro>, x: inteiro) -> Opcional<inteiro>:
+    var pos := 0
+    var achado: Opcional<inteiro> = Nada
+    para cada i em l:
+        se i == x:
+            achado = Algo(pos)
+            parar
+        pos = pos + 1
+    retornar achado
+
+// sem 'parar', um 'enquanto verdadeiro' não chega ao fim da função
+func sem_fim(n: inteiro) -> inteiro:
+    var i := 0
+    enquanto verdadeiro:
+        i = i + 1
+        enquanto verdadeiro:
+            parar
+        para cada x em [1]:
+            parar
+        se i < n: continuar
+        retornar i
+
+// o 'parar' depois de 'retornar' nunca é alcançado, e por isso não conta
+func nunca_para() -> texto:
+    enquanto verdadeiro:
+        retornar "retornou"
+        parar
+
+func depois_do_laco(n: inteiro) -> texto:
+    enquanto verdadeiro:
+        combinar n:
+            caso 1: retornar "um"
+            caso _: parar
+    retornar "outro"
+
+// uma função chamada no laço tem os próprios laços
+func ate_dois() -> inteiro:
+    var soma := 0
+    para cada x em [1, 2, 3]:
+        se x == 3: parar
+        soma = soma + x
+    retornar soma
+
+func trabalhar(nome: texto, saida: Lista<texto>):
+    para cada i em [1, 2, 3, 4]:
+        ceder
+        se i == 2: continuar
+        se i == 4: parar
+        adicionar(saida, "{nome}{i}")
+
+func principal():
+    imprimir(achar([5, 6, 7], 6), achar([5, 6, 7], 9), achar([], 1))
+    imprimir(sem_fim(3), nunca_para(), depois_do_laco(1), depois_do_laco(2))
+    imprimir(ate_dois())
+
+    // laços dentro de laços
+    para cada a em [1, 2, 3]:
+        var b := 0
+        enquanto b < 5:
+            b = b + 1
+            se b == 2: continuar
+            se b == a + 2: parar
+            imprimir("a{a} b{b}")
+        se a == 2: parar
+
+    // de dentro de 'se', 'combinar', 'tentar' e 'capturar', com valores que ocupam memória em cada bloco
+    para cada passo em ["ok", "pular", "erro", "relancar", "sair", "nunca"]:
+        var caixa := Caixa("c-{passo}", [passo, passo])
+        tentar:
+            var outra := copiar(caixa)
+            combinar passo:
+                caso "pular": continuar
+                caso "erro": imprimir(1 / 0)
+                caso "sair":
+                    tentar:
+                        parar
+                    capturar nada: imprimir("nunca")
+                caso "relancar":
+                    tentar: imprimir([1][9])
+                    capturar dentro:
+                        se tamanho(outra.itens) == 2: relancar
+                caso _: imprimir("comum", outra)
+        capturar erro:
+            var texto_do_erro := "[{erro}]"
+            imprimir(passo, texto_do_erro)
+            se passo == "erro": continuar
+        imprimir("fim de", passo)
+
+    // o tratador some junto: um erro depois do laço não volta para dentro dele
+    para cada x em [1]:
+        tentar: parar
+        capturar e1: imprimir("nunca")
+    enquanto verdadeiro:
+        tentar: imprimir(1 / 0)
+        capturar e2: parar
+    tentar: imprimir([1][5])
+    capturar e3: imprimir(e3)
+
+    // cada tarefa tem os próprios laços
+    var saida: Lista<texto> = []
+    var tarefas := [tarefa trabalhar("a", saida), tarefa trabalhar("b", saida)]
+    para cada t em tarefas: esperar(t)
+    imprimir(saida)
+
+    // muitas saídas não podem acumular nada nem gastar as pilhas de controle
+    var voltas := 0
+    enquanto verdadeiro:
+        voltas = voltas + 1
+        se voltas > 20000: parar
+        para cada x em ["a", "b"]:
+            tentar:
+                var s := "{x}{voltas}"
+                se voltas % 2 == 0: continuar
+                parar
+            capturar e4: imprimir("nunca")
+    imprimir(voltas)

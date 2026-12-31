@@ -15,7 +15,7 @@
       "action": { "indent": "indent" }
     },
     {
-      "beforeText": "^\\s*(?:retornar|relancar|relançar)(?![\\wÀ-ÿ])(?!.*[(\\[,]\\s*$).*$",
+      "beforeText": "^\\s*(?:(?:retornar|relancar|relançar)(?![\\wÀ-ÿ])(?!.*[(\\[,]\\s*$).*|(?:parar|continuar)\\s*(?://.*)?)$",
       "action": { "indent": "outdent" }
     }
   ]

@@ -92,6 +92,8 @@ func principal():
 
 Se faltar o nome depois delas, como em `fixo := 5`, a mensagem diz isso.
 
+`parar` e `continuar` também não são reservadas: só têm função especial sozinhas, como instrução. `parar = 1` e `parar()` usam uma variável e uma função suas.
+
 ## Tipos básicos
 
 | Tipo | Guarda | Exemplos |
@@ -413,8 +415,29 @@ uva
 manga
 ```
 
-Itens acrescentados durante o laço ficam de fora, e remover itens o encurta. Não há instrução para sair do laço
-antes da hora; dentro de uma função, use `retornar`.
+Itens acrescentados durante o laço ficam de fora, e remover itens o encurta.
+
+### Sair do laço e pular um item
+
+`parar` termina o laço, e `continuar` passa para a próxima volta. Valem em `enquanto` e em `para cada`.
+
+```enlace
+func principal():
+    para cada n em [4, -1, 7, 0, 9]:
+        se n < 0: continuar
+        se n == 0: parar
+        imprimir(n)
+```
+
+```saida
+4
+7
+```
+
+- **Laços um dentro do outro:** só o mais próximo é afetado. Para sair de todos, ponha-os em uma função e use `retornar`.
+- **Fora de um laço**, são erro antes de executar. Uma função chamada no laço não pode parar o laço de quem a chamou.
+- **Dentro de `tentar`, `capturar`, `se` e `combinar`**, funcionam do mesmo jeito.
+- **`enquanto verdadeiro` com um `parar`** pode chegar ao fim. Se a função devolve um valor, falta um `retornar` depois do laço.
 
 ## Funções
 
@@ -1457,7 +1480,6 @@ O que ainda não existe:
 - herança: use interfaces e guarde um valor dentro do outro;
 - hora e fuso junto com a data;
 - argumentos da linha de comando e leitura do teclado;
-- instrução para sair de um laço ou pular um item;
 - rede, banco de dados e expressões regulares;
 - uso de vários núcleos do processador;
 - em uma tarefa cancelada, um bloco de limpeza que rode sempre.

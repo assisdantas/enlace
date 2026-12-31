@@ -1,0 +1,11 @@
+
+--- erros
+7 erro(s) de tipo -- o programa não foi executado:
+  linha 3: 'parar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+  linha 8: 'continuar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+  linha 9: 'parar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+  linha 10: 'continuar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+  linha 13: função 'pode_terminar' declara -> inteiro, mas pode terminar sem 'retornar'
+  linha 18: função 'pode_terminar_no_capturar' declara -> inteiro, mas pode terminar sem 'retornar'
+  linha 30: 'parar' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'
+--- codigo 1

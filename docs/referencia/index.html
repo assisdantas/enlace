@@ -187,6 +187,7 @@ verdadeiro  falso  e  ou  nao</pre>
     imprimir(custo.<span class="p">fixo</span> + custo.variavel)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">135.5</pre>
 <p>Se faltar o nome depois delas, como em <code>fixo := 5</code>, a mensagem diz isso.</p>
+<p><code>parar</code> e <code>continuar</code> também não são reservadas: só têm função especial sozinhas, como instrução. <code>parar = 1</code> e <code>parar()</code> usam uma variável e uma função suas.</p>
 <h2 id="tipos-básicos">Tipos básicos<a class="elo" href="#tipos-básicos" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">Exemplos</th></tr></thead>
@@ -403,7 +404,22 @@ contagem: 3</pre>
         imprimir(fruta)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">uva
 manga</pre>
-<p>Itens acrescentados durante o laço ficam de fora, e remover itens o encurta. Não há instrução para sair do laço antes da hora; dentro de uma função, use <code>retornar</code>.</p>
+<p>Itens acrescentados durante o laço ficam de fora, e remover itens o encurta.</p>
+<h3 id="sair-do-laço-e-pular-um-item">Sair do laço e pular um item<a class="elo" href="#sair-do-laço-e-pular-um-item" aria-label="Link para esta seção">#</a></h3>
+<p><code>parar</code> termina o laço, e <code>continuar</code> passa para a próxima volta. Valem em <code>enquanto</code> e em <code>para cada</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">para</span> <span class="p">cada</span> n <span class="p">em</span> [4, -1, 7, 0, 9]:
+        <span class="p">se</span> n &lt; 0: <span class="p">continuar</span>
+        <span class="p">se</span> n == 0: <span class="p">parar</span>
+        imprimir(n)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">4
+7</pre>
+<ul>
+<li><strong>Laços um dentro do outro:</strong> só o mais próximo é afetado. Para sair de todos, ponha-os em uma função e use <code>retornar</code>.</li>
+<li><strong>Fora de um laço</strong>, são erro antes de executar. Uma função chamada no laço não pode parar o laço de quem a chamou.</li>
+<li><strong>Dentro de <code>tentar</code>, <code>capturar</code>, <code>se</code> e <code>combinar</code></strong>, funcionam do mesmo jeito.</li>
+<li><strong><code>enquanto verdadeiro</code> com um <code>parar</code></strong> pode chegar ao fim. Se a função devolve um valor, falta um <code>retornar</code> depois do laço.</li>
+</ul>
 <h2 id="funções">Funções<a class="elo" href="#funções" aria-label="Link para esta seção">#</a></h2>
 <p>Todo parâmetro tem tipo. Se a função devolve um valor, o tipo dele vem depois de <code>-&gt;</code>, e todos os caminhos precisam chegar a um <code>retornar</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> dobro(n: inteiro) -&gt; inteiro:
@@ -1117,7 +1133,6 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <li>herança: use interfaces e guarde um valor dentro do outro;</li>
 <li>hora e fuso junto com a data;</li>
 <li>argumentos da linha de comando e leitura do teclado;</li>
-<li>instrução para sair de um laço ou pular um item;</li>
 <li>rede, banco de dados e expressões regulares;</li>
 <li>uso de vários núcleos do processador;</li>
 <li>em uma tarefa cancelada, um bloco de limpeza que rode sempre.</li>

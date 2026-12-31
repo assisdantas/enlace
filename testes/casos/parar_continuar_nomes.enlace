@@ -1,0 +1,20 @@
+// 'parar' e 'continuar' só têm função especial sozinhas na linha (D73)
+tipo Motor(parar: inteiro, rumo: texto)
+func parar(n: inteiro) -> inteiro:
+    retornar n + 1
+func continuar(self: Motor) -> texto em Motor:
+    retornar self.rumo
+func soma(parar: inteiro, continuar: inteiro) -> inteiro:
+    retornar parar + continuar
+func principal():
+    var continuar := 5
+    imprimir(parar(1), continuar)
+    continuar = parar(continuar)
+    imprimir(continuar - 1)
+    var m := Motor(3, "vai")
+    m.parar = 4
+    imprimir(m.parar, m.continuar())
+    para cada parar em [1, 2, 3]:
+        se parar == 2: continuar
+        imprimir(parar)
+        se parar == 3: parar

@@ -704,6 +704,12 @@ static Node *parse_instrucao(Enlace *en, Parser *p) {
     /* nenhuma instrução começa por um nome seguido de ':=' ou ':' */
     if (palavra_antes_de(p, "fixo", T_DEFINE) || palavra_antes_de(p, "fixo", T_DOISPONTOS))
         erro_fonte(en, "E2014", p->t[p->pos + 1].onde, "falta o nome da variável, como em 'fixo x := 1'");
+    int parar = palavra_antes_de(p, "parar", T_NEWLINE);
+    if (parar || palavra_antes_de(p, "continuar", T_NEWLINE)) {   /* sozinhas na linha; nos outros lugares, são nomes */
+        Lugar onde = avanca(p)->onde;
+        avanca(p);
+        return node_new(en, parar ? ND_PARAR : ND_CONTINUAR, onde);
+    }
     if (checa(p, T_SE)) return parse_se(en, p);
     if (checa(p, T_COMBINAR)) return parse_combinar(en, p);
     if (checa(p, T_RETORNAR)) return parse_retornar(en, p);

@@ -176,6 +176,7 @@ struct Enlace {
     struct Tipo *tipo_devolvido;       /* o do último 'retornar' conferido */
     int em_tarefa;                     /* a expressão atual é a de um 'tarefa', que roda fora de qualquer função */
     int em_capturar;                   /* dentro de um bloco 'capturar' da função atual */
+    int em_laco;                       /* quantos laços da função atual estão em volta */
     char texto_sugestao[300];          /* resultado de voce_quis_dizer() */
     char texto_porque[600];            /* resultado de porque() */
     char textos_tipo[TEXTOS_DE_TIPO][TAM_NOME_TIPO]; int vez_texto_tipo;   /* resultados de tipo_nome_legivel() e nome_mostrado() */
@@ -252,7 +253,7 @@ typedef enum {
     ND_VAR_DECL, ND_ASSIGN, ND_IF, ND_BLOCK,
     ND_MATCH, ND_MATCH_CASE,
     ND_PAT_CTOR, ND_PAT_LITERAL, ND_PAT_BIND, ND_PAT_WILDCARD,
-    ND_RETURN, ND_WHILE, ND_FOREACH, ND_TASK, ND_EXPR_STMT, ND_TRY, ND_CEDER, ND_RELANCAR,
+    ND_RETURN, ND_WHILE, ND_FOREACH, ND_PARAR, ND_CONTINUAR, ND_TASK, ND_EXPR_STMT, ND_TRY, ND_CEDER, ND_RELANCAR,
     ND_LIT_INT, ND_LIT_DEC, ND_LIT_BOOL, ND_LIT_STR_PART,
     ND_STR_INTERP, ND_IDENT, ND_BINARY, ND_UNARY,
     ND_CALL, ND_FIELD, ND_INDEX, ND_PROPAGATE, ND_LIST_LIT, ND_FUNC_LIT, ND_SLICE

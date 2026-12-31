@@ -96,6 +96,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E4035` | `'…' só pode exigir uma interface, e … não é uma` |
 | `E4036` | `… não pode ser usado em uma interface: o limite é de cada tipo que a cumpre` |
 | `E4037` | `… pode guardar uma …, que não pode ser copiada para cada variável; declare uma de cada vez` |
+| `E4038` | `'…' só pode ser usado dentro de um laço, 'enquanto' ou 'para cada'` |
 | `E5001` | `'…' de '…' informado duas vezes` |
 | `E5002` | `'…' de '…' espera …, recebeu ……` |
 | `E5003` | `falta '…' na chamada de '…'` |

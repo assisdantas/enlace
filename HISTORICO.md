@@ -289,3 +289,4 @@ mudanças para quem escreve programas:
 - **Módulos na [biblioteca](INTEGRACAO.md#tipos-de-módulos):** `enlace_chamar` e `enlace_novo_tipo` aceitam vários apelidos, como `vendas.p.Produto`. A função nova
   `enlace_endereco` diz como criar outro valor do mesmo `tipo` de um que foi recebido, e as classes em Python e em Lazarus também a têm.
 - **`enlace_nome` devolve o nome sem o apelido:** `Produto`, e não `p.Produto`. Quem passava esse texto a `enlace_novo_tipo` deve usar `enlace_endereco`.
+- **`parar` e `continuar`:** sair de um laço ou passar à próxima volta, em `enquanto` e `para cada`. Não são palavras reservadas: quem já usa os nomes não muda nada.

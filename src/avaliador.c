@@ -6,8 +6,10 @@
 
 #include "enlace.h"
 
-static void executar_bloco(Enlace *en, Node **stmts, int len, Env *env);
-static void executar(Enlace *en, Node *n, Env *env);
+/* Como uma instrução terminou. PARAR e CONTINUAR sobem até o laço mais próximo, e cada bloco no caminho solta o que é dele. */
+typedef enum { SEGUIR, PARAR, CONTINUAR } Fluxo;
+static Fluxo executar_bloco(Enlace *en, Node **stmts, int len, Env *env);
+static Fluxo executar(Enlace *en, Node *n, Env *env);
 
 /* abre um escopo dentro de 'pai', solto por soltar_vivos() */
 Env *abrir_escopo(Enlace *en, Env *pai) {
@@ -689,8 +691,10 @@ Value avaliar(Enlace *en, Node *n, Env *env) {
     }
 }
 
-static void executar_bloco(Enlace *en, Node **stmts, int len, Env *env) {
-    for (int i = 0; i < len; i++) executar(en, stmts[i], env);
+static Fluxo executar_bloco(Enlace *en, Node **stmts, int len, Env *env) {
+    Fluxo f = SEGUIR;
+    for (int i = 0; i < len && f == SEGUIR; i++) f = executar(en, stmts[i], env);
+    return f;
 }
 
 /* ---------------- instruções ---------------- */
@@ -701,7 +705,7 @@ static __attribute__((noinline)) void agendar_sem_guardar(Enlace *en, Node *n, E
 /* Escopos de bloco são abertos e soltos aqui mesmo, logo após o uso, então um laço longo não
    acumula um Env por iteração. Quando o bloco é abandonado por longjmp, quem recebe o salto
    os solta (ver Vivo). */
-static void executar(Enlace *en, Node *n, Env *env) {
+static Fluxo executar(Enlace *en, Node *n, Env *env) {
     checar_pilha(en);
     passo(en, n);
     talvez_liberar_ciclos(en);
@@ -719,11 +723,11 @@ static void executar(Enlace *en, Node *n, Env *env) {
                     lancar_erro(en, n, "o valor tem uma %s, que não pode ser copiada para cada variável; declare uma de cada vez", dividido == 1 ? "função" : "tarefa");
                 }
                 for (int i = 0; i < n->names_len; i++) env_definir(en, env, n->names[i], n->bval ? congelar(en, copias[i]) : copias[i]);
-                return;
+                return SEGUIR;
             }
             if (n->bval) v = congelar(en, v);
             env_definir(en, env, n->str, v);
-            return;
+            return SEGUIR;
         }
         case ND_ASSIGN: {
             Value v = avaliar(en, n->b, env);
@@ -768,15 +772,16 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 rclist_trocar(en, alvo.list, (int)idx.ival, v);
                 soltar_vivos(en, marca);
             } else { value_release(en, v); erro_fatal_em(en, n, "alvo de atribuição inválido"); }
-            return;
+            return SEGUIR;
         }
         case ND_IF: {
             int marca = en->tarefa_atual->n_vivos;
-            if (condicao(en, avaliar(en, n->a, env), n)) executar_bloco(en, n->list, n->list_len, abrir_escopo(en, env));
-            else if (n->b && n->b->tipo == ND_IF) executar(en, n->b, env);
-            else if (n->b) executar_bloco(en, n->b->list, n->b->list_len, abrir_escopo(en, env));
+            Fluxo f = SEGUIR;
+            if (condicao(en, avaliar(en, n->a, env), n)) f = executar_bloco(en, n->list, n->list_len, abrir_escopo(en, env));
+            else if (n->b && n->b->tipo == ND_IF) f = executar(en, n->b, env);
+            else if (n->b) f = executar_bloco(en, n->b->list, n->b->list_len, abrir_escopo(en, env));
             soltar_vivos(en, marca);
-            return;
+            return f;
         }
         case ND_MATCH: {
             int marca = en->tarefa_atual->n_vivos;
@@ -787,9 +792,9 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 Env *local = abrir_escopo(en, env);
                 if (casa_padrao(en, clausula->a, alvo, local) &&
                     (!clausula->b || condicao(en, avaliar(en, clausula->b, local), clausula))) {
-                    executar_bloco(en, clausula->list, clausula->list_len, local);
+                    Fluxo f = executar_bloco(en, clausula->list, clausula->list_len, local);
                     soltar_vivos(en, marca);
-                    return;
+                    return f;
                 }
                 soltar_vivos(en, marca + 1);
             }
@@ -806,10 +811,11 @@ static void executar(Enlace *en, Node *n, Env *env) {
         case ND_WHILE:
             while (condicao(en, avaliar(en, n->a, env), n)) {
                 int marca = en->tarefa_atual->n_vivos;
-                executar_bloco(en, n->list, n->list_len, abrir_escopo(en, env));
+                Fluxo f = executar_bloco(en, n->list, n->list_len, abrir_escopo(en, env));
                 soltar_vivos(en, marca);
+                if (f == PARAR) break;
             }
-            return;
+            return SEGUIR;
         case ND_FOREACH: {
             int marca = en->tarefa_atual->n_vivos;
             Value it = avaliar(en, n->a, env);
@@ -821,11 +827,12 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 Env *local = abrir_escopo(en, env);
                 Value item = *it.list->itens[i]; value_retain(item);
                 env_definir(en, local, n->str, item);
-                executar_bloco(en, n->list, n->list_len, local);
+                Fluxo f = executar_bloco(en, n->list, n->list_len, local);
                 soltar_vivos(en, marca + 1);
+                if (f == PARAR) break;
             }
             soltar_vivos(en, marca);
-            return;
+            return SEGUIR;
         }
         case ND_TRY: {
             Tarefa *const volatile t = en->tarefa_atual;
@@ -837,9 +844,10 @@ static void executar(Enlace *en, Node *n, Env *env) {
             volatile int marca = t->n_vivos;
             Node *const volatile n_v = n;
             Env *const volatile env_v = env;
+            volatile Fluxo f = SEGUIR;
             t->capturando[minha_exc] = 0;
             if (setjmp(t->pilha_excecao[minha_exc]) == 0) {
-                executar_bloco(en, n_v->list, n_v->list_len, abrir_escopo(en, env_v));
+                f = executar_bloco(en, n_v->list, n_v->list_len, abrir_escopo(en, env_v));
             } else {
                 /* o salto pode ter abandonado chamadas, blocos e outros 'tentar' */
                 soltar_tratadores(en, minha_exc + 1);
@@ -851,21 +859,23 @@ static void executar(Enlace *en, Node *n, Env *env) {
                 Env *local = abrir_escopo(en, env_v);
                 value_retain(t->valor_excecao[minha_exc]);
                 env_definir(en, local, n_v->str, t->valor_excecao[minha_exc]);
-                executar_bloco(en, n_v->b->list, n_v->b->list_len, local);
+                f = executar_bloco(en, n_v->b->list, n_v->b->list_len, local);
             }
             soltar_vivos(en, marca);
             soltar_tratadores(en, minha_exc);
-            return;
+            return f;
         }
-        case ND_TASK: agendar_sem_guardar(en, n, env); return;
-        case ND_CEDER: trocar_para_escalonador(en); return;
+        case ND_PARAR: return PARAR;
+        case ND_CONTINUAR: return CONTINUAR;
+        case ND_TASK: agendar_sem_guardar(en, n, env); return SEGUIR;
+        case ND_CEDER: trocar_para_escalonador(en); return SEGUIR;
         case ND_RELANCAR: {
             Tarefa *t = en->tarefa_atual;
             for (int i = t->pilha_excecao_topo - 1; i >= 0; i--)
                 if (t->capturando[i]) { value_retain(t->valor_excecao[i]); lancar_valor(en, t->valor_excecao[i]); }
             erro_fatal_em(en, n, "'relancar' só pode ser usado dentro de um bloco 'capturar'");
         }
-        case ND_EXPR_STMT: { Value v = avaliar(en, n->a, env); value_release(en, v); return; }
+        case ND_EXPR_STMT: { Value v = avaliar(en, n->a, env); value_release(en, v); return SEGUIR; }
         default: erro_fatal_em(en, n, "instrução inesperada (tipo %d)", n->tipo);
     }
 }

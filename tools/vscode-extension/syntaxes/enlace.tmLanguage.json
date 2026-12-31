@@ -441,6 +441,14 @@
     "expressao": {
       "patterns": [
         {
+          "match": "(?:^|(?<=:))\\s*(parar|continuar)(?=\\s*(?://.*)?$)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.enlace"
+            }
+          }
+        },
+        {
           "include": "#comentario"
         },
         {
