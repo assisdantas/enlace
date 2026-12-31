@@ -16,15 +16,18 @@ _Noreturn void encerrar(Enlace *en, int codigo_saida) {
 
 /* Lê e confere o programa, e deixa a instância pronta para executar. Devolve o código de saída, que não é 0 se ele tem erros. */
 int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *entrada, Node **principal) {
-    /* registra o arquivo raiz na pilha/cache de importação ANTES de parseá-lo, senão um
-       'importar' que forma ciclo de volta pro próprio arquivo raiz não seria detectado
-       (só arquivos que passaram por mesclar_importado ficavam na pilha) */
+    /* o próprio programa entra no registro antes de ser lido: um módulo que o importe forma um círculo */
     en->carregando = 1;
-    pilha_importacao_push(en, arquivo);
-    normalizar_caminho(en->pilha_importacao[0]);
-    en->arquivo_atual = registrar_arquivo(en, en->pilha_importacao[0]);
-    if (en->modo == FORMATAR || en->modo == CONFERIR_FORMATO) encerrar(en, formatar_arquivo(en, arquivo, entrada));
-    char *fonte = ler_arquivo(en, achar_aberto(en, en->pilha_importacao[0]) ? en->pilha_importacao[0] : arquivo, (Lugar){0});
+    char *caminho = xstrdup(en, arquivo);
+    normalizar_caminho(caminho);
+    int negado = 0, formata = en->modo == FORMATAR || en->modo == CONFERIR_FORMATO;
+    const Aberto *aberto = achar_aberto(en, caminho, NULL);
+    char *real = (aberto && !aberto->real) || formata ? NULL : identificar_arquivo(en, arquivo, 0, &negado);
+    if (!aberto) aberto = achar_aberto(en, NULL, real);
+    en->arquivo_atual = registrar_arquivo(en, caminho, real);
+    pilha_importacao_push(en, en->arquivo_atual);
+    if (formata) encerrar(en, formatar_arquivo(en, arquivo, entrada));
+    char *fonte = ler_fonte(en, aberto, aberto ? NULL : abrir_arquivo(en, arquivo, "rb"), arquivo, (Lugar){0});   /* escolhido por quem executa */
     conferir_utf8(en, fonte);
     Tokens toks = lexar(en, fonte, 1, 0, 0);
     Node *programa = parse(en, toks);

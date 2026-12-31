@@ -205,9 +205,9 @@ int formatar_arquivo(Enlace *en, const char *arquivo, FILE *entrada) {
     if (!entrada) fechar_arquivo(en);
     if (!original) erro_arquivo(en, "E6003", (Lugar){0}, "falha ao ler '%s'", arquivo);
     CRESCER(en->abertos, en->n_abertos, en->cap_abertos);
-    en->abertos[en->n_abertos++] = (Aberto){ en->arquivos_fonte[0], original, tam };
+    en->abertos[en->n_abertos++] = (Aberto){ .caminho = arquivo, .texto = original, .tam = tam };
 
-    char *fonte = ler_arquivo(en, en->arquivos_fonte[0], (Lugar){0});
+    char *fonte = ler_fonte(en, &en->abertos[en->n_abertos - 1], NULL, arquivo, (Lugar){0});
     conferir_utf8(en, fonte);
     parse(en, lexar(en, fonte, 1, 0, 0));
     if (en->n_diagnosticos > 0) terminar_leitura(en);

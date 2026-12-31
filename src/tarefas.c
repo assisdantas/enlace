@@ -390,7 +390,7 @@ void relatar_falhas(Enlace *en, int todas) {
         prox = r->prox_falha;
         if (!todas && !r->perdida) continue;
         tirar_das_falhas(en, r);
-        escrever_erros(en, "erro na tarefa da %s%slinha %d: %s\n", r->onde->arquivo ? en->arquivos_fonte[r->onde->arquivo] : "",
+        escrever_erros(en, "erro na tarefa da %s%slinha %d: %s\n", r->onde->arquivo ? en->arquivos[r->onde->arquivo].caminho : "",
                 r->onde->arquivo ? ", " : "", r->onde->onde.linha, r->caixa.itens[0]->str);
         if (!en->codigo) en->codigo = 1;
         if (r->perdida) rclist_release(en, &r->caixa);

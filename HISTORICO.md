@@ -278,3 +278,5 @@ mudanças para quem escreve programas:
 - **Pastas autorizadas à prova de trocas:** com `--ler`, `--gravar` ou `--restrito`, outro processo que trocasse uma pasta por um atalho no instante da abertura
   fazia o programa ler ou criar arquivos fora dali. Agora o acesso é recusado, e nada é criado. Se a própria pasta autorizada for movida,
   ou se outra tomar o lugar dela, os acessos seguintes também são recusados.
+- **Módulos por atalhos:** um módulo aberto por um atalho do sistema importa a partir da pasta em que ele realmente está, e um círculo que passe por atalhos é
+  reconhecido. Cada arquivo é lido uma vez, por mais que seja importado.

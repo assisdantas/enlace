@@ -134,6 +134,8 @@ Regras de `tarefas.c`:
   registro vivo para o relato (`relatar_depois`), e a troca de tarefa seguinte o escreve. `relatar_falhas` não pede memória.
 - **`Tarefa` é um nome comum para o parser.** Quem decide se é o tipo da linguagem é `resolver_nomes`, no checador, que sabe o que cada arquivo declara.
 
+`testes/modulos.sh` pede o mesmo módulo por vários caminhos, atalhos e pastas, com um interpretador que conta os arquivos abertos (`contar_leituras.c`).
+
 `testes/permissoes.py` sorteia caminhos para sair das pastas autorizadas, com atalhos e nomes especiais do Windows, e confere o disco depois.
 
 **Abertura com restrição** ([D72](DECISOES.md)): um caminho conferido é só um texto, e outro processo pode mudar o que ele indica. Por isso `abrir_em` não abre pelo
@@ -204,8 +206,11 @@ uma instância só, isso não é estado compartilhado.
   **escrito**, use `achar_tipo_escrito`; `achar_tipo_decl` é para um tipo já resolvido. Um nome composto que não existe recebe o apelido assim mesmo, e
   `como_escrito` o mostra nas mensagens como está no código. Se o programa declara um nome de função embutida, `separar_embutidas` faz os módulos
   chamarem `::nome`.
-- **Caminho de um módulo:** parte da pasta do arquivo que importa, que é o topo de `pilha_importacao`. `.` e `..` são
-  resolvidos no texto, para que o mesmo arquivo tenha um nome só e uma importação em círculo seja sempre reconhecida.
+- **Registro de módulos** ([D70](DECISOES.md)): `en->arquivos`, um por arquivo, reconhecido pelo caminho real (`identificar_arquivo`) e lido uma vez. O programa é o
+  0, e não tem caminho real se veio de um texto. O caminho pedido parte da pasta real de quem importa; o do programa, da pasta pela qual ele foi chamado. O arquivo
+  aberto é o do caminho real, e com restrição passa por `abrir_em`. `pilha_importacao` tem os que estão sendo lidos: um deles de novo é um círculo.
+- **Como um arquivo é mostrado** (`registrar_modulo`): a partir da pasta do programa, como quem executa a escreveu. Só aparece um caminho inteiro se o programa foi
+  chamado por um; sem relativo, aparece o final que distingue. `--analisar` e o formato JSON sempre dão um caminho que o editor pode abrir.
 - **Tipo desconhecido** (`TB_DESCONHECIDO`) é compatível com qualquer outro. É o caso do `T` de um `tipo` com
   parâmetro e dos itens de `[]` sem anotação.
 - **O checador** para em 256 erros. Cada função é conferida separadamente, a partir das assinaturas das outras.

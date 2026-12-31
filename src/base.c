@@ -173,11 +173,10 @@ _Noreturn void erro_fatal(Enlace *en, const char *fmt, ...) {
    mensagem tem um código fixo, que ferramentas podem guardar: E1 escrita do código, E2 sintaxe, E3
    nomes, E4 tipos, E5 chamadas, E6 módulos e programa. Um código nunca muda de sentido nem é
    reaproveitado. A lista fica em projeto/ferramentas/CODIGOS.md, gerada por testes/paginas.py. */
-int registrar_arquivo(Enlace *en, const char *caminho) {
-    for (int i = 0; i < en->n_arquivos_fonte; i++) if (strcmp(en->arquivos_fonte[i], caminho) == 0) return i;
-    CRESCER(en->arquivos_fonte, en->n_arquivos_fonte, en->cap_arquivos_fonte);
-    en->arquivos_fonte[en->n_arquivos_fonte] = xstrdup(en, caminho);
-    return en->n_arquivos_fonte++;
+int registrar_arquivo(Enlace *en, char *caminho, char *real) {   /* fica com os dois textos */
+    CRESCER(en->arquivos, en->n_arquivos, en->cap_arquivos);
+    en->arquivos[en->n_arquivos] = (Arquivo){ .caminho = caminho, .real = real };
+    return en->n_arquivos++;
 }
 void diagnosticar(Enlace *en, const char *codigo, Lugar onde, const char *mensagem) {
     if (en->n_diagnosticos >= MAX_DIAGNOSTICOS) return;
@@ -211,7 +210,7 @@ void imprimir_json(Enlace *en, const char *texto) {
 }
 /* "linha 3: mensagem", com o nome do arquivo antes se não for o principal, que é sempre o 0 */
 void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem) {
-    snprintf(buf, tam, "%s%slinha %d: %s", arquivo ? en->arquivos_fonte[arquivo] : "", arquivo ? ", " : "", linha, mensagem);
+    snprintf(buf, tam, "%s%slinha %d: %s", arquivo ? en->arquivos[arquivo].caminho : "", arquivo ? ", " : "", linha, mensagem);
 }
 static void ordenar_diagnosticos(Enlace *en) {
     for (int i = 1; i < en->n_diagnosticos; i++) {   /* ordenação estável; são poucos */
@@ -230,7 +229,7 @@ _Noreturn void terminar_verificacao(Enlace *en) {
     ordenar_diagnosticos(en);
     if (en->modo == VERIFICAR_JSON || en->modo == ANALISAR) {
         fprintf(en->saida, "{\"formato\":1,\"versao\":\"" ENLACE_VERSAO "\",\"arquivos\":[");
-        for (int i = 0; i < en->n_arquivos_fonte; i++) { if (i) fputc(',', en->saida); imprimir_json(en, en->arquivos_fonte[i]); }
+        for (int i = 0; i < en->n_arquivos; i++) { if (i) fputc(',', en->saida); imprimir_json(en, en->arquivos[i].caminho); }
         fprintf(en->saida, "],\"diagnosticos\":[");
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
@@ -245,7 +244,7 @@ _Noreturn void terminar_verificacao(Enlace *en) {
     } else {
         for (int i = 0; i < en->n_diagnosticos; i++) {
             Diagnostico *d = &en->diagnosticos[i];
-            escrever_erros(en, "%s:%d: %s: %s\n", en->arquivos_fonte[d->arquivo], d->onde.linha, d->codigo, d->mensagem);
+            escrever_erros(en, "%s:%d: %s: %s\n", en->arquivos[d->arquivo].caminho, d->onde.linha, d->codigo, d->mensagem);
         }
         if (en->n_diagnosticos) escrever_erros(en, "%d erro(s) encontrado(s).\n", en->n_diagnosticos);
         else fprintf(en->saida, "Nenhum erro encontrado.\n");
@@ -340,16 +339,12 @@ FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso) {
 #endif
     return en->arquivo_aberto;
 }
-/* arquivo de código-fonte; 'onde' é o 'importar' que o pediu, ou linha 0 no arquivo principal */
-char *ler_arquivo(Enlace *en, const char *caminho, Lugar onde) {
+/* O código de um arquivo aberto no editor, ou de 'f'. 'onde' é o 'importar' que o pediu, ou linha 0 no arquivo principal. */
+char *ler_fonte(Enlace *en, const Aberto *aberto, FILE *f, const char *caminho, Lugar onde) {
     size_t n = 0;
     char *buf;
-    const Aberto *aberto = achar_aberto(en, caminho);
     if (aberto) { n = aberto->tam; buf = xstrndup(en, aberto->texto, n); }
     else {
-        int negado = 0;   /* o próprio programa (linha 0) foi escolhido por quem executa */
-        FILE *f = onde.linha > 0 ? abrir_autorizado(en, caminho, IMPORTAR, &negado) : abrir_arquivo(en, caminho, "rb");
-        if (negado) erro_arquivo(en, "E6009", onde, "sem permissão para ler '%s'", caminho);
         if (!f) erro_arquivo(en, "E6002", onde, "não foi possível abrir '%s'", caminho);
         buf = ler_tudo(en, f, &n);
         fechar_arquivo(en);

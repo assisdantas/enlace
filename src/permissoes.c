@@ -344,14 +344,67 @@ void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo) 
     xfree(en, pasta);
 }
 /* Abre, se quem executa autorizou. '*negado' separa a falta de permissão de um arquivo que não abre. */
+static FILE *abrir_real(Enlace *en, const char *real, Acesso acesso, int *negado) {
+    const PastaAutorizada *p = real ? autorizado(&en->pode[acesso], real) : NULL;
+    *negado = !p;
+    en->arquivo_aberto = NULL;
+    return p ? abrir_em(en, p, real, acesso, negado) : NULL;
+}
 FILE *abrir_autorizado(Enlace *en, const char *caminho, Acesso acesso, int *negado) {
     *negado = 0;
     if (!en->restrito) return abrir_arquivo(en, caminho, acesso == GRAVAR ? "wb" : "rb");
     char *real = resolver(en, &en->pode[acesso], caminho);
-    const PastaAutorizada *p = real ? autorizado(&en->pode[acesso], real) : NULL;
-    *negado = !p;
-    en->arquivo_aberto = NULL;
-    FILE *f = p ? abrir_em(en, p, real, acesso, negado) : NULL;
+    FILE *f = abrir_real(en, real, acesso, negado);
     xfree(en, real);
     return f;
+}
+
+/* ---------------- identidade dos módulos (D70) ----------------
+   Um módulo é o caminho real do arquivo. O que é aberto é esse caminho, e não o que foi escrito: com restrição, nenhum atalho posto depois
+   é seguido (ver abrir_em). */
+
+/* O caminho real, como o sistema o escreve, ou o inteiro, se o arquivo não existir. NULL = não dá para saber, ou é '*negado'. */
+char *identificar_arquivo(Enlace *en, const char *caminho, int importado, int *negado) {
+    *negado = 0;
+    if (importado && en->restrito) {
+        char *real = resolver(en, &en->pode[IMPORTAR], caminho);
+        *negado = !real || !autorizado(&en->pode[IMPORTAR], real);
+        return real;
+    }
+    char *completo = caminho_completo(en, caminho), *real = completo ? caminho_real(en, completo) : NULL;
+    if (!real) return completo;
+    xfree(en, completo);
+    return real;
+}
+FILE *abrir_modulo(Enlace *en, const char *real, int *negado) {
+    *negado = 0;
+    return en->restrito ? abrir_real(en, real, IMPORTAR, negado) : abrir_arquivo(en, real, "rb");
+}
+/* o mesmo caminho, escrito como nos programas: com '/', e sem o "\\?\" do Windows */
+char *caminho_limpo(Enlace *en, const char *real) {
+#ifdef _WIN32
+    int rede = strncmp(real, "\\\\?\\UNC\\", 8) == 0;
+    char *limpo = xstrdup(en, real + (rede ? 6 : strncmp(real, "\\\\?\\", 4) == 0 ? 4 : 0));
+    for (char *c = limpo; *c; c++) if (*c == '\\') *c = '/';
+    if (rede) limpo[0] = '/';
+    return limpo;
+#else
+    return xstrdup(en, real);
+#endif
+}
+/* a partir da raiz, só pelo texto; NULL se não der */
+char *caminho_inteiro(Enlace *en, const char *caminho) {
+#ifdef _WIN32
+    char *completo = caminho_completo(en, caminho), *limpo = completo ? caminho_limpo(en, completo) : NULL;
+    xfree(en, completo);
+    return limpo;
+#else
+    char aqui[PATH_MAX];
+    if (*caminho == '/') return xstrdup(en, caminho);
+    if (!getcwd(aqui, sizeof aqui)) return NULL;
+    size_t n = strlen(aqui) + strlen(caminho) + 2;
+    char *r = xmalloc(en, n);
+    snprintf(r, n, "%s/%s", aqui, caminho);
+    return r;
+#endif
 }

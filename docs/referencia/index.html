@@ -758,6 +758,7 @@ por fora: linha 4: divisão por zero</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">12</pre>
 <ul>
 <li><strong>O caminho</strong> parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use <code>/</code> para entrar em uma pasta e <code>..</code> para voltar: <code>importar "../comum/datas.enlace" como datas</code>.</li>
+<li><strong>Um arquivo aberto por um atalho</strong> do sistema (*link* simbólico ou junção) importa a partir da pasta em que ele realmente está.</li>
 <li><strong>Só o <code>importar</code> funciona assim.</strong> Os arquivos que o programa lê e grava partem da pasta em que ele é executado.</li>
 <li><strong>O apelido</strong> vale só no arquivo que faz o <code>importar</code>. Uma variável local com o mesmo nome o esconde.</li>
 <li><strong><code>privado</code></strong> impede o uso de uma função, tipo, interface ou método fora do próprio arquivo. Um método privado também não conta para cumprir uma <a href="#interfaces">interface</a>.</li>

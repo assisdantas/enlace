@@ -90,13 +90,20 @@ void ler_abertos(Enlace *en, FILE *f) {
         if (p == ini || *p != ' ' || !quebra || tam >= (size_t)(fim - quebra - 1) || quebra[1 + tam] != '\n') entrada_invalida(en);
         *quebra = 0;
         CRESCER(en->abertos, en->n_abertos, en->cap_abertos);
-        en->abertos[en->n_abertos++] = (Aberto){ p + 1, quebra + 1, tam };
+        en->abertos[en->n_abertos++] = (Aberto){ .caminho = p + 1, .texto = quebra + 1, .tam = tam };
         normalizar_caminho(p + 1);
+        int negado;
+        char *real = identificar_arquivo(en, p + 1, 0, &negado);
+        en->abertos[en->n_abertos - 1].real = real;
         p = quebra + 1 + tam + 1;
     }
 }
-const Aberto *achar_aberto(Enlace *en, const char *caminho) {
-    for (int i = 0; i < en->n_abertos; i++) if (strcmp(en->abertos[i].caminho, caminho) == 0) return &en->abertos[i];
+/* o programa, pelo nome dado a ele; um módulo, só pelo caminho real */
+const Aberto *achar_aberto(Enlace *en, const char *caminho, const char *real) {
+    for (int i = 0; i < en->n_abertos; i++) {
+        const Aberto *a = &en->abertos[i];
+        if ((caminho && strcmp(a->caminho, caminho) == 0) || (real && a->real && strcmp(a->real, real) == 0)) return a;
+    }
     return NULL;
 }
 

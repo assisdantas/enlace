@@ -326,6 +326,22 @@ static void testar_erros(void) {
     IGUAL(enlace_carregar_texto(i, "regra do banco", com_modulo), ENLACE_OK);
     TEXTO(CHAMA0(i, "g"), "11.5");
     enlace_destruir(i);
+    /* o nome dado a um texto não o confunde com o arquivo de mesmo nome: não é um círculo, nem o módulo é o texto */
+    i = enlace_criar(); enlace_autorizar(i, ".", ENLACE_LER);
+    IGUAL(enlace_carregar_texto(i, "fretes.enlace", com_modulo), ENLACE_OK);
+    TEXTO(CHAMA0(i, "g"), "11.5");
+    enlace_destruir(i);
+    /* o registro de módulos é de cada instância: a segunda lê o arquivo como ele está agora */
+    I *instancias[2];
+    for (int k = 0; k < 2; k++) {
+        FILE *f = fopen("modulo_de_teste.enlace", "wb");
+        fprintf(f, "func n() -> inteiro:\n    retornar %d\n", k + 1);
+        fclose(f);
+        i = instancias[k] = enlace_criar(); enlace_autorizar(i, ".", ENLACE_LER);
+        IGUAL(enlace_carregar_texto(i, NULL, "importar \"modulo_de_teste.enlace\" como m\nfunc g() -> inteiro:\n    retornar m.n()\n"), ENLACE_OK);
+    }
+    remove("modulo_de_teste.enlace");
+    for (int k = 0; k < 2; k++) { i = instancias[k]; TEXTO(CHAMA0(i, "g"), k ? "2" : "1"); enlace_destruir(i); }
     i = enlace_criar(); enlace_autorizar(i, ".", ENLACE_LER); enlace_carregar_arquivo(i, "regras.enlace");
     IGUAL(strstr(CHAMA(i, "ler", TXT("fretes.enlace")), "func frete") != NULL, 1);
     enlace_destruir(i);

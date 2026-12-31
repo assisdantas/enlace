@@ -12,6 +12,7 @@ shift $((OPTIND - 1))
 temp="$(mktemp -d)"
 # apaga sem seguir os atalhos que uma falha pode ter deixado
 trap 'cd /; [ "${OS:-}" = Windows_NT ] && cmd //c "rd /s /q $(cygpath -w "$temp")" || rm -rf "$temp"' EXIT
+grep -q ler_fonte "$fontes/enlace.h" || set -- "$@" -DSEM_REGISTRO
 fios=-pthread; [ "${OS:-}" = Windows_NT ] && { fios=; fontes="$(cygpath -m "$fontes")"; }
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -O2 -I"$fontes" -o "$temp/trocas.exe" "$raiz/testes/trocas.c" $fios "$@" || exit 2
 mkdir "$temp/disco" && cd "$temp/disco" && "$temp/trocas.exe" "$segundos"

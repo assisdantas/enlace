@@ -106,7 +106,14 @@ typedef struct {
     int privado, opcional, variadico, fixo;
 } Simbolo;
 typedef struct { int simbolo, arquivo; Lugar onde; } Ocorrencia;
-typedef struct { const char *caminho, *texto; size_t tam; } Aberto;
+typedef struct { const char *caminho, *texto; size_t tam; char *real; } Aberto;   /* 'real' NULL: não é o texto de um arquivo */
+/* Um arquivo do programa; o principal é sempre o 0. Um módulo é reconhecido pelo caminho real, e lido uma vez só (D70). */
+typedef struct {
+    char *caminho;             /* como aparece em mensagens e em --analisar */
+    char *real;                /* NULL no programa que veio de um texto: não é nenhum arquivo */
+    char *fonte;               /* de um módulo, o que foi lido */
+    int sem_relativo;          /* não há caminho a partir da pasta do programa: está em outra unidade, por exemplo */
+} Arquivo;
 
 #define TAM_NOME_TIPO 240
 
@@ -133,7 +140,8 @@ struct Enlace {
 
     /* leitura do programa */
     Diagnostico diagnosticos[MAX_DIAGNOSTICOS]; int n_diagnosticos;
-    char **arquivos_fonte; int n_arquivos_fonte, cap_arquivos_fonte;
+    Arquivo *arquivos; int n_arquivos, cap_arquivos;
+    char *pasta_do_programa;           /* a pasta-base real; ver mostrar_caminho() */
     jmp_buf *retomada;                 /* onde a leitura continua depois de um erro; NULL = não continua */
     int arquivo_atual;                 /* arquivo em leitura ou da declaração em conferência */
     uintptr_t base_pilha_analise;
@@ -143,7 +151,7 @@ struct Enlace {
     char **aliases_importados; int n_aliases_importados, cap_aliases_importados;
     int *simbolos_aliases; int cap_simbolos_aliases;   /* paralelo a aliases_importados */
     int inicio_aliases;
-    char **pilha_importacao; int n_pilha_importacao, cap_pilha_importacao;
+    int *pilha_importacao; int n_pilha_importacao, cap_pilha_importacao;
     char **sombras; int n_sombras, cap_sombras;   /* variáveis locais que escondem uma função na renomeação */
 
     /* análise para editores */
@@ -287,7 +295,7 @@ typedef struct Tipo {
 typedef struct Node {
     NodeType tipo;
     Lugar onde;            /* o nome, o sinal ou a palavra que melhor aponta o nó */
-    int arquivo;           /* posição em 'arquivos_fonte' */
+    int arquivo;           /* posição em 'arquivos' */
     char *str;             /* nome / operador / campo / texto literal */
     long long ival;
     Decimal dec;
@@ -481,7 +489,7 @@ void *xrealloc(Enlace *en, void *p, size_t n);
 char *xstrdup(Enlace *en, const char *s);
 char *xstrndup(Enlace *en, const char *s, size_t n);
 _Noreturn void erro_fatal(Enlace *en, const char *fmt, ...);
-int registrar_arquivo(Enlace *en, const char *caminho);
+int registrar_arquivo(Enlace *en, char *caminho, char *real);
 void diagnosticar(Enlace *en, const char *codigo, Lugar onde, const char *mensagem);
 int tamanho_utf8(const unsigned char *s);
 void escrever_lugar(Enlace *en, char *buf, size_t tam, int arquivo, int linha, const char *mensagem);
@@ -494,11 +502,15 @@ void checar_aninhamento(Enlace *en, Lugar onde);
 int fechar_arquivo(Enlace *en);
 char *ler_tudo(Enlace *en, FILE *f, size_t *n);
 FILE *abrir_arquivo(Enlace *en, const char *caminho, const char *acesso);
-char *ler_arquivo(Enlace *en, const char *caminho, Lugar onde);
+char *ler_fonte(Enlace *en, const Aberto *aberto, FILE *f, const char *caminho, Lugar onde);
 
 /* permissoes.c */
 void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo);
 FILE *abrir_autorizado(Enlace *en, const char *caminho, Acesso acesso, int *negado);
+char *identificar_arquivo(Enlace *en, const char *caminho, int importado, int *negado);
+FILE *abrir_modulo(Enlace *en, const char *real, int *negado);
+char *caminho_limpo(Enlace *en, const char *real);
+char *caminho_inteiro(Enlace *en, const char *caminho);
 
 /* lexador.c */
 void conferir_utf8(Enlace *en, const char *fonte);
@@ -512,7 +524,7 @@ Tipo *tipo_new(Enlace *en, TipoBase base);
 Node *parse(Enlace *en, Tokens toks);
 
 /* modulos.c */
-void pilha_importacao_push(Enlace *en, const char *caminho);
+void pilha_importacao_push(Enlace *en, int arquivo);
 void normalizar_caminho(char *c);
 void registrar_apelido(Enlace *en, const Token *apelido, int arquivo);
 void usar_apelido(Enlace *en, const char *nome, Lugar onde);
@@ -602,7 +614,7 @@ int criar_simbolo(Enlace *en, const char *classe, const char *nome, Lugar onde, 
 void usar_simbolo(Enlace *en, int simbolo, Lugar onde);
 void imprimir_simbolos(Enlace *en);
 void ler_abertos(Enlace *en, FILE *f);
-const Aberto *achar_aberto(Enlace *en, const char *caminho);
+const Aberto *achar_aberto(Enlace *en, const char *caminho, const char *real);
 void descrever_linguagem(Enlace *en);
 void imprimir_json(Enlace *en, const char *texto);
 const char *palavra_chave(int i);

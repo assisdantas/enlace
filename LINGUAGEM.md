@@ -944,6 +944,7 @@ func principal():
 
 - **O caminho** parte da pasta do arquivo que importa, não importa de onde você execute o programa. Use `/` para entrar
   em uma pasta e `..` para voltar: `importar "../comum/datas.enlace" como datas`.
+- **Um arquivo aberto por um atalho** do sistema (*link* simbólico ou junção) importa a partir da pasta em que ele realmente está.
 - **Só o `importar` funciona assim.** Os arquivos que o programa lê e grava partem da pasta em que ele é executado.
 - **O apelido** vale só no arquivo que faz o `importar`. Uma variável local com o mesmo nome o esconde.
 - **`privado`** impede o uso de uma função, tipo, interface ou método fora do próprio arquivo. Um método privado também não conta para

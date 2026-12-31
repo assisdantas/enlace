@@ -7,30 +7,17 @@
 #include "enlace.h"
 
 /* ---- 'importar "caminho.enlace" como apelido' ----
-   Resolve, lexa e parseia o arquivo importado IMEDIATAMENTE (recursivo — o próprio arquivo
-   importado pode ter seus próprios 'importar'), e funde as declarações de topo dele na lista
-   do programa atual, renomeadas com prefixo "apelido." (funções e tipos ficam
-   "apelido.nome"; métodos mantêm o nome original mas têm 'dono' prefixado, pra dispatch
-   'instancia.metodo()' continuar batendo quando a instância foi construída via
-   'apelido.Tipo(...)'). O caminho parte da pasta do arquivo que importa (caminho_importado).
-   Já os arquivos que o programa lê e grava partem do diretório de trabalho do processo.
+   Lê e junta o arquivo importado imediatamente, e ele pode ter os próprios 'importar'. As declarações dele entram na lista do programa,
+   renomeadas com o prefixo "apelido.": funções e tipos ficam "apelido.nome"; métodos mantêm o nome, e têm o 'dono' prefixado.
 
-   Cada OCORRÊNCIA de 'importar' faz sua própria mescla independente, mesmo que o mesmo
-   arquivo já tenha sido importado em outro lugar do programa — de propósito: se B e C
-   importam "base.enlace" cada um com seu próprio apelido, cada um precisa da SUA PRÓPRIA
-   cópia renomeada consistentemente (a de B vira "b.base.X", a de C vira "c.base.X"); tentar
-   compartilhar uma única cópia entre os dois exigiria rastrear qual prefixo "canônico" cada
-   símbolo recebeu na primeira vez que foi mesclado, o que so vale a pena numa resolução de
-   módulo de verdade, não nessa versão simples. O preço é reimportações repetidas do mesmo
-   caminho não serem deduplicadas (só reparseia de novo) e, num "diamante" de verdade (B e C
-   deveriam enxergar o MESMO tipo de A), os tipos de cada cópia não são intercambiáveis — ver
-   LINGUAGEM.md. Pilha de importação em andamento detecta CICLO de verdade (A importa B
-   importa A), que é sempre um erro em qualquer estratégia de cache.
+   Um módulo é reconhecido pelo caminho real do arquivo, dentro desta instância, e lido uma vez só. O caminho pedido parte da pasta do
+   arquivo que importa: a real, se for um módulo; a que quem executa escreveu, se for o programa. Já os arquivos que o programa lê e grava
+   partem do diretório de trabalho do processo.
 
    Um módulo não enxerga os nomes de quem o importa (D63): ver Renomeacao e visivel(). */
-void pilha_importacao_push(Enlace *en, const char *caminho) {
+void pilha_importacao_push(Enlace *en, int arquivo) {
     CRESCER(en->pilha_importacao, en->n_pilha_importacao, en->cap_pilha_importacao);
-    en->pilha_importacao[en->n_pilha_importacao++] = xstrdup(en, caminho);
+    en->pilha_importacao[en->n_pilha_importacao++] = arquivo;
 }
 
 static int eh_separador(char c) {
@@ -73,16 +60,97 @@ void normalizar_caminho(char *c) {
     }
     *dst = 0;
 }
+/* quanto do caminho é a pasta, com a barra */
+static size_t tamanho_pasta(const char *c) {
+    size_t pasta = tamanho_raiz(c);
+    for (size_t i = pasta; c[i]; i++) if (eh_separador(c[i])) pasta = i + 1;
+    return pasta;
+}
 /* Onde está o arquivo pedido por um 'importar' escrito em 'de'. */
 static char *caminho_importado(Enlace *en, const char *de, const char *caminho) {
-    size_t pasta = tamanho_raiz(de);
-    for (size_t i = pasta; de[i]; i++) if (eh_separador(de[i])) pasta = i + 1;
+    size_t pasta = tamanho_pasta(de);
     if (tamanho_raiz(caminho)) pasta = 0;
     size_t tam = pasta + strlen(caminho) + 1;
     char *r = xmalloc(en, tam);
     snprintf(r, tam, "%.*s%s", (int)pasta, de, caminho);
     normalizar_caminho(r);
     return r;
+}
+
+/* ---------------- como um arquivo é mostrado ----------------
+   A partir da pasta do programa, como quem executa a escreveu: não depende de quem importa, nem da ordem. */
+
+/* o caminho de 'real' a partir de 'pasta', os dois limpos; NULL se não houver. '*sobe' = quantas pastas acima */
+static char *caminho_relativo(Enlace *en, const char *pasta, const char *real, int *sobe) {
+    size_t raiz = tamanho_raiz(pasta), comum = 0, i = 0;
+    if (raiz == 2 && pasta[1] == '/')   /* "//servidor/pasta/": dali para cima não há caminho */
+        for (int barras = 0; pasta[raiz] && barras < 2; raiz++) barras += pasta[raiz] == '/';
+    for (; pasta[i] && pasta[i] == real[i]; i++) if (pasta[i] == '/') comum = i + 1;
+    if (!pasta[i] && real[i] == '/') comum = i + 1;
+    if (comum < raiz || comum == 0) return NULL;
+    *sobe = 0;
+    if (comum <= strlen(pasta)) for (const char *c = pasta + comum; *c; c++) *sobe += c == pasta + comum || (*c == '/' && c[1]);
+    size_t tam = 3 * (size_t)*sobe + strlen(real + comum) + 1;
+    char *r = xmalloc(en, tam);
+    for (int k = 0; k < *sobe; k++) memcpy(r + 3 * k, "../", 3);
+    strcpy(r + 3 * *sobe, real + comum);
+    return r;
+}
+static int mesmo_texto(const char *a, const char *b) {
+#ifdef _WIN32
+    return _stricmp(a, b) == 0;
+#else
+    return strcmp(a, b) == 0;
+#endif
+}
+/* o fim de cada caminho que não tem relativo, o bastante para não haver dois iguais */
+static void mostrar_finais(Enlace *en) {
+    for (int i = 1; i < en->n_arquivos; i++) {
+        if (!en->arquivos[i].sem_relativo) continue;
+        char *este = caminho_limpo(en, en->arquivos[i].real), *fim = este + strlen(este);
+        size_t repete = 1;
+        while (repete && fim > este) {
+            while (fim > este && *--fim != '/') { }
+            size_t n = strlen(fim);
+            repete = 0;
+            for (int k = 0; k < en->n_arquivos; k++) {
+                if (k == i || !en->arquivos[k].real) continue;
+                char *outro = caminho_limpo(en, en->arquivos[k].real);
+                size_t m = strlen(outro);
+                repete |= m >= n && strcmp(outro + m - n, fim) == 0;
+                xfree(en, outro);
+            }
+        }
+        xfree(en, en->arquivos[i].caminho);
+        en->arquivos[i].caminho = xstrdup(en, *fim == '/' ? fim + 1 : fim);
+        xfree(en, este);
+    }
+}
+/* Põe um módulo no registro. Um editor precisa de um caminho que possa abrir; uma mensagem nunca tem um caminho inteiro que quem executa não
+   tenha escrito. */
+static int registrar_modulo(Enlace *en, char *real) {
+    const char *programa = en->arquivos[0].caminho;
+    char *dada = xstrndup(en, programa, tamanho_pasta(programa));
+    int negado, sobe = 0, editor = en->modo == VERIFICAR_JSON || en->modo == ANALISAR;
+    if (!en->pasta_do_programa) {
+        char *pasta = identificar_arquivo(en, *dada ? dada : ".", 1, &negado);
+        en->pasta_do_programa = pasta ? caminho_limpo(en, pasta) : xstrdup(en, "");
+        xfree(en, pasta);
+    }
+    char *limpo = caminho_limpo(en, real), *relativo = caminho_relativo(en, en->pasta_do_programa, limpo, &sobe), *mostrado = relativo;
+    int por_texto = !sobe;   /* "..", se a pasta dada for um atalho, levaria a outro lugar */
+    if (relativo && sobe) {
+        char *inteira = caminho_inteiro(en, *dada ? dada : ".");
+        if (inteira) { normalizar_caminho(inteira); por_texto = mesmo_texto(inteira, en->pasta_do_programa); }
+        xfree(en, inteira);
+    }
+    if (relativo && por_texto) mostrado = caminho_importado(en, dada, relativo);
+    else if (!relativo || editor) mostrado = xstrdup(en, limpo);
+    int arquivo = registrar_arquivo(en, mostrado, real);
+    if (mostrado != relativo) xfree(en, relativo);
+    xfree(en, limpo); xfree(en, dada);
+    if (!relativo && !editor) { en->arquivos[arquivo].sem_relativo = 1; mostrar_finais(en); }
+    return arquivo;
 }
 
 /* 'arquivo': o que o apelido representa, ou -1 se não pôde ser lido */
@@ -223,20 +291,37 @@ void renomear_nos(Enlace *en, Node *n, const Renomeacao *r) {
     en->n_sombras = marca;
 }
 
+/* O arquivo pedido por um 'importar': o que já está no registro, ou um novo, lido agora. */
+static int achar_ou_ler_modulo(Enlace *en, const char *pedido, Lugar onde) {
+    const Arquivo *de = &en->arquivos[en->arquivo_atual];
+    char *base = en->arquivo_atual ? caminho_limpo(en, de->real) : xstrdup(en, de->caminho);
+    char *caminho = caminho_importado(en, base, pedido), *citado = caminho_importado(en, de->caminho, pedido);
+    int negado, arquivo = 0;
+    char *real = identificar_arquivo(en, caminho, 1, &negado);
+    if (negado) erro_arquivo(en, "E6009", onde, "sem permissão para ler '%s'", citado);
+    if (!real) erro_arquivo(en, "E6002", onde, "não foi possível abrir '%s'", citado);
+    while (arquivo < en->n_arquivos && (!en->arquivos[arquivo].real || strcmp(en->arquivos[arquivo].real, real) != 0)) arquivo++;
+    if (arquivo == en->n_arquivos) {
+        const Aberto *aberto = achar_aberto(en, NULL, real);
+        FILE *f = aberto ? NULL : abrir_modulo(en, real, &negado);
+        if (negado) erro_arquivo(en, "E6009", onde, "sem permissão para ler '%s'", citado);
+        char *fonte = ler_fonte(en, aberto, f, citado, onde);
+        registrar_modulo(en, real);
+        en->arquivos[arquivo].fonte = fonte;
+    } else xfree(en, real);
+    xfree(en, base); xfree(en, caminho); xfree(en, citado);
+    return arquivo;
+}
 void mesclar_importado(Enlace *en, Node *prog, const char *pedido, const Token *tok_apelido, Lugar onde) {
     const char *apelido = tok_apelido->texto;
-    const char *de = en->pilha_importacao[en->n_pilha_importacao - 1];
-    char *caminho = caminho_importado(en, de, pedido);
+    int arquivo = achar_ou_ler_modulo(en, pedido, onde);
     for (int i = 0; i < en->n_pilha_importacao; i++)
-        if (strcmp(en->pilha_importacao[i], caminho) == 0) erro_arquivo(en, "E6001", onde, "importação cíclica envolvendo '%s'", caminho);
-    char *fonte = ler_arquivo(en, caminho, onde);
-    pilha_importacao_push(en, caminho);
+        if (en->pilha_importacao[i] == arquivo) erro_arquivo(en, "E6001", onde, "importação cíclica envolvendo '%s'", en->arquivos[arquivo].caminho);
+    pilha_importacao_push(en, arquivo);
     int arquivo_de_quem_importa = en->arquivo_atual;
-    int arquivo = en->arquivo_atual = registrar_arquivo(en, caminho);
-    xfree(en, caminho);
-    conferir_utf8(en, fonte);
-    Tokens toks = lexar(en, fonte, 1, 0, 0);
-    xfree(en, fonte);
+    en->arquivo_atual = arquivo;
+    conferir_utf8(en, en->arquivos[arquivo].fonte);
+    Tokens toks = lexar(en, en->arquivos[arquivo].fonte, 1, 0, 0);
     int inicio_de_quem_importa = en->inicio_aliases;
     en->inicio_aliases = en->n_aliases_importados;
     Node *sub = parse(en, toks);

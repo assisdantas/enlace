@@ -68,6 +68,10 @@ jobs:
         run: testes/api.sh -t 20 -- ${{ matrix.flags }}
         env:
           CC: ${{ matrix.cc || 'gcc' }}
+      - name: Módulos por vários caminhos
+        run: testes/modulos.sh -- ${{ matrix.flags }}
+        env:
+          CC: ${{ matrix.cc || 'gcc' }}
       - name: Trocar e mover pastas durante a abertura de arquivos
         run: testes/trocas.sh -t 24 -- ${{ matrix.flags }}
         env:

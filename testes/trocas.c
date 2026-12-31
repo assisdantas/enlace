@@ -295,6 +295,17 @@ static FILE *abrir_do_jeito_antigo(Enlace *en, const char *caminho, Acesso acess
     *negado = !real || !autorizado(&en->pode[acesso], real);
     return *negado ? NULL : abrir_arquivo(en, real, acesso == GRAVAR ? "wb" : "rb");
 }
+/* como um módulo é lido, em achar_ou_ler_modulo() */
+static char *importar(Enlace *en, const char *caminho) {
+#ifdef SEM_REGISTRO   /* até a v0.12.0 */
+    return ler_arquivo(en, caminho, (Lugar){1, 0, 0});
+#else
+    int negado = 0;
+    char *real = identificar_arquivo(en, caminho, 1, &negado);
+    FILE *f = negado ? NULL : abrir_modulo(en, real, &negado);
+    return negado || !f ? NULL : ler_fonte(en, NULL, f, caminho, (Lugar){1, 0, 0});
+#endif
+}
 /* Devolve 1 se o conteúdo de fora foi lido. O que foi gravado fora é procurado depois, por mudou_fora(). */
 static int usar(Uso uso) {
     static const char *pasta[] = { "app" };
@@ -309,7 +320,7 @@ static int usar(Uso uso) {
         if (uso <= IMPORTACAO) {
             char *lido = NULL;
             size_t n = 0;
-            if (uso == IMPORTACAO && !controle) lido = ler_arquivo(en, caminho, (Lugar){1, 0, 0});
+            if (uso == IMPORTACAO && !controle) lido = importar(en, caminho);
             else {
                 FILE *f = controle ? abrir_do_jeito_antigo(en, caminho, LER, &negado) : abrir_autorizado(en, caminho, LER, &negado);
                 if (f) { lido = ler_tudo(en, f, &n); fechar_arquivo(en); }

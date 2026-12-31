@@ -146,7 +146,7 @@ static void carregar(Enlace *en, void *dado) {
     if (c->programa) {
         normalizar_caminho(nome);
         CRESCER(en->abertos, en->n_abertos, en->cap_abertos);
-        en->abertos[en->n_abertos++] = (Aberto){ nome, c->programa, strlen(c->programa) };
+        en->abertos[en->n_abertos++] = (Aberto){ .caminho = nome, .texto = c->programa, .tam = strlen(c->programa) };
     }
     aplicar_permissoes(en, c->uso, c->programa ? NULL : nome);
     Node *principal;
