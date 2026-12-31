@@ -232,6 +232,8 @@ static int desfazer_outra(void) {
 static int fazer_movida(void) { return mover("app", "guardada"); }
 static int desfazer_movida(void) { return mover("guardada", "app"); }
 static int fazer_arquivo(void) {
+    /* no Windows, o arquivo trocado depois de aberto é achado com o nome novo, e gravar nele cria este, na mesma pasta */
+    remove("app/d/e/t.txt");
     if (!mover("app/d/e/f.txt", "app/d/e/t.txt")) return 0;
     if (atalho_de_arquivo("fora/f.txt", "app/d/e/f.txt")) return 1;
     ATE_CONSEGUIR(mover("app/d/e/t.txt", "app/d/e/f.txt"));
@@ -260,6 +262,7 @@ static int desfazer_vazia(void) {
 }
 
 typedef struct { const char *nome; int (*fazer)(void); int (*desfazer)(void); int fura_controle; } TrocaDePasta;
+static int no_controle[20];   /* quantas vezes cada uma foi feita */
 static const TrocaDePasta TROCAS[] = {
     { "a pasta do arquivo vira atalho", fazer_pasta, desfazer_pasta, 1 },
     { "a pasta de cima vira atalho", fazer_de_cima, desfazer_de_cima, 1 },
@@ -347,6 +350,8 @@ static void trocar_em_cada_ponto(const TrocaDePasta *qual) {
                 if (!controle && ++falhas <= 10) printf("FALHOU: %s, ao %s, antes da chamada %d, desfeita %d depois: %s\n", qual->nome, USOS[uso], ponto, duracao, lido ? "leu de fora" : "gravou fora");
             }
     printf("%s %-48s %5ld pontos, %5d trocas feitas, %5ld abertos, %5ld recusados, %4ld saíram da pasta\n", controle ? "controle" : "novo    ", qual->nome, pontos, feitas, abertos, recusados, vazados);
+    if (controle) no_controle[qual - TROCAS] = feitas;
+    else if (!feitas && no_controle[qual - TROCAS]) { printf("FALHOU: a troca só foi feita no controle, e a abertura nova não foi testada\n"); falhas++; }
     if (controle && qual->fura_controle && feitas && !vazados) { printf("FALHOU: o jeito antigo não foi furado, e o teste não testou nada\n"); falhas++; }
 }
 
@@ -406,6 +411,7 @@ static void trocar_enquanto_usa(const TrocaDePasta *qual, double segundos) {
     arrumar();
     printf("sem parar %-47s %7ld trocas, %7ld abertos, %7ld recusados, %ld lidos de fora%s\n", qual->nome, atomic_load(&voltas), abertos, recusados, vazados, gravado ? ", E GRAVOU FORA" : "");
     if (vazados || gravado) { printf("FALHOU: saiu da pasta autorizada\n"); falhas++; }
+    if (!atomic_load(&voltas)) { printf("FALHOU: sem trocas, nada foi testado\n"); falhas++; }
 }
 
 int main(int argc, char **argv) {
@@ -423,7 +429,11 @@ int main(int argc, char **argv) {
     for (controle = 1; controle >= 0; controle--) for (int k = 0; k < N_TROCAS; k++) trocar_em_cada_ponto(&TROCAS[k]);
     controle = 0;
     for (int k = 0; k < N_TROCAS; k++) {
-        if (!TROCAS[k].fazer()) { printf("sem parar: %s: o sistema não deixa este usuário fazer\n", TROCAS[k].nome); continue; }
+        if (!TROCAS[k].fazer()) {
+            printf("sem parar: %s: o sistema não deixa este usuário fazer\n", TROCAS[k].nome);
+            if (no_controle[k]) { printf("FALHOU: mas deixou antes\n"); falhas++; }
+            continue;
+        }
         ATE_CONSEGUIR(TROCAS[k].desfazer());
         trocar_enquanto_usa(&TROCAS[k], segundos / N_TROCAS);
     }
