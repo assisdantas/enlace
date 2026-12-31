@@ -1,0 +1,40 @@
+// um engano de digitação recebe a sugestão do nome certo (D77)
+importar "modulos/palavras.enlace" como palavras
+tipo Cliente(nome: texto, endereco: texto, limite: decimal)
+tipo Pilha<T>(itens: Lista<T>)
+interface Imprimivel:
+    func descrever() -> texto
+func descrever(self: Cliente) -> texto em Cliente:
+    retornar self.nome
+func processar_pedido(cliente: Cliente, quantidade: inteiro) -> inteiro:
+    retornar quantidade
+func mostrar(x: Imprimivel, p: Pilha<inteiro>) -> texto:
+    imprimir(p.items)
+    retornar x.descrver()
+
+func enganos(c: Cliente, hoje_mesmo: data):
+    imprimr("falta uma letra")
+    imprimiir("sobra uma")
+    imprmiir("invertida")
+    Imprimir("maiúscula")
+    var quantidade := 3
+    imprimir(quantidad, quantidde, Quantidade, qauntidade)
+    processa_pedido(c, 1)
+    processar_pedido(clinete: c, quantidade: 1)
+    imprimir(c.enderco, c.descreve(), hoje_mesmo.dia_semna)
+    var x: intero = 1
+    var y: Listta<texto> = []
+    var z: Clientes = c
+    imprimir(verdadero, Agluma(1), nada)
+    imprimir(palavra.fixo(), palavras.fixoo(), palavras.Fixxo(3))
+    para cada i em [1, 2]:
+        se i == 1: continua
+        parrar
+        ceeder
+    Clinte("a", "b", 1.0)
+
+// nomes curtos, com números diferentes ou distantes demais: nenhuma sugestão
+func sem_sugestao(valor1: inteiro, ano: inteiro, cor: texto):
+    imprimir(valor2, anu, com, total, imprimir_tudo(1), main)
+func principal():
+    imprimir("não roda")

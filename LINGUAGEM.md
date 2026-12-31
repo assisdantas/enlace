@@ -27,7 +27,7 @@ Para executar, passe o arquivo ao interpretador:
 ./enlace programa.enlace
 ```
 
-No Windows, use `.\enlace.exe programa.enlace`. O que vier depois do arquivo é [do programa](#argumentos-e-teclado). A opção `--versao` mostra a versão instalada.
+No Windows, use `.\enlace.exe programa.enlace`. O arquivo precisa ter a função `principal`: sem ela, ele é um [módulo](#módulos), que só outro programa usa. O que vier depois do arquivo é [do programa](#argumentos-e-teclado). A opção `--versao` mostra a versão instalada.
 
 Antes de executar, o Enlace confere o programa inteiro. Se houver erro, nenhuma instrução roda. O programa
 termina com código 0 quando dá certo e 1 quando há erro.
@@ -48,7 +48,7 @@ ordem das funções e dos tipos não importa, mas um módulo precisa ser importa
 
 Nomes podem ter letras, números e `_`, mas não começam por número. Acentos são aceitos e fazem parte do nome:
 `preço` e `preco` são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no
-mesmo lugar e, se você usar o errado, sugere o certo. Uma variável também não pode ter o nome de um `tipo` do mesmo
+mesmo lugar. Uma variável também não pode ter o nome de um `tipo` do mesmo
 arquivo nem de `Algo`, `Nada`, `Ok` e `Erro`.
 
 ```enlace
@@ -61,6 +61,10 @@ func principal():
 1 erro(s) de tipo -- o programa não foi executado:
   linha 3: variável não definida: 'preco'. Você quis dizer 'preço'?
 ```
+
+A sugestão aparece quando existe um nome parecido, inclusive de função, campo, tipo, módulo ou palavra da linguagem: `imprimr` sugere `imprimir`, e
+`enquato x < 3:` sugere `enquanto`. Em nomes de até três letras, só o acento e as maiúsculas contam, e nomes que diferem em um número, como `valor1` e
+`valor2`, nunca são confundidos.
 
 ### Palavras reservadas
 
@@ -1404,7 +1408,7 @@ func principal():
 ```saida
 3 erro(s) de tipo -- o programa não foi executado:
   linha 4: 'saldo' de 'Conta' espera inteiro, recebeu texto
-  linha 5: tipo 'Conta' não tem campo 'sald'
+  linha 5: tipo 'Conta' não tem campo 'sald'. Você quis dizer 'saldo'?
   linha 6: '+' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois
 ```
 

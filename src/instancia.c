@@ -64,7 +64,15 @@ int carregar_programa(Enlace *en, const char *arquivo, int biblioteca, FILE *ent
         }
     }
     if (!*principal && !biblioteca && !en->ha_erro_de_escrita) {
-        const char *falta = "função 'principal' não encontrada";
+        char falta[600];
+        Sugestao s = procurar_parecido("principal");
+        for (int i = 0; i < programa->list_len; i++) if (programa->list[i]->tipo == ND_FUNC_DECL && !programa->list[i]->arquivo && !programa->list[i]->dono) considerar(en, &s, programa->list[i]->str);
+        int modulo = 0;   /* tem o que ser importado? */
+        for (int i = 0; i < programa->list_len; i++) modulo |= !programa->list[i]->arquivo;
+        if (s.achado) snprintf(falta, sizeof falta, "função 'principal' não encontrada: é por ela que o programa começa. A função '%.200s' devia ter esse nome?", s.achado);
+        else snprintf(falta, sizeof falta, "função 'principal' não encontrada: %s", modulo ?
+                      "este arquivo é um módulo, para ser usado com 'importar'. Execute o programa que o importa ou, se o programa é este, escreva 'func principal():'" :
+                      "é por ela que o programa começa. Escreva 'func principal():' e, abaixo, as instruções");
         if (en->modo == EXECUTAR) erro_fatal(en, "%s", falta);
         diagnosticar(en, "E6005", (Lugar){1, 0, 0}, falta);
     }

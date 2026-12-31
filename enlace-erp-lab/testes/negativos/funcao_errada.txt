@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 5: função ou variável não definida: 'imprimri'
+  linha 5: função ou variável não definida: 'imprimri'. Você quis dizer 'imprimir'?
 --- codigo 1

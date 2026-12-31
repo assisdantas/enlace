@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 6: variável não definida: 'sald'
+  linha 6: variável não definida: 'sald'. Você quis dizer 'saldo'?
 --- codigo 1

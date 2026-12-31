@@ -61,6 +61,13 @@ static Token *espera(Enlace *en, Parser *p, TipoToken t, const char *desc) {
     }
     return avanca(p);
 }
+/* final da mensagem se 't' parece uma das palavras de 'lista' escrita com um engano, ou "" */
+static const char *palavra_parecida(Enlace *en, const Token *t, const char *const *lista) {
+    if (t->tipo != T_IDENT) return "";
+    Sugestao s = procurar_parecido(t->texto);
+    for (; *lista; lista++) considerar(en, &s, *lista);
+    return voce_quis_dizer(en, s.achado);
+}
 /* a linha seguinte à do corpo que acabou de ser lido; o que há em branco depois dele ainda é dele */
 static int fim_do_corpo(Parser *p) {
     int linha = p->t[p->pos - 1].onde.linha, i = p->pos;
@@ -200,6 +207,11 @@ static Tipo *parse_tipo(Enlace *en, Parser *p) {
         escrito = espera(en, p, T_IDENT, "nome de tipo");
         char *q = nome_de_modulo(en, nome, escrito->texto);
         xfree(en, nome); nome = q;
+    } else if (checa(p, T_PONTO)) {
+        const Arquivo *a = &en->arquivos[en->arquivo_atual];
+        Sugestao s = procurar_parecido(nome);
+        for (int i = 0; i < a->n_apelidos; i++) considerar(en, &s, a->apelidos[i].nome);
+        erro_fonte(en, "E2018", escrito->onde, "não há um módulo com o apelido '%s' neste arquivo%s", nome, voce_quis_dizer(en, s.achado));
     }
 
     if (checa(p, T_MENOR)) {
@@ -518,7 +530,10 @@ static Node *parse_declaracao_topo(Enlace *en, Parser *p) {
     if (checa(p, T_FUNC)) n = parse_funcao(en, p);
     else if (checa(p, T_TIPO)) n = parse_tipo_decl(en, p);
     else if (eh_interface(p) || eh_interface_sem_nome(p)) n = parse_interface(en, p);
-    else { erro_fonte(en, "E2004", pk(p)->onde, "declaração de topo inesperada"); }
+    else {
+        static const char *const TOPO[] = {"func", "tipo", "interface", "importar", "privado", NULL};
+        erro_fonte(en, "E2004", pk(p)->onde, "declaração de topo inesperada%s", palavra_parecida(en, pk(p), TOPO));
+    }
     n->bval = privado;
     return n;
 }
@@ -737,7 +752,8 @@ static Node *parse_instrucao(Enlace *en, Parser *p) {
         espera(en, p, T_NEWLINE, "quebra de linha");
         return n;
     }
-    Lugar onde = pk(p)->onde;
+    const Token *primeira = pk(p);
+    Lugar onde = primeira->onde;
     Node *expr = parse_expressao(en, p);
     if (checa(p, T_ATRIB)) {
         avanca(p);
@@ -747,7 +763,15 @@ static Node *parse_instrucao(Enlace *en, Parser *p) {
         espera(en, p, T_NEWLINE, "quebra de linha");
         return n;
     }
+    if (!checa(p, T_NEWLINE)) {   /* 'enquato x < 3:' é um nome seguido de outro */
+        static const char *const INSTRUCOES[] = {"var", "fixo", "combinar", "caso", "retornar", "enquanto", "para", "tarefa", "tentar", "capturar", "senao", "senaose", NULL};
+        const char *certa = palavra_parecida(en, primeira, INSTRUCOES);
+        char falta[400];
+        snprintf(falta, sizeof falta, "quebra de linha%s", certa);
+        if (*certa) erro_fonte(en, "E2002", onde, "esperado %s", falta);
+    }
     espera(en, p, T_NEWLINE, "quebra de linha");
+    if (expr->tipo == ND_IDENT) expr->bval = 1;   /* ver parecido_visivel */
     Node *n = node_new(en, ND_EXPR_STMT, onde);
     n->a = expr;
     return n;

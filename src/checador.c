@@ -94,68 +94,60 @@ static void erro_tipo(Enlace *en, const char *codigo, Lugar onde, const char *fm
     diagnosticar(en, codigo, onde, corpo);
 }
 
-/* Próxima letra de um nome sem o acento: 'ç' vale 'c'. Cobre as letras latinas de U+00C0 a
-   U+00FF e o acento escrito como caractere à parte (U+0300 a U+036F). */
-static int proxima_sem_acento(const unsigned char **p) {
-    static const char BASES[] = "AAAAAA?CEEEEIIII?NOOOOO??UUUUY??aaaaaa?ceeeeiiii?nooooo??uuuuy?y";
-    while ((**p == 0xCC && (*p)[1]) || (**p == 0xCD && (*p)[1] && (*p)[1] <= 0xAF)) *p += 2;
-    if (**p == 0xC3 && (*p)[1] >= 0x80 && (*p)[1] <= 0xBF && BASES[(*p)[1] - 0x80] != '?') {
-        *p += 2;
-        return BASES[(*p)[-1] - 0x80];
-    }
-    return **p ? *(*p)++ : 0;
+/* ---------------- sugestões ---------------- */
+static const char *parecido_em(Enlace *en, char **nomes, int n, const char *nome) {
+    Sugestao s = procurar_parecido(nome);
+    for (int i = 0; i < n; i++) considerar(en, &s, nomes[i]);
+    return s.achado;
 }
-/* 1 se os nomes são diferentes, mas só no acento ('preço' e 'preco') */
-static int so_muda_acento(const char *a, const char *b) {
-    if (strcmp(a, b) == 0) return 0;
-    const unsigned char *x = (const unsigned char *)a, *y = (const unsigned char *)b;
-    int c;
-    do {
-        c = proxima_sem_acento(&x);
-        if (c != proxima_sem_acento(&y)) return 0;
-    } while (c);
-    return 1;
+static void considerar_varios(Enlace *en, Sugestao *s, const char *const *nomes) { for (; *nomes; nomes++) considerar(en, s, *nomes); }
+/* as declarações de um arquivo; de um módulo, só o que ele não esconde */
+static void considerar_decls(Enlace *en, Sugestao *s, Node **decls, int n, int arquivo) {
+    for (int i = 0; i < n; i++)
+        if (decls[i]->arquivo == arquivo && !(arquivo != en->arquivo_atual && decls[i]->bval)) considerar(en, s, nome_simples(decls[i]->str));
 }
-/* final da mensagem de nome não encontrado; vale até a próxima chamada */
-static const char *voce_quis_dizer(Enlace *en, const char *certo) {
-    if (!certo) return "";
-    snprintf(en->texto_sugestao, sizeof en->texto_sugestao, ". Você quis dizer '%s'?", certo);
-    return en->texto_sugestao;
-}
-static const char *parecido_em(char **nomes, int n, const char *nome) {
-    for (int i = 0; i < n; i++) if (so_muda_acento(nomes[i], nome)) return nomes[i];
-    return NULL;
-}
-/* das declarações do arquivo atual ou, se o nome for 'apelido.nome', das do módulo: então o resultado também tem o apelido */
-static const char *parecido_decl(Enlace *en, Node **decls, int n, const char *nome) {
+/* O nome mais parecido com 'nome', que não existe: um tipo, se 'esc' for NULL, ou o que pode aparecer em uma expressão. De 'apelido.nome', a
+   busca é no módulo, e o resultado também tem o apelido. 'sozinho': o nome é a linha inteira, e podia ser uma instrução. */
+static const char *parecido_visivel(Enlace *en, EscopoTipo *esc, const char *nome, int sozinho) {
+    static const char *const TIPOS[] = {"inteiro", "decimal", "texto", "booleano", "data", "inteiro32", "inteiro64", "Lista", "Opcional", "Resultado", "Tarefa", NULL};
+    static const char *const VALORES[] = {"verdadeiro", "falso", "Nada", "Algo", "Ok", "Erro", NULL};
+    static const char *const INSTRUCOES[] = {"parar", "continuar", "ceder", "relancar", NULL};
     const char *ponto = strchr(nome, '.');
     const Apelido *a = ponto ? achar_apelido(en, en->arquivo_atual, nome, (size_t)(ponto - nome)) : NULL;
+    if (ponto && (!a || a->modulo < 0)) return NULL;
     int arquivo = a ? a->modulo : en->arquivo_atual;
-    if (ponto && !a) return NULL;
-    for (int i = 0; i < n; i++) {
-        const char *simples = nome_simples(decls[i]->str);
-        if (decls[i]->arquivo != arquivo || (a && decls[i]->bval) || !so_muda_acento(simples, a ? ponto + 1 : nome)) continue;
-        if (!a) return simples;
-        size_t tam = (size_t)(ponto - nome) + strlen(simples) + 2;
-        char *r = xmalloc(en, tam);
-        snprintf(r, tam, "%.*s.%s", (int)(ponto - nome), nome, simples);
-        return r;
+    Sugestao s = procurar_parecido(a ? ponto + 1 : nome);
+    if (esc && !a) for (EscopoTipo *e = esc; e; e = e->pai) for (int i = 0; i < e->len; i++) considerar(en, &s, e->nomes[i]);
+    if (esc) considerar_decls(en, &s, en->funcoes_decls, en->n_funcoes_decls, arquivo);
+    if (esc && !a) {
+        for (const BuiltinDef *b = BUILTINS; b->nome; b++) considerar(en, &s, b->nome);
+        const Arquivo *atual = &en->arquivos[arquivo];
+        for (int i = 0; i < atual->n_apelidos; i++) considerar(en, &s, atual->apelidos[i].nome);
     }
-    return NULL;
+    considerar_decls(en, &s, en->decls_tipos, en->n_decls_tipos, arquivo);
+    if (!a) considerar_varios(en, &s, esc ? VALORES : TIPOS);
+    if (sozinho) considerar_varios(en, &s, INSTRUCOES);
+    if (!a || !s.achado) return s.achado;
+    size_t tam = (size_t)(ponto - nome) + strlen(s.achado) + 2;
+    char *r = xmalloc(en, tam);
+    snprintf(r, tam, "%.*s.%s", (int)(ponto - nome), nome, s.achado);
+    return r;
 }
-static const char *parecido_no_escopo(EscopoTipo *e, const char *nome) {
-    for (; e; e = e->pai) {
-        const char *achado = parecido_em(e->nomes, e->len, nome);
-        if (achado) return achado;
+/* campo ou, se 'metodos', também método de um 'tipo' ou interface */
+static const char *parecido_no_tipo(Enlace *en, const Node *tdecl, const char *nome, int metodos) {
+    Sugestao s = procurar_parecido(nome);
+    for (int i = 0; tdecl && i < tdecl->names_len; i++) considerar(en, &s, tdecl->names[i]);
+    if (tdecl && metodos && tdecl->tipo == ND_INTERFACE_DECL) for (int i = 0; i < tdecl->list_len; i++) considerar(en, &s, tdecl->list[i]->str);
+    for (int i = 0; tdecl && metodos && i < en->n_metodos_decls; i++) {
+        const Node *m = en->metodos_decls[i];
+        if (strcmp(m->dono, tdecl->str) == 0 && !(m->bval && m->arquivo != en->arquivo_atual)) considerar(en, &s, nome_simples(m->str));
     }
-    return NULL;
+    return s.achado;
 }
-/* variável, função ou função embutida visível em 'esc' */
-static const char *parecido_visivel(Enlace *en, EscopoTipo *esc, const char *nome) {
-    const char *achado = parecido_no_escopo(esc, nome);
-    if (!achado) achado = parecido_decl(en, en->funcoes_decls, en->n_funcoes_decls, nome);
-    for (const BuiltinDef *b = BUILTINS; !achado && b->nome; b++) if (so_muda_acento(b->nome, nome)) achado = b->nome;
-    return achado;
+/* o nome visível em 'esc' que só difere no acento, ou NULL */
+static const char *mesmo_sem_acento(EscopoTipo *e, const char *nome) {
+    for (; e; e = e->pai) for (int i = 0; i < e->len; i++) if (so_muda_acento(e->nomes[i], nome)) return e->nomes[i];
+    return NULL;
 }
 /* 'tipo' com esse nome declarado no arquivo em conferência */
 static int tipo_do_arquivo(Enlace *en, const char *nome) {
@@ -186,7 +178,7 @@ static void escrever_tipos_dos_simbolos(Enlace *en) {
 /* define uma variável escrita pelo usuário; recusa a que só difere no acento de outra visível e a
    que tem o nome de um 'tipo', porque 'Nome(...)' ficaria ambíguo */
 static void declarar_variavel(Enlace *en, EscopoTipo *esc, const char *nome, Tipo *t, Lugar onde, int simbolo) {
-    const char *outro = esc_buscar(esc, nome) ? NULL : parecido_no_escopo(esc, nome);
+    const char *outro = esc_buscar(esc, nome) ? NULL : mesmo_sem_acento(esc, nome);
     if (tipo_do_arquivo(en, nome)) erro_tipo(en, "E3017", onde, "'%s' é o nome de um tipo; escolha outro nome para a variável", nome);
     if (eh_tag_construtora(nome)) erro_tipo(en, "E3018", onde, "'%s' é um construtor da linguagem; escolha outro nome para a variável", nome);
     if (outro) erro_tipo(en, "E3001", onde, "já existe '%s'; '%s' só muda o acento", outro, nome);
@@ -607,7 +599,7 @@ static void checar_tipo_existe(Enlace *en, Tipo *t) {
                 if (strcmp(en->decls_tipos[i]->genericos[k], t->nome) == 0) dono = en->decls_tipos[i];
         if (dono) erro_tipo(en, "E3021", t->onde, "'%s' só vale na declaração de '%s' e nos métodos dele", t->nome, nome_mostrado(en, dono->str));
         else erro_tipo(en, "E3002", t->onde, "tipo não existe: '%s'%s", como_escrito(t->nome),
-                       voce_quis_dizer(en, parecido_decl(en, en->decls_tipos, en->n_decls_tipos, t->nome)));
+                       voce_quis_dizer(en, parecido_visivel(en, NULL, t->nome, 0)));
     }
     int cabem = decl ? decl->n_genericos : t->base == TB_RESULTADO ? 2 : t->base == TB_LISTA || t->base == TB_OPCIONAL || t->base == TB_TAREFA ? 1 : funcao ? 0 : t->n_args;
     if (t->n_args > cabem || (decl && t->n_args && t->n_args < cabem)) {
@@ -641,7 +633,7 @@ static void checar_argumentos(Enlace *en, Node *n, EscopoTipo *esc, Node *decl, 
             for (int k = pula; k < n_fixos; k++) if (strcmp(decl->names[k], argnome) == 0) { idx = k; break; }
             if (idx < 0) {
                 erro_tipo(en, "E3003", n->list[i]->onde, "%s '%s' não tem '%s'%s", oque, nome, argnome,
-                          voce_quis_dizer(en, parecido_em(decl->names + pula, n_fixos - pula, argnome)));
+                          voce_quis_dizer(en, parecido_em(en, decl->names + pula, n_fixos - pula, argnome)));
                 nomeado_errado = 1;
                 checar_expr(en, n->list[i], esc);
                 continue;
@@ -825,12 +817,8 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
                 }
                 return m->tipo1 ? trocar_params(en, m->tipo1, &troca) : tipo_new(en, TB_DESCONHECIDO);
             }
-            const char *certo = tdecl ? parecido_em(tdecl->names, tdecl->names_len, n->a->str) : NULL;
-            for (int i = 0; tdecl && !certo && i < en->n_metodos_decls; i++)
-                if (strcmp(en->metodos_decls[i]->dono, alvo->nome) == 0) certo = parecido_decl(en, &en->metodos_decls[i], 1, n->a->str);
-            if (tdecl && !certo && tdecl->tipo == ND_INTERFACE_DECL) certo = parecido_decl(en, tdecl->list, tdecl->list_len, n->a->str);
             checar_args(en, n, esc, args);
-            erro_tipo(en, "E3004", n->onde, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(en, alvo), n->a->str, voce_quis_dizer(en, certo));
+            erro_tipo(en, "E3004", n->onde, "tipo '%s' não tem campo nem método '%s'%s", tipo_nome_legivel(en, alvo), n->a->str, voce_quis_dizer(en, parecido_no_tipo(en, tdecl, n->a->str, 1)));
         } else checar_args(en, n, esc, args);
         return tipo_new(en, TB_DESCONHECIDO);
     }
@@ -889,9 +877,7 @@ static Tipo *checar_call(Enlace *en, Node *n, EscopoTipo *esc, Tipo *esperado) {
                 args[1] = checar_esperando(en, n->list[1], esc, args[0] && args[0]->base == TB_LISTA ? args[0]->p1 : NULL);
             } else checar_args(en, n, esc, args);
             if (b) return checar_builtin(en, n, args, b, esc);
-            const char *certo = parecido_visivel(en, esc, nome);
-            if (!certo) certo = parecido_decl(en, en->decls_tipos, en->n_decls_tipos, nome);
-            erro_tipo(en, "E3005", n->onde, "função ou variável não definida: '%s'%s", como_escrito(nome), voce_quis_dizer(en, certo));
+            erro_tipo(en, "E3005", n->onde, "função ou variável não definida: '%s'%s", como_escrito(nome), voce_quis_dizer(en, parecido_visivel(en, esc, nome, 0)));
             return tipo_new(en, TB_DESCONHECIDO);
         }
     }
@@ -921,7 +907,7 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *
             usar_simbolo(en, f ? f->simbolo : esc_simbolo(esc, n->str), n->onde);
             const BuiltinDef *b = t || f ? NULL : achar_builtin(n->str);
             if (!t && !f && !b)
-                erro_tipo(en, "E3006", n->onde, "variável não definida: '%s'%s", como_escrito(n->str), voce_quis_dizer(en, parecido_visivel(en, esc, n->str)));
+                erro_tipo(en, "E3006", n->onde, "variável não definida: '%s'%s", como_escrito(n->str), voce_quis_dizer(en, parecido_visivel(en, esc, n->str, n->bval)));
             return t ? t : f ? tipo_da_funcao(en, f, 0, &(Troca){ { f }, { params_abertos(en, f) } }, f->tipo1) : b ? tipo_da_embutida(en, b) : tipo_new(en, TB_DESCONHECIDO);
         }
         case ND_BINARY: {
@@ -1007,13 +993,17 @@ static Tipo *checar_expr_com_limite(Enlace *en, Node *n, EscopoTipo *esc, Tipo *
                             return trocar_params(en, tdecl->tipos_lista[i], &(Troca){ { tdecl }, { args_do_tipo(alvo, tdecl) } });
                         }
                     erro_tipo(en, "E3007", n->onde, "tipo '%s' não tem campo '%s'%s", nome_mostrado(en, alvo->nome), n->str,
-                              voce_quis_dizer(en, parecido_em(tdecl->names, tdecl->names_len, n->str)));
+                              voce_quis_dizer(en, parecido_no_tipo(en, tdecl, n->str, 0)));
                 }
             } else if (alvo && alvo->base == TB_DATA &&
                        (strcmp(n->str, "ano") == 0 || strcmp(n->str, "mes") == 0 || strcmp(n->str, "dia") == 0 || strcmp(n->str, "dia_semana") == 0)) {
                 n->bval = 1;   /* parte de uma data, que não pode receber valor */
                 return tipo_new(en, TB_INT);
-            } else if (tipo_conhecido(alvo)) erro_tipo(en, "E3008", n->onde, "%s não tem campo '%s'", tipo_nome_legivel(en, alvo), n->str);
+            } else if (tipo_conhecido(alvo)) {
+                static char *const PARTES[] = {"ano", "mes", "dia", "dia_semana"};
+                erro_tipo(en, "E3008", n->onde, "%s não tem campo '%s'%s", tipo_nome_legivel(en, alvo), n->str,
+                          alvo->base == TB_DATA ? voce_quis_dizer(en, parecido_em(en, (char **)PARTES, 4, n->str)) : "");
+            }
             return tipo_new(en, TB_DESCONHECIDO);
         }
         case ND_INDEX: {

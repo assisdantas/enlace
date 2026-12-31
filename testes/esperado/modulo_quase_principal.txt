@@ -1,0 +1,4 @@
+
+--- erros
+erro: função 'principal' não encontrada: é por ela que o programa começa. A função 'Principall' devia ter esse nome?
+--- codigo 1

@@ -39,6 +39,7 @@ arquivo .enlace
 | `modulos.c` | `mesclar_importado` | Junção dos módulos importados |
 | `checador.c` | `checar_programa` | Nomes, tipos, argumentos, exaustividade; escopos em `EscopoTipo` |
 | `analise.c` | `criar_simbolo`, `usar_simbolo` | Nomes do programa e descrição da linguagem, para editores |
+| `sugestoes.c` | `considerar`, `voce_quis_dizer` | O nome mais parecido com um que não existe |
 | `formatador.c` | `formatar_arquivo` | Reescreve os espaços do programa, sem tocar nos tokens |
 | `valores.c` | `value_retain`, `value_release` | Contagem de referências, escopos (`Env`), comparação e texto de `Value` |
 | `ciclos.c` | `liberar_ciclos`, `acompanhar` | Liberação de valores que se referem em círculo |

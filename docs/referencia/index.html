@@ -154,7 +154,7 @@ footer a { color: #fff; }
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Olá, mundo!</pre>
 <p>Para executar, passe o arquivo ao interpretador:</p>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">./enlace programa.enlace</pre>
-<p>No Windows, use <code>.\enlace.exe programa.enlace</code>. O que vier depois do arquivo é <a href="#argumentos-e-teclado">do programa</a>. A opção <code>--versao</code> mostra a versão instalada.</p>
+<p>No Windows, use <code>.\enlace.exe programa.enlace</code>. O arquivo precisa ter a função <code>principal</code>: sem ela, ele é um <a href="#módulos">módulo</a>, que só outro programa usa. O que vier depois do arquivo é <a href="#argumentos-e-teclado">do programa</a>. A opção <code>--versao</code> mostra a versão instalada.</p>
 <p>Antes de executar, o Enlace confere o programa inteiro. Se houver erro, nenhuma instrução roda. O programa termina com código 0 quando dá certo e 1 quando há erro.</p>
 <h2 id="estrutura-do-código">Estrutura do código<a class="elo" href="#estrutura-do-código" aria-label="Link para esta seção">#</a></h2>
 <p>Fora das funções só pode haver importações de <a href="#módulos">módulos</a>, funções e tipos. Não há variáveis globais. A ordem das funções e dos tipos não importa, mas um módulo precisa ser importado antes de ser usado.</p>
@@ -166,12 +166,13 @@ footer a { color: #fff; }
 <li><strong>O arquivo</strong> precisa estar em UTF-8; em outra codificação, ele é recusado. Quebras de linha do Windows e do Linux funcionam.</li>
 </ul>
 <h3 id="nomes">Nomes<a class="elo" href="#nomes" aria-label="Link para esta seção">#</a></h3>
-<p>Nomes podem ter letras, números e <code>_</code>, mas não começam por número. Acentos são aceitos e fazem parte do nome: <code>preço</code> e <code>preco</code> são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no mesmo lugar e, se você usar o errado, sugere o certo. Uma variável também não pode ter o nome de um <code>tipo</code> do mesmo arquivo nem de <code>Algo</code>, <code>Nada</code>, <code>Ok</code> e <code>Erro</code>.</p>
+<p>Nomes podem ter letras, números e <code>_</code>, mas não começam por número. Acentos são aceitos e fazem parte do nome: <code>preço</code> e <code>preco</code> são diferentes. Para evitar confusão, o Enlace recusa dois nomes que só diferem no acento no mesmo lugar. Uma variável também não pode ter o nome de um <code>tipo</code> do mesmo arquivo nem de <code>Algo</code>, <code>Nada</code>, <code>Ok</code> e <code>Erro</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
     <span class="p">var</span> preço := 10
     imprimir(preco)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1 erro(s) de tipo -- o programa não foi executado:
   linha 3: variável não definida: 'preco'. Você quis dizer 'preço'?</pre>
+<p>A sugestão aparece quando existe um nome parecido, inclusive de função, campo, tipo, módulo ou palavra da linguagem: <code>imprimr</code> sugere <code>imprimir</code>, e <code>enquato x &lt; 3:</code> sugere <code>enquanto</code>. Em nomes de até três letras, só o acento e as maiúsculas contam, e nomes que diferem em um número, como <code>valor1</code> e <code>valor2</code>, nunca são confundidos.</p>
 <h3 id="palavras-reservadas">Palavras reservadas<a class="elo" href="#palavras-reservadas" aria-label="Link para esta seção">#</a></h3>
 <pre class="text" tabindex="0" role="region" aria-label="Texto">func  funcao  tipo  privado  importar  como  var
 se  senao  senaose  enquanto  para  cada  em  combinar  caso  retornar
@@ -1092,7 +1093,7 @@ Daqui a dez anos, 42.</pre>
     imprimir(1 + 2.5)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">3 erro(s) de tipo -- o programa não foi executado:
   linha 4: 'saldo' de 'Conta' espera inteiro, recebeu texto
-  linha 5: tipo 'Conta' não tem campo 'sald'
+  linha 5: tipo 'Conta' não tem campo 'sald'. Você quis dizer 'saldo'?
   linha 6: '+' entre inteiro e decimal sem conversão explícita — use decimal(x) ou trate um dos dois</pre>
 <p>Ele recusa:</p>
 <ul>

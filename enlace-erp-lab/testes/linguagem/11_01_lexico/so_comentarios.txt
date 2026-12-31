@@ -1,4 +1,4 @@
 
 --- erros
-erro: função 'principal' não encontrada
+erro: função 'principal' não encontrada: é por ela que o programa começa. Escreva 'func principal():' e, abaixo, as instruções
 --- codigo 1

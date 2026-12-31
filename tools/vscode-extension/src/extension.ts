@@ -1,7 +1,9 @@
 import { homedir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { readFile } from 'node:fs/promises';
 import { examinar, type Situacao, temVariavelDoEditor } from './interpretador.js';
+import { programasQueUsam, temPrincipal } from './modulo.js';
 import { ativarRecursos, recomecar } from './recursos.js';
 
 const ORIGEM = 'Enlace';
@@ -118,10 +120,17 @@ async function executarArquivo(recurso?: vscode.Uri): Promise<void> {
 /** Confere arquivo e interpretador e monta a tarefa. Devolve undefined se já avisou o usuário de um problema. */
 async function preparar(recurso?: vscode.Uri): Promise<vscode.Task | undefined> {
   const uri = recurso ?? vscode.window.activeTextEditor?.document.uri;
-  const documento = uri && (await vscode.workspace.openTextDocument(uri));
+  let documento = uri && (await vscode.workspace.openTextDocument(uri));
   if (!documento || documento.languageId !== 'enlace') { avisar('Abra um arquivo .enlace para executar.'); return; }
   if (documento.uri.scheme !== 'file') { avisar('Salve o arquivo no disco antes de executar.'); return; }
   if (documento.isDirty && !(await documento.save())) { avisar('O arquivo não foi salvo, então não foi executado.'); return; }
+
+  if (!temPrincipal(documento.getText())) {
+    const programa = await escolherPrograma(documento.uri.fsPath);
+    if (programa === undefined) return;
+    documento = await vscode.workspace.openTextDocument(programa);
+    if (documento.isDirty && !(await documento.save())) { avisar('O programa não foi salvo, então não foi executado.'); return; }
+  }
 
   const s = await situacao();
   if (s.tipo === 'ausente' || s.tipo === 'invalido') {
@@ -143,6 +152,22 @@ async function preparar(recurso?: vscode.Uri): Promise<vscode.Task | undefined> 
     new vscode.ProcessExecution(s.caminho, [arquivo], { cwd: pasta }), []);
   tarefa.presentationOptions = { reveal: vscode.TaskRevealKind.Always, panel: vscode.TaskPanelKind.Shared, clear: true, echo: true, focus: false, showReuseMessage: false };
   return tarefa;
+}
+
+/** O arquivo não tem 'principal'. Pergunta qual dos programas que o importam deve rodar; sem nenhum, devolve ele mesmo, e o interpretador explica. */
+async function escolherPrograma(modulo: string): Promise<string | undefined> {
+  const fontes = new Map<string, string>();
+  const abertos = new Map(vscode.workspace.textDocuments.map((d) => [d.uri.toString(), d.getText()]));
+  const achados = await vscode.workspace.findFiles('**/*.enlace', '**/node_modules/**', 2000);
+  await Promise.all(achados.map(async (uri) => {
+    const texto = abertos.get(uri.toString()) ?? await readFile(uri.fsPath, 'utf8').catch(() => undefined);
+    if (texto !== undefined) fontes.set(uri.fsPath, texto);
+  }));
+  const programas = programasQueUsam(modulo, fontes);
+  if (!programas.length) return modulo;
+  const itens = programas.map((caminho) => ({ label: path.basename(caminho), description: vscode.workspace.asRelativePath(path.dirname(caminho)), caminho }));
+  const escolha = await vscode.window.showQuickPick(itens, { title: `${path.basename(modulo)} é um módulo`, placeHolder: 'Escolha o programa que o importa para executar' });
+  return escolha?.caminho;
 }
 
 /** Sem pasta aberta, o VS Code só inicia terminais na pasta pessoal, onde os arquivos do programa se perderiam. */

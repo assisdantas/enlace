@@ -251,7 +251,7 @@ gcc -std=c11 -Wall -Wextra -O2 -o enlace.exe src/*.c
 | **Erros** | `tentar`, `capturar`, `relancar` |
 | **Módulos** | `importar "arquivo.enlace" como apelido`, declarações e métodos `privado`; um módulo só enxerga o que declara e importa |
 | **Concorrência** | Tarefas cooperativas com `tarefa` e `ceder`; `esperar` dá o resultado ou o erro, e `cancelar` interrompe |
-| **Funções embutidas** | 46, entre texto, matemática, listas, arquivos, datas e números aleatórios |
+| **Funções embutidas** | 48, entre texto, matemática, listas, arquivos, datas e números aleatórios |
 | **Memória** | Liberada automaticamente, inclusive a de valores que se referem em círculo |
 | **Limites** | `--memoria` e `--tempo` encerram um programa que passa do que você permitiu |
 | **Permissões** | `--ler` e `--gravar` dizem em que pastas o programa mexe |
@@ -362,6 +362,7 @@ testes/rodar.sh          # uma vez
 testes/rodar.sh -n 80    # 80 vezes cada programa
 testes/comando.sh        # opções da linha de comando
 python testes/entrada.py # argumentos e teclado, com acentos
+python testes/sugestoes.py # "Você quis dizer...?" em nomes com uma letra errada
 testes/api.sh            # a biblioteca para outros programas
 testes/integracao.sh     # os exemplos em C, Python e Pascal
 python testes/permissoes.py   # tentativas de escapar das pastas autorizadas

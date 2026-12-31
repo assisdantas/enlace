@@ -12,6 +12,7 @@ Suporte à linguagem [Enlace](https://github.com/assisdantas/enlace) no VS Code.
 - Lista as funções e os tipos do arquivo na Estrutura do Código.
 - Formata o arquivo (`Shift+Alt+F`), sem mudar o programa nem perder comentários.
 - Executa o arquivo aberto e mostra a saída, os erros e o código de término no terminal.
+- Ao executar um módulo, pergunta qual dos programas que o importam deve rodar.
 - Interrompe um programa em execução.
 
 Erros, sugestões, navegação e formatação pedem o Enlace 0.8 ou mais novo. Com o 0.7, funcionam as cores e a execução. Ainda não renomeia nem depura.

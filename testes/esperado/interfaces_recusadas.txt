@@ -14,7 +14,7 @@
   linha 48: tipo 'Forma' não tem campo 'lado'
   linha 49: 'n' de 'escalar' espera decimal, recebeu texto
   linha 50: 'escalar' é chamado pela interface 'Forma', e não aceita argumento nomeado
-  linha 51: tipo 'Forma' não tem campo nem método 'areas'
+  linha 51: tipo 'Forma' não tem campo nem método 'areas'. Você quis dizer 'area'?
   linha 52: lista de Forma com um item Circulo; 'area' é func() -> inteiro, e precisa ser func() -> decimal
   linha 53: a lista guarda Forma, mas recebeu inteiro
   linha 54: 'T' de 'primeiro' precisa cumprir Forma, e Circulo não cumpre; 'area' é func() -> inteiro, e precisa ser func() -> decimal

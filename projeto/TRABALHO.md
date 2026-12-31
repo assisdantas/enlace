@@ -94,7 +94,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E21 | Decimal exato, limites, datas e conversões da v0.9 (D42 a D45) | Núcleo | Concluída | `0.1 + 0.2 == 0.3`; contas e datas iguais às do Python em mais de 1,5 milhão de sorteios, por `testes/numeros.py`; suíte com 80 repetições |
 | E22 | Adaptar o ERP Lab para `decimal` e `data`, e validar o candidato da v0.9 | Validação | Concluída: aprovada com ressalvas | ERP adaptado (D47); nenhum teste reprovado em nove ambientes e uma hora de programas malformados sem queda; [parecer](../enlace-erp-lab/RESULTADOS_V0_9.md) |
 | E23 | Lançar a v0.9 com a extensão 0.2.1 | Núcleo | Concluída em 28 de dezembro de 2026 | Pacotes de Windows e Linux baixados e executados; site com as novidades no ar |
-| E24 | Explicar o que fazer ao executar um módulo sem `principal` | Núcleo e ferramentas | Pendente, depois da v0.9 | A mensagem diz que o arquivo é um módulo, e a extensão indica o programa a executar |
+| E24 | Explicar o que fazer ao executar um módulo sem `principal` | Núcleo e ferramentas | Feito em 31 de dezembro de 2026 (D77) | A mensagem diz que o arquivo é um módulo, e a extensão indica o programa a executar |
 | E25 | Tipos com parâmetro conferidos (T9, D49) | Núcleo | Concluída | Misturar tipos em `Pilha<T>` é erro antes da execução; ERP Lab e casos antigos sem nenhuma mudança |
 | E26 | Funções e métodos com parâmetro de tipo (D50) | Núcleo e ferramentas | Concluída | O tipo do resultado acompanha o dos argumentos, também entre módulos; cores e formatador reconhecem a escrita |
 | E27 | Limites dentro de listas e de tipos com parâmetro (D51) | Núcleo | Concluída | O limite vale por qualquer variável, em listas dentro de listas, campos e ciclos; nada muda quando um valor não cabe |
@@ -122,6 +122,8 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E49 | Abertura segura de arquivos (D72) | Núcleo | Concluída | Etapa 2 do plano, comprovada em Windows, Linux e macOS |
 | E50 | Identidade única dos módulos (D70, D71) | Núcleo | Feito em 31 de dezembro de 2026 | Etapas 3 a 6 do plano |
 | E51 | `parar` e `continuar`, lista mudada no laço e `escopo` (D73 a D75) | Núcleo | Feito em 31 de dezembro de 2026 | Regras das três decisões em testes, com os programas antigos adaptados e nenhum apagado |
+| E52 | `argumentos()` e `ler_linha()` (D76) | Núcleo | Feito em 31 de dezembro de 2026 | Acentos certos no console do Windows e em terminais do Linux e do macOS |
+| E53 | Sugestão para enganos de digitação (D77) | Núcleo | Feito em 31 de dezembro de 2026 | `imprimr` sugere `imprimir`; nenhuma sugestão errada nos programas do repositório |
 
 ## Riscos acompanhados
 

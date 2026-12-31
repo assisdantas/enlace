@@ -177,7 +177,7 @@ def conferir_auditoria():
 def codigos():
     """projeto/ferramentas/CODIGOS.md: o código de cada erro anterior à execução, tirado de src/."""
     achados = re.findall(r'(?:erro_fonte|anotar_erro|erro_tipo|erro_arquivo)\(en, "(E\d+)",[^"]*?"((?:[^"\\]|\\.)*)"', codigo_c)
-    achados += [('E6005', re.search(r'\*falta = "([^"]*)"', codigo_c)[1])]
+    achados += [('E6005', re.search(r'"(função \'principal\' não encontrada): %s"', codigo_c)[1])]
     mensagens = {}
     for codigo, texto in achados:
         texto = texto.replace('\\\\', '\\').replace('%%', '%')

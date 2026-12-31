@@ -185,6 +185,19 @@ const comPasta: [string, () => Promise<void>][] = [
     assert.equal(await executar(), 0);
     assert(existsSync(caminho('shell.txt')) && !existsSync(caminho('invadido.txt')));
   }],
+  ['ao executar um módulo, oferece o programa que o importa', async () => {
+    await abrir('usa_contas.enlace', `importar "partes/contas_dele.enlace" como c\n${grava('do_programa.txt', 'rodou')}`);
+    await abrir('partes/contas_dele.enlace', MODULO);
+    const antes = fins.length;
+    const fim = vscode.commands.executeCommand('enlace.executarArquivo');
+    await espera(1500);   // a lista, com o programa já marcado
+    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+    await fim;
+    await ate(() => fins.length > antes, 'fim do programa');
+    assert.equal(fins.at(-1), 0);
+    assert.equal(readFileSync(caminho('do_programa.txt'), 'utf8'), 'rodou');
+    await espera(700);
+  }],
   ['devolve o código 1 em erro de tipo e em erro de execução', async () => {
     await abrir('tipo.enlace', 'func principal():\n    imprimir(nada_disso)\n');
     assert.equal(await executar(), 1);

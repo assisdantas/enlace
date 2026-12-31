@@ -297,3 +297,6 @@ mudanças para quem escreve programas:
   ser erro: escreva `tipo Nome(...)`.
 - **`argumentos()` e `ler_linha()`:** o programa recebe o que foi escrito depois do nome dele, e lê o que é digitado ou redirecionado, com qualquer acento no Windows, no
   Linux e no macOS. Antes, escrever algo depois do arquivo mostrava a ajuda; agora isso vai para o programa, e as opções do Enlace precisam vir antes.
+- **"Você quis dizer...?" para qualquer engano de digitação**, e não só de acento: em variáveis, funções, campos, tipos, módulos e nas palavras da linguagem.
+- **Executar um módulo explica o que fazer:** a mensagem diz que o arquivo não tem `principal` e é usado por outro programa. No VS Code, a extensão oferece os programas
+  que o importam.

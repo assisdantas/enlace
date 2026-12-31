@@ -122,7 +122,8 @@ que uma falha na regra derrube o sistema.
 - [ ] Especificação da linguagem, independente deste interpretador
 - [ ] Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1
 - [ ] Tutorial para iniciantes e guia para quem vem de outras linguagens
-- [ ] Sugestão para qualquer engano de digitação nas mensagens de erro (hoje, só para acentos)
+- [x] Sugestão para qualquer engano de digitação nas mensagens de erro
+- [x] Mensagem que explica o que fazer ao executar um módulo
 
 **Pronta quando:** a especificação estiver completa e conferida por testes próprios.
 

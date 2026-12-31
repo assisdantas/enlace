@@ -20,7 +20,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2001` | `código aninhado demais` |
 | `E2002` | `esperado …` |
 | `E2003` | `parâmetro '...' variádico precisa ser o último` |
-| `E2004` | `declaração de topo inesperada` |
+| `E2004` | `declaração de topo inesperada…` |
 | `E2005` | `expressão inesperada` |
 | `E2006` | `chamada com mais de … argumentos` |
 | `E2007` | `parâmetro com '...' ou valor padrão precisa ser declarado sozinho, com o próprio tipo` |
@@ -34,6 +34,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E2015` | `falta o nome da interface, como em 'interface Nome:'` |
 | `E2016` | `para guardar uma tarefa, 'tarefa' precisa de uma chamada, como em 'tarefa f(x)'` |
 | `E2017` | `'escopo' não é mais aceita antes do nome; escreva 'tipo …(...)'` |
+| `E2018` | `não há um módulo com o apelido '…' neste arquivo…` |
 | `E3001` | `já existe '…'; '…' só muda o acento` |
 | `E3002` | `tipo não existe: '…'…` |
 | `E3003` | `… '…' não tem '…'…` |
@@ -41,7 +42,7 @@ Um código não muda de sentido nem é reaproveitado; a mensagem pode melhorar (
 | `E3005` | `função ou variável não definida: '…'…` |
 | `E3006` | `variável não definida: '…'…` |
 | `E3007` | `tipo '…' não tem campo '…'…` |
-| `E3008` | `… não tem campo '…'` |
+| `E3008` | `… não tem campo '…'…` |
 | `E3009` | `'…' não pode ser usado como padrão; os construtores são Algo, Nada, Ok e Erro` |
 | `E3010` | `'…' é uma função e não pode ser trocada` |
 | `E3011` | `parâmetro repetido: '…'` |

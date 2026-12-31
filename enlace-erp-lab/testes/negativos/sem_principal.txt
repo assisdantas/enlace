@@ -1,4 +1,4 @@
 
 --- erros
-erro: função 'principal' não encontrada
+erro: função 'principal' não encontrada: este arquivo é um módulo, para ser usado com 'importar'. Execute o programa que o importa ou, se o programa é este, escreva 'func principal():'
 --- codigo 1

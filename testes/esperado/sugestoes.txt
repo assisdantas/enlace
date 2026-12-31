@@ -1,0 +1,41 @@
+
+--- erros
+37 erro(s) de tipo -- o programa não foi executado:
+  linha 12: tipo 'Pilha' não tem campo 'items'. Você quis dizer 'itens'?
+  linha 13: tipo 'Imprimivel' não tem campo nem método 'descrver'. Você quis dizer 'descrever'?
+  linha 16: função ou variável não definida: 'imprimr'. Você quis dizer 'imprimir'?
+  linha 17: função ou variável não definida: 'imprimiir'. Você quis dizer 'imprimir'?
+  linha 18: função ou variável não definida: 'imprmiir'. Você quis dizer 'imprimir'?
+  linha 19: função ou variável não definida: 'Imprimir'. Você quis dizer 'imprimir'?
+  linha 21: variável não definida: 'quantidad'. Você quis dizer 'quantidade'?
+  linha 21: variável não definida: 'quantidde'. Você quis dizer 'quantidade'?
+  linha 21: variável não definida: 'Quantidade'. Você quis dizer 'quantidade'?
+  linha 21: variável não definida: 'qauntidade'. Você quis dizer 'quantidade'?
+  linha 22: função ou variável não definida: 'processa_pedido'. Você quis dizer 'processar_pedido'?
+  linha 23: função 'processar_pedido' não tem 'clinete'. Você quis dizer 'cliente'?
+  linha 24: tipo 'Cliente' não tem campo 'enderco'. Você quis dizer 'endereco'?
+  linha 24: tipo 'Cliente' não tem campo nem método 'descreve'. Você quis dizer 'descrever'?
+  linha 24: data não tem campo 'dia_semna'. Você quis dizer 'dia_semana'?
+  linha 25: tipo não existe: 'intero'. Você quis dizer 'inteiro'?
+  linha 25: 'x' declarada como intero, mas recebeu inteiro
+  linha 26: tipo não existe: 'Listta'. Você quis dizer 'Lista'?
+  linha 26: 'y' declarada como Listta<texto>, mas recebeu Lista<...>
+  linha 27: tipo não existe: 'Clientes'. Você quis dizer 'Cliente'?
+  linha 27: 'z' declarada como Clientes, mas recebeu Cliente
+  linha 28: variável não definida: 'verdadero'. Você quis dizer 'verdadeiro'?
+  linha 28: função ou variável não definida: 'Agluma'
+  linha 28: variável não definida: 'nada'. Você quis dizer 'Nada'?
+  linha 29: variável não definida: 'palavra'. Você quis dizer 'palavras'?
+  linha 29: função ou variável não definida: 'palavras.fixoo'. Você quis dizer 'palavras.fixo'?
+  linha 29: função ou variável não definida: 'palavras.Fixxo'. Você quis dizer 'palavras.Fixo'?
+  linha 31: variável não definida: 'continua'. Você quis dizer 'continuar'?
+  linha 32: variável não definida: 'parrar'. Você quis dizer 'parar'?
+  linha 33: variável não definida: 'ceeder'. Você quis dizer 'ceder'?
+  linha 34: função ou variável não definida: 'Clinte'. Você quis dizer 'Cliente'?
+  linha 38: variável não definida: 'valor2'
+  linha 38: variável não definida: 'anu'
+  linha 38: variável não definida: 'com'
+  linha 38: variável não definida: 'total'
+  linha 38: função ou variável não definida: 'imprimir_tudo'
+  linha 38: variável não definida: 'main'
+--- codigo 1

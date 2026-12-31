@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 6: tipo 'P' não tem campo 'nomes'
+  linha 6: tipo 'P' não tem campo 'nomes'. Você quis dizer 'nome'?
 --- codigo 1

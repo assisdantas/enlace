@@ -1,0 +1,18 @@
+
+--- erros
+14 erros de escrita -- o programa não foi executado:
+  linha 2: declaração de topo inesperada. Você quis dizer 'func'?
+  linha 4: declaração de topo inesperada. Você quis dizer 'tipo'?
+  linha 5: declaração de topo inesperada. Você quis dizer 'tipo'?
+  linha 6: declaração de topo inesperada. Você quis dizer 'importar'?
+  linha 7: declaração de topo inesperada. Você quis dizer 'privado'?
+  linha 9: não há um módulo com o apelido 'q' neste arquivo
+  linha 12: esperado quebra de linha
+  linha 13: esperado quebra de linha. Você quis dizer 'fixo'?
+  linha 14: esperado quebra de linha. Você quis dizer 'enquanto'?
+  linha 16: esperado quebra de linha. Você quis dizer 'para'?
+  linha 18: esperado quebra de linha. Você quis dizer 'retornar'?
+  linha 19: esperado quebra de linha. Você quis dizer 'combinar'?
+  linha 21: esperado quebra de linha. Você quis dizer 'tarefa'?
+  linha 22: esperado quebra de linha
+--- codigo 1

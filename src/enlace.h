@@ -649,6 +649,15 @@ Value builtin_maximo(Enlace *en, Value *args, int nargs);
 Value builtin_agora_ms(Enlace *en, Value *args, int nargs);
 const BuiltinDef *achar_builtin(const char *nome);
 
+/* sugestoes.c */
+#define MAX_LETRAS 40   /* nomes maiores só são comparados sem acentos nem maiúsculas */
+/* A busca pelo nome mais parecido com 'nome'. 'achado' é NULL se nenhum serve, e 'diferenca' é menor quanto mais parecido. */
+typedef struct { const char *nome, *achado; int diferenca, n, letras[MAX_LETRAS]; } Sugestao;
+int so_muda_acento(const char *a, const char *b);
+Sugestao procurar_parecido(const char *nome);
+void considerar(Enlace *en, Sugestao *s, const char *candidato);
+const char *voce_quis_dizer(Enlace *en, const char *certo);
+
 /* checador.c */
 void checar_programa(Enlace *en, Node *programa);
 Tipo *tipo_do_campo(Enlace *en, Node *decl, int i, Tipo *t);

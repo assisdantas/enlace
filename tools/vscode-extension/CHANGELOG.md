@@ -3,7 +3,8 @@
 ## Próxima versão
 
 - Cores de `parar` e `continuar`, só quando são instruções, e recuo da linha seguinte.
-- `escopo` passa a ter a cor de um nome comum.
+- `escopo` passa a ter a cor de um nome comum, e `argumentos` e `ler_linha`, a das funções embutidas.
+- Ao executar um módulo, que não tem `principal`, pergunta qual dos programas que o importam deve rodar.
 
 ## 0.4.1
 

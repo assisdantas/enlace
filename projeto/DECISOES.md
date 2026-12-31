@@ -88,6 +88,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D74 | Remover ou reordenar itens da lista percorrida é erro | Em vigor |
 | D75 | `escopo` deixa de ser palavra reservada | Em vigor |
 | D76 | `argumentos()` e `ler_linha()` | Em vigor |
+| D77 | Sugestão para enganos de digitação, e módulo sem `principal` | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -961,6 +962,19 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **`--restrito` não impede a leitura:** ele trata de arquivos, e a entrada é escolhida por quem executa.
 - **Limite conhecido:** `--tempo` só interrompe depois que a linha chega. Interromper a espera exigiria outra forma de ler em cada sistema, e o risco é só o de um programa parado.
 - **Teste:** `testes/entrada.py` digita em um console do Windows e em um pseudoterminal do Linux e do macOS.
+
+## D77 — Sugestão para enganos de digitação, e módulo sem `principal`
+
+- **Quem decidiu:** Mantenedor aprovou os dois em 31 de dezembro de 2026; os detalhes são da Coordenação técnica. Em vigor, na próxima versão.
+- **Quando sugerir:** letras a mais, a menos, trocadas ou invertidas: nenhuma em nomes de até 3 letras, uma até 7, duas a partir de 8. Acento e maiúsculas não contam. Uma sugestão
+  errada atrapalha mais que nenhuma, e por isso os limites são baixos.
+- **Números contam como diferença grande:** `valor1` e `valor2`, ou `log` e `log10`, são nomes diferentes de propósito.
+- **Entre vários**, vale o mais parecido; no empate, o mais próximo: bloco, função, arquivo, embutidas. O que não pode ser usado ali, como o `privado` de um módulo, nunca é sugerido.
+- **Palavras da linguagem:** só quando o erro de escrita já existe, no começo da linha. O programa certo nunca é recusado nem avisado.
+- **Os códigos dos erros não mudam**; a sugestão é parte da mensagem. O `E2018` é novo: apelido que não existe em `apelido.Tipo`, que antes dizia "esperado ')'".
+- **Módulo sem `principal`:** a mensagem do `E6005` diz que é um módulo, aponta uma função quase chamada `principal`, ou mostra como começar um arquivo vazio. Só a extensão procura
+  o programa que importa o módulo: o interpretador teria de ler arquivos que ninguém pediu.
+- **Teste:** `testes/sugestoes.py` erra uma letra em cada nome e confere a sugestão, e confere que nomes reais diferentes quase nunca recebem uma.
 
 ## Em aberto
 

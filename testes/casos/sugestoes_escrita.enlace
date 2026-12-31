@@ -1,0 +1,22 @@
+// enganos nas palavras da linguagem (D77)
+fucn soma(a: inteiro) -> inteiro:
+    retornar a
+tpo Ponto(x: inteiro)
+tipos Outro(x: inteiro)
+importa "modulos/palavras.enlace" como p
+privada func f():
+    imprimir(1)
+func g(x: q.Tipo, y: inteiro):
+    imprimir(1)
+func principal():
+    va x := 1
+    fxo z := 1
+    enquato x < 3:
+        x = x + 1
+    pra cada i em [1]:
+        imprimir(i)
+    retorna 1
+    combina x:
+        caso 1: imprimir(1)
+    tarfa f(1)
+    total 5
