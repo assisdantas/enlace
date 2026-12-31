@@ -591,7 +591,8 @@ O resultado está em [RESULTADOS_V0_11.md](RESULTADOS_V0_11.md).
 
 | Recurso | Onde o ERP usa |
 |---|---|
-| Biblioteca em C | `app/servico.enlace` reúne o que outro sistema chama. `integracao/loja.py` é uma loja em Python, com SQLite, que usa o estoque, os descontos e as contas do ERP |
+| Biblioteca em C | `app/servico.enlace` reúne o que outro sistema chama. `integracao/loja.py` é uma loja em Python, com SQLite, que usa o estoque, os descontos e as contas do ERP. `integracao/caixa.c` é um caixa em C, que vende, recebe e fatura |
+| Tarefas pela biblioteca | `servico.faturar` fatura pedidos em lotes, e todas as tarefas terminam dentro da chamada |
 | `--ler` e `--gravar` | `executar.sh` autoriza só o que cada programa usa. Com repetições, as pares rodam só com a pasta do teste e a do laboratório, e nada pode mudar |
 | Instância com limites | A loja abre o ERP com 64 MB e 10 segundos por chamada |
 
@@ -604,16 +605,27 @@ anterior e escrevia por cima da única cópia. Os arquivos e os relatórios são
 - `servico.vender` faz o pedido, a baixa e a conta com `tudo_ou_nada`: uma venda recusada não deixa pedido aberto.
 - Recusas da regra são `Erro`, como no resto do ERP. Só engano de quem chama e limite chegam como erro da biblioteca.
 
-**Testes:** três programas novos e `ferramentas/conferir_biblioteca.py`, com 34 conferências:
+**Testes:** 20 programas novos:
+
+- dez das permissões na linguagem: leitura e escrita separadas, caminhos que saem da pasta, importação, erro não tratado, dentro de tarefa, com limite de tempo e pasta que não existe;
+- cinco do que outros sistemas chamam: venda, recusas, faturamento em lotes, gravação e memória estável;
+- cinco do ERP com permissões, entre elas uma gravação recusada no meio de `tudo_ou_nada` e um lote que usa um arquivo sem autorização.
+
+E `ferramentas/conferir_biblioteca.py`, com 42 conferências:
 
 - a loja, com valores calculados à mão;
 - a demonstração, com a mesma saída e os mesmos arquivos pelo interpretador e pela biblioteca;
 - vinte e quatro sorteios de vendas e recebimentos em quatro threads, com estoque, contas e caixa refeitos em Python;
-- falta de autorização, limite de memória e muitas chamadas sem acumular memória.
+- falta de autorização, limites de memória e de tempo, e muitas chamadas sem acumular memória;
+- faturamento em lotes e valores do tipo errado dentro de listas, recusados sem mudar nada.
 
-Oito falhas foram introduzidas de propósito em cópias do ERP e do módulo Python, e todas foram percebidas.
+O caixa em C também roda com os detectores de erros de memória, que não funcionam dentro do Python. O esperado dele foi calculado à mão, e a base fica em
+uma pasta com acento.
+
+Vinte e três falhas foram introduzidas de propósito em cópias do ERP, das permissões e do módulo Python, e todas foram percebidas.
 
 **Achado na integração:** o módulo `enlace.py` só sabia copiar valores, e o estado do ERP não pode ser copiado. Ele ganhou `guardar`, que devolve o próprio valor.
-Uma chamada custa o mesmo com 1 ou com 5.000 clientes.
+Uma chamada custa o mesmo com 1 ou com 5.000 clientes. No
+caixa em C, um caminho com acento não abria no Windows, porque os argumentos de `main` não vêm em UTF-8. O programa os converte, e o guia agora avisa.
 
 O parecer sobre a v0.12 será feito com o candidato pronto.

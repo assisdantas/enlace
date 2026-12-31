@@ -1,0 +1,4 @@
+linha 12: sem permissão para ler 'a.txt'
+--- erros
+erro: linha 18: o programa passou do limite de 1 segundo
+--- codigo 3

@@ -1,0 +1,19 @@
+// recurso: memória de vendas, recusas e lotes pelo serviço
+// esperado: nada fica de uma volta para a outra
+// memoria: 2
+// tempo: 60
+importar "_mod/base.enlace" como b
+importar "../../app/servico.enlace" como serv
+func principal():
+    b.montar().gravar(".")
+    var hoje := data(2027, 1, 2)
+    combinar serv.abrir("."):
+        caso Erro(m): imprimir(m)
+        caso Ok(s):
+            var i := 0
+            enquanto i < 200: // VOLTAS
+                serv.vender(s, 1, hoje, [[2, 4], [1, 11]], 0.0)
+                serv.faturar(s, [7, 8, 9], hoje, 1)
+                serv.balancete(s, hoje)
+                i = i + 1
+    imprimir("fim")

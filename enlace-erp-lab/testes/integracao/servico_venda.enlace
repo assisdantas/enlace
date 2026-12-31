@@ -1,0 +1,18 @@
+// recurso: regra: venda e recebimento pelo serviço
+// esperado: 3 x 125,90 + 2 x 10,05 - 7,80 = 390,00, com 30 dias de prazo
+importar "_mod/base.enlace" como b
+importar "../../app/servico.enlace" como serv
+func principal():
+    combinar conferir():
+        caso Ok(_): imprimir("fim")
+        caso Erro(m): imprimir("falhou", m)
+func conferir() -> Resultado<inteiro, texto>:
+    imprimir(b.montar().gravar("."))
+    var s := serv.abrir(".")?
+    var hoje := data(2027, 1, 2)
+    var v := serv.vender(s, 1, hoje, [[1, 3], [2, 2]], 7.80)?
+    imprimir(v.pedido, v.conta, formatar(v.total, 2), v.vencimento)
+    imprimir(serv.saldo(s, 1), serv.saldo(s, 2))
+    imprimir(formatar(serv.receber(s, v.conta, hoje, 200.0, "PIX 1")?, 2))
+    imprimir(formatar(serv.receber(s, v.conta, hoje, 190.0, "PIX 2")?, 2))
+    retornar Ok(0)

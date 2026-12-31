@@ -1,0 +1,25 @@
+// recurso: regra: vendas recusadas pelo serviço
+// esperado: o código de cada recusa, e o estado igual ao de antes
+importar "_mod/base.enlace" como b
+importar "../../app/servico.enlace" como serv
+func codigo<T>(r: Resultado<T, texto>) -> texto:
+    combinar r:
+        caso Ok(_): retornar "aceitou"
+        caso Erro(m): retornar dividir_texto(m, ":")[0]
+func principal():
+    combinar conferir():
+        caso Ok(_): imprimir("fim")
+        caso Erro(m): imprimir("falhou", m)
+func conferir() -> Resultado<inteiro, texto>:
+    imprimir(b.montar().gravar("."))
+    var s := serv.abrir(".")?
+    var hoje := data(2027, 1, 2)
+    fixo antes := copiar(s)
+    imprimir(codigo(serv.vender(s, 1, hoje, [[2, 4], [1, 11]], 0.0)))
+    imprimir(codigo(serv.vender(s, 9, hoje, [[1, 1]], 0.0)))
+    imprimir(codigo(serv.vender(s, 1, hoje, [[1, 1]], 12.60)))
+    imprimir(codigo(serv.vender(s, 1, hoje, [[1]], 0.0)))
+    imprimir(codigo(serv.vender(s, 1, hoje, [], 0.0)))
+    imprimir(codigo(serv.saldo(s, 99)))
+    imprimir(s == antes)
+    retornar Ok(0)

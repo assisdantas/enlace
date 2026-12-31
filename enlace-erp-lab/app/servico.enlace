@@ -5,6 +5,8 @@
 importar "sistema.enlace" como sis
 
 tipo Venda(pedido, conta: inteiro, total: decimal(15, 2), vencimento: data)
+// Quantos pedidos foram faturados, e por que os outros não.
+tipo Faturamento(feitos: inteiro, problemas: Lista<texto>)
 
 func abrir(pasta: texto) -> Resultado<sis.Sistema, texto>:
     retornar sis.carregar(pasta)
@@ -23,6 +25,13 @@ privado func vender_em(s: sis.Sistema, cliente: inteiro, hoje: data, itens: List
 func receber(s: sis.Sistema, conta: inteiro, hoje: data, valor: decimal, comprovante: texto) -> Resultado<decimal, texto>:
     var c := s.receber(conta, hoje, valor, comprovante)?
     retornar Ok(c.saldo())
+
+// Fatura pedidos abertos em lotes, com uma tarefa para cada um. Todas terminam antes de a chamada voltar.
+func faturar(s: sis.Sistema, numeros: Lista<inteiro>, hoje: data, por_lote: inteiro) -> Faturamento:
+    var l := s.finalizar_em_lotes(numeros, hoje, por_lote)
+    para cada q em l.quebras:
+        adicionar(l.recusas, q)
+    retornar Faturamento(l.feitos, l.recusas)
 
 func saldo(s: sis.Sistema, produto: inteiro) -> Resultado<inteiro, texto>:
     var p := s.produtos.exigir(produto)?

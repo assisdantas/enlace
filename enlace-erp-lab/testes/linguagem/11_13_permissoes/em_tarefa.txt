@@ -1,0 +1,5 @@
+linha 6: sem permissão para ler 'a.txt'
+5
+--- erros
+
+--- codigo 0

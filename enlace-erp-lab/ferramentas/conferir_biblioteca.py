@@ -140,6 +140,37 @@ with tempfile.TemporaryDirectory() as raiz:
     r = regras.chamar("gravar", erp, str(pasta))
     conferir("só leitura", nome == "Ok" and r.nome == "Erro" and "sem permissão para gravar" in r.conteudo and arquivos(pasta) == antes, r)
 
+    # os lotes usam tarefas, que terminam dentro da chamada: o pedido 4 está aberto, o 1 já foi faturado e o 99 não existe
+    r = regras.chamar("faturar", erp, [4, 1, 99], HOJE, 1)
+    conferir("lotes", r.feitos == 1 and [p[:15] for p in r.problemas] == ["lote 2: PED-012", "lote 3: PED-001"], r)
+    conferir("baixa do lote", regras.chamar("saldo", erp, 30).conteudo == 4)
+
+    # um valor de outro tipo, mesmo no fundo de uma lista, é recusado antes de a regra começar
+    linhas = regras.chamar("balancete", erp, HOJE)
+    for nome, itens in (("texto na lista", [[10, 1], [20, "1"]]), ("decimal na lista", [[10, Decimal(1)]]), ("lista rasa", [10, 1])):
+        try:
+            conferir(nome, False, regras.chamar("vender", erp, 1, HOJE, itens, Decimal(0)))
+        except ErroDeRegra as f:
+            conferir(nome, f.codigo == 2 and "itens" in str(f), f)
+    conferir("nada mudou", regras.chamar("balancete", erp, HOJE) == linhas)
+
+    # uma regra que não termina é interrompida, sem gravar nada, e outra instância continua
+    laco = f'''importar "{(LAB / "app/servico.enlace").as_posix()}" como serv
+func repetir(pasta: texto):
+    combinar serv.abrir(pasta):
+        caso Ok(s):
+            enquanto verdadeiro: serv.vender(s, 1, data(2027, 3, 1), [[10, 99]], 0.0)
+        caso Erro(m): imprimir(m)
+'''
+    codigo, inicio = None, time.perf_counter()
+    with Enlace(texto=laco, segundos=1, ler=[LAB, pasta], gravar=[pasta]) as sem_fim:
+        try:
+            sem_fim.chamar("repetir", str(pasta))
+        except ErroDeRegra as f:
+            codigo = f.codigo
+    conferir("limite de tempo", codigo == 3 and 0.9 < time.perf_counter() - inicio < 10 and arquivos(pasta) == antes, codigo)
+    conferir("depois do tempo", regras.chamar("saldo", erp, 10).conteudo == 16)
+
     # um valor guardado não serve em outra instância nem depois de fechar
     outra, _, _ = abrir(pasta)
     for nome, quem in (("outra instância", outra), ("instância fechada", regras)):

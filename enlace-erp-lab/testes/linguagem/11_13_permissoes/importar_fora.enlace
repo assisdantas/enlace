@@ -1,0 +1,7 @@
+// recurso: importar de uma pasta não autorizada
+// esperado: recusado antes de executar
+// limites: --restrito
+importar "../11_07_modulos/_mod/base2.enlace" como b
+func principal():
+    imprimir("MARCADOR")
+    imprimir(b.nome())

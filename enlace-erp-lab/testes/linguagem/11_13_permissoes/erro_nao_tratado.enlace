@@ -1,0 +1,7 @@
+// recurso: permissão recusada sem tentar
+// esperado: a mensagem com a linha, e o código 1
+// limites: --restrito
+func principal():
+    imprimir("antes")
+    escrever_arquivo_texto("a.txt", "x")
+    imprimir("nunca")

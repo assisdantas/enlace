@@ -1,0 +1,17 @@
+// recurso: regra: gravar e abrir pelo serviço
+// esperado: o sistema aberto de novo é igual, com o mesmo balancete
+importar "_mod/base.enlace" como b
+importar "../../app/servico.enlace" como serv
+func principal():
+    combinar conferir():
+        caso Ok(_): imprimir("fim")
+        caso Erro(m): imprimir("falhou", m)
+func conferir() -> Resultado<inteiro, texto>:
+    imprimir(b.montar().gravar("."))
+    var s := serv.abrir(".")?
+    var hoje := data(2027, 1, 2)
+    serv.vender(s, 2, hoje, [[3, 100]], 0.0)?
+    imprimir(serv.gravar(s, "."))
+    var outro := serv.abrir(".")?
+    imprimir(outro == s, serv.balancete(outro, hoje) == serv.balancete(s, hoje))
+    retornar Ok(0)

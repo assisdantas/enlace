@@ -1,0 +1,14 @@
+// recurso: regra: um lote que usa um arquivo sem permissão
+// esperado: só o lote dele quebra; os outros terminam
+// limites: --ler <LAB>
+importar "../../app/comum/lotes.enlace" como lotes
+func operar(n: inteiro) -> Resultado<inteiro, texto>:
+    se n == 3:
+        retornar Ok(tamanho(ler_arquivo_texto("pedido 3.txt")))
+    retornar Ok(n)
+func principal():
+    var ts: Lista<Tarefa<lotes.Lote>> = []
+    para cada parte em lotes.dividir([1, 2, 3, 4, 5, 6], 2):
+        adicionar(ts, tarefa lotes.executar("lote {tamanho(ts) + 1}", parte, operar))
+    var r := lotes.reunir("tudo", ts)
+    imprimir(r.feitos, r.recusas, r.quebras)

@@ -1,0 +1,18 @@
+// recurso: importar de uma pasta de --ler
+// esperado: o módulo abre; a permissão dele não vale para gravar
+// limites: --ler <LAB>/testes/linguagem/11_07_modulos
+importar "../11_07_modulos/_mod/base2.enlace" como b
+func gravar(caminho: texto):
+    tentar:
+        escrever_arquivo_texto(caminho, "x")
+        imprimir("gravou")
+    capturar falha:
+        imprimir(falha)
+func ler(caminho: texto):
+    tentar:
+        imprimir(ler_arquivo_texto(caminho))
+    capturar falha:
+        imprimir(falha)
+func principal():
+    imprimir(b.nome())
+    gravar("a.txt")

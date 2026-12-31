@@ -136,7 +136,8 @@ Um valor pertence à instância que o criou, e só serve nela.
 
 - **`enlace_tipo`** diz o que um valor é, e `enlace_texto` mostra qualquer um como `imprimir` mostraria.
 - **Decimais passam como texto** para continuarem exatos. Não converta de `double`: `0.1` já não é exato antes de chegar aqui.
-- **Todos os textos são UTF-8.** Um texto fora de UTF-8 é recusado.
+- **Todos os textos são UTF-8.** Um texto fora de UTF-8 é recusado. No Windows, os argumentos de `main` em C não vêm em UTF-8, e um caminho com acento não seria
+  encontrado: converta-os antes, como faz [`caixa.c`](enlace-erp-lab/integracao/caixa.c).
 - **Soltar:** cada valor criado ou recebido é solto com `enlace_soltar`, inclusive o que `enlace_item`, `enlace_campo` e `enlace_conteudo` devolvem. Usar um
   valor para montar outro não o entrega: ele continua seu. `enlace_destruir` solta o que sobrou, e depois disso nenhum valor pode ser usado nem solto.
 - **Textos devolvidos são da biblioteca:** o de `enlace_texto` vale até o valor ser solto ou o texto ser pedido de novo; os de `enlace_erro` e `enlace_saida`, até a

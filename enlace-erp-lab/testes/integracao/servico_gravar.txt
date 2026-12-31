@@ -1,0 +1,7 @@
+Ok(8)
+Ok(12)
+verdadeiro verdadeiro
+fim
+--- erros
+
+--- codigo 0

@@ -1,0 +1,4 @@
+4 [] [LOT-001: linha 7: sem permissão para ler 'pedido 3.txt']
+--- erros
+
+--- codigo 0

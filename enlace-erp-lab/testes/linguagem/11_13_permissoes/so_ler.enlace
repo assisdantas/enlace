@@ -1,0 +1,17 @@
+// recurso: --ler sem --gravar
+// esperado: ler um arquivo que não existe é o erro de sempre; gravar é recusado
+// limites: --ler .
+func gravar(caminho: texto):
+    tentar:
+        escrever_arquivo_texto(caminho, "x")
+        imprimir("gravou")
+    capturar falha:
+        imprimir(falha)
+func ler(caminho: texto):
+    tentar:
+        imprimir(ler_arquivo_texto(caminho))
+    capturar falha:
+        imprimir(falha)
+func principal():
+    ler("falta.txt")
+    gravar("a.txt")

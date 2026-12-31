@@ -1,0 +1,14 @@
+// recurso: permissão recusada dentro de laço, função guardada e combinar
+// esperado: cada tentativa é recusada, e as variáveis continuam certas
+// limites: --restrito
+func principal():
+    var recusas: Lista<texto> = []
+    fixo abrir := func(n: inteiro): ler_arquivo_texto("arquivo {n}.txt")
+    para cada n em [1, 2, 3]:
+        tentar:
+            combinar Ok(abrir(n)):
+                caso Ok(t): imprimir("abriu", t)
+                caso Erro(m): imprimir(m)
+        capturar falha:
+            adicionar(recusas, falha)
+    imprimir(tamanho(recusas), recusas[2])

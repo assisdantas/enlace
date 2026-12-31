@@ -1,0 +1,6 @@
+saldo no ensaio: Ok(6)
+verdadeiro
+verdadeiro Ok(10) 0
+--- erros
+
+--- codigo 0

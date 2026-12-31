@@ -1,0 +1,5 @@
+gravou
+linha 12: sem permissão para ler 'a.txt'
+--- erros
+
+--- codigo 0

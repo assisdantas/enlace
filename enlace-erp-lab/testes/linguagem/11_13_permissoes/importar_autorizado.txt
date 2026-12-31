@@ -1,0 +1,5 @@
+base2
+linha 7: sem permissão para gravar 'a.txt'
+--- erros
+
+--- codigo 0

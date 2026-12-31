@@ -1,0 +1,11 @@
+gravou
+x
+linha 6: sem permissão para gravar '../a.txt'
+linha 12: sem permissão para ler '../a.txt'
+linha 6: sem permissão para gravar './../a.txt'
+linha 12: sem permissão para ler './../a.txt'
+linha 6: sem permissão para gravar './.././a.txt'
+linha 12: sem permissão para ler './.././a.txt'
+--- erros
+
+--- codigo 0

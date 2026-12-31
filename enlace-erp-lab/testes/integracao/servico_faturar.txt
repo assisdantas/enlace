@@ -1,0 +1,10 @@
+Ok(8)
+2 Ok(2)
+lote 1: EST-002: saldo insuficiente do produto 1: há 2
+lote 2: PED-012: o pedido 1 está finalizado
+lote 3: PED-001: pedido 9 não encontrado
+0 []
+fim
+--- erros
+
+--- codigo 0

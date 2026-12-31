@@ -1,0 +1,4 @@
+
+--- erros
+erro: não foi possível encontrar a pasta autorizada 'nao_existe'
+--- codigo 2

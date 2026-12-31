@@ -1,0 +1,5 @@
+linha 12: não foi possível abrir 'falta.txt' pra leitura
+linha 6: sem permissão para gravar 'a.txt'
+--- erros
+
+--- codigo 0

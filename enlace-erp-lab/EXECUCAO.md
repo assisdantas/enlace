@@ -30,6 +30,16 @@ ENLACE_BIBLIOTECA=./enlace.dll python enlace-erp-lab/integracao/loja.py PASTA
 
 No Linux, o arquivo é `libenlace.so`; no macOS, `libenlace.dylib`.
 
+## Dentro de um programa em C
+
+`integracao/caixa.c` vende, recebe e fatura em uma base que já existe, e a altera. Compilado com o interpretador junto, não precisa da biblioteca:
+
+```sh
+gcc -std=c11 -O2 -DENLACE_BIBLIOTECA -Isrc -o caixa enlace-erp-lab/integracao/caixa.c src/*.c -lm
+cp -r enlace-erp-lab/dados/exemplo base
+./caixa enlace-erp-lab/app/servico.enlace base
+```
+
 ## Testes
 
 ```sh
@@ -40,7 +50,7 @@ CC=clang bash enlace-erp-lab/ferramentas/validar.sh                # outro compi
 ```
 
 Antes dos testes, `ferramentas/conferir_comandos.py` usa o ERP para conferir `--verificar`, `--analisar`, `--formatar` e a saída
-entregue na hora. Depois, `ferramentas/conferir_biblioteca.py` usa o ERP dentro do Python e compara os resultados com os do interpretador.
+entregue na hora. O caixa em C roda e tem a saída comparada com `integracao/caixa.txt`. Depois, `ferramentas/conferir_biblioteca.py` usa o ERP dentro do Python e compara os resultados com os do interpretador.
 
 O relatório fica em `enlace-erp-lab/relatorio/`, em Markdown e JSON. Ele separa:
 

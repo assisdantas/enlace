@@ -1,0 +1,12 @@
+Ok(8)
+EST-002
+CLI-009
+PED-009
+SIS-002
+PED-002
+PRO-007
+verdadeiro
+fim
+--- erros
+
+--- codigo 0

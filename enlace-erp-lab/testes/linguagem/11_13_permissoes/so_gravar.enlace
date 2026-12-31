@@ -1,0 +1,17 @@
+// recurso: --gravar sem --ler
+// esperado: grava, mas não lê nem o que gravou
+// limites: --gravar .
+func gravar(caminho: texto):
+    tentar:
+        escrever_arquivo_texto(caminho, "x")
+        imprimir("gravou")
+    capturar falha:
+        imprimir(falha)
+func ler(caminho: texto):
+    tentar:
+        imprimir(ler_arquivo_texto(caminho))
+    capturar falha:
+        imprimir(falha)
+func principal():
+    gravar("a.txt")
+    ler("a.txt")

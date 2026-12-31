@@ -228,7 +228,7 @@ Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)])
 <ul>
 <li><strong><code>enlace_tipo</code></strong> diz o que um valor é, e <code>enlace_texto</code> mostra qualquer um como <code>imprimir</code> mostraria.</li>
 <li><strong>Decimais passam como texto</strong> para continuarem exatos. Não converta de <code>double</code>: <code>0.1</code> já não é exato antes de chegar aqui.</li>
-<li><strong>Todos os textos são UTF-8.</strong> Um texto fora de UTF-8 é recusado.</li>
+<li><strong>Todos os textos são UTF-8.</strong> Um texto fora de UTF-8 é recusado. No Windows, os argumentos de <code>main</code> em C não vêm em UTF-8, e um caminho com acento não seria encontrado: converta-os antes, como faz <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/integracao/caixa.c"><code>caixa.c</code></a>.</li>
 <li><strong>Soltar:</strong> cada valor criado ou recebido é solto com <code>enlace_soltar</code>, inclusive o que <code>enlace_item</code>, <code>enlace_campo</code> e <code>enlace_conteudo</code> devolvem. Usar um valor para montar outro não o entrega: ele continua seu. <code>enlace_destruir</code> solta o que sobrou, e depois disso nenhum valor pode ser usado nem solto.</li>
 <li><strong>Textos devolvidos são da biblioteca:</strong> o de <code>enlace_texto</code> vale até o valor ser solto ou o texto ser pedido de novo; os de <code>enlace_erro</code> e <code>enlace_saida</code>, até a próxima chamada. Copie o que precisar guardar.</li>
 <li><strong>Um valor recebido pode voltar em outra chamada</strong>, sem cópia. É assim que um sistema guarda o estado das regras entre as chamadas.</li>

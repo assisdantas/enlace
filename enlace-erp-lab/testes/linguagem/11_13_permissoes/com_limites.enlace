@@ -1,0 +1,20 @@
+// recurso: permissões e limite de tempo juntos
+// esperado: a recusa pode ser tratada; o limite, não
+// limites: --restrito --tempo 1
+func gravar(caminho: texto):
+    tentar:
+        escrever_arquivo_texto(caminho, "x")
+        imprimir("gravou")
+    capturar falha:
+        imprimir(falha)
+func ler(caminho: texto):
+    tentar:
+        imprimir(ler_arquivo_texto(caminho))
+    capturar falha:
+        imprimir(falha)
+func principal():
+    ler("a.txt")
+    tentar:
+        enquanto verdadeiro: ceder
+    capturar falha:
+        imprimir("não deveria", falha)

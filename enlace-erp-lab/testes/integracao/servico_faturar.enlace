@@ -1,0 +1,21 @@
+// recurso: regra: faturar em lotes pelo serviço
+// esperado: de 10 kg, 6 + 2 cabem; os outros 6, o pedido repetido e o que não existe são recusados
+importar "_mod/base.enlace" como b
+importar "../../app/servico.enlace" como serv
+func principal():
+    combinar conferir():
+        caso Ok(_): imprimir("fim")
+        caso Erro(m): imprimir("falhou", m)
+func conferir() -> Resultado<inteiro, texto>:
+    imprimir(b.montar().gravar("."))
+    var s := serv.abrir(".")?
+    var hoje := data(2027, 1, 2)
+    para cada q em [6, 6, 2]:
+        s.criar_pedido(1, hoje, [[1, q]])?
+    var f := serv.faturar(s, [1, 2, 3, 1, 9], hoje, 2)
+    imprimir(f.feitos, serv.saldo(s, 1))
+    para cada p em f.problemas:
+        imprimir(p)
+    f = serv.faturar(s, [], hoje, 2)
+    imprimir(f.feitos, f.problemas)
+    retornar Ok(0)

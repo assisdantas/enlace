@@ -1,0 +1,4 @@
+
+--- erros
+erro: linha 4: sem permissão para ler '<TESTES>/linguagem/11_07_modulos/_mod/base2.enlace'
+--- codigo 1

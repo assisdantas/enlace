@@ -1,0 +1,4 @@
+3 linha 6: sem permissão para ler 'arquivo 3.txt'
+--- erros
+
+--- codigo 0

@@ -1,0 +1,4 @@
+antes
+--- erros
+erro: linha 6: sem permissão para gravar 'a.txt'
+--- codigo 1

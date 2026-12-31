@@ -16,7 +16,8 @@ da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 tamb
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).
 
-O ERP também funciona dentro de outro programa: [`integracao/loja.py`](integracao/loja.py) é uma loja em Python que usa as regras dele.
+O ERP também funciona dentro de outro programa: [`integracao/loja.py`](integracao/loja.py) é uma loja em Python que usa as regras dele, e
+[`integracao/caixa.c`](integracao/caixa.c), um caixa em C.
 
 ## Como o ERP é organizado
 
@@ -32,7 +33,7 @@ app/
   persistencia.enlace    formato dos arquivos
   comum/                 dinheiro, textos, coleções, leitura de campos, índice de busca e lotes
 cenarios/                quatro programas completos
-integracao/              uma loja em Python que usa o ERP
+integracao/              uma loja em Python e um caixa em C que usam o ERP
 dados/exemplo/           base lida pela demonstração
 ```
 

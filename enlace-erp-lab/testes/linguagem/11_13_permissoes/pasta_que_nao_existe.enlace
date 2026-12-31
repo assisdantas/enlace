@@ -1,0 +1,5 @@
+// recurso: --ler com uma pasta que não existe
+// esperado: recusado antes de executar, com o código 2
+// limites: --ler nao_existe
+func principal():
+    imprimir("nunca")

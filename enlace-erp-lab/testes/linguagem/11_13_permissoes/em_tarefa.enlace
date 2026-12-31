@@ -1,0 +1,20 @@
+// recurso: permissão recusada dentro de uma tarefa
+// esperado: o erro chega a quem espera, e a outra tarefa continua
+// limites: --gravar .
+func copiar_de(origem: texto) -> texto:
+    ceder
+    retornar ler_arquivo_texto(origem)
+func contar(ate: inteiro) -> inteiro:
+    var i := 0
+    enquanto i < ate:
+        i = i + 1
+        ceder
+    retornar i
+func principal():
+    var a := tarefa copiar_de("a.txt")
+    var b := tarefa contar(5)
+    tentar:
+        imprimir(esperar(a))
+    capturar falha:
+        imprimir(falha)
+    imprimir(esperar(b))

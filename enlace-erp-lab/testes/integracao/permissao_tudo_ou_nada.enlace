@@ -1,0 +1,19 @@
+// recurso: regra: uma operação sem permissão no meio de várias
+// esperado: a venda feita antes da gravação recusada é desfeita
+// limites: --ler <LAB> --ler .
+importar "../../app/sistema.enlace" como sis
+func vender_e_gravar(s: sis.Sistema) -> Resultado<inteiro, texto>:
+    var p := s.criar_pedido(1, data(2027, 1, 2), [[1, 4]])?
+    s.finalizar(p.numero, data(2027, 1, 2))?
+    imprimir("saldo no ensaio:", s.produtos.saldo(1))
+    retornar s.gravar(".")
+func principal():
+    var s := sis.novo()
+    s.clientes.cadastrar(1, "Ana", "12345678901", "Natal", "RN")
+    s.produtos.cadastrar(1, "Café", "kg", 125.9)
+    s.produtos.entrada(data(2027, 1, 1), 1, 10)
+    fixo antes := copiar(s)
+    combinar s.tudo_ou_nada(vender_e_gravar):
+        caso Ok(_): imprimir("gravou")
+        caso Erro(m): imprimir(contem(m, "sem permissão para gravar './clientes.txt'"))
+    imprimir(s == antes, s.produtos.saldo(1), s.gravacao)
