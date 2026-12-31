@@ -1,0 +1,10 @@
+// recurso: balcão: uma venda e o recebimento dela, com comandos digitados
+// esperado: 3 x 125,90 + 2 x 10,05 = 397,80; faltam 197,80 e depois 0,00; a gravação guarda tudo, e nada fica pendente
+// argumentos: . 2027-01-02
+// entrada: saldo 1\nvender 1 1x3 2x2\nreceber 1 200,00 PIX Ação 1\nreceber 1 197.80 PIX 2\nsaldo 1\ngravar\nsair\nsaldo 2
+importar "_mod/base.enlace" como b
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    combinar b.montar().gravar("."):
+        caso Ok(_): balcao.principal()
+        caso Erro(m): imprimir(m)

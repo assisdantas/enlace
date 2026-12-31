@@ -45,7 +45,7 @@ codigo, saida, erros = rodar("--analisar", "--biblioteca", "app/sistema.enlace")
 doc = json.loads(saida)
 conferir("analisar", codigo == 0 and not doc["diagnosticos"])
 fontes = {i: (LAB / a).read_text(encoding="utf-8").replace("\r\n", "\n") for i, a in enumerate(doc["arquivos"])}
-conferir("arquivos do sistema", sorted(doc["arquivos"]) == [m for m in modulos if m not in ("app/principal.enlace", "app/servico.enlace")], doc["arquivos"])
+conferir("arquivos do sistema", sorted(doc["arquivos"]) == [m for m in modulos if m not in ("app/principal.enlace", "app/servico.enlace", "app/balcao.enlace")], doc["arquivos"])
 for classe, molde in (("funcao", r"^(?:privado )?func (\w+)(?:<.*?>)?\((?!.*\) em \w+:$)(?!.* em \w+:$)"), ("metodo", r"^(?:privado )?func (\w+)(?:<.*?>)?\(.* em \w+:$|^    func (\w+)\(.*[^:]$"), ("tipo", r"^(?:privado )?tipo (\w+)")):
     quer = sorted((i, next(filter(None, m.groups()))) for i, f in fontes.items() for m in re.finditer(molde, f, re.M))
     tem = sorted((s["arquivo"], s["nome"]) for s in doc["simbolos"] if s["classe"] == classe)
@@ -77,8 +77,23 @@ d2 = json.loads(saida)
 perdidos = {(s["classe"], s["nome"]) for s in doc["simbolos"]} - {(s["classe"], s["nome"]) for s in d2["simbolos"]}
 conferir("programa pela metade", codigo == 1 and len(d2["diagnosticos"]) == 1 and not perdidos, (len(d2["diagnosticos"]), perdidos))
 
+# executar um módulo diz o que fazer, e um nome errado do ERP vem com o certo
+codigo, saida, erros = rodar("app/sistema.enlace")
+conferir("módulo sem principal", codigo == 1 and not saida and "este arquivo é um módulo" in erros, (codigo, erros))
+errado = fontes[0].replace("self.produtos.movimentar(", "self.produtos.movimentr(", 1).encode()
+codigo, saida, _ = rodar("--analisar", "--biblioteca", "--abertos", "app/sistema.enlace", entrada=b"%d app/sistema.enlace\n%s\n" % (len(errado), errado))
+conferir("sugestão de método", "Você quis dizer 'movimentar'?" in json.loads(saida)["diagnosticos"][0]["mensagem"], saida[:300])
+
 with tempfile.TemporaryDirectory() as temp:
     temp = pathlib.Path(temp)
+    # o balcão com a pasta e a data na linha de comando, os comandos em um arquivo e acentos nos dois
+    shutil.copytree(LAB / "dados/exemplo", temp / "praça")
+    pedido = "vender 3 30x2\nreceber 4 9,98 PIX Ação\ngravar\n".encode()
+    codigo, saida, erros = rodar("--ler", str(temp / "praça"), "--gravar", str(temp / "praça"), "app/balcao.enlace", str(temp / "praça"), "2027-03-01", entrada=pedido)
+    conferir("balcão", codigo == 0 and not erros and "falta receber R$ 0,00" in saida and "Atenção" not in saida, (codigo, saida, erros))
+    codigo, saida, erros = rodar("app/balcao.enlace", str(temp / "praça"), "2027-03-01", entrada=b"saldo 1\xff\nsaldo 30\n")
+    conferir("balcão com linha estragada", codigo == 0 and "BAL-004" in saida and saida.endswith("saldo do produto 30: 3\n"), (codigo, saida, erros))
+    conferir("balcão gravou", "4|2027-03-01|9.98|PIX Ação" in (temp / "praça/pagamentos.txt").read_text(encoding="utf-8"))
     for p in ("app", "cenarios", "dados"):
         shutil.copytree(LAB / p, temp / p)
     (temp / "dados/saida").mkdir(exist_ok=True)

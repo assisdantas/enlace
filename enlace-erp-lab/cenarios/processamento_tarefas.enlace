@@ -12,6 +12,7 @@ func vigiar_estoque(s: sis.Sistema, avisos: Lista<texto>):
             para cada a em avisados:
                 se a == x.codigo:
                     novo = falso
+                    parar
             se novo:
                 adicionar(avisados, x.codigo)
                 adicionar(avisos, "{x.descricao}: saldo {x.saldo}, mínimo {x.minimo}")

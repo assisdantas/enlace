@@ -89,6 +89,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D75 | `escopo` deixa de ser palavra reservada | Em vigor |
 | D76 | `argumentos()` e `ler_linha()` | Em vigor |
 | D77 | Sugestão para enganos de digitação, e módulo sem `principal` | Em vigor |
+| D78 | O que entra na v0.13, e o ERP Lab sem contornos | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -827,7 +828,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 ## D70 — Módulos: uma identidade por arquivo
 
 - **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Revê a D63, da qual só o item "O que não mudou" deixa de valer.
-- **Situação:** em vigor, na próxima versão. Conferida por `testes/modulos.sh` e pelos casos `modulo_unico`.
+- **Situação:** em vigor, na v0.13. Conferida por `testes/modulos.sh` e pelos casos `modulo_unico`.
 - **Isolamento:** um nome simples vale só no arquivo que o declara; `apelido.nome`, só no arquivo que faz o `importar`. As embutidas valem em todos.
 - **`privado`** vale para funções, tipos, interfaces e métodos. Um método privado não cumpre interface. Se o tipo do valor não é conhecido antes, a
   recusa é um erro capturável na execução.
@@ -863,7 +864,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D71 — API em C na v1.0: caminhos, nome simples e `enlace_endereco`
 
-- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Completa a D66. Em vigor, na próxima versão, e conferida por `testes/api.sh`
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Completa a D66. Em vigor, na v0.13, e conferida por `testes/api.sh`
   e `testes/integracao.sh`.
 - **Caminhos:** `enlace_chamar` e `enlace_novo_tipo` aceitam `apelido.nome` e `apelido.apelido.nome`, em qualquer profundidade. Cada apelido é procurado no
   arquivo em que foi escrito, e por isso não há ambiguidade. O que é `privado` em um módulo é recusado.
@@ -900,7 +901,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 ## D72 — Abertura segura de arquivos
 
 - **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Revê a D65, da qual só o item "O que não garante" muda.
-- **Situação:** em vigor, na próxima versão. Comprovada em Windows, Linux e macOS por `testes/trocas.sh`, que falha com a v0.12.0.
+- **Situação:** em vigor, na v0.13. Comprovada em Windows, Linux e macOS por `testes/trocas.sh`, que falha com a v0.12.0.
 - **Problema:** o caminho era conferido, e o arquivo, aberto depois pelo nome. Outro processo que trocasse uma pasta por um atalho nesse intervalo fazia o programa
   ler e criar arquivos fora das pastas autorizadas. Demonstrado no Linux e no Windows.
 - **Regra:** a autorização, a identidade e a leitura ou gravação usam o mesmo arquivo aberto. Nada é criado nem apagado antes da conferência.
@@ -917,7 +918,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D73 — `parar` e `continuar` nos laços
 
-- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69. Em vigor, na próxima versão.
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69. Em vigor, na v0.13.
 - **Regra:** `parar` encerra o `enquanto` ou `para cada` mais próximo; `continuar` passa à próxima volta dele. Fora de um laço da própria função, são erro
   antes de executar (`E4038`): uma função, com nome ou anônima, não alcança o laço de quem a chama, e uma tarefa, o de quem a criou.
 - **Palavras contextuais** (D57): só têm função sozinhas na linha, ou sozinhas depois de `:`. Uma linha só com o nome de uma variável já não fazia nada.
@@ -929,7 +930,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 ## D74 — Remover ou reordenar itens da lista percorrida é erro
 
 - **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69, com a exigência de detectar a mudança estrutural, e não o tamanho. `ordenar` e
-  `inverter`, que ele pediu para definir, foram decididos pela Coordenação técnica. Em vigor, na próxima versão.
+  `inverter`, que ele pediu para definir, foram decididos pela Coordenação técnica. Em vigor, na v0.13.
 - **Problema:** `para cada` percorre posições. Se os itens saem do lugar, ele pula uns e repete outros, em silêncio.
 - **Regra:** se um item sair da lista ou mudar de posição durante uma volta, a volta termina em erro, que `tentar` captura. Vale para `remover`, `ordenar` e `inverter`,
   em qualquer função ou tarefa, e também na última volta.
@@ -943,14 +944,14 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D75 — `escopo` deixa de ser palavra reservada
 
-- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69. Em vigor, na próxima versão.
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69. Em vigor, na v0.13.
 - **Motivo:** a palavra só era aceita em `tipo escopo Nome(...)`, sem efeito nenhum, e impedia o uso do nome. Depois da 1.0, retirá-la quebraria programas.
 - **Regra:** é um nome como qualquer outro, em toda posição que aceita um. `tipo escopo(...)` declara um tipo chamado `escopo`, e `tipo escopo Nome(...)` é o erro `E2017`,
   que diz o que escrever.
 
 ## D76 — `argumentos()` e `ler_linha()`
 
-- **Quem decidiu:** Mantenedor aprovou as duas funções em 31 de dezembro de 2026; os detalhes são da Coordenação técnica. Em vigor, na próxima versão.
+- **Quem decidiu:** Mantenedor aprovou as duas funções em 31 de dezembro de 2026; os detalhes são da Coordenação técnica. Em vigor, na v0.13.
 - **Depois do arquivo, tudo é do programa**, como em Python e Node, mesmo o que tem nome de opção do Enlace. Recusar `--tempo` ali impediria um programa de ter a própria
   opção `--tempo`. O preço: `enlace p.enlace --restrito` roda sem restrição, e a referência avisa.
 - **`ler_linha()` dá `Opcional<texto>`:** o fim da entrada é esperado em qualquer programa que lê linhas, e não é um erro. Depois do primeiro `Nada`, é sempre `Nada`.
@@ -965,7 +966,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D77 — Sugestão para enganos de digitação, e módulo sem `principal`
 
-- **Quem decidiu:** Mantenedor aprovou os dois em 31 de dezembro de 2026; os detalhes são da Coordenação técnica. Em vigor, na próxima versão.
+- **Quem decidiu:** Mantenedor aprovou os dois em 31 de dezembro de 2026; os detalhes são da Coordenação técnica. Em vigor, na v0.13.
 - **Quando sugerir:** letras a mais, a menos, trocadas ou invertidas: nenhuma em nomes de até 3 letras, uma até 7, duas a partir de 8. Acento e maiúsculas não contam. Uma sugestão
   errada atrapalha mais que nenhuma, e por isso os limites são baixos.
 - **Números contam como diferença grande:** `valor1` e `valor2`, ou `log` e `log10`, são nomes diferentes de propósito.
@@ -975,6 +976,15 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **Módulo sem `principal`:** a mensagem do `E6005` diz que é um módulo, aponta uma função quase chamada `principal`, ou mostra como começar um arquivo vazio. Só a extensão procura
   o programa que importa o módulo: o interpretador teria de ler arquivos que ninguém pediu.
 - **Teste:** `testes/sugestoes.py` erra uma letra em cada nome e confere a sugestão, e confere que nomes reais diferentes quase nunca recebem uma.
+
+## D78 — O que entra na v0.13, e o ERP Lab sem contornos
+
+- **Quem decidiu:** Coordenação técnica. A publicação depende da aprovação do mantenedor.
+- **Conteúdo:** as decisões D70 a D77, sem mais nada. Especificação, tutorial e congelamento ficam para depois do uso real.
+- **Extensão 0.5.0**, e não 0.4.2: ela ganhou um recurso, a escolha do programa ao executar um módulo.
+- **O ERP Lab usa os recursos**, em vez de só testá-los: um balcão atende pelo teclado, os laços usam `parar` e `continuar`, e os módulos trocam tipos sem intermediário.
+- **Exemplo da página inicial:** passa a ser um programa que lê o teclado. `testes/paginas.py` o executa. O exemplo em Python continua no guia de integração, conferido por
+  `testes/integracao.sh`.
 
 ## Em aberto
 

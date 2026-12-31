@@ -20,6 +20,17 @@ o que usa.
 | `grande_volume` | 1.000 clientes e 500 pedidos de 10 itens, com totais conferidos por fórmula |
 | `processamento_tarefas` | Pedidos em lotes, com tarefas que devolvem resultado, um vigia cancelado e pedidos recusados |
 
+## Balcão, pelo teclado
+
+`app/balcao.enlace` atende sobre uma base que já existe, e a altera quando recebe `gravar`. Vende, recebe e consulta; `ajuda` mostra os comandos:
+
+```sh
+cp -r enlace-erp-lab/dados/exemplo base
+enlace --ler base --gravar base enlace-erp-lab/app/balcao.enlace base 2027-03-01
+```
+
+Também aceita os comandos de um arquivo, com `< comandos.txt`.
+
 ## Dentro de um programa em Python
 
 `integracao/loja.py` precisa da biblioteca do Enlace, compilada como em [INTEGRACAO.md](../INTEGRACAO.md), e de uma pasta vazia, onde grava a base:
@@ -81,6 +92,6 @@ A medição roda um programa por vez e não faz parte da suíte. Os resultados e
 ## Escrever um teste
 
 Um programa `.enlace` e um `.txt` de mesmo nome, com a saída, uma linha `--- erros`, os erros e `--- codigo N`. O
-programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --ler <LAB>` executa com essas opções. `// argumentos:` e
-`// entrada:` dão o que o programa recebe depois do nome e o que lê do teclado, com `\n` entre as linhas. As outras opções estão no
+programa começa por `// recurso:` e `// esperado:`, que diz de onde vem o valor esperado. `// limites: --memoria 8 --ler <LAB>` executa com essas opções. `// argumentos:` (com `<LAB>`) e
+`// entrada:` dão o que o programa recebe depois do nome e o que lê do teclado, com `\n` entre as linhas (e `\t` e `\r`). As outras opções estão no
 começo de `ferramentas/validar.py`.

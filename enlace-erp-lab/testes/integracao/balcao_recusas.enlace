@@ -1,0 +1,10 @@
+// recurso: balcão: comandos errados não mudam nada nem encerram
+// esperado: uma recusa por linha, com o código de quem recusou; o saldo do começo no fim, e nada por gravar
+// argumentos: . 2027-01-02
+// entrada: saldo 1\nvendr 1 1x3\nvender 1\nvender 1 1\nvender 1 1xdois\nvender 9 1x1\nvender 1 1x999999\nvender 1 1x1 2x999999\nvender 1 1x0\nreceber 1 10,00 PIX 1\nreceber 1 10,005 PIX 1\nsaldo\nsaldo 9\nsaldo 1
+importar "_mod/base.enlace" como b
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    combinar b.montar().gravar("."):
+        caso Ok(_): balcao.principal()
+        caso Erro(m): imprimir(m)

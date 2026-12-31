@@ -19,7 +19,7 @@ devem mostrar, com evidências, se a v0.7 está pronta para ser publicada.
 - A v0.7 passa em toda a suíte atual, também com 80 repetições. Nenhuma sonda desta fase derrubou o interpretador.
 - O ERP é viável em Enlace puro. Um esboço com clientes, pedidos e módulos já funciona.
 - **A estrutura sugerida precisa mudar em um ponto:** um `modelos.enlace` importado por vários módulos não funciona,
-  porque cada importação cria tipos diferentes. A seção 5 propõe outra divisão, já testada.
+  porque cada importação cria tipos diferentes (até a v0.12). A seção 5 propõe outra divisão, já testada.
 - O diagnóstico teve sete achados, nenhum crítico ou alto; os dois de nível médio foram corrigidos (seção 1.3). A
   construção da suíte e do ERP trouxe mais seis, um deles alto, o P11. O P11 e os três médios foram corrigidos (seção 9.2).
 - Nesta máquina só deu para validar Windows com GCC. Linux, macOS, Clang e AddressSanitizer foram validados na integração
@@ -631,3 +631,21 @@ Uma chamada custa o mesmo com 1 ou com 5.000 clientes. No
 caixa em C, um caminho com acento não abria no Windows, porque os argumentos de `main` não vêm em UTF-8. O programa os converte, e o guia agora avisa.
 
 O resultado está em [RESULTADOS_V0_12.md](RESULTADOS_V0_12.md).
+
+## 15. Adaptação à v0.13
+
+| Recurso | Onde o ERP usa |
+|---|---|
+| `argumentos()` e `ler_linha()` | `app/balcao.enlace` recebe a pasta e a data, e atende um comando por linha até `sair` ou o fim da entrada |
+| Um arquivo, os mesmos tipos | O balcão importa `sistema.enlace` e `servico.enlace` e passa o `Sistema` de um ao outro. Uma estrutura montada por quem importa `estrutura.enlace` serve em `produzir`, sem passar por `sistema.parte` |
+| `parar` e `continuar` | Resumo financeiro, balancete, faturamento, plano de contas, vigia do estoque e balcão |
+| Lista mudada durante o laço | O ERP nunca fazia isso. A regra é conferida nos testes de coleções |
+| Sugestões e módulo sem `principal` | `conferir_comandos.py` executa um módulo do ERP e erra o nome de um método |
+
+**O que não muda:** os arquivos gravados e os relatórios são os mesmos. Todos os testes antigos do ERP passaram sem alteração com o código adaptado.
+
+**Testes novos nesta adaptação:** nove do balcão e da estrutura, um das contas puladas pelos laços, e seis conferências em `conferir_comandos.py`, com pasta e comprovante com acento
+e uma linha fora de UTF-8.
+
+**Falhas de propósito:** dezesseis alterações no balcão e nos laços. Duas não mudavam nada no resultado. Das outras catorze, quatro só foram percebidas depois de mais dois testes,
+um deles com contas canceladas e pagas antes das abertas.

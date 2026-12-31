@@ -1,0 +1,8 @@
+// recurso: balcão com permissão só para ler: atende, e a gravação é recusada
+// esperado: a venda vale na memória; o arquivo não muda e o aviso continua no fim
+// limites: --ler <LAB>
+// argumentos: <LAB>/dados/exemplo 2027-03-01
+// entrada: vender 3 30x2\ngravar\nsair
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    balcao.principal()

@@ -1,0 +1,10 @@
+// recurso: balcão: espaços e tabulações a mais, maiúsculas, linhas vazias e quebras do Windows
+// esperado: a mesma venda da linha bem escrita; linhas vazias não dizem nada
+// argumentos: . 2027-01-02
+// entrada: \n   \n  VENDER   1\t1X3  2x2  \r\n\nSaldo 1\r\nSAIR
+importar "_mod/base.enlace" como b
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    combinar b.montar().gravar("."):
+        caso Ok(_): balcao.principal()
+        caso Erro(m): imprimir(m)

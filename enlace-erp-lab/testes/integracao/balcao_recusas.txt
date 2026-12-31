@@ -1,0 +1,18 @@
+Balcão aberto em 02/01/2027. Escreva 'ajuda' para ver os comandos.
+saldo do produto 1: 10
+BAL-001: não entendi 'vendr 1 1x3'. Escreva 'ajuda' para ver os comandos
+BAL-001: não entendi 'vender 1'. Escreva 'ajuda' para ver os comandos
+BAL-003: '1' não é PRODUTOxQUANTIDADE
+BAL-002: quantidade não numérico: 'dois'
+CLI-009: cliente 9 não encontrado
+EST-002: saldo insuficiente do produto 1: há 10
+EST-002: saldo insuficiente do produto 2: há 20
+PED-003: a quantidade do produto 1 precisa ser positiva
+FIN-001: conta 1 não encontrada
+BAL-002: valor não é um valor em reais: '10.005'
+BAL-001: não entendi 'saldo'. Escreva 'ajuda' para ver os comandos
+PRO-007: produto 9 não encontrado
+saldo do produto 1: 10
+--- erros
+
+--- codigo 0

@@ -1,0 +1,7 @@
+Balcão aberto em 01/03/2027. Escreva 'ajuda' para ver os comandos.
+pedido 5, conta 4: R$ 9,98, vence em 31/03/2027
+ARQ-002: <LAB>/app/persistencia.enlace, linha 51: sem permissão para gravar '<LAB>/dados/exemplo/clientes.txt.anterior'
+Atenção: 1 operação(ões) sem gravar
+--- erros
+
+--- codigo 0

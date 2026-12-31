@@ -1,0 +1,4 @@
+Não foi possível ler a base: ARQ-001: <LAB>/app/persistencia.enlace, linha 44: não foi possível abrir 'não_há/clientes.txt' pra leitura
+--- erros
+
+--- codigo 0

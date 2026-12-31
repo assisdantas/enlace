@@ -1,0 +1,19 @@
+// recurso: regra: contas canceladas e pagas antes das abertas não interrompem somas nem o balancete
+// esperado: contas de 125,90 (cancelada), 10,05 (paga) e 20,10 (aberta): original 30,15, recebido 10,05, pendente 20,10
+importar "_mod/base.enlace" como b
+importar "../../app/sistema.enlace" como sis
+func conferir(s: sis.Sistema) -> Resultado<inteiro, texto>:
+    var hoje := data(2027, 1, 2)
+    para cada itens em [[[1, 1]], [[2, 1]], [[2, 2]]]:
+        var p := s.criar_pedido(1, hoje, itens)?
+        s.finalizar(p.numero, hoje)?
+    s.cancelar(1, hoje)?
+    s.receber(2, hoje, 10.05, "PIX")?
+    var r := s.financeiro.resumo(hoje)
+    imprimir(r.contas, formatar(r.original, 2), formatar(r.recebido, 2), formatar(r.pendente, 2))
+    b.mostrar(s.relatorio_balancete(hoje))
+    retornar Ok(0)
+func principal():
+    combinar conferir(b.montar()):
+        caso Ok(_): imprimir("fim")
+        caso Erro(m): imprimir("falhou", m)

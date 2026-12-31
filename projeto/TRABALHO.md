@@ -124,6 +124,8 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E51 | `parar` e `continuar`, lista mudada no laço e `escopo` (D73 a D75) | Núcleo | Feito em 31 de dezembro de 2026 | Regras das três decisões em testes, com os programas antigos adaptados e nenhum apagado |
 | E52 | `argumentos()` e `ler_linha()` (D76) | Núcleo | Feito em 31 de dezembro de 2026 | Acentos certos no console do Windows e em terminais do Linux e do macOS |
 | E53 | Sugestão para enganos de digitação (D77) | Núcleo | Feito em 31 de dezembro de 2026 | `imprimr` sugere `imprimir`; nenhuma sugestão errada nos programas do repositório |
+| E54 | Adaptar o ERP Lab aos recursos da v0.13 | Validação | Concluída | Balcão pelo teclado e nenhum contorno para tipos de módulos; dez testes novos |
+| E55 | Lançar a v0.13 com a extensão 0.5.0 | Núcleo | Candidata em preparação | Candidata aprovada no ERP Lab e pelo mantenedor, pacotes baixados e executados, e novidades no site |
 
 ## Riscos acompanhados
 

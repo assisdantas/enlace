@@ -1,0 +1,4 @@
+Uso: enlace app/balcao.enlace PASTA AAAA-MM-DD
+--- erros
+
+--- codigo 0

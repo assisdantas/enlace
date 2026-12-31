@@ -271,7 +271,7 @@ mudanças para quem escreve programas:
 - **Corrigido:** compilado para 32 bits e com `--memoria`, o Enlace podia dizer que o limite tinha sido passado sem que fosse verdade. Os pacotes, de 64 bits, não
   tinham o defeito.
 
-## Próxima versão
+## v0.13: dia a dia
 
 - **`--tempo` vale também antes de o programa começar:** a leitura, os módulos e a conferência param no limite, com o mesmo código 3. Antes, só a execução
   parava. O mesmo vale para `enlace_limitar`, na biblioteca.

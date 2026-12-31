@@ -1,0 +1,10 @@
+// recurso: balcão: a entrada acaba sem gravar
+// esperado: duas vendas feitas e um aviso com a quantidade
+// argumentos: . 2027-01-02
+// entrada: vender 1 1x1\nvender 1 2x1
+importar "_mod/base.enlace" como b
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    combinar b.montar().gravar("."):
+        caso Ok(_): balcao.principal()
+        caso Erro(m): imprimir(m)

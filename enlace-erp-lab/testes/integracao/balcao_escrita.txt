@@ -1,0 +1,7 @@
+Balcão aberto em 02/01/2027. Escreva 'ajuda' para ver os comandos.
+pedido 1, conta 1: R$ 397,80, vence em 01/02/2027
+saldo do produto 1: 7
+Atenção: 1 operação(ões) sem gravar
+--- erros
+
+--- codigo 0

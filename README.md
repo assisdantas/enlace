@@ -13,7 +13,7 @@ func principal():
 Enlace é uma linguagem interpretada com palavras-chave, mensagens de erro e documentação em
 português. O interpretador é escrito em C11, sem dependências além da biblioteca padrão.
 
-> **Estado atual: protótipo público, versão 0.12.** A sintaxe ainda pode mudar.
+> **Estado atual: protótipo público, versão 0.13.** A sintaxe ainda pode mudar.
 > Bom para aprender, experimentar e contribuir; ainda não recomendado para produção.
 
 ## Propósito
@@ -204,7 +204,7 @@ Se preferir não liberar o aviso, compile você mesmo.
 ### Usar no VS Code
 
 A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa.
-A extensão 0.4.1 acompanha o Enlace 0.12 e também funciona com as versões anteriores. É uma versão prévia, que ainda não está na loja do VS Code.
+A extensão 0.5.0 acompanha o Enlace 0.13 e também funciona com as versões anteriores. É uma versão prévia, que ainda não está na loja do VS Code.
 
 1. Na [página da versão mais recente](https://github.com/assisdantas/enlace/releases/latest), baixe o arquivo que começa com `enlace-vscode`.
 2. No VS Code, abra Extensões, clique nos três pontos e escolha **Instalar do VSIX...**
@@ -294,7 +294,8 @@ As próximas versões não têm data: saem quando cumprem seus critérios.
 | **v0.9** | Decimal exato, limites de valor, datas e conversão entre texto e número |
 | **v0.10** | Genéricos conferidos, interfaces, tipo de função, valores fixos e cópia completa |
 | **v0.11** | Tarefas com resultado, limites de memória e de tempo, valores em círculo e módulos isolados |
-| **v0.12** (atual) | Uso embutido em outros sistemas, com permissões |
+| **v0.12** | Uso embutido em outros sistemas, com permissões |
+| **v0.13** (atual) | Argumentos e teclado, `parar` e `continuar`, e módulos que trocam valores |
 | **v1.0** | Linguagem estável, com especificação formal |
 
 O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em

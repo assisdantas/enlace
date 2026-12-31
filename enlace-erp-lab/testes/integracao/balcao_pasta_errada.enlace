@@ -1,0 +1,10 @@
+// recurso: balcão: uma pasta que não existe
+// esperado: o motivo da recusa, sem ler comandos
+// argumentos: não_há 2027-01-02
+// entrada: saldo 1
+importar "_mod/base.enlace" como b
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    combinar b.montar().gravar("."):
+        caso Ok(_): balcao.principal()
+        caso Erro(m): imprimir(m)

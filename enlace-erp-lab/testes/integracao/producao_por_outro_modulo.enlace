@@ -1,0 +1,22 @@
+// recurso: regra: estrutura montada por um módulo que importa estrutura.enlace direto, e usada pelo sistema
+// esperado: 2 x 10,00 + 3 x 5,00 = 35,00; a parte criada pelos dois caminhos é igual e do mesmo tipo
+importar "../../app/estrutura.enlace" como est
+importar "../../app/sistema.enlace" como sis
+importar "../../app/servico.enlace" como serv
+func montar() -> est.Parte:
+    retornar est.nova(3).com(est.nova(1, 2)).com(sis.parte(2, 3))
+func conferir(s: sis.Sistema) -> Resultado<inteiro, texto>:
+    var hoje := data(2027, 1, 2)
+    s.produtos.cadastrar(1, "Farinha", "KG", 10.0, 0)?
+    s.produtos.cadastrar(2, "Ovo", "UN", 5.0, 0)?
+    s.produtos.cadastrar(3, "Bolo", "UN", 90.0, 0)?
+    s.produtos.entrada(hoje, 1, 20)?
+    s.produtos.entrada(hoje, 2, 30)?
+    imprimir(formatar(s.custo(montar())?, 2), s.produzir(montar(), 4, hoje)?)
+    imprimir(serv.saldo(s, 1)?, serv.saldo(s, 2)?, serv.saldo(s, 3)?)
+    retornar Ok(0)
+func principal():
+    imprimir(est.nova(1, 2) == sis.parte(1, 2), sis.parte(1, 2))
+    combinar conferir(sis.novo()):
+        caso Ok(_): imprimir("fim")
+        caso Erro(m): imprimir("falhou", m)

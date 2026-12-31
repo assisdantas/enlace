@@ -19,7 +19,7 @@
 #define _DEFAULT_SOURCE 1
 #endif
 
-#define ENLACE_VERSAO "0.12.0"
+#define ENLACE_VERSAO "0.13.0"
 
 #include <errno.h>
 #include <limits.h>

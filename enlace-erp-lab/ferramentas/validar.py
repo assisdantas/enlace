@@ -144,8 +144,8 @@ def testar(arq, raiz, binario, repeticoes):
             for sobra in list(pasta.iterdir()):   # cada repetição começa sem arquivos da anterior
                 shutil.rmtree(sobra) if sobra.is_dir() else sobra.unlink()
             codigo, s, e, gasto, pico = executar(
-                [binario, *(folgados if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix(), *shlex.split(h.get("argumentos", ""))],
-                pasta, limite, ambiente, "memoria" in h, h.get("entrada", "").replace("\\n", "\n"))
+                [binario, *(folgados if volta % 2 and not opcoes and "memoria" not in h else opcoes), arq.as_posix(), *(a.replace("<LAB>", LAB.as_posix()) for a in shlex.split(h.get("argumentos", "")))],
+                pasta, limite, ambiente, "memoria" in h, h.get("entrada", "").replace("\\n", "\n").replace("\\t", "\t").replace("\\r", "\r"))
             obtido = montar(codigo, texto(s, raiz), texto(e, raiz))
             r["execucoes"] += 1; r["segundos"] = max(r["segundos"], gasto); r["pico_mb"] = max(r["pico_mb"], pico)
             if obtido != quer or (recusado and b"MARCADOR" in s):

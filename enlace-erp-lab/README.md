@@ -27,6 +27,7 @@ app/
   principal.enlace       demonstração
   sistema.enlace         reúne os módulos e aplica as regras que cruzam cadastros
   servico.enlace         o que outros sistemas chamam
+  balcao.enlace          atendimento pelo teclado
   clientes.enlace  produtos.enlace  pedidos.enlace  financeiro.enlace
   estrutura.enlace       de que cada produto é feito
   plano.enlace           plano de contas
@@ -38,9 +39,9 @@ integracao/              uma loja em Python e um caixa em C que usam o ERP
 dados/exemplo/           base lida pela demonstração
 ```
 
-Só `sistema.enlace` conhece todos os módulos. `servico.enlace` só o repassa a quem está fora do Enlace. Um pedido guarda o código do cliente, e não o cliente, porque cada
-importação de um arquivo cria tipos diferentes. Pelo mesmo motivo, a gravação pede uma interface, `Gravavel`: qualquer registro com o método
-`campos` serve, sem conhecer o módulo que grava.
+Só `sistema.enlace` conhece todos os módulos. `servico.enlace` só o repassa a quem está fora do Enlace. `balcao.enlace` importa os dois: desde a v0.13,
+o `Sistema` de um é o do outro. Um pedido guarda o código do cliente, e não o cliente, como fica no arquivo. A gravação pede uma interface, `Gravavel`: qualquer
+registro com o método `campos` serve, sem conhecer o módulo que grava.
 
 ## Regras principais
 

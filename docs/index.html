@@ -175,7 +175,7 @@ footer a { color: #fff; }
         <a class="botao leve" href="#exemplos">Ver exemplos</a>
       </div>
     </div>
-    <p class="estado">Versão 0.12, protótipo público. A sintaxe ainda pode mudar.</p>
+    <p class="estado">Versão 0.13, protótipo público. A sintaxe ainda pode mudar.</p>
   </div>
   <div class="painel" aria-hidden="true"></div>
 </header>
@@ -203,68 +203,73 @@ func principal():
 </section>
 
 <section class="novidades" id="novidades">
-  <h2>O que há de novo na 0.12</h2>
-  <p class="intro">Suas regras, em português, dentro do sistema que você já tem. Aqui, uma loja em Python chama duas delas, e um erro na regra não derruba a loja.</p>
+  <h2>O que há de novo na 0.13</h2>
+  <p class="intro">Programas para o dia a dia: eles recebem argumentos, leem o que você digita e saem de um laço quando precisam. Este soma os valores de um caixa.</p>
   <div class="duas">
     <div class="folha">
       <div>
-        <h3>A regra, em regras.enlace</h3>
-        <pre class="regra" tabindex="0" aria-label="Regras de desconto e parcela, em Enlace">func desconto(total: decimal, antigo: booleano) -&gt; decimal:
-    se total &gt; 1000.0 e antigo:
-        retornar total * 0.1
-    retornar 0.0
-
-func parcela(total: decimal, vezes: inteiro) -&gt; decimal:
-    retornar arredondar(total / decimal(vezes), 2)</pre>
+        <h3>O programa, em caixa.enlace</h3>
+        <pre class="regra" tabindex="0" aria-label="Programa que soma valores digitados">func principal():
+    var nomes := argumentos()
+    var total := 0.0
+    imprimir("Caixa de", nomes[0])
+    enquanto verdadeiro:
+        combinar ler_linha():
+            caso Nada: parar
+            caso Algo(linha):
+                se linha == "fim": parar
+                combinar decimal_de_texto(linha):
+                    caso Ok(valor): total = total + valor
+                    caso Erro(_): imprimir("Não entendi '{linha}'")
+    imprimir("Total:", formatar(total, 2))</pre>
       </div>
       <div>
-        <h3>O sistema, em Python</h3>
-        <pre class="sistema" tabindex="0" aria-label="Programa em Python que chama as regras">from decimal import Decimal
-from enlace import Enlace, ErroDeRegra
-
-with Enlace("regras.enlace") as regras:
-    total = Decimal("1500.00")
-    print(regras.chamar("desconto", total, True))
-    try:
-        regras.chamar("parcela", total, 0)
-    except ErroDeRegra as erro:
-        print("A loja continua:", erro)</pre>
+        <h3>O que você digita</h3>
+        <pre class="digitado" tabindex="0" aria-label="Comando e linhas digitadas no terminal">enlace caixa.enlace Conceição
+12.50
+doze
+7.50
+fim</pre>
       </div>
-      <pre class="saida">150
-A loja continua: linha 7: divisão por zero</pre>
+      <pre class="saida">Caixa de Conceição
+Não entendi 'doze'
+Total: 20,00</pre>
     </div>
     <ul>
-      <li><strong>Enlace dentro de outros sistemas.</strong> Uma biblioteca em C, com exemplos prontos em C, Python e Lazarus. <a href="integracao/">Veja o guia</a>.</li>
-      <li><strong>Conferido na entrada.</strong> Um valor do tipo errado é recusado antes de a regra rodar, com o nome do que está errado.</li>
-      <li><strong>Permissões por pasta.</strong> <code>enlace --ler dados --gravar relatorios</code> deixa o programa ler e gravar só nessas pastas. <code style="white-space:nowrap">--restrito</code> não libera nenhum arquivo.</li>
-      <li><strong>Nada liberado por padrão.</strong> Dentro de outro sistema, uma regra só abre os arquivos que ele autorizar, e pode ter limite de memória e de tempo.</li>
-      <li><strong>Sem mudança para você.</strong> Os programas da 0.11 rodam como antes.</li>
+      <li><strong>Argumentos e teclado.</strong> <code>argumentos()</code> e <code>ler_linha()</code>, com qualquer acento no Windows, no Linux e no macOS.</li>
+      <li><strong><code>parar</code> e <code>continuar</code>.</strong> Saem de um laço ou passam à próxima volta. Quem já usa esses nomes não muda nada.</li>
+      <li><strong>Módulos que trocam valores.</strong> O <code>Produto</code> de vendas é o mesmo de estoque, quando os dois importam o mesmo arquivo.</li>
+      <li><strong>Você quis dizer...?</strong> Um nome digitado errado vem com a sugestão do certo.</li>
+      <li><strong>Antes de atualizar.</strong> Remover itens da lista que o laço está percorrendo agora é erro, e as opções do Enlace vêm antes do arquivo. <a href="https://github.com/assisdantas/enlace/releases/latest">Veja tudo o que muda</a>.</li>
     </ul>
   </div>
   <div class="velocidade">
-    <h3>Mais recursos, mesma velocidade</h3>
+    <h3>Mais recursos, quase a mesma velocidade</h3>
     <p class="intro">Tempo para fazer o mesmo trabalho nas duas versões. Quanto menor, melhor.</p>
     <table>
-      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.11</th><th scope="col"><span class="barra"></span>Versão 0.12</th></tr></thead>
+      <thead><tr><td></td><th scope="col"><span class="barra antiga"></span>Versão 0.12</th><th scope="col"><span class="barra"></span>Versão 0.13</th></tr></thead>
       <tbody>
         <tr><th scope="row">100.000 clientes: cadastrar, buscar, gravar e ler</th>
-          <td><span class="barra antiga" style="width:98.3%"></span><span class="oculto">Versão 0.11: </span>20.073 ms</td>
-          <td><span class="barra" style="width:100.0%"></span><span class="oculto">Versão 0.12: </span>20.416 ms</td></tr>
+          <td><span class="barra antiga" style="width:96.1%"></span><span class="oculto">Versão 0.12: </span>17.593 ms</td>
+          <td><span class="barra" style="width:100.0%"></span><span class="oculto">Versão 0.13: </span>18.305 ms</td></tr>
         <tr><th scope="row">5.000 pedidos: lançar, receber, gravar e ler</th>
-          <td><span class="barra antiga" style="width:17.8%"></span><span class="oculto">Versão 0.11: </span>3.630 ms</td>
-          <td><span class="barra" style="width:17.9%"></span><span class="oculto">Versão 0.12: </span>3.654 ms</td></tr>
+          <td><span class="barra antiga" style="width:17.9%"></span><span class="oculto">Versão 0.12: </span>3.284 ms</td>
+          <td><span class="barra" style="width:17.3%"></span><span class="oculto">Versão 0.13: </span>3.170 ms</td></tr>
+        <tr><th scope="row">20 pedidos de 500 itens</th>
+          <td><span class="barra antiga" style="width:5.6%"></span><span class="oculto">Versão 0.12: </span>1.028 ms</td>
+          <td><span class="barra" style="width:5.5%"></span><span class="oculto">Versão 0.13: </span>1.008 ms</td></tr>
         <tr><th scope="row">10.000 clientes: cadastrar, buscar, gravar e ler</th>
-          <td><span class="barra antiga" style="width:5.1%"></span><span class="oculto">Versão 0.11: </span>1.037 ms</td>
-          <td><span class="barra" style="width:4.9%"></span><span class="oculto">Versão 0.12: </span>1.008 ms</td></tr>
+          <td><span class="barra antiga" style="width:5.1%"></span><span class="oculto">Versão 0.12: </span>932 ms</td>
+          <td><span class="barra" style="width:5.1%"></span><span class="oculto">Versão 0.13: </span>938 ms</td></tr>
         <tr><th scope="row">1 milhão de chamadas de função</th>
-          <td><span class="barra antiga" style="width:2.2%"></span><span class="oculto">Versão 0.11: </span>446 ms</td>
-          <td><span class="barra" style="width:2.2%"></span><span class="oculto">Versão 0.12: </span>448 ms</td></tr>
+          <td><span class="barra antiga" style="width:2.3%"></span><span class="oculto">Versão 0.12: </span>422 ms</td>
+          <td><span class="barra" style="width:2.3%"></span><span class="oculto">Versão 0.13: </span>418 ms</td></tr>
         <tr><th scope="row">Lista com 1 milhão de números</th>
-          <td><span class="barra antiga" style="width:2.1%"></span><span class="oculto">Versão 0.11: </span>431 ms</td>
-          <td><span class="barra" style="width:2.1%"></span><span class="oculto">Versão 0.12: </span>432 ms</td></tr>
+          <td><span class="barra antiga" style="width:2.3%"></span><span class="oculto">Versão 0.12: </span>415 ms</td>
+          <td><span class="barra" style="width:2.3%"></span><span class="oculto">Versão 0.13: </span>420 ms</td></tr>
       </tbody>
     </table>
-    <p class="nota">As permissões e a biblioteca não deixaram os programas mais lentos: as diferenças são menores que a variação entre medidas. Nos três primeiros casos, cada versão rodou o <a href="https://github.com/assisdantas/enlace/tree/main/enlace-erp-lab">sistema de gestão de exemplo</a> escrito para ela. Medianas de 3 a 9 execuções alternadas no Windows, em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_12.md#desempenho-em-relação-à-v011">Veja todas as medidas</a>.</p>
+    <p class="nota">Com 100.000 clientes, a 0.13 ficou 4% mais lenta. Nos outros casos, as diferenças são menores que a variação entre medidas. Nos quatro primeiros, cada versão rodou o <a href="https://github.com/assisdantas/enlace/tree/main/enlace-erp-lab">sistema de gestão de exemplo</a> escrito para ela. Medianas de 5 a 31 execuções alternadas no Windows, em um Intel i7-13650HX. <a href="https://github.com/assisdantas/enlace/blob/main/enlace-erp-lab/RESULTADOS_V0_13.md#desempenho-em-relação-à-v012">Veja todas as medidas</a>.</p>
   </div>
 </section>
 
@@ -388,14 +393,15 @@ B: 2</pre>
 
 <section id="versoes">
   <h2>Primeiro confiável, depois maior</h2>
-  <p class="intro">A 0.12 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
+  <p class="intro">A 0.13 é a versão atual. As próximas seguem uma ordem, sem data: cada uma sai quando <a href="versoes/">cumpre seus critérios</a>.</p>
   <ol class="versoes">
     <li><strong>0.7</strong><span>Confiança</span><span>Primeira versão pública</span></li>
     <li><strong>0.8</strong><span>Base</span><span>Interpretador pronto para viver dentro de outros programas</span></li>
     <li><strong>0.9</strong><span>Números</span><span>Decimal exato, com arredondamento à escolha, e datas</span></li>
     <li><strong>0.10</strong><span>Tipos</span><span>Genéricos conferidos de verdade e interfaces</span></li>
     <li><strong>0.11</strong><span>Memória</span><span>Limites configuráveis, tarefas com resultado e módulos isolados</span></li>
-    <li class="atual"><strong>0.12</strong><span>Integração</span><span>API em C para usar regras dentro de outros sistemas, e permissões por pasta</span></li>
+    <li><strong>0.12</strong><span>Integração</span><span>API em C para usar regras dentro de outros sistemas, e permissões por pasta</span></li>
+    <li class="atual"><strong>0.13</strong><span>Dia a dia</span><span>Laços, argumentos e teclado, e módulos que trocam valores</span></li>
     <li><strong>1.0</strong><span>Estável</span><span>Linguagem especificada e compatível em toda a série 1</span></li>
   </ol>
   <p>A 0.7 passou por uma <a href="auditoria/">auditoria completa</a>, com todos os defeitos críticos corrigidos. Depois da 1.0 vêm a 2.0, com biblioteca e ferramentas para uso profissional, e a 3.0, com pacotes e um ecossistema próprio.</p>
@@ -404,10 +410,10 @@ B: 2</pre>
 <section class="instalar" id="instalar">
   <h2>Baixe, extraia e rode</h2>
   <p class="intro">Há pacotes para Windows, Linux e macOS. Extraia o do seu sistema, abra um terminal na pasta e rode <code>./enlace examples/01_ola.enlace</code> (no Windows, <code>.\enlace.exe examples\01_ola.enlace</code>).</p>
-  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.12</a></p>
+  <p class="baixar"><a class="botao" href="https://github.com/assisdantas/enlace/releases/latest">Baixar a versão 0.13</a></p>
   <p class="nota">Os programas ainda não têm assinatura digital, então o Windows ou o macOS pode mostrar um aviso na primeira vez. <a href="https://github.com/assisdantas/enlace#baixar-pronto">Veja como proceder</a>, ou compile você mesmo.</p>
   <h2 class="compilar" id="vscode">Use no VS Code</h2>
-  <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. A extensão 0.4.1 acompanha o Enlace 0.12 e também funciona com as versões anteriores. É uma versão prévia.</p>
+  <p class="intro">A extensão mostra os erros enquanto você digita, sugere nomes, leva à definição de cada um, formata e executa o programa. A extensão 0.5.0 acompanha o Enlace 0.13 e também funciona com as versões anteriores. É uma versão prévia.</p>
   <ol class="passos">
     <li>Na <a href="https://github.com/assisdantas/enlace/releases/latest">página da versão</a>, baixe o arquivo que começa com <code>enlace-vscode</code>.</li>
     <li>No VS Code, abra Extensões, clique nos três pontos e escolha <strong>Instalar do VSIX...</strong></li>
@@ -450,7 +456,7 @@ const PALAVRAS = 'func funcao var tipo se senao senaose combinar caso retornar e
 const escapar = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const colorir = s => s.replace(/("(?:\\.|[^"\\])*")|(\/\/.*)|([\p{L}_][\p{L}\p{N}_]*)|[^"\/\p{L}_]+|./gu, (m, texto, coment, nome, onde, tudo) =>
   texto ? `<span class="t">${escapar(m)}</span>` : coment ? `<span class="c">${escapar(m)}</span>` :
-  nome && (PALAVRAS.includes(nome) || /^(fixo|interface)$/.test(nome) && /(^|\n) *$/.test(tudo.slice(0, onde)) && /^ +[\p{L}_]/u.test(tudo.slice(onde + m.length))) ? `<span class="p">${m}</span>` : escapar(m));
+  nome && (PALAVRAS.includes(nome) || /^(fixo|interface)$/.test(nome) && /(^|\n) *$/.test(tudo.slice(0, onde)) && /^ +[\p{L}_]/u.test(tudo.slice(onde + m.length)) || /^(parar|continuar)$/.test(nome) && /(^|\n|:) *$/.test(tudo.slice(0, onde)) && /^ *(\n|$)/.test(tudo.slice(onde + m.length))) ? `<span class="p">${m}</span>` : escapar(m));
 document.querySelectorAll('.codigo, .regra').forEach(p => p.innerHTML = colorir(p.textContent));
 
 // Programa com erro e corrigido (as duas saídas são as do interpretador)

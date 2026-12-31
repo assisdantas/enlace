@@ -1,0 +1,9 @@
+// recurso: balcão: uma data que não existe
+// esperado: o motivo da recusa, sem abrir a base
+// argumentos: . 2027-02-30
+importar "_mod/base.enlace" como b
+importar "../../app/balcao.enlace" como balcao
+func principal():
+    combinar b.montar().gravar("."):
+        caso Ok(_): balcao.principal()
+        caso Erro(m): imprimir(m)

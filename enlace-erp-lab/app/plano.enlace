@@ -39,9 +39,9 @@ func lancar(self: Plano, codigo: texto, valor: decimal) -> Resultado<Conta, text
                 retornar Erro("PLA-004: a conta {codigo} é a soma de outras e não recebe lançamento")
             conta.saldo = conta.saldo + valor
             var atual := conta.acima
-            enquanto atual != Nada:
+            enquanto verdadeiro:
                 combinar atual:
-                    caso Nada: atual = Nada
+                    caso Nada: parar
                     caso Algo(c):
                         c.saldo = c.saldo + valor
                         atual = c.acima

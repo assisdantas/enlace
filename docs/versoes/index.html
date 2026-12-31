@@ -130,6 +130,7 @@ footer a { color: #fff; }
 <li><a href="#v010-tipos">v0.10: Tipos</a></li>
 <li><a href="#v011-memória">v0.11: Memória</a></li>
 <li><a href="#v012-integração">v0.12: Integração</a></li>
+<li><a href="#v013-dia-a-dia">v0.13: Dia a dia</a></li>
 <li><a href="#v10-estável">v1.0: Estável</a></li>
 <li><a href="#v20-uso-profissional">v2.0: Uso profissional</a></li>
 <li><a href="#v30-ecossistema">v3.0: Ecossistema</a></li>
@@ -139,7 +140,7 @@ footer a { color: #fff; }
 </nav>
 <main id="conteudo">
 <p>O Enlace quer ser uma linguagem moderna, em português, para regras de negócio, automação e aplicações profissionais: legível para quem conhece a regra, conferida antes de executar e capaz de viver dentro de sistemas que já existem.</p>
-<p>A v0.12 é a versão atual. As outras são uma <strong>ordem</strong>, não um calendário: cada uma sai quando cumpre seus critérios.</p>
+<p>A v0.13 é a versão atual. As outras são uma <strong>ordem</strong>, não um calendário: cada uma sai quando cumpre seus critérios.</p>
 <h2 id="visão-geral">Visão geral<a class="elo" href="#visão-geral" aria-label="Link para esta seção">#</a></h2>
 <div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
 <thead><tr><th scope="col">Versão</th><th scope="col">Tema</th><th scope="col">O que traz</th></tr></thead>
@@ -150,6 +151,7 @@ footer a { color: #fff; }
 <tr><td>v0.10</td><td>Tipos</td><td>Genéricos conferidos de verdade e interfaces</td></tr>
 <tr><td>v0.11</td><td>Memória</td><td>Limites configuráveis, tarefas com resultado e módulos isolados</td></tr>
 <tr><td>v0.12</td><td>Integração</td><td>API em C para usar regras dentro de outros sistemas, e permissões por pasta</td></tr>
+<tr><td>v0.13</td><td>Dia a dia</td><td>Laços, argumentos e teclado, e módulos que trocam valores</td></tr>
 <tr><td>v1.0</td><td>Estável</td><td>Linguagem especificada e compatível em toda a série 1</td></tr>
 <tr><td>v2.0</td><td>Uso profissional</td><td>Biblioteca e ferramentas maduras</td></tr>
 <tr><td>v3.0</td><td>Ecossistema</td><td>Pacotes e integração com outras linguagens</td></tr>
@@ -221,7 +223,6 @@ footer a { color: #fff; }
 </ul>
 <p><strong>Pronta quando:</strong> um programa que cria círculos sem parar mantiver a memória estável.</p>
 <h2 id="v012-integração">v0.12: Integração<a class="elo" href="#v012-integração" aria-label="Link para esta seção">#</a></h2>
-<p>É a versão atual.</p>
 <ul class="tarefas">
 <li class="feito"><span class="oculto">Pronto: </span>API em C para executar regras em Enlace dentro de outros programas</li>
 <li class="feito"><span class="oculto">Pronto: </span>Permissões: um programa só acessa as pastas que quem executa autorizou (<code>--ler</code>, <code>--gravar</code> e <code>--restrito</code>)</li>
@@ -230,20 +231,27 @@ footer a { color: #fff; }
 <li class="feito"><span class="oculto">Pronto: </span>Candidato aprovado no ERP Lab</li>
 </ul>
 <p><strong>Pronta quando:</strong> um programa em C e outro em Lazarus executarem uma regra e tratarem seus erros, sem que uma falha na regra derrube o sistema.</p>
-<h2 id="v10-estável">v1.0: Estável<a class="elo" href="#v10-estável" aria-label="Link para esta seção">#</a></h2>
+<h2 id="v013-dia-a-dia">v0.13: Dia a dia<a class="elo" href="#v013-dia-a-dia" aria-label="Link para esta seção">#</a></h2>
+<p>É a versão atual. Traz as últimas mudanças planejadas na linguagem, para que passem por uso real antes de serem congeladas na 1.0.</p>
 <ul class="tarefas">
-<li class="feito"><span class="oculto">Pronto: </span>O limite de tempo vale também enquanto o programa é lido e conferido</li>
-<li class="feito"><span class="oculto">Pronto: </span>Pastas autorizadas à prova de outro processo que as troque durante a abertura</li>
 <li class="feito"><span class="oculto">Pronto: </span>Um arquivo importado por vários módulos tem os mesmos tipos em todos eles</li>
 <li class="feito"><span class="oculto">Pronto: </span><code>parar</code> e <code>continuar</code> nos laços</li>
 <li class="feito"><span class="oculto">Pronto: </span>Remover itens da lista que está sendo percorrida é erro, em vez de pular itens em silêncio</li>
 <li class="feito"><span class="oculto">Pronto: </span>Argumentos da linha de comando e leitura do teclado</li>
+<li class="feito"><span class="oculto">Pronto: </span>Sugestão para qualquer engano de digitação nas mensagens de erro</li>
+<li class="feito"><span class="oculto">Pronto: </span>Mensagem que explica o que fazer ao executar um módulo</li>
+<li class="feito"><span class="oculto">Pronto: </span>O limite de tempo vale também enquanto o programa é lido e conferido</li>
+<li class="feito"><span class="oculto">Pronto: </span>Pastas autorizadas à prova de outro processo que as troque durante a abertura</li>
+<li class="feito"><span class="oculto">Pronto: </span>ERP Lab adaptado, com um balcão de atendimento pelo teclado</li>
+<li class="falta"><span class="oculto">A fazer: </span>Candidato aprovado no ERP Lab</li>
+</ul>
+<p><strong>Pronta quando:</strong> cada regra nova tiver testes nos três sistemas, e o ERP Lab for aprovado sem os contornos que as versões anteriores exigiam.</p>
+<h2 id="v10-estável">v1.0: Estável<a class="elo" href="#v10-estável" aria-label="Link para esta seção">#</a></h2>
+<ul class="tarefas">
 <li class="falta"><span class="oculto">A fazer: </span>Primeira aplicação real, usada no dia a dia por alguém</li>
 <li class="falta"><span class="oculto">A fazer: </span>Especificação da linguagem, independente deste interpretador</li>
 <li class="falta"><span class="oculto">A fazer: </span>Sintaxe congelada: programas da 1.0 continuam rodando em toda a série 1</li>
 <li class="falta"><span class="oculto">A fazer: </span>Tutorial para iniciantes e guia para quem vem de outras linguagens</li>
-<li class="feito"><span class="oculto">Pronto: </span>Sugestão para qualquer engano de digitação nas mensagens de erro</li>
-<li class="feito"><span class="oculto">Pronto: </span>Mensagem que explica o que fazer ao executar um módulo</li>
 </ul>
 <p><strong>Pronta quando:</strong> a especificação estiver completa e conferida por testes próprios.</p>
 <h2 id="v20-uso-profissional">v2.0: Uso profissional<a class="elo" href="#v20-uso-profissional" aria-label="Link para esta seção">#</a></h2>

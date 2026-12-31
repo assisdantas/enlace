@@ -204,4 +204,5 @@ fuzzing e um segundo compilador na integração contínua.
 | **v0.10 Tipos** | Genéricos reais, interfaces, tipo de função, imutabilidade | Misturar tipos em `Pilha<T>` é erro antes da execução |
 | **v0.11 Memória** | Ciclos, limites, falhas de alocação, módulos isolados | Memória estável em programa que cria ciclos sem parar |
 | **v0.12 Incorporação** | API em C e permissões | Um programa em C e outro em Lazarus executam uma regra e tratam seus erros |
+| **v0.13 Dia a dia** | Identidade dos módulos, laços, argumentos e teclado | Cada regra testada nos três sistemas; ERP Lab sem os contornos anteriores |
 | **v1.0 Estabilidade** | Especificação independente do interpretador e compromisso de compatibilidade | Especificação completa, conferida por testes próprios |

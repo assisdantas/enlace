@@ -9,7 +9,7 @@ Falha também se um exemplo do site, do README ou da referência não produz a s
 reservada, função embutida ou função da biblioteca não está no seu documento, ou se a página inicial e a auditoria não
 batem com as versões e os defeitos registrados. Usa só a biblioteca padrão.
 """
-import html, os, re, shlex, shutil, subprocess, sys, tempfile
+import html, os, re, shlex, subprocess, sys, tempfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -57,21 +57,12 @@ def blocos_de(doc):
             for m in re.finditer(r'^```(\w*)\n(.*?)^```$', doc, re.M | re.S)]
 
 
-def conferir_integracao(site, temp, limpar):
-    """O exemplo da página inicial em que um programa em Python chama regras em Enlace, com a biblioteca de verdade."""
-    m = re.search(r'<pre class="regra"[^>]*>(.*?)</pre>.*?<pre class="sistema"[^>]*>(.*?)</pre>.*?<pre class="saida">(.*?)</pre>', site, re.S)
-    regra, sistema, esperado = (limpar(t) for t in m.groups())
-    biblioteca = temp / ('enlace.dll' if os.name == 'nt' else 'libenlace.so')
-    subprocess.run([shutil.which(os.environ.get('CC', 'gcc')), '-std=c11', '-shared', '-fPIC', '-static-libgcc', '-DENLACE_BIBLIOTECA', '-o', biblioteca,
-                    *sorted((RAIZ / 'src').glob('*.c')), '-lm'], check=True)
-    (temp / 'regras.enlace').write_text(regra, encoding='utf-8', newline='\n')
-    (temp / 'sistema.py').write_text(sistema, encoding='utf-8', newline='\n')
-    (temp / 'enlace.py').write_text(ler('examples/integracao/enlace.py'), encoding='utf-8', newline='\n')
-    r = subprocess.run([sys.executable, '-X', 'utf8', 'sistema.py'], cwd=temp, capture_output=True, timeout=20,
-                       env={**os.environ, 'ENLACE_BIBLIOTECA': str(biblioteca)})
-    obtido = (r.stdout + r.stderr).decode('utf-8').replace('\r\n', '\n').strip('\n')
-    if obtido != esperado:
-        falhas.append(f'docs/index.html, exemplo em Python: a saída mudou.\n--- na página\n{esperado}\n--- do programa\n{obtido}')
+def conferir_digitado(enlace, site, temp, limpar):
+    """O exemplo da página inicial que recebe um argumento e lê o teclado."""
+    m = re.search(r'<pre class="regra"[^>]*>(.*?)</pre>.*?<pre class="digitado"[^>]*>(.*?)</pre>.*?<pre class="saida">(.*?)</pre>', site, re.S)
+    programa, sessao, esperado = (limpar(t) for t in m.groups())
+    comando, _, digitado = sessao.partition('\n')
+    executar(enlace, temp, 'docs/index.html, exemplo digitado', programa, esperado, shlex.split(comando)[2:], digitado)
 
 
 def conferir_exemplos(enlace):
@@ -114,7 +105,7 @@ def conferir_exemplos(enlace):
             executar(enlace, temp, f'docs/index.html, exemplo {i}', limpar(programa), limpar(saida))
             total += 1
 
-        conferir_integracao(site, temp, limpar)
+        conferir_digitado(enlace, site, temp, limpar)
         total += 1
 
     trechos = ' '.join(re.findall(r'`([^`\n]+)`', doc)) + ' '.join(t for tipo, t, _ in blocos if tipo == 'text')

@@ -1,0 +1,4 @@
+'2027-02-30' não é uma data que existe, no formato aaaa-mm-dd
+--- erros
+
+--- codigo 0

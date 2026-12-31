@@ -1,0 +1,105 @@
+// Atendimento pelo teclado, sobre uma base que já existe:
+//   enlace app/balcao.enlace PASTA AAAA-MM-DD
+// Um comando por linha; 'ajuda' mostra todos. Também aceita os comandos de um arquivo, com '<'.
+
+importar "servico.enlace" como serv
+importar "sistema.enlace" como sis
+importar "comum/dinheiro.enlace" como dinheiro
+importar "comum/leitura.enlace" como leitura
+
+privado func ajuda():
+    imprimir("  saldo PRODUTO")
+    imprimir("  vender CLIENTE PRODUTOxQUANTIDADE...    ex.: vender 3 30x2 20x5")
+    imprimir("  receber CONTA VALOR COMPROVANTE         ex.: receber 4 59,98 PIX 77")
+    imprimir("  contas")
+    imprimir("  gravar")
+    imprimir("  sair")
+
+privado func dia(d: data) -> texto:
+    retornar formatar_data(d, "dd/mm/aaaa")
+
+// As partes de uma linha, sem as vazias que os espaços repetidos deixam.
+privado func palavras(linha: texto) -> Lista<texto>:
+    var achadas: Lista<texto> = []
+    para cada p em dividir_texto(substituir(linha, "\t", " "), " "):
+        se p == "": continuar
+        adicionar(achadas, p)
+    retornar achadas
+
+privado func item(t: texto) -> Resultado<Lista<inteiro>, texto>:
+    fixo ler := leitura.Leitor("BAL-002")
+    var partes := dividir_texto(minusculo(t), "x")
+    se tamanho(partes) != 2:
+        retornar Erro("BAL-003: '{t}' não é PRODUTOxQUANTIDADE")
+    retornar Ok([ler.numero(partes[0], "produto")?, ler.numero(partes[1], "quantidade")?])
+
+// O sistema aberto por 'servico.enlace' é do mesmo tipo que o de 'sistema.enlace': os dois importam o mesmo arquivo.
+privado func atender(s: sis.Sistema, hoje: data, p: Lista<texto>) -> Resultado<texto, texto>:
+    fixo ler := leitura.Leitor("BAL-002")
+    var quantas := tamanho(p)
+    se p[0] == "saldo" e quantas == 2:
+        var codigo := ler.numero(p[1], "produto")?
+        retornar Ok("saldo do produto {codigo}: {serv.saldo(s, codigo)?}")
+    se p[0] == "vender" e quantas >= 3:
+        var itens: Lista<Lista<inteiro>> = []
+        para cada t em p[2:]:
+            adicionar(itens, item(t)?)
+        var v := serv.vender(s, ler.numero(p[1], "cliente")?, hoje, itens, 0.0)?
+        retornar Ok("pedido {v.pedido}, conta {v.conta}: {dinheiro.moeda(v.total)}, vence em {dia(v.vencimento)}")
+    se p[0] == "receber" e quantas >= 4:
+        var conta := ler.numero(p[1], "conta")?
+        var falta := serv.receber(s, conta, hoje, ler.valor(substituir(p[2], ",", "."), "valor")?, unir_texto(p[3:], " "))?
+        retornar Ok("conta {conta}: falta receber {dinheiro.moeda(falta)}")
+    var linha := unir_texto(p, " ")
+    retornar Erro("BAL-001: não entendi '{linha}'. Escreva 'ajuda' para ver os comandos")
+
+privado func atender_ate_sair(s: sis.Sistema, pasta: texto, hoje: data):
+    var por_gravar := 0
+    enquanto verdadeiro:
+        var linha := ""
+        tentar:
+            combinar ler_linha():
+                caso Nada: parar
+                caso Algo(l): linha = l
+        capturar falha:
+            imprimir("BAL-004: {falha}")
+            continuar
+        var p := palavras(linha)
+        se tamanho(p) == 0: continuar
+        p[0] = minusculo(p[0])
+        se p[0] == "sair": parar
+        se p[0] == "ajuda":
+            ajuda()
+            continuar
+        se p[0] == "contas":
+            sis.imprimir_relatorio(s.relatorio_contas())
+            continuar
+        se p[0] == "gravar":
+            combinar serv.gravar(s, pasta):
+                caso Ok(n):
+                    imprimir("{n} registros gravados")
+                    por_gravar = 0
+                caso Erro(m): imprimir(m)
+            continuar
+        combinar atender(s, hoje, p):
+            caso Erro(m): imprimir(m)
+            caso Ok(m):
+                imprimir(m)
+                se p[0] != "saldo":
+                    por_gravar = por_gravar + 1
+    se por_gravar > 0:
+        imprimir("Atenção: {por_gravar} operação(ões) sem gravar")
+
+func principal():
+    var a := argumentos()
+    se tamanho(a) != 2:
+        imprimir("Uso: enlace app/balcao.enlace PASTA AAAA-MM-DD")
+        retornar
+    combinar data_de_texto(a[1]):
+        caso Erro(m): imprimir(m)
+        caso Ok(hoje):
+            combinar serv.abrir(a[0]):
+                caso Erro(m): imprimir("Não foi possível ler a base:", m)
+                caso Ok(s):
+                    imprimir("Balcão aberto em {dia(hoje)}. Escreva 'ajuda' para ver os comandos.")
+                    atender_ate_sair(s, a[0], hoje)

@@ -1,0 +1,10 @@
+Balcão aberto em 02/01/2027. Escreva 'ajuda' para ver os comandos.
+saldo do produto 1: 10
+pedido 1, conta 1: R$ 397,80, vence em 01/02/2027
+conta 1: falta receber R$ 197,80
+conta 1: falta receber R$ 0,00
+saldo do produto 1: 7
+16 registros gravados
+--- erros
+
+--- codigo 0

@@ -115,7 +115,7 @@ func receber_pedido(self: Sistema, numero: inteiro, data: data, valor: decimal, 
 
 // ---- Produção ----
 
-// Uma parte de estrutura. É criada aqui porque os tipos de outra importação de estrutura.enlace seriam diferentes.
+// Uma parte de estrutura, para quem só importa este módulo. Quem importa estrutura.enlace usa o mesmo tipo.
 func parte(produto: inteiro, quantidade: inteiro = 1) -> est.Parte:
     retornar est.nova(produto, quantidade)
 
@@ -183,9 +183,9 @@ func relatorio_faturamento(self: Sistema, inicio, fim: data) -> Lista<texto> em 
     var linhas: Lista<Lista<texto>> = []
     var valores: Lista<decimal(15, 2)> = []
     para cada p em self.pedidos.na_situacao("finalizado"):
-        se p.data >= inicio e p.data <= fim:
-            adicionar(linhas, ["{p.numero}", dia(p.data), self.nome_cliente(p.cliente), dinheiro.moeda(p.desconto), dinheiro.moeda(p.total)])
-            adicionar(valores, p.total)
+        se p.data < inicio ou p.data > fim: continuar
+        adicionar(linhas, ["{p.numero}", dia(p.data), self.nome_cliente(p.cliente), dinheiro.moeda(p.desconto), dinheiro.moeda(p.total)])
+        adicionar(valores, p.total)
     retornar rel.tabela("Faturamento de {dia(inicio)} a {dia(fim)}", [">Pedido", "Data", "Cliente", ">Desconto", ">Total"], linhas, rel.total("Faturamento", valores))
 
 privado func tabela_contas(self: Sistema, titulo: texto, contas: Lista<fin.Conta>, rotulo: texto) -> Lista<texto> em Sistema:
@@ -226,15 +226,15 @@ func plano(self: Sistema, hoje: data) -> Resultado<pla.Plano, texto> em Sistema:
     p.abrir("1.2.2", "Vencidas")?
     p.abrir("1.3", "Estoque")?
     para cada c em self.financeiro.lista:
-        se nao c.cancelada:
-            p.lancar("1.1", c.recebido)?
-        se c.saldo() > 0.0:
-            var codigo := "1.2.1.{c.cliente}"
-            se c.vencida(hoje):
-                codigo = "1.2.2.{c.cliente}"
-            se p.buscar(codigo) == Nada:
-                p.abrir(codigo, self.nome_cliente(c.cliente))?
-            p.lancar(codigo, c.saldo())?
+        se c.cancelada: continuar
+        p.lancar("1.1", c.recebido)?
+        se c.saldo() == 0.0: continuar
+        var codigo := "1.2.1.{c.cliente}"
+        se c.vencida(hoje):
+            codigo = "1.2.2.{c.cliente}"
+        se p.buscar(codigo) == Nada:
+            p.abrir(codigo, self.nome_cliente(c.cliente))?
+        p.lancar(codigo, c.saldo())?
     para cada x em self.produtos.lista:
         p.lancar("1.3", decimal(x.saldo) * x.preco)?
     retornar Ok(p)

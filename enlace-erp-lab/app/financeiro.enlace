@@ -119,13 +119,13 @@ func resumo(self: Financeiro, hoje: data) -> Resumo em Financeiro:
     var contas: inteiro = 0
     var original, recebido, pendente, vencido: decimal = 0.0
     para cada c em self.lista:
-        se nao c.cancelada:
-            contas = contas + 1
-            original = original + c.original
-            recebido = recebido + c.recebido
-            pendente = pendente + c.saldo()
-            se c.vencida(hoje):
-                vencido = vencido + c.saldo()
+        se c.cancelada: continuar
+        contas = contas + 1
+        original = original + c.original
+        recebido = recebido + c.recebido
+        pendente = pendente + c.saldo()
+        se c.vencida(hoje):
+            vencido = vencido + c.saldo()
     retornar Resumo(contas, original, recebido, pendente, vencido)
 
 func campos(self: Conta) -> Lista<texto> em Conta:
