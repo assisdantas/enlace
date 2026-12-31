@@ -4,14 +4,24 @@
 
 /* Que arquivos o programa pode abrir (D65). */
 
+#if defined(__linux__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE 1   /* O_PATH */
+#endif
 #include "enlace.h"
-#ifndef _WIN32
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <winternl.h>
+#else
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #endif
 
-/* A comparação é entre caminhos reais, dados pelo sistema: sem "..", sem atalhos e sem nomes curtos do Windows. O arquivo aberto é o do
-   caminho já conferido, e não o que o programa escreveu. Isso vale contra o próprio programa, que não cria atalhos; outro processo que
-   troque uma pasta por um atalho entre a conferência e a abertura está fora do que dá para garantir aqui. */
+/* A comparação é entre caminhos reais, dados pelo sistema: sem "..", sem atalhos e sem nomes curtos do Windows. Mas um caminho conferido é só
+   um texto: outro processo pode trocar uma pasta por um atalho, ou mover a autorizada, antes de ele ser usado (D72). Por isso o arquivo é
+   aberto a partir da pasta autorizada, já aberta e reconhecida pela identidade que o sistema dá a ela, e nenhum atalho é seguido dali em
+   diante. Nada é criado nem apagado antes disso. testes/trocas.c faz as trocas em cada ponto. */
 
 #ifdef _WIN32
 #define SEPARADOR '\\'
@@ -67,6 +77,21 @@ static char *caminho_real(Enlace *en, const char *completo) {
     CloseHandle(h);
     return n && n < 4096 ? para_utf8(en, real) : NULL;
 }
+static int identidade(HANDLE h, Identidade *id) {
+    BY_HANDLE_FILE_INFORMATION i;
+    if (!GetFileInformationByHandle(h, &i)) return 0;
+    *id = (Identidade){ i.dwVolumeSerialNumber, (uint64_t)i.nFileIndexHigh << 32 | i.nFileIndexLow };
+    return 1;
+}
+static int identificar(Enlace *en, PastaAutorizada *p) {
+    wchar_t *w = nome_exato(en, p->caminho);
+    HANDLE h = w ? CreateFileW(w, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL) : INVALID_HANDLE_VALUE;
+    xfree(en, w);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int ok = identidade(h, &p->id);
+    CloseHandle(h);
+    return ok;
+}
 static int existe(Enlace *en, const char *completo) {
     wchar_t *w = nome_exato(en, completo);
     if (!w) return 1;
@@ -96,13 +121,82 @@ static int pode_tocar(const Permissoes *p, const char *completo) {
     if (completo[0] != '\\' || completo[1] != '\\') return completo[0] && !strchr(completo + 2, ':');
     if (strchr(completo, ':')) return 0;
     for (int i = 0; i < p->n; i++) {
-        const char *rede = p->pastas[i];
+        const char *rede = p->pastas[i].caminho;
         if (_strnicmp(rede, "\\\\?\\UNC\\", 8) != 0) continue;
         rede += 8;
         size_t n = strlen(rede);
         if (_strnicmp(rede, completo + 2, n) == 0 && (!completo[2 + n] || completo[2 + n] == '\\' || rede[n - 1] == '\\')) return 1;
     }
     return 0;
+}
+
+/* o que foi aberto está mesmo em 'esperado'? */
+static int esta_em(HANDLE h, const wchar_t *esperado, size_t n) {
+    wchar_t real[4096];
+    DWORD m = GetFinalPathNameByHandleW(h, real, 4096, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+    return m == n && m < 4096 && memcmp(real, esperado, n * sizeof *real) == 0;
+}
+/* Abre 'nome' dentro da pasta já aberta. Pelo caminho não serviria: uma pasta vazia pode virar um atalho mesmo enquanto está aberta, e
+   só por aqui o Windows não o segue. */
+static HANDLE abrir_dentro(HANDLE pasta, const wchar_t *nome, int gravar, int seguir) {
+    typedef NTSTATUS (NTAPI *Criar)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, PIO_STATUS_BLOCK, PLARGE_INTEGER, ULONG, ULONG, ULONG, ULONG, PVOID, ULONG);
+    Criar criar = (Criar)(void (*)(void))GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtCreateFile");
+    size_t n = wcslen(nome) * sizeof *nome;
+    if (!criar || n > 0xFFF0) return INVALID_HANDLE_VALUE;
+    UNICODE_STRING s = { (USHORT)n, (USHORT)n, (PWSTR)(uintptr_t)nome };
+    OBJECT_ATTRIBUTES o;
+    InitializeObjectAttributes(&o, &s, OBJ_CASE_INSENSITIVE, pasta, NULL);
+    IO_STATUS_BLOCK io;
+    HANDLE h;
+    enum { ABRIR = 1, ABRIR_OU_CRIAR = 3, SINCRONO = 0x20, NAO_PASTA = 0x40, O_PROPRIO_ATALHO = 0x200000 };
+    NTSTATUS r = criar(&h, (gravar ? GENERIC_WRITE : GENERIC_READ) | FILE_READ_ATTRIBUTES | SYNCHRONIZE, &o, &io, NULL, FILE_ATTRIBUTE_NORMAL,
+                       FILE_SHARE_READ | FILE_SHARE_WRITE, gravar && !seguir ? ABRIR_OU_CRIAR : ABRIR, SINCRONO | NAO_PASTA | (seguir ? 0 : O_PROPRIO_ATALHO), NULL, 0);
+    return r >= 0 ? h : INVALID_HANDLE_VALUE;
+}
+/* 'real' está em 'p', pelo texto. Sem pedir memória enquanto há algo aberto. '*negado' = alguém mudou o que está nesse caminho. */
+static FILE *abrir_em(Enlace *en, const PastaAutorizada *p, const char *real, Acesso acesso, int *negado) {
+    int gravar = acesso == GRAVAR;
+    HANDLE base = INVALID_HANDLE_VALUE, pasta = INVALID_HANDLE_VALUE, h = INVALID_HANDLE_VALUE;
+    Identidade id;
+    wchar_t *raiz = nome_exato(en, p->caminho), *caminho = nome_exato(en, real), *dela = nome_exato(en, real);
+    if (!raiz || !caminho || !dela) goto fim;
+    size_t n = wcslen(caminho), corte = n;
+    while (corte > 0 && caminho[corte - 1] != L'\\') corte--;
+    const wchar_t *nome = caminho + corte;
+    size_t n_dela = corte && caminho[corte - 1] == L'\\' && !(corte > 1 && caminho[corte - 2] == L':') ? corte - 1 : corte;   /* "C:\" fica com a barra */
+    dela[n_dela] = 0;
+    /* enquanto 'base' está aberta sem FILE_SHARE_DELETE, ninguém a move, nem as de cima */
+    for (int k = 0; base == INVALID_HANDLE_VALUE && k < 20; k++) {
+        if (k) Sleep(1);   /* outro programa pode estar com ela, só por um instante */
+        base = CreateFileW(raiz, FILE_TRAVERSE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        if (base == INVALID_HANDLE_VALUE && GetLastError() != ERROR_SHARING_VIOLATION) break;
+    }
+    if (base == INVALID_HANDLE_VALUE || !identidade(base, &id) || id.disco != p->id.disco || id.arquivo != p->id.arquivo) { *negado = 1; goto fim; }
+    if (wcscmp(raiz, caminho) == 0) {   /* foi autorizado um arquivo, e não uma pasta */
+        h = CreateFileW(caminho, (gravar ? GENERIC_WRITE : GENERIC_READ), FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    } else {
+        pasta = CreateFileW(dela, FILE_TRAVERSE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        if (pasta == INVALID_HANDLE_VALUE) goto fim;
+        if (!esta_em(pasta, dela, n_dela)) { *negado = 1; goto fim; }
+        h = abrir_dentro(pasta, nome, gravar, !gravar);
+        FILE_ATTRIBUTE_TAG_INFO t;
+        if (h != INVALID_HANDLE_VALUE && gravar && GetFileInformationByHandleEx(h, FileAttributeTagInfo, &t, sizeof t) && t.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
+            CloseHandle(h);   /* um atalho é recusado abaixo; um arquivo guardado na nuvem precisa ser aberto do jeito comum */
+            h = abrir_dentro(pasta, nome, 1, 1);
+        }
+    }
+    if (h != INVALID_HANDLE_VALUE && !esta_em(h, caminho, n)) { *negado = 1; CloseHandle(h); h = INVALID_HANDLE_VALUE; }
+    if (h != INVALID_HANDLE_VALUE && gravar) SetEndOfFile(h);   /* só agora o conteúdo antigo pode sair */
+fim:
+    if (pasta != INVALID_HANDLE_VALUE) CloseHandle(pasta);
+    if (base != INVALID_HANDLE_VALUE) CloseHandle(base);
+    if (h != INVALID_HANDLE_VALUE) {
+        int fd = _open_osfhandle((intptr_t)h, (gravar ? _O_WRONLY : _O_RDONLY) | _O_BINARY);
+        if (fd < 0) CloseHandle(h);
+        else if (!(en->arquivo_aberto = _fdopen(fd, gravar ? "wb" : "rb"))) _close(fd);
+    }
+    xfree(en, raiz); xfree(en, caminho); xfree(en, dela);
+    return en->arquivo_aberto;
 }
 #else
 #define SEPARADOR '/'
@@ -111,12 +205,57 @@ static char *caminho_real(Enlace *en, const char *completo) {
     char real[PATH_MAX];
     return realpath(completo, real) ? xstrdup(en, real) : NULL;
 }
+static int identificar(Enlace *en, PastaAutorizada *p) {
+    (void)en;
+    struct stat st;
+    if (stat(p->caminho, &st) != 0) return 0;
+    p->id = (Identidade){ (uint64_t)st.st_dev, (uint64_t)st.st_ino };
+    return 1;
+}
 static int existe(Enlace *en, const char *completo) {
     (void)en;
     struct stat st;
     return lstat(completo, &st) == 0;
 }
 static int pode_tocar(const Permissoes *p, const char *completo) { (void)p; (void)completo; return 1; }
+
+/* uma pasta em que se pode passar, mas que não se pode listar, só abre com O_PATH */
+#ifdef O_PATH
+#define SO_PASSAR O_PATH
+#else
+#define SO_PASSAR O_RDONLY
+#endif
+/* 'real' está em 'p', pelo texto. Desce da pasta autorizada até o arquivo, uma parte de cada vez, sem seguir atalhos: um caminho real não
+   tem nenhum, e um que apareça foi posto ali depois. '*negado' = alguém mudou o que está nesse caminho. */
+static FILE *abrir_em(Enlace *en, const PastaAutorizada *p, const char *real, Acesso acesso, int *negado) {
+    const int modo = acesso == GRAVAR ? O_WRONLY | O_CREAT : O_RDONLY;
+    char *partes = xstrdup(en, real + strlen(p->caminho)), *parte = partes;   /* nada pede memória enquanto há algo aberto */
+    struct stat st;
+    while (*parte == '/') parte++;
+    int arquivo_so = !*parte;   /* foi autorizado um arquivo, e não uma pasta */
+    int aqui = open(p->caminho, (arquivo_so ? modo & ~O_CREAT : SO_PASSAR | O_DIRECTORY) | O_NOFOLLOW | O_CLOEXEC);
+    if (aqui < 0 || fstat(aqui, &st) != 0 || (uint64_t)st.st_dev != p->id.disco || (uint64_t)st.st_ino != p->id.arquivo) {
+        *negado = !(arquivo_so && aqui < 0);
+        if (aqui >= 0) close(aqui);
+        aqui = -1;
+    }
+    while (aqui >= 0 && !arquivo_so) {
+        char *barra = strchr(parte, '/');
+        if (barra) *barra = 0;
+        int dentro = openat(aqui, parte, (barra ? SO_PASSAR | O_DIRECTORY : modo) | O_NOFOLLOW | O_CLOEXEC, 0666);
+        if (dentro < 0 && fstatat(aqui, parte, &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISLNK(st.st_mode)) *negado = 1;
+        close(aqui);
+        aqui = dentro;
+        if (!barra) break;
+        parte = barra + 1;
+        while (*parte == '/') parte++;
+    }
+    /* só agora o conteúdo antigo pode sair; um dispositivo não tem tamanho, e a recusa dele não importa */
+    if (aqui >= 0 && acesso == GRAVAR && fstat(aqui, &st) == 0 && S_ISREG(st.st_mode) && ftruncate(aqui, 0) != 0) { close(aqui); aqui = -1; }
+    if (aqui >= 0 && !(en->arquivo_aberto = fdopen(aqui, acesso == GRAVAR ? "wb" : "rb"))) close(aqui);
+    xfree(en, partes);
+    return en->arquivo_aberto;
+}
 #endif
 
 /* o caminho real de um arquivo que ainda não existe é o da pasta mais próxima que existe, mais o resto. NULL = não dá para saber */
@@ -163,23 +302,31 @@ static char *resolver(Enlace *en, const Permissoes *p, const char *caminho) {
     xfree(en, completo);
     return real;
 }
-static int autorizado(const Permissoes *p, const char *real) {
+/* a pasta autorizada em que 'real' está, ou NULL */
+static const PastaAutorizada *autorizado(const Permissoes *p, const char *real) {
     for (int i = 0; i < p->n; i++) {
-        size_t n = strlen(p->pastas[i]);
-        if (strncmp(p->pastas[i], real, n) == 0 && (!real[n] || real[n] == SEPARADOR || p->pastas[i][n - 1] == SEPARADOR)) return 1;
+        const char *pasta = p->pastas[i].caminho;
+        size_t n = strlen(pasta);
+        if (strncmp(pasta, real, n) == 0 && (!real[n] || real[n] == SEPARADOR || pasta[n - 1] == SEPARADOR)) return &p->pastas[i];
     }
-    return 0;
+    return NULL;
 }
 
+/* 0 se ela não existir */
+static int autorizar_se_existe(Enlace *en, Permissoes *p, const char *pasta) {
+    char *completo = caminho_completo(en, pasta);
+    PastaAutorizada nova = { .caminho = completo ? caminho_real(en, completo) : NULL };
+    xfree(en, completo);
+    if (!nova.caminho || !identificar(en, &nova)) return 0;
+    CRESCER(p->pastas, p->n, p->cap);
+    p->pastas[p->n++] = nova;
+    return 1;
+}
 static void autorizar(Enlace *en, Permissoes *p, const char *pasta) {
-    char *completo = caminho_completo(en, pasta), *real = completo ? caminho_real(en, completo) : NULL;
-    if (!real) {
+    if (!autorizar_se_existe(en, p, pasta)) {
         escrever_erros(en, "erro: não foi possível encontrar a pasta autorizada '%s'\n", pasta);
         encerrar(en, 2);
     }
-    xfree(en, completo);
-    CRESCER(p->pastas, p->n, p->cap);
-    p->pastas[p->n++] = real;
 }
 void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo) {
     if (!l || !l->restrito) return;
@@ -193,19 +340,18 @@ void aplicar_permissoes(Enlace *en, const LimitesDeUso *l, const char *arquivo) 
     size_t n = strlen(pasta);
     while (n > 0 && pasta[n - 1] != '/' && pasta[n - 1] != SEPARADOR && pasta[n - 1] != ':') n--;
     pasta[n] = 0;
-    char *completo = caminho_completo(en, n ? pasta : "."), *real = completo ? caminho_real(en, completo) : NULL;
-    if (real) { CRESCER(en->pode[IMPORTAR].pastas, en->pode[IMPORTAR].n, en->pode[IMPORTAR].cap); en->pode[IMPORTAR].pastas[en->pode[IMPORTAR].n++] = real; }
-    xfree(en, completo);   /* sem a pasta, o próprio programa não abre, e o erro é o dele */
+    autorizar_se_existe(en, &en->pode[IMPORTAR], n ? pasta : ".");   /* sem a pasta, o próprio programa não abre, e o erro é o dele */
     xfree(en, pasta);
 }
 /* Abre, se quem executa autorizou. '*negado' separa a falta de permissão de um arquivo que não abre. */
 FILE *abrir_autorizado(Enlace *en, const char *caminho, Acesso acesso, int *negado) {
-    const char *como = acesso == GRAVAR ? "wb" : "rb";
     *negado = 0;
-    if (!en->restrito) return abrir_arquivo(en, caminho, como);
+    if (!en->restrito) return abrir_arquivo(en, caminho, acesso == GRAVAR ? "wb" : "rb");
     char *real = resolver(en, &en->pode[acesso], caminho);
-    *negado = !real || !autorizado(&en->pode[acesso], real);
-    FILE *f = *negado ? NULL : abrir_arquivo(en, real, como);
+    const PastaAutorizada *p = real ? autorizado(&en->pode[acesso], real) : NULL;
+    *negado = !p;
+    en->arquivo_aberto = NULL;
+    FILE *f = p ? abrir_em(en, p, real, acesso, negado) : NULL;
     xfree(en, real);
     return f;
 }

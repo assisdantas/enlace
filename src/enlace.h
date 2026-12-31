@@ -77,7 +77,9 @@ typedef struct {
     const char **ler, **gravar; int n_ler, n_gravar;
 } LimitesDeUso;
 typedef enum { LER, GRAVAR, IMPORTAR } Acesso;
-typedef struct { char **pastas; int n, cap; } Permissoes;   /* caminhos reais; ver permissoes.c */
+typedef struct { uint64_t disco, arquivo; } Identidade;      /* a que o sistema dá a uma pasta, seja qual for o nome dela */
+typedef struct { char *caminho; Identidade id; } PastaAutorizada;   /* o caminho real */
+typedef struct { PastaAutorizada *pastas; int n, cap; } Permissoes;   /* ver permissoes.c */
 #define CODIGO_LIMITE 3                /* código de saída de quem passou de um deles */
 #ifndef PASSOS_ENTRE_CONFERENCIAS     /* os testes olham a cada passo */
 #define PASSOS_ENTRE_CONFERENCIAS 64   /* olhar o relógio custa quase o mesmo que uma instrução */

@@ -136,6 +136,18 @@ Regras de `tarefas.c`:
 
 `testes/permissoes.py` sorteia caminhos para sair das pastas autorizadas, com atalhos e nomes especiais do Windows, e confere o disco depois.
 
+**Abertura com restrição** ([D72](DECISOES.md)): um caminho conferido é só um texto, e outro processo pode mudar o que ele indica. Por isso `abrir_em` não abre pelo
+nome. Ele abre a pasta autorizada, confere que é a mesma do começo, pela identidade que o sistema dá a ela, e chega ao arquivo a partir dali:
+
+- **Linux e macOS:** uma parte do caminho de cada vez, com `openat` e `O_NOFOLLOW`. Um caminho real não tem atalhos; se um aparece, foi posto depois.
+- **Windows:** a pasta autorizada fica aberta de um jeito que ninguém pode movê-la; a pasta do arquivo é aberta e conferida; e o arquivo é aberto **dentro** dela, com
+  `NtCreateFile`. Pelo caminho não serviria: uma pasta vazia pode virar uma junção mesmo enquanto está aberta.
+- **Gravação:** o conteúdo antigo só é apagado depois da conferência.
+- **Entre abrir e fechar esses arquivos** nada pode pedir memória, porque a falta dela abandonaria o que está aberto.
+
+`testes/trocas.sh` faz o papel do outro processo. Troca e move pastas antes de cada chamada ao sistema, desfaz em outra, e depois repete com um fio que não para.
+Um controle abre do jeito antigo e precisa ser furado; senão, o teste não provaria nada. Com `-f`, testa os fontes de outra versão: os da v0.12.0 falham.
+
 `testes/tarefas.py` compara programas sorteados com um modelo do escalonador escrito à parte, em Python.
 
 ## Memória
