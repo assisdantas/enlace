@@ -224,6 +224,9 @@ segundo.
 - **Em todos os casos,** o interpretador não pode cair, precisa devolver toda a memória, e o que `--verificar` aceita não pode ser
   recusado por erro de tipo na execução.
 
+Os programas são divididos entre até quatro processos, um por núcleo: cada um interrompe os da sua parte em todos os pontos, e depois sorteia programas só dele.
+Em um processo só, com os detectores de memória, essa parte fixa levaria mais de meia hora.
+
 No GitHub ([`malformados.yml`](../.github/workflows/malformados.yml)), roda dois minutos a cada mudança e uma hora por semana, com
 detectores de erro de memória.
 

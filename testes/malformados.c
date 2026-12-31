@@ -287,24 +287,31 @@ static char *ler_programa(const char *arquivo) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 4) return 2;
+    if (argc < 6) return 2;
     long segundos = atol(argv[1]);
     uint64_t semente = strtoull(argv[2], NULL, 10);
+    /* malformados.sh divide o trabalho entre processos: cada um interrompe os programas da sua parte, e sorteia outros */
+    int parte = atoi(argv[3]), partes = atoi(argv[4]);
+    if (partes < 1 || parte < 0 || parte >= partes) return 2;
+    argv += 5; argc -= 5;
     setvbuf(stdout, NULL, _IONBF, 0);
     saida = fopen("saida", "w+b"); erros = fopen("erros", "w+b");
     atual = fopen("atual.enlace", "w+b");
     if (!saida || !erros || !atual) return 2;
-    n_corpus = argc - 3;
+    n_corpus = argc;
     corpus = malloc((size_t)n_corpus * sizeof *corpus);
 
-    estado = semente;
     long pontos = 0, paradas = 0, na_carga = 0;
+    int desta_parte = 0;
     for (int i = 0; i < n_corpus; i++) {
-        corpus[i] = cortar(ler_programa(argv[i + 3]));
-        pontos += faltar_memoria(argv[i + 3]);
-        paradas += faltar_tempo(argv[i + 3], &na_carga);
+        corpus[i] = cortar(ler_programa(argv[i]));
+        if (i % partes != parte) continue;
+        desta_parte++;
+        estado = semente + (uint64_t)i;
+        pontos += faltar_memoria(argv[i]);
+        paradas += faltar_tempo(argv[i], &na_carga);
     }
-    printf("falta de memória: %ld pontos em %d programas, %ld falha(s)\n", pontos, n_corpus, falhas);
+    printf("falta de memória: %ld pontos em %d programas, %ld falha(s)\n", pontos, desta_parte, falhas);
     printf("falta de tempo: %ld pontos, %ld na carga\n", paradas, na_carga);
     if (na_carga < paradas / 10) { printf("quase nada parou na carga: o teste não testou\n"); return 1; }
 
@@ -312,7 +319,7 @@ int main(int argc, char **argv) {
     long feitos = 0, aceitos = 0, interrompidos = 0;
     while (time(NULL) < fim) {
         for (int k = 0; k < 50; k++) {
-            estado = semente + (uint64_t)feitos++;   /* cada programa depende só do seu número */
+            estado = semente + (uint64_t)(feitos++ * partes + parte);   /* cada programa depende só do seu número */
             gerar();
             int conferido = rodar_programa("atual.enlace", VERIFICAR_JSON);
             int acabou = strstr(texto_erros, "erro: sem memória\n") != NULL;
