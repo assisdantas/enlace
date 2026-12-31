@@ -80,7 +80,8 @@ def programa(p):
             # 'data' também é nome de tipo: em 'data: data', só o primeiro é uso da variável
             tipo = m[0] == 'data' and re.search(r'(:|->|<)\s?$', linha[:m.start()]) and not linha[:m.start()].endswith('< ')
             declara = m[0] in ('fixo', 'interface') and re.match(r'\s*(privado\s+)?(fixo|interface)\s+[^\W\d]', linha)   # 'fixo x := 1'
-            if m[0] in nomes and not tipo and not declara:
+            para = m[0] in ('parar', 'continuar') and not linha[m.end():].strip() and re.search(r'(^|:)\s*$', linha[:m.start()])   # a instrução
+            if m[0] in nomes and not tipo and not declara and not para:
                 conferir(nome, (0, l, len(linha[:m.start()].encode())) in lugares, f'linha {l}: uso de {m[0]} não informado')
 
 

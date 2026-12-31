@@ -1,6 +1,10 @@
 1
+linha 6: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+[1, 2, 3]
+1
 2
-[1, 2]
+3
+[]
 --- erros
 
 --- codigo 0

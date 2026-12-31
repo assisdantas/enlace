@@ -290,3 +290,6 @@ mudanças para quem escreve programas:
   `enlace_endereco` diz como criar outro valor do mesmo `tipo` de um que foi recebido, e as classes em Python e em Lazarus também a têm.
 - **`enlace_nome` devolve o nome sem o apelido:** `Produto`, e não `p.Produto`. Quem passava esse texto a `enlace_novo_tipo` deve usar `enlace_endereco`.
 - **`parar` e `continuar`:** sair de um laço ou passar à próxima volta, em `enquanto` e `para cada`. Não são palavras reservadas: quem já usa os nomes não muda nada.
+- **Remover itens da lista que está sendo percorrida é erro.** Antes, `para cada` pulava itens em silêncio. Vale também para `ordenar` e `inverter`, para mudanças feitas
+  em funções chamadas pelo laço ou por outra tarefa, e quando a lista termina com o mesmo tamanho. `tentar` captura o erro. **Muda programas que faziam isso:**
+  percorra `copiar(lista)`, ou saia do laço com `parar` logo depois de remover. Acrescentar e trocar itens continua permitido.

@@ -1,10 +1,14 @@
 // recurso: remoção durante o laço, feita por método
-// esperado: remove o primeiro a cada visita: vê 1, 3, 5
+// esperado: visita o 1, e a volta termina em erro (D74); com enquanto, tira todos
 tipo Fila(itens: Lista<inteiro>)
 func tira(self: Fila) -> inteiro em Fila:
     retornar remover(self.itens, 0)
 func principal():
     var f := Fila([1, 2, 3, 4, 5])
-    para cada x em f.itens:
-        imprimir(x, f.tira())
+    tentar:
+        para cada x em f.itens:
+            imprimir(x, f.tira())
+    capturar erro: imprimir(erro)
     imprimir(f)
+    enquanto tamanho(f.itens) > 0:
+        imprimir(f.tira())

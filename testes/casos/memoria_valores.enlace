@@ -12,11 +12,14 @@ func principal():
     var g := func() -> inteiro64: base
     imprimir(g())
 
-    // remover e acrescentar itens durante o laço
+    // remover e acrescentar itens durante o laço: remover é erro no fim da volta (D74), e o item em uso continua válido
     var l := ["a", "b", "c", "d"]
-    para cada x em l:
-        imprimir(x + "!")
-        remover(l, 0)
+    para cada volta em [1, 2]:
+        tentar:
+            para cada x em l:
+                remover(l, 0)
+                imprimir(x + "!")
+        capturar erro: imprimir(erro)
     para cada x em l:
         adicionar(l, x)
     imprimir(l)

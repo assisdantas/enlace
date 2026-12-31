@@ -1,7 +1,9 @@
 40
 10
 a!
-c!
+linha 19: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+b!
+linha 19: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
 [c, d, c, d]
 [[...]]
 200000

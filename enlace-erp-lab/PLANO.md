@@ -196,7 +196,7 @@ conhecida. Onde for possível observar, um programa registra o comportamento de 
 | C08 | `retornar` dentro de `combinar`, dentro de `para cada` |
 | C09 | `?` dentro de função chamada por closure |
 | C10 | Arquivo com acentos e emoji processado por dois módulos |
-| C11 | Remoção durante o laço, feita por método |
+| C11 | Remoção durante o laço, feita por método: erro no fim da volta |
 | C12 | Troca de variável com closure enquanto outra closure a usa |
 | C13 | Funções de mesmo nome em três módulos, passadas como valor |
 | C14 | Recursão com `tentar` em cada nível |
@@ -207,7 +207,7 @@ conhecida. Onde for possível observar, um programa registra o comportamento de 
 | C19 | `ceder` dentro de função chamada por closure |
 | C20 | `ceder` em `capturar`, com erro em outra tarefa no intervalo |
 | C21 | Tarefa criada dentro de `capturar`, que usa a mensagem do erro |
-| C22 | Duas tarefas: uma percorre a lista, a outra a esvazia |
+| C22 | Duas tarefas: uma percorre a lista, a outra a esvazia, e a primeira recebe o erro |
 | C23 | `relancar` depois de `ceder` |
 | C24 | `retornar` de `tentar`, dentro de `combinar`, dentro de laço |
 | C25 | `?` dentro de `tentar`, seguido de novo erro na função que chamou |
@@ -225,7 +225,7 @@ conhecida. Onde for possível observar, um programa registra o comportamento de 
 | C37 | `e` e `ou` com chamadas que falham: o lado direito não executa |
 | C38 | Método chamado sobre o resultado de `remover` |
 | C39 | `remover` do próprio item em uso no laço |
-| C40 | Ordenar lista enquanto outra tarefa a percorre |
+| C40 | Ordenar lista enquanto outra tarefa a percorre: erro na que percorre |
 | C41 | 1.000 tarefas que falham e capturam o próprio erro |
 | C42 | Recursão de 400 chamadas em várias tarefas, com erro no fundo |
 | C43 | Closure de módulo que usa função `privado` do módulo |

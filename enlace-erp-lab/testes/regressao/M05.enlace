@@ -1,8 +1,10 @@
 // recurso: remover itens da lista durante para cada
-// esperado: referência: remover encurta o laço; removendo o da frente, visita 10, 30 e 50
+// esperado: referência: erro no fim da volta (D74); visita só 10, que continua válido
 func principal():
     var l := ["10", "20", "30", "40", "50"]
-    para cada x em l:
-        imprimir(x + "!")
-        remover(l, 0)
+    tentar:
+        para cada x em l:
+            remover(l, 0)
+            imprimir(x + "!")
+    capturar erro: imprimir(erro)
     imprimir(l)

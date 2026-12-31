@@ -157,6 +157,8 @@ Um controle abre do jeito antigo e precisa ser furado; senão, o teste não prov
 Textos, listas, valores de `tipo` e escopos têm um contador de referências. Copiar uma lista copia o ponteiro para
 o mesmo bloco, e por isso uma alteração aparece em todas as variáveis que a guardam.
 
+- **`RcList.mudancas`** conta as vezes em que um item saiu ou mudou de posição, e `para cada` a confere no fim de cada volta ([D74](DECISOES.md)). Tire itens só por
+  `rclist_remove_at`, e aumente o contador ao reordenar.
 - **Escopos de bloco** são criados e liberados a cada uso, para que um laço longo não acumule memória.
 - **Saltos** (`retornar`, `?` e erros) abandonam blocos pela metade. O que eles seguravam fica na pilha `vivos`
   da tarefa, e quem recebe o salto libera.

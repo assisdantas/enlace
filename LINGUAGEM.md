@@ -415,7 +415,30 @@ uva
 manga
 ```
 
-Itens acrescentados durante o laço ficam de fora, e remover itens o encurta.
+**Mudar a lista durante o laço:**
+
+| O que o laço faz com a lista que percorre | O que acontece |
+|---|---|
+| Acrescentar itens com `adicionar` | Permitido; eles ficam fora deste laço |
+| Trocar um item, como em `lista[0] = x` | Permitido; se ele ainda não foi visitado, o laço recebe o novo |
+| `remover`, `ordenar` ou `inverter` | Erro no fim da volta, que `tentar` captura |
+
+Com os itens em outras posições, o laço pularia alguns e repetiria outros. O erro ocorre mesmo que a mudança seja feita por uma função chamada no laço ou por outra
+tarefa, e mesmo que a lista termine com o mesmo tamanho. Para remover enquanto percorre, percorra uma cópia:
+
+```enlace
+func principal():
+    var fila := [5, 8, 13]
+    para cada n em copiar(fila):
+        se n % 2 != 0: remover(fila, 0)
+    imprimir(fila)
+```
+
+```saida
+[13]
+```
+
+Remover e sair na mesma volta, com `parar` ou `retornar`, é permitido.
 
 ### Sair do laço e pular um item
 

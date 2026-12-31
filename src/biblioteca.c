@@ -231,6 +231,7 @@ static Value builtin_ordenar(Enlace *en, Value *args, int nargs) {
         datas += args[0].list->itens[i]->tipo == V_DATA;
     }
     if (textos != n && numeros != n && datas != n) lancar_erro_na_chamada(en, "ordenar(): a lista precisa ter só números, só textos ou só datas");
+    args[0].list->mudancas++;   /* mesmo se já estava em ordem: o laço não pode dar erro só com alguns dados */
     if (n > 1) ordenar_itens(en, args[0].list->itens, n);
     return v_nulo();
 }
@@ -238,6 +239,7 @@ static Value builtin_inverter(Enlace *en, Value *args, int nargs) {
     if (nargs != 1 || args[0].tipo != V_LIST) lancar_erro_na_chamada(en, "inverter() espera 1 argumento lista");
     if (args[0].list->fixo) lancar_erro_na_chamada(en, "%s", VALOR_FIXO);
     if (args[0].list) {
+        args[0].list->mudancas++;
         Value **it = args[0].list->itens; int n = args[0].list->len;
         for (int i = 0; i < n / 2; i++) { Value *tmp = it[i]; it[i] = it[n - 1 - i]; it[n - 1 - i] = tmp; }
     }

@@ -72,6 +72,7 @@ Value rclist_remove_at(Enlace *en, RcList *l, int idx) {
     xfree(en, l->itens[idx]);
     for (int i = idx; i < l->len - 1; i++) l->itens[i] = l->itens[i + 1];
     l->len--;
+    l->mudancas++;
     return v;
 }
 

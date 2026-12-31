@@ -1,9 +1,11 @@
 // recurso: uma tarefa percorre a lista enquanto outra a esvazia
-// esperado: visita 1, 3 e 5
+// esperado: visita o 1, e a que percorre termina em erro (D74); a outra esvazia a lista
 func anda(l: Lista<inteiro>, v: Lista<inteiro>):
-    para cada x em l:
-        adicionar(v, x)
-        ceder
+    tentar:
+        para cada x em l:
+            adicionar(v, x)
+            ceder
+    capturar erro: imprimir(erro)
 func tira(l: Lista<inteiro>):
     enquanto tamanho(l) > 0:
         remover(l, 0)

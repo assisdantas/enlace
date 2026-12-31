@@ -1,0 +1,31 @@
+remover [1] [2, 3, 4] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+em outra função [1] [2, 3, 4] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+dez chamadas abaixo [1] [2, 3, 4] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+em um método [1] [2, 3, 4] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+tirar e pôr [1] [2, 3, 4, 1] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+pôr e tirar [1] [1, 2, 3, 4] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+ordenar [1] [1, 2, 3, 4] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+inverter [1] [4, 3, 2, 1] linha 16: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+acrescentar sem erro [1, 2, 3, 4] [1, 2, 3, 4, 5]
+trocar um item sem erro [1, 20, 3, 4] [1, 20, 3, 4]
+recusado
+remoção recusada sem erro [1, 2, 3, 4] [1, 2, 3, 4]
+mudar uma cópia sem erro [1, 2, 3, 4] [1, 2, 3, 4]
+[2] linha 81: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+[1] verdadeiro [1]
+[] linha 93: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+volta 1
+[2, 3] linha 101: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+dentro: linha 112: divisão por zero
+[3] linha 109: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+2
+3
+item 1
+item 2
+[3, 4]
+linha 48: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'
+ana!
+[bia]
+--- erros
+
+--- codigo 0

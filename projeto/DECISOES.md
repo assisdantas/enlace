@@ -85,6 +85,7 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Em vigor |
 | D72 | Abertura segura de arquivos (revê a D65) | Em vigor |
 | D73 | `parar` e `continuar` nos laços | Em vigor |
+| D74 | Remover ou reordenar itens da lista percorrida é erro | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -920,6 +921,21 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
   instrução" de "sai do laço", e ignora o que vem depois de um `retornar`.
 - **Como funciona:** cada instrução devolve como terminou, e os blocos no caminho soltam o que é deles. Não usa o salto de `retornar` e dos erros.
 - **Alternativas recusadas:** palavras reservadas, que quebrariam nomes em uso; sair de vários laços com um rótulo, que uma função com `retornar` já resolve.
+
+## D74 — Remover ou reordenar itens da lista percorrida é erro
+
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026, sobre a proposta da D69, com a exigência de detectar a mudança estrutural, e não o tamanho. `ordenar` e
+  `inverter`, que ele pediu para definir, foram decididos pela Coordenação técnica. Em vigor, na próxima versão.
+- **Problema:** `para cada` percorre posições. Se os itens saem do lugar, ele pula uns e repete outros, em silêncio.
+- **Regra:** se um item sair da lista ou mudar de posição durante uma volta, a volta termina em erro, que `tentar` captura. Vale para `remover`, `ordenar` e `inverter`,
+  em qualquer função ou tarefa, e também na última volta.
+- **Permitido:** acrescentar no fim e trocar um item, que não mudam a posição de nenhum; mexer em uma cópia; e mudar a lista na volta que sai do laço, com `parar`,
+  `retornar`, `?` ou um erro. Um `remover` recusado, com posição inválida, não muda nada.
+- **`ordenar` e `inverter`** contam sempre, mesmo se a lista já estava em ordem: o erro não pode depender dos dados.
+- **Como funciona:** cada lista conta as mudanças de posição, e o laço compara o contador no fim de cada volta. Tirar um item e pôr outro no lugar deixa o tamanho igual,
+  e a comparação de tamanhos não veria. O contador é da lista, e não da variável: vale por qualquer nome que aponte para ela.
+- **Uma função embutida nova** que tire itens ou os mude de posição precisa aumentar o contador (`RcList.mudancas`).
+- **Alternativas recusadas:** erro no próprio `remover`, que impediria remover e sair do laço; percorrer uma cópia escondida, que custaria memória em todo laço.
 
 ## Em aberto
 

@@ -404,7 +404,22 @@ contagem: 3</pre>
         imprimir(fruta)</pre>
 <pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">uva
 manga</pre>
-<p>Itens acrescentados durante o laço ficam de fora, e remover itens o encurta.</p>
+<p><strong>Mudar a lista durante o laço:</strong></p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">O que o laço faz com a lista que percorre</th><th scope="col">O que acontece</th></tr></thead>
+<tbody>
+<tr><td>Acrescentar itens com <code>adicionar</code></td><td>Permitido; eles ficam fora deste laço</td></tr>
+<tr><td>Trocar um item, como em <code>lista[0] = x</code></td><td>Permitido; se ele ainda não foi visitado, o laço recebe o novo</td></tr>
+<tr><td><code>remover</code>, <code>ordenar</code> ou <code>inverter</code></td><td>Erro no fim da volta, que <code>tentar</code> captura</td></tr>
+</tbody></table></div>
+<p>Com os itens em outras posições, o laço pularia alguns e repetiria outros. O erro ocorre mesmo que a mudança seja feita por uma função chamada no laço ou por outra tarefa, e mesmo que a lista termine com o mesmo tamanho. Para remover enquanto percorre, percorra uma cópia:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> fila := [5, 8, 13]
+    <span class="p">para</span> <span class="p">cada</span> n <span class="p">em</span> copiar(fila):
+        <span class="p">se</span> n % 2 != 0: remover(fila, 0)
+    imprimir(fila)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[13]</pre>
+<p>Remover e sair na mesma volta, com <code>parar</code> ou <code>retornar</code>, é permitido.</p>
 <h3 id="sair-do-laço-e-pular-um-item">Sair do laço e pular um item<a class="elo" href="#sair-do-laço-e-pular-um-item" aria-label="Link para esta seção">#</a></h3>
 <p><code>parar</code> termina o laço, e <code>continuar</code> passa para a próxima volta. Valem em <code>enquanto</code> e em <code>para cada</code>.</p>
 <pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():

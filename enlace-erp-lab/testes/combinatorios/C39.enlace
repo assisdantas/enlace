@@ -1,10 +1,12 @@
 // recurso: remover o próprio item em uso no laço
-// esperado: o item continua válido; sai a, depois b: resta c
+// esperado: o item continua válido até o fim da volta, que termina em erro (D74); sai a: restam b e c
 tipo P(n: texto)
 func principal():
     var l := [P("a"), P("b"), P("c")]
-    para cada p em l:
-        remover(l, 0)
-        p.n = p.n + "!"
-        imprimir(p.n)
+    tentar:
+        para cada p em l:
+            remover(l, 0)
+            p.n = p.n + "!"
+            imprimir(p.n)
+    capturar erro: imprimir(erro)
     imprimir(l)

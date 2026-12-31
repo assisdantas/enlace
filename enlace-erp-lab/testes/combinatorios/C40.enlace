@@ -1,9 +1,11 @@
 // recurso: ordenar a lista enquanto outra tarefa a percorre
-// esperado: lê 3; depois da ordenação [1, 2, 3], as posições 1 e 2
+// esperado: lê 3, e a volta termina em erro, porque os itens mudaram de lugar (D74)
 func anda(l: Lista<inteiro>, v: Lista<inteiro>):
-    para cada x em l:
-        adicionar(v, x)
-        ceder
+    tentar:
+        para cada x em l:
+            adicionar(v, x)
+            ceder
+    capturar erro: imprimir(erro)
 func ordena(l: Lista<inteiro>):
     ordenar(l)
 func principal():
@@ -11,6 +13,6 @@ func principal():
     var v: Lista<inteiro> = []
     tarefa anda(l, v)
     tarefa ordena(l)
-    enquanto tamanho(v) < 3:
+    para cada i em [1, 2, 3]:
         ceder
     imprimir(v, l)

@@ -359,6 +359,7 @@ typedef struct RcList {
     struct Value **itens;
     Tipo *limite;               /* Lista<decimal(10, 2)>, por exemplo: vale para tudo que for guardado aqui, por
                                    qualquer variável que aponte para cá. NULL = sem limite */
+    unsigned mudancas;          /* quantas vezes um item saiu ou mudou de posição: 'para cada' confere a cada volta */
     char fixo;                  /* não pode ser alterado, nem o que está dentro: ver congelar() */
     char visitando;             /* sendo convertida em texto agora: evita laço numa lista que contém a si mesma */
 } RcList;

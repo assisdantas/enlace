@@ -821,15 +821,19 @@ static Fluxo executar(Enlace *en, Node *n, Env *env) {
             Value it = avaliar(en, n->a, env);
             if (it.tipo != V_LIST) { value_release(en, it); lancar_erro(en, n, "'para cada' requer uma lista"); }
             guardar_vivo(en, &it);
-            /* itens acrescentados durante o laço ficam de fora; removidos encurtam o laço */
+            /* Itens acrescentados durante o laço ficam de fora. Se um sair ou mudar de posição, o laço pularia ou repetiria itens: é erro
+               no fim da volta, inclusive da última, a não ser que ela saia do laço. */
             int n_itens = it.list ? it.list->len : 0;
-            for (int i = 0; i < n_itens && i < it.list->len; i++) {
+            unsigned mudancas = it.list ? it.list->mudancas : 0;
+            for (int i = 0; i < n_itens; i++) {
                 Env *local = abrir_escopo(en, env);
                 Value item = *it.list->itens[i]; value_retain(item);
                 env_definir(en, local, n->str, item);
                 Fluxo f = executar_bloco(en, n->list, n->list_len, local);
                 soltar_vivos(en, marca + 1);
                 if (f == PARAR) break;
+                if (it.list->mudancas != mudancas)
+                    lancar_erro(en, n, "a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'");
             }
             soltar_vivos(en, marca);
             return SEGUIR;
