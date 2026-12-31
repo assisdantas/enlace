@@ -158,6 +158,7 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);
 
 - **Os dois vêm antes de carregar**, e valem para a instância inteira. Um `0` em `enlace_limitar` é sem limite.
 - **O arquivo do programa e os módulos na pasta dele** não precisam de autorização. Um módulo de fora dela, como `../comum/datas.enlace`, precisa.
+- **A pasta autorizada é a que existe nessa hora.** Se ela for movida, ou se outra tomar o lugar dela, os acessos seguintes são recusados.
 - **`enlace_carregar_texto`** recebe o programa em vez do arquivo, para regras guardadas em um banco de dados. O nome só aparece em mensagens, e os módulos
   importados precisam estar em uma pasta autorizada para leitura.
 - **`imprimir` não escreve na tela.** `enlace_saida` devolve o que a última chamada escreveu.

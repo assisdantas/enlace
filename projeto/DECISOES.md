@@ -76,14 +76,14 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D62 | Tarefas guardadas em `Tarefa<T>`, com `esperar` e `cancelar` | Em vigor |
 | D63 | Módulos isolados: cada arquivo só enxerga o que declara e importa | Em vigor; "O que não mudou" substituído pela D70 |
 | D64 | Cada ponto do programa lembra onde achou o nome que usa | Em vigor |
-| D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor; revisão preparada na D72 |
+| D65 | Permissões por pasta, dadas por quem executa, e conferidas no caminho real | Em vigor, com o item sobre a troca de pastas revisto pela D72 |
 | D66 | API em C pequena, com instâncias e valores opacos, e nada permitido por padrão | Em vigor |
 | D67 | Suporte ao Delphi adiado, sem versão marcada | Em vigor |
 | D68 | A primeira aplicação real passa da v0.12 para a v1.0 | Em vigor |
 | D69 | Últimas mudanças da linguagem antes de congelar, com uma v0.13 no caminho | Proposta |
 | D70 | Módulos: uma identidade por arquivo (revê a D63) | Aprovada; ainda não implementada |
 | D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Aprovada; ainda não implementada |
-| D72 | Abertura segura de arquivos (revê a D65) | Aprovada; vale quando comprovada nos três sistemas |
+| D72 | Abertura segura de arquivos (revê a D65) | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
 
@@ -773,8 +773,10 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
   tocado, porque a simples tentativa envia credenciais do usuário ao servidor.
 - **A recusa não diz se o arquivo existe:** a mensagem é a mesma nos dois casos.
 - **`importar`:** vale a pasta do programa e as de `--ler`. Sem isso, a mensagem de erro de um arquivo qualquer mostraria um pedaço dele.
-- **O que não garante** (em revisão pela [D72](#d72--abertura-segura-de-arquivos)): outro processo que troque uma pasta por um atalho no instante entre conferir e abrir. O programa em Enlace não cria
-  atalhos, então não faz isso sozinho. Também não protege de um defeito de memória no interpretador: para isso, o isolamento é do sistema.
+- **Troca de pastas durante a abertura** (revisto pela [D72](#d72--abertura-segura-de-arquivos)): o arquivo lido ou gravado é o que foi autorizado, mesmo que outro
+  processo troque ou mova pastas nesse instante. Se a pasta autorizada sair do lugar, o acesso é recusado.
+- **O que não garante:** ligações físicas não são detectadas, porque os dois nomes são o mesmo arquivo. Também não protege de um defeito de memória no
+  interpretador: para isso, o isolamento é do sistema.
 - **Alternativa recusada:** comparar o texto do caminho, depois de tirar os `..`. É mais simples, e qualquer atalho o contorna.
 
 ## D66 — API em C pequena, com instâncias e valores opacos, e nada permitido por padrão
@@ -891,15 +893,20 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 ## D72 — Abertura segura de arquivos
 
 - **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Revê a D65, da qual só o item "O que não garante" muda.
-- **Situação:** aprovada e em implementação. **Só passa a valer depois de comprovada em Windows, Linux e macOS**; até lá, vale o texto da D65.
+- **Situação:** em vigor, na próxima versão. Comprovada em Windows, Linux e macOS por `testes/trocas.sh`, que falha com a v0.12.0.
 - **Problema:** o caminho era conferido, e o arquivo, aberto depois pelo nome. Outro processo que trocasse uma pasta por um atalho nesse intervalo fazia o programa
   ler e criar arquivos fora das pastas autorizadas. Demonstrado no Linux e no Windows.
 - **Regra:** a autorização, a identidade e a leitura ou gravação usam o mesmo arquivo aberto. Nada é criado nem apagado antes da conferência.
 - **Pasta autorizada:** é a que existia quando o programa começou, reconhecida pela identidade que o sistema dá a ela, e não só pelo nome. Se ela sair do lugar,
   ou outra tomar o nome dela, o acesso é recusado. Um arquivo que já estava aberto continua sendo o mesmo.
-- **Texto que substituirá "O que não garante":** o arquivo lido ou gravado é o que foi autorizado, mesmo que outro processo troque ou mova pastas durante a
-  abertura. Ligações físicas não são detectadas, porque os dois nomes são o mesmo arquivo. Também não protege de um defeito de memória no interpretador: para
-  isso, o isolamento é do sistema.
+- **O que não garante:**
+  - ligações físicas não são detectadas;
+  - uma pasta autorizada que seja **apagada e criada de novo** no mesmo lugar pode receber do sistema a mesma identidade, e aí é aceita;
+  - uma pasta **de dentro** da autorizada que seja movida para fora no instante da abertura continua sendo a que foi autorizada, e o arquivo dela pode ser gravado;
+  - no Windows, se outro processo puser um atalho para um servidor nesse instante, o servidor pode ser contatado antes da recusa.
+- **Custo:** só com restrição. No Windows, abrir, ler e fechar um arquivo pequeno passou de 0,06 para 0,14 milésimo de segundo. Sem as opções, nada muda.
+- **Alternativas recusadas:** conferir o caminho outra vez depois de abrir pelo nome, porque na gravação o arquivo de fora já teria sido criado; impedir que outros
+  mexam nas pastas durante todo o programa, porque atrapalharia quem usa o computador, e nem todo sistema permite.
 
 ## Em aberto
 

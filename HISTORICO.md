@@ -275,3 +275,6 @@ mudanças para quem escreve programas:
 
 - **`--tempo` vale também antes de o programa começar:** a leitura, os módulos e a conferência param no limite, com o mesmo código 3. Antes, só a execução
   parava. O mesmo vale para `enlace_limitar`, na biblioteca.
+- **Pastas autorizadas à prova de trocas:** com `--ler`, `--gravar` ou `--restrito`, outro processo que trocasse uma pasta por um atalho no instante da abertura
+  fazia o programa ler ou criar arquivos fora dali. Agora o acesso é recusado, e nada é criado. Se a própria pasta autorizada for movida,
+  ou se outra tomar o lugar dela, os acessos seguintes também são recusados.

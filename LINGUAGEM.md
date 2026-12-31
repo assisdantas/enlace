@@ -1434,6 +1434,9 @@ linha 3: sem permissão para ler '../senhas.txt'
 
 - **Ler e gravar são separados.** Para fazer os dois na mesma pasta, autorize os dois.
 - **Não há desvio pelo caminho:** `..`, atalhos e outros nomes do mesmo arquivo levam ao lugar de verdade, e é ele que precisa estar autorizado.
+- **Nem outro programa abre um desvio:** se uma pasta for trocada por um atalho enquanto o arquivo é aberto, o acesso é recusado.
+- **A pasta autorizada é a que existia no começo.** Se ela for movida, ou se outra tomar o lugar dela, os próximos acessos são recusados.
+- **Ligações físicas** (*hard links*) não são percebidas: os dois nomes são o mesmo arquivo.
 - **`importar`** funciona na pasta do programa, nas de dentro dela e nas de `--ler`. Fora delas, é erro antes de executar.
 - **Não substitui o isolamento do sistema.** As permissões valem para o que a linguagem faz, e não protegem de um defeito do próprio Enlace. Para
   um programa em que você não confia, use também um usuário sem privilégios, um contêiner ou uma máquina virtual, e os limites de memória e

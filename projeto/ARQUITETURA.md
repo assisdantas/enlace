@@ -212,7 +212,7 @@ uma instância só, isso não é estado compartilhado.
 
 ## Programas malformados e falta de memória
 
-`testes/malformados.sh` compila o interpretador junto com o teste e roda tudo em um processo só, cerca de 1.400 programas por
+`testes/malformados.sh` compila o interpretador junto com o teste e não abre um processo por programa: são cerca de 1.400 programas por
 segundo.
 
 - **Falta de memória:** cada programa da suíte roda de novo para cada pedido de memória que faz (até 1.500 pontos por

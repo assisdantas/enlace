@@ -1101,6 +1101,9 @@ impostos.enlace:2: E4022: 'retornar' devolve texto, mas a função declara -&gt;
 <ul>
 <li><strong>Ler e gravar são separados.</strong> Para fazer os dois na mesma pasta, autorize os dois.</li>
 <li><strong>Não há desvio pelo caminho:</strong> <code>..</code>, atalhos e outros nomes do mesmo arquivo levam ao lugar de verdade, e é ele que precisa estar autorizado.</li>
+<li><strong>Nem outro programa abre um desvio:</strong> se uma pasta for trocada por um atalho enquanto o arquivo é aberto, o acesso é recusado.</li>
+<li><strong>A pasta autorizada é a que existia no começo.</strong> Se ela for movida, ou se outra tomar o lugar dela, os próximos acessos são recusados.</li>
+<li><strong>Ligações físicas</strong> (*hard links*) não são percebidas: os dois nomes são o mesmo arquivo.</li>
 <li><strong><code>importar</code></strong> funciona na pasta do programa, nas de dentro dela e nas de <code>--ler</code>. Fora delas, é erro antes de executar.</li>
 <li><strong>Não substitui o isolamento do sistema.</strong> As permissões valem para o que a linguagem faz, e não protegem de um defeito do próprio Enlace. Para um programa em que você não confia, use também um usuário sem privilégios, um contêiner ou uma máquina virtual, e os limites de memória e de tempo.</li>
 </ul>
