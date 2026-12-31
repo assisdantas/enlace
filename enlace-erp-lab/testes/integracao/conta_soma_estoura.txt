@@ -1,4 +1,4 @@
-b.sis.fin.Resumo(2, 10000000000000, 0, 10000000000000, 10000000000000)
+Resumo(2, 10000000000000, 0, 10000000000000, 10000000000000)
 Erro(FIN-019: o valor 10000000000000 tem fração de centavo ou passa do limite)
 verdadeiro paga
 --- erros

@@ -1,4 +1,4 @@
-12 12 b.Conta(12)
+12 12 Conta(12)
 1
 --- erros
 

@@ -1,0 +1,4 @@
+importar "comum/produto.enlace" como prod
+importar "comum/fundo.enlace" como fundo
+
+tipo Caixa<T>(conteudo: T)

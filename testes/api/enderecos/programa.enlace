@@ -1,0 +1,37 @@
+// Um valor de cada tipo que a biblioteca alcança, para sair do programa e voltar (D71)
+importar "vendas.enlace" como vendas
+importar "meio.enlace" como m
+importar "comum/unico.enlace" como água
+importar "comum/unico.enlace" como zebra
+
+tipo Local(n: inteiro)
+privado tipo Meu(n: inteiro)
+
+// a função que cria cada um, e a que confere se ele voltou igual
+func tipos() -> Lista<Lista<texto>>:
+    retornar [["criar_local", "receber_local"], ["criar_meu", "receber_meu"], ["criar_venda", "receber_venda"],
+              ["vendas.p.novo", "m.prod.receber"], ["criar_caixa", "receber_caixa"],
+              ["m.fundo.raso.criar", "m.fundo.raso.receber"], ["criar_unico", "água.receber"]]
+
+func criar_local() -> Local:
+    retornar Local(1)
+func receber_local(x: Local) -> booleano:
+    retornar x == criar_local()
+
+func criar_meu() -> Meu:
+    retornar Meu(2)
+func receber_meu(x: Meu) -> booleano:
+    retornar x == criar_meu()
+
+func criar_venda() -> vendas.Venda:
+    retornar vendas.criar()
+func receber_venda(x: vendas.Venda) -> booleano:
+    retornar x == vendas.criar()
+
+func criar_caixa() -> m.Caixa<texto>:
+    retornar m.Caixa("dentro")
+func receber_caixa(x: m.Caixa<texto>) -> booleano:
+    retornar x == criar_caixa()
+
+func criar_unico() -> zebra.Unico:
+    retornar água.Unico(verdadeiro)

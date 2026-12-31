@@ -117,6 +117,7 @@ typedef struct {
     Apelido *apelidos; int n_apelidos, cap_apelidos;
     struct Node **decls; int n_decls;   /* de um módulo, o que está no topo dele, menos os métodos */
     char *relativo;            /* a partir da pasta do programa, para distinguir tipos de mesmo nome */
+    char *endereco;            /* os apelidos que levam do programa a ele, calculados só quando a biblioteca pede; ver caminho_ate() */
     int sem_relativo;          /* esse caminho não existe: está em outra unidade, por exemplo. Vale o final que o distingue */
 } Arquivo;
 typedef struct { int de, para; Lugar onde; } Importacao;
@@ -529,6 +530,7 @@ int eh_alias_importado(Enlace *en, const char *nome);
 const Apelido *achar_apelido(Enlace *en, int arquivo, const char *nome, size_t n);
 char *nome_de_modulo(Enlace *en, const char *apelido, const char *nome);
 const char *nome_por_caminho(Enlace *en, const char *caminho);
+const char *caminho_ate(Enlace *en, int arquivo);
 const char *nome_simples(const char *nome);
 const char *arquivo_do_tipo(Enlace *en, const char *nome);
 const char *nome_mostrado(Enlace *en, const char *nome);

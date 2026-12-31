@@ -1,0 +1,11 @@
+Local: Local, voltou verdadeiro
+Meu: Meu, voltou verdadeiro
+Venda: vendas.Venda, voltou verdadeiro
+Produto: m.prod.Produto, voltou verdadeiro
+Caixa: m.Caixa, voltou verdadeiro
+Fim: m.fundo.raso.Fim, voltou verdadeiro
+Unico: zebra.Unico, voltou verdadeiro
+Interno: 7, 7
+6: o tipo 'Interno' é privado, e não pode ser criado de fora do módulo
+5: o valor é Lista, e só o de um 'tipo' do programa tem endereço
+2: o programa não tem uma função 'vendas.p.Interno'

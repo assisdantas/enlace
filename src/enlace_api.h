@@ -33,7 +33,11 @@ enum {
     ENLACE_ERRO = 1,        /* erro no programa em Enlace: ao carregar, ou não capturado durante a execução */
     ENLACE_USO = 2,         /* pedido inválido de quem chama: função que não existe, argumento de outro tipo... */
     ENLACE_LIMITE = 3,      /* passou do limite de memória ou de tempo; a instância terminou */
-    ENLACE_ENCERRADA = 4    /* a instância terminou, agora ou antes: destrua e crie outra */
+    ENLACE_ENCERRADA = 4,   /* a instância terminou, agora ou antes: destrua e crie outra */
+    /* só de enlace_endereco(). Outros podem surgir: trate um código desconhecido como erro */
+    ENLACE_SEM_ENDERECO = 5,   /* o valor não é de um 'tipo' declarado no programa */
+    ENLACE_PRIVADO = 6,        /* o 'tipo' é 'privado' em um módulo, e não pode ser criado de fora */
+    ENLACE_SEM_MEMORIA = 7     /* faltou memória; a instância terminou */
 };
 enum { ENLACE_LER = 1, ENLACE_GRAVAR = 2 };
 typedef enum {
@@ -60,6 +64,7 @@ ENLACE_API int enlace_carregar_arquivo(EnlaceInstancia *instancia, const char *c
 ENLACE_API int enlace_carregar_texto(EnlaceInstancia *instancia, const char *nome, const char *programa);
 
 /* 'resultado' pode ser NULL. Uma função que não devolve nada resulta em ENLACE_NULO. */
+/* 'funcao': "nome" ou, em um módulo, "apelido.nome". Com mais apelidos, cada um é procurado no arquivo do anterior: "vendas.p.novo". */
 ENLACE_API int enlace_chamar(EnlaceInstancia *instancia, const char *funcao, EnlaceValor *const *argumentos, int quantos, EnlaceValor **resultado);
 
 ENLACE_API const char *enlace_erro(EnlaceInstancia *instancia);   /* o motivo da última falha, até a próxima chamada; nunca NULL */
@@ -76,7 +81,7 @@ ENLACE_API EnlaceValor *enlace_novo_data(EnlaceInstancia *instancia, const char 
 ENLACE_API EnlaceValor *enlace_novo_texto(EnlaceInstancia *instancia, const char *valor);
 ENLACE_API EnlaceValor *enlace_novo_lista(EnlaceInstancia *instancia);
 ENLACE_API int enlace_adicionar(EnlaceValor *lista, EnlaceValor *item);   /* até a lista ser usada em outro lugar */
-ENLACE_API EnlaceValor *enlace_novo_tipo(EnlaceInstancia *instancia, const char *nome, EnlaceValor *const *campos, int quantos);   /* na ordem da declaração */
+ENLACE_API EnlaceValor *enlace_novo_tipo(EnlaceInstancia *instancia, const char *nome, EnlaceValor *const *campos, int quantos);   /* na ordem da declaração; o nome, como em enlace_chamar */
 ENLACE_API EnlaceValor *enlace_novo_caso(EnlaceInstancia *instancia, const char *caso, EnlaceValor *conteudo);   /* "Algo", "Ok", "Erro"; "Nada", com NULL */
 
 /* ---- valores: ler ---- */
@@ -84,7 +89,10 @@ ENLACE_API int enlace_tipo(const EnlaceValor *valor);                       /* E
 ENLACE_API int64_t enlace_inteiro(const EnlaceValor *valor);                /* 0 se não for inteiro */
 ENLACE_API int enlace_booleano(const EnlaceValor *valor);                   /* 0 se não for booleano */
 ENLACE_API const char *enlace_texto(EnlaceValor *valor);                    /* de qualquer valor, como 'imprimir' mostra; vale até ele ser solto */
-ENLACE_API const char *enlace_nome(const EnlaceValor *valor);               /* do 'tipo' ou do caso; "" nos outros */
+ENLACE_API const char *enlace_nome(const EnlaceValor *valor);               /* do 'tipo', sem apelido, ou do caso; "" nos outros */
+/* Põe em '*endereco' o que enlace_novo_tipo() aceita para criar outro valor do mesmo 'tipo' nesta instância, como "vendas.p.Produto". Vale até
+   o valor ser solto; não é para guardar, porque depende dos apelidos do programa. Se não for ENLACE_OK, '*endereco' é NULL. */
+ENLACE_API int enlace_endereco(EnlaceValor *valor, const char **endereco);
 ENLACE_API int enlace_tamanho(const EnlaceValor *valor);                    /* itens da lista ou campos do 'tipo' */
 ENLACE_API const char *enlace_nome_do_campo(const EnlaceValor *valor, int posicao);   /* a partir de 0; "" se não existir */
 /* cada um devolve um valor novo, a ser solto, ou NULL se não existir */

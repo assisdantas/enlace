@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 6: o método 'mudar' de 'c.Conta' é privado: só pode ser usado no arquivo dele
+  linha 6: o método 'mudar' de 'Conta' é privado: só pode ser usado no arquivo dele
 --- codigo 1

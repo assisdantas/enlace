@@ -1,0 +1,9 @@
+importar "produto.enlace" como p
+
+tipo Fim(nome: texto, produto: Opcional<p.Produto>)
+
+func criar() -> Fim:
+    retornar Fim("ação", Algo(p.novo()))
+
+func receber(x: Fim) -> booleano:
+    retornar x == criar()

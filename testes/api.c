@@ -189,6 +189,94 @@ static void testar_valores(void) {
     enlace_destruir(i);
 }
 
+/* cada tipo que não é privado sai do programa e volta, com o endereço; e cada resultado de enlace_endereco() */
+static int endereco_de(V *v, const char *esperado) {
+    const char *e = "?";
+    int r = enlace_endereco(v, &e);
+    TEXTO(e ? e : "NULL", esperado);
+    return r;
+}
+static void testar_enderecos(void) {
+    static const char *const TIPOS[][4] = {   /* a função que cria, a que confere, o endereço e o nome */
+        { "criar_local", "receber_local", "Local", "Local" }, { "criar_meu", "receber_meu", "Meu", "Meu" },
+        { "criar_venda", "receber_venda", "vendas.Venda", "Venda" }, { "vendas.p.novo", "m.prod.receber", "m.prod.Produto", "Produto" },
+        { "criar_caixa", "receber_caixa", "m.Caixa", "Caixa" }, { "m.fundo.raso.criar", "m.fundo.raso.receber", "m.fundo.raso.Fim", "Fim" },
+        { "criar_unico", "água.receber", "zebra.Unico", "Unico" },
+    };
+    I *i = enlace_criar();
+    IGUAL(enlace_carregar_arquivo(i, "enderecos/programa.enlace"), ENLACE_OK);
+    for (size_t k = 0; k < sizeof TIPOS / sizeof *TIPOS; k++) {
+        V *v = NULL, *campos[4];
+        IGUAL(enlace_chamar(i, TIPOS[k][0], NULL, 0, &v), ENLACE_OK);
+        IGUAL(endereco_de(v, TIPOS[k][2]), ENLACE_OK); IGUAL(endereco_de(v, TIPOS[k][2]), ENLACE_OK);
+        TEXTO(enlace_nome(v), TIPOS[k][3]);
+        const char *endereco;
+        enlace_endereco(v, &endereco);
+        int n = enlace_tamanho(v);
+        for (int c = 0; c < n; c++) campos[c] = enlace_campo(v, enlace_nome_do_campo(v, c));
+        TEXTO(chamar_texto(i, TIPOS[k][1], (V *[]){ novo(i, endereco, campos, n) }, 1), "verdadeiro");
+        enlace_soltar(v);
+    }
+    /* os caminhos, também para funções; e o que não é caminho */
+    TEXTO(CHAMA0(i, "vendas.p.novo"), "Produto(caneta, 1.5)"); TEXTO(CHAMA0(i, "m.prod.novo"), "Produto(caneta, 1.5)");
+    TEXTO(CHAMA0(i, "m.fundo.raso.p.novo"), "Produto(caneta, 1.5)");
+    TEXTO(CHAMA0(i, "p.novo"), "2: o programa não tem uma função 'p.novo'"); TEXTO(CHAMA0(i, "vendas.p"), "2: o programa não tem uma função 'vendas.p'");
+    TEXTO(CHAMA0(i, "vendas..novo"), "2: o programa não tem uma função 'vendas..novo'"); TEXTO(CHAMA0(i, "vendas.p."), "2: o programa não tem uma função 'vendas.p.'");
+    TEXTO(CHAMA0(i, "1.novo"), "2: o programa não tem uma função '1.novo'"); TEXTO(CHAMA0(i, "2.novo"), "2: o programa não tem uma função '2.novo'");
+    IGUAL(NOVO_TIPO(i, "vendas.p.Interno", INT(1)) == NULL, 1); TEXTO(enlace_erro(i), "o programa não tem um tipo 'vendas.p.Interno'");
+    IGUAL(NOVO_TIPO(i, "2::Interno", INT(1)) == NULL, 1); IGUAL(NOVO_TIPO(i, "::Local", INT(1)) == NULL, 1);
+    /* todos os outros resultados */
+    V *privado = NULL, *f = NULL;
+    IGUAL(enlace_chamar(i, "vendas.p.segredo", NULL, 0, &privado), ENLACE_OK);
+    TEXTO(enlace_nome(privado), "Interno"); TEXTO(enlace_texto(privado), "Interno(7)");
+    ERRO(i, endereco_de(privado, "NULL"), ENLACE_PRIVADO, "o tipo 'Interno' é privado, e não pode ser criado de fora do módulo");
+    TEXTO(CHAMA(i, "m.prod.abrir", privado), "7");
+    IGUAL(enlace_chamar(i, "tipos", NULL, 0, &f), ENLACE_OK);
+    V *sem[] = { INT(1), DEC("1.5"), TXT("Local"), enlace_novo_booleano(i, 1), enlace_novo_data(i, "2026-12-31"), caso(i, "Nada", NULL), caso(i, "Ok", INT(1)), f };
+    for (size_t k = 0; k < sizeof sem / sizeof *sem; k++) { IGUAL(endereco_de(sem[k], "NULL"), ENLACE_SEM_ENDERECO); enlace_soltar(sem[k]); }
+    TEXTO(enlace_erro(i), "o valor é Lista, e só o de um 'tipo' do programa tem endereço");
+    IGUAL(endereco_de(NULL, "NULL"), ENLACE_USO);
+    V *v = NULL;
+    IGUAL(enlace_chamar(i, "m.fundo.raso.criar", NULL, 0, &v), ENLACE_OK);
+    IGUAL(enlace_endereco(v, NULL), ENLACE_USO); IGUAL(enlace_encerrada(i), 0);
+    /* sem memória em cada pedido: a primeira vez calcula o caminho */
+    for (long k = 1, r = -1; r != ENLACE_OK && k < 200; k++) {
+        I *outra = enlace_criar();
+        IGUAL(enlace_carregar_arquivo(outra, "enderecos/programa.enlace"), ENLACE_OK);
+        V *x = NULL;
+        IGUAL(enlace_chamar(outra, "m.fundo.raso.criar", NULL, 0, &x), ENLACE_OK);
+        const char *e = "?";
+        pedidos = 0; recusar_pedido = k; recusar_seguintes = 1;
+        r = enlace_endereco(x, &e);
+        recusar_pedido = recusar_seguintes = 0;
+        if (r != ENLACE_OK) {
+            IGUAL(r, ENLACE_SEM_MEMORIA); IGUAL(e == NULL, 1); IGUAL(enlace_encerrada(outra), 1);
+            IGUAL(endereco_de(x, "NULL"), ENLACE_ENCERRADA);
+        } else { TEXTO(e, "m.fundo.raso.Fim"); IGUAL(k > 5, 1); }
+        enlace_soltar(x); enlace_destruir(outra);
+    }
+    enlace_soltar(v); enlace_destruir(i);
+    /* o limite de memória: com o maior texto que ainda cabe guardado, o endereço passa dele */
+    char *letras = malloc(1 << 20);
+    memset(letras, 'a', 1 << 20);
+    int cabe = 0, codigo = ENLACE_OK;
+    for (int passo = 1 << 19; passo >= 0; passo = passo > 1 ? passo / 2 : passo - 1) {   /* a última volta repete o maior que coube */
+        I *outra = enlace_criar();
+        V *x = NULL;
+        IGUAL(enlace_limitar(outra, 1, 0), ENLACE_OK);
+        IGUAL(enlace_carregar_arquivo(outra, "enderecos/programa.enlace"), ENLACE_OK);
+        IGUAL(enlace_chamar(outra, "m.fundo.raso.criar", NULL, 0, &x), ENLACE_OK);
+        letras[cabe + passo] = 0;
+        V *cheio = enlace_novo_texto(outra, letras);
+        letras[cabe + passo] = 'a';
+        if (cheio) { cabe += passo; const char *e = "?"; codigo = enlace_endereco(x, &e); if (codigo) IGUAL(e == NULL, 1); }
+        if (!passo) { IGUAL(cheio != NULL, 1); IGUAL(enlace_encerrada(outra), 1); }
+        enlace_soltar(cheio); enlace_soltar(x); enlace_destruir(outra);
+    }
+    IGUAL(codigo, ENLACE_LIMITE);
+    free(letras);
+}
+
 static void testar_usos_errados(void) {
     I *i = enlace_criar(), *outra = abrir();
     ERRO(i, enlace_chamar(i, "total", NULL, 0, NULL), ENLACE_USO, "nenhum programa foi carregado");
@@ -581,6 +669,7 @@ int main(int argc, char **argv) {
     semente = strtoull(argv[2], NULL, 10);
     TEXTO(enlace_versao(), ENLACE_VERSAO);
     testar_valores();
+    testar_enderecos();
     testar_usos_errados();
     testar_erros();
     testar_contas_invalidas();

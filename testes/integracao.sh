@@ -15,6 +15,7 @@ case "$(uname -s)" in
     *) lib=enlace.dll; modo="-shared -static-libgcc" ;;
 esac
 cp examples/integracao/* "$temp/"
+cp -R testes/api/enderecos* "$temp/"
 falhas=0
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -O2 $modo -fvisibility=hidden -DENLACE_BIBLIOTECA -o "$temp/$lib" src/*.c "$@" || exit 2
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -Isrc -o "$temp/exemplo_c.exe" examples/integracao/exemplo.c "$temp/$lib" "$@" || exit 2
@@ -43,11 +44,12 @@ bloco enlace > desconto.enlace; bloco c > guia.c; bloco saida > guia.txt
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -I"$raiz/src" -o guia.exe guia.c "$lib" "$@" && [ "$(./guia.exe | tr -d '\r')" = "$(cat guia.txt)" ] && echo "ok guia" || { echo "FALHOU guia"; falhas=1; }
 py="$(command -v python3 || command -v python)"
 bits="$(echo __SIZEOF_POINTER__ | "${CC:-gcc}" "$@" -E -P - | tr -dc 0-9)"
-if [ "$("$py" -c 'import struct; print(struct.calcsize("P"))' | tr -d '\r')" = "$bits" ]; then conferir Python "$py" exemplo.py
+if [ "$("$py" -c 'import struct; print(struct.calcsize("P"))' | tr -d '\r')" = "$bits" ]; then conferir Python "$py" exemplo.py; esperado="$raiz/testes/esperado/enderecos.txt" conferir "Python, endereços" "$py" enderecos_python.py
 else echo "pulado: Python, que não é de $((bits * 8)) bits"; fi
 if command -v "${FPC:-fpc}" > /dev/null; then
     pascal() { "${FPC:-fpc}" $FPC_OPCOES -Fl. "$1" > fpc.txt 2>&1 || { cat fpc.txt; falhas=1; }; }
     pascal exemplo_lazarus.lpr; conferir Lazarus ./exemplo_lazarus
+    pascal enderecos_lazarus.lpr; esperado="$raiz/testes/esperado/enderecos.txt" conferir "Lazarus, endereços" ./enderecos_lazarus
 elif [ "$exige_pascal" ]; then echo "FALHOU: falta o Free Pascal"; falhas=1
 else echo "pulado: Lazarus, sem 'fpc'"; fi
 exit "$falhas"

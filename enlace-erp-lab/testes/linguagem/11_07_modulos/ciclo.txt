@@ -1,4 +1,6 @@
 
 --- erros
-erro: <TESTES>/linguagem/11_07_modulos/_mod/ciclo_b.enlace, linha 1: importação cíclica envolvendo '<TESTES>/linguagem/11_07_modulos/_mod/ciclo_a.enlace'
+2 erros de escrita -- o programa não foi executado:
+  <TESTES>/linguagem/11_07_modulos/_mod/ciclo_a.enlace, linha 1: importação cíclica envolvendo '<TESTES>/linguagem/11_07_modulos/_mod/ciclo_b.enlace'
+  <TESTES>/linguagem/11_07_modulos/_mod/ciclo_b.enlace, linha 1: importação cíclica envolvendo '<TESTES>/linguagem/11_07_modulos/_mod/ciclo_a.enlace'
 --- codigo 1

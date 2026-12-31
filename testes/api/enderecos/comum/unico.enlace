@@ -1,0 +1,4 @@
+tipo Unico(existe: booleano)
+
+func receber(x: Unico) -> booleano:
+    retornar x.existe

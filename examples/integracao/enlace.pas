@@ -27,7 +27,8 @@ uses
 type
   TEnlaceTipo = (etNulo, etInteiro, etDecimal, etBooleano, etData, etTexto, etLista, etTipo, etCaso, etOutro);
 
-  { Codigo: 1 erro no programa, 2 pedido inválido, 3 passou de um limite, 4 a instância terminou }
+  { Codigo: 1 erro no programa, 2 pedido inválido, 3 passou de um limite, 4 a instância terminou, 5 o valor não tem endereço,
+    6 o tipo é privado, 7 faltou memória }
   EEnlace = class(Exception)
   private
     FCodigo: Integer;
@@ -44,7 +45,8 @@ type
     function Booleano: Boolean;
     function Dinheiro: Currency;           { até 4 casas; com mais, é erro: arredonde na regra }
     function Data: TDateTime;
-    function Nome: string;                 { do 'tipo', ou Algo, Nada, Ok e Erro }
+    function Nome: string;                 { do 'tipo', sem apelido, ou Algo, Nada, Ok e Erro }
+    function Endereco: string;             { o que Novo aceita para criar outro do mesmo 'tipo', como 'vendas.p.Produto' }
     function Tamanho: Integer;             { itens da lista ou campos do 'tipo' }
     function Item(Posicao: Integer): IEnlaceValor;   { a partir de 0 }
     function Campo(const ANome: string): IEnlaceValor;
@@ -62,6 +64,7 @@ type
     function Data(Valor: TDateTime): IEnlaceValor;
     function Texto(const Valor: string): IEnlaceValor;
     function Lista(const Itens: array of IEnlaceValor): IEnlaceValor;
+    { o de um módulo é 'apelido.Nome', com quantos apelidos forem precisos; vale também para Chamar }
     function Novo(const ATipo: string; const Campos: array of IEnlaceValor): IEnlaceValor;
     function Algo(const Valor: IEnlaceValor): IEnlaceValor;
     function Nada: IEnlaceValor;
@@ -117,6 +120,7 @@ function enlace_inteiro(V: Pointer): Int64; cdecl; external BIBLIOTECA name 'enl
 function enlace_booleano(V: Pointer): Integer; cdecl; external BIBLIOTECA name 'enlace_booleano';
 function enlace_texto(V: Pointer): PAnsiChar; cdecl; external BIBLIOTECA name 'enlace_texto';
 function enlace_nome(V: Pointer): PAnsiChar; cdecl; external BIBLIOTECA name 'enlace_nome';
+function enlace_endereco(V: Pointer; out Endereco: PAnsiChar): Integer; cdecl; external BIBLIOTECA name 'enlace_endereco';
 function enlace_tamanho(V: Pointer): Integer; cdecl; external BIBLIOTECA name 'enlace_tamanho';
 function enlace_nome_do_campo(V: Pointer; Posicao: Integer): PAnsiChar; cdecl; external BIBLIOTECA name 'enlace_nome_do_campo';
 function enlace_item(V: Pointer; Posicao: Integer): Pointer; cdecl; external BIBLIOTECA name 'enlace_item';
@@ -168,6 +172,7 @@ type
     function Dinheiro: Currency;
     function Data: TDateTime;
     function Nome: string;
+    function Endereco: string;
     function Tamanho: Integer;
     function Item(Posicao: Integer): IEnlaceValor;
     function Campo(const ANome: string): IEnlaceValor;
@@ -440,6 +445,14 @@ end;
 function TValor.Nome: string;
 begin
   Result := DeUtf8(enlace_nome(FAlca));
+end;
+
+function TValor.Endereco: string;
+var
+  P: PAnsiChar;
+begin
+  FDono.Conferir(enlace_endereco(FAlca, P));
+  Result := DeUtf8(P);
 end;
 
 function TValor.Tamanho: Integer;

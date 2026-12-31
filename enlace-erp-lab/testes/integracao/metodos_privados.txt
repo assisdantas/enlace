@@ -1,5 +1,5 @@
 
 --- erros
 1 erro(s) de tipo -- o programa não foi executado:
-  linha 7: o método 'incluir' de 'sis.pro.Produtos' é privado: só pode ser usado no arquivo dele
+  linha 7: o método 'incluir' de 'Produtos' é privado: só pode ser usado no arquivo dele
 --- codigo 1

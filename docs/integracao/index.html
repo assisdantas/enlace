@@ -128,6 +128,7 @@ footer a { color: #fff; }
 <li><a href="#outras-linguagens">Outras linguagens</a></li>
 <li><a href="#erros">Erros</a></li>
 <li><a href="#valores">Valores</a></li>
+<li><a href="#tipos-de-módulos">Tipos de módulos</a></li>
 <li><a href="#limites-e-permissões">Limites e permissões</a></li>
 <li><a href="#threads-e-desempenho">Threads e desempenho</a></li>
 <li><a href="#todas-as-funções">Todas as funções</a></li>
@@ -209,6 +210,8 @@ Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)])
 <li><strong>Se carregar falhar</strong>, a instância terminou. Todos os erros de tipo vêm em uma mensagem só, um por linha.</li>
 <li><strong>Os argumentos são conferidos</strong> antes de executar, inclusive o que há dentro de listas e tipos. A regra nunca recebe um texto onde espera um número.</li>
 <li><strong>Um erro esperado</strong> fica melhor como valor: uma regra que devolve <code>Resultado&lt;T, texto&gt;</code> responde <code>Ok</code> ou <code>Erro</code>, e os dois são <code>ENLACE_OK</code>.</li>
+<li><strong><code>enlace_endereco</code></strong> tem três respostas só dela, mostradas em <a href="#tipos-de-módulos">Tipos de módulos</a>.</li>
+<li><strong>Trate um código que você não conhece como erro.</strong> Versões seguintes podem acrescentar outros; os que existem não mudam de número.</li>
 <li><strong><code>enlace_encerrada</code></strong> diz se a instância ainda aceita chamadas.</li>
 </ul>
 <h2 id="valores">Valores<a class="elo" href="#valores" aria-label="Link para esta seção">#</a></h2>
@@ -234,6 +237,32 @@ Media := Regras.Chamar('preco_medio', [Regras.Dinheiro(100), Regras.Inteiro(8)])
 <li><strong>Um valor recebido pode voltar em outra chamada</strong>, sem cópia. É assim que um sistema guarda o estado das regras entre as chamadas.</li>
 <li><strong>Uma lista é a mesma dos dois lados:</strong> se a regra a altera, <code>enlace_tamanho</code> mostra a mudança. Depois de usada, só o programa em Enlace pode alterá-la.</li>
 <li><strong>Funções e tarefas</strong> devolvidas por uma regra só servem para ser passadas a outra chamada. As tarefas ainda em andamento no fim de uma chamada são canceladas.</li>
+</ul>
+<h2 id="tipos-de-módulos">Tipos de módulos<a class="elo" href="#tipos-de-módulos" aria-label="Link para esta seção">#</a></h2>
+<p>Se o programa carregado importa outros, o que eles declaram é alcançado pelos apelidos, um depois do outro:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">enlace_chamar(regras, "vendas.p.novo", NULL, 0, &amp;produto);
+enlace_novo_tipo(regras, "vendas.p.Produto", campos, 2);</pre>
+<p><code>vendas</code> é um apelido no programa, e <code>p</code>, um apelido dentro do módulo <code>vendas</code>. O que é <code>privado</code> em um módulo não é alcançado.</p>
+<p>Para criar outro valor do mesmo <code>tipo</code> de um que você recebeu, <code>enlace_nome</code> não basta: ele devolve <code>Produto</code>, sem os apelidos. Peça o endereço:</p>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">const char *endereco;
+if (enlace_endereco(produto, &amp;endereco) == ENLACE_OK)
+    outro = enlace_novo_tipo(regras, endereco, campos, 2);</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Resposta</th><th scope="col">Significa</th></tr></thead>
+<tbody>
+<tr><td><code>ENLACE_OK</code></td><td><code>endereco</code> serve para <code>enlace_novo_tipo</code>, na mesma instância</td></tr>
+<tr><td><code>ENLACE_SEM_ENDERECO</code></td><td>O valor não é de um <code>tipo</code> declarado no programa: é um número, uma lista, um <code>Algo</code>...</td></tr>
+<tr><td><code>ENLACE_PRIVADO</code></td><td>O <code>tipo</code> é <code>privado</code> em um módulo. O valor pode ser lido e passado de volta, mas não criado de fora</td></tr>
+<tr><td><code>ENLACE_SEM_MEMORIA</code></td><td>Faltou memória, e a instância terminou</td></tr>
+<tr><td><code>ENLACE_LIMITE</code></td><td>Passou do limite de memória, e a instância terminou</td></tr>
+<tr><td><code>ENLACE_ENCERRADA</code></td><td>A instância já tinha terminado</td></tr>
+<tr><td><code>ENLACE_USO</code></td><td>Um dos dois argumentos é <code>NULL</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Fora de <code>ENLACE_OK</code></strong>, <code>endereco</code> recebe <code>NULL</code>. O texto é da biblioteca e vale até o valor ser solto.</li>
+<li><strong>Se houver mais de um caminho</strong>, vem o que tem menos apelidos e, entre esses, o primeiro em ordem alfabética, byte a byte. A ordem das importações não importa.</li>
+<li><strong>Não guarde o endereço</strong> em arquivo ou banco de dados: ele muda se alguém trocar um apelido no programa.</li>
+<li><strong>Em Python</strong>, é <code>valor.endereco</code>, e uma cópia que <code>chamar()</code> devolveu já volta para o tipo certo. <strong>Em Lazarus</strong>, é <code>Valor.Endereco</code>.</li>
 </ul>
 <h2 id="limites-e-permissões">Limites e permissões<a class="elo" href="#limites-e-permissões" aria-label="Link para esta seção">#</a></h2>
 <p>Na linha de comando, um programa acessa o que você acessa. Aqui é o contrário: a regra não abre nenhum arquivo até o sistema autorizar a pasta.</p>
@@ -266,7 +295,7 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);</pre>
 <tr><td><code>enlace_autorizar(instancia, pasta, acesso)</code></td><td>Deixa ler ou gravar em uma pasta</td></tr>
 <tr><td><code>enlace_carregar_arquivo(instancia, caminho)</code></td><td>Lê e confere um programa</td></tr>
 <tr><td><code>enlace_carregar_texto(instancia, nome, programa)</code></td><td>O mesmo, com o programa em um texto</td></tr>
-<tr><td><code>enlace_chamar(instancia, funcao, argumentos, quantos, resultado)</code></td><td>Executa uma função; a de um módulo é <code>"apelido.nome"</code>. O resultado pode ser <code>NULL</code></td></tr>
+<tr><td><code>enlace_chamar(instancia, funcao, argumentos, quantos, resultado)</code></td><td>Executa uma função; a de um módulo é <code>"apelido.nome"</code>, com quantos apelidos forem precisos. O resultado pode ser <code>NULL</code></td></tr>
 <tr><td><code>enlace_erro(instancia)</code></td><td>O motivo da última falha</td></tr>
 <tr><td><code>enlace_saida(instancia)</code></td><td>O que a última chamada escreveu com <code>imprimir</code></td></tr>
 <tr><td><code>enlace_encerrada(instancia)</code></td><td><code>1</code> se a instância não aceita mais chamadas</td></tr>
@@ -277,13 +306,14 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);</pre>
 <tr><td><code>enlace_novo_texto(instancia, valor)</code></td><td></td></tr>
 <tr><td><code>enlace_novo_lista(instancia)</code></td><td>Uma lista vazia</td></tr>
 <tr><td><code>enlace_adicionar(lista, item)</code></td><td>Põe um item no fim, até a lista ser usada</td></tr>
-<tr><td><code>enlace_novo_tipo(instancia, nome, campos, quantos)</code></td><td>Um valor de um <code>tipo</code> do programa</td></tr>
+<tr><td><code>enlace_novo_tipo(instancia, nome, campos, quantos)</code></td><td>Um valor de um <code>tipo</code> do programa; o de um módulo é <code>"apelido.Nome"</code></td></tr>
 <tr><td><code>enlace_novo_caso(instancia, caso, conteudo)</code></td><td><code>Algo</code>, <code>Ok</code> ou <code>Erro</code>; ou <code>Nada</code>, com <code>NULL</code></td></tr>
 <tr><td><code>enlace_tipo(valor)</code></td><td><code>ENLACE_INTEIRO</code>, <code>ENLACE_TEXTO</code>, <code>ENLACE_LISTA</code> e os outros</td></tr>
 <tr><td><code>enlace_inteiro(valor)</code></td><td><code>0</code> se não for inteiro</td></tr>
 <tr><td><code>enlace_booleano(valor)</code></td><td><code>0</code> se não for booleano</td></tr>
 <tr><td><code>enlace_texto(valor)</code></td><td>Qualquer valor, como texto</td></tr>
-<tr><td><code>enlace_nome(valor)</code></td><td>O nome do <code>tipo</code> ou do caso</td></tr>
+<tr><td><code>enlace_nome(valor)</code></td><td>O nome do <code>tipo</code>, sem apelido, ou do caso</td></tr>
+<tr><td><code>enlace_endereco(valor, &amp;endereco)</code></td><td>O nome com os apelidos, que <code>enlace_novo_tipo</code> aceita</td></tr>
 <tr><td><code>enlace_tamanho(valor)</code></td><td>Quantos itens ou campos</td></tr>
 <tr><td><code>enlace_nome_do_campo(valor, posicao)</code></td><td>A partir de 0</td></tr>
 <tr><td><code>enlace_item(lista, posicao)</code></td><td>A partir de 0, ou <code>NULL</code> se não existir</td></tr>

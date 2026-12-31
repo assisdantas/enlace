@@ -201,7 +201,7 @@ uma instância só, isso não é estado compartilhado.
 - **`tarefa`** calcula função, objeto e argumentos ao agendar (`agendar_tarefa`) e os guarda em um escopo da tarefa, que não alcança o de quem a criou.
 - **Módulos** são juntados na leitura: cada declaração recebe um nome interno, `3.nome`, com o número do arquivo, ou `3::nome` se é `privado` ([D70](DECISOES.md)).
   Nenhum dos dois pode ser escrito no código. `apelido.nome` vira o nome interno assim que é lido (`nome_de_modulo`). Cada arquivo entra uma vez, e os apelidos
-  dele ficam em `Arquivo.apelidos`, onde `nome_por_caminho` os segue para a biblioteca.
+  dele ficam em `Arquivo.apelidos`, onde `nome_por_caminho` os segue para a biblioteca, e `caminho_ate` faz o contrário.
 - **Nomes nas mensagens:** `imprimir` usa `nome_simples`, e as mensagens, `nome_mostrado` ou `tipo_nome_legivel`, que acrescentam o arquivo se houver outro tipo com o
   mesmo nome. Nunca mostre `decl->str`, `dono` ou `t->nome` direto: são nomes internos. Os erros saem pela ordem dos caminhos, e um círculo é acusado depois da
   leitura, em cada `importar` que faz parte dele (`acusar_ciclos`): a ordem das importações não muda a saída.

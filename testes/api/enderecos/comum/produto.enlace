@@ -1,0 +1,14 @@
+tipo Produto(nome: texto, preco: decimal(10, 2))
+privado tipo Interno(n: inteiro)
+
+func novo() -> Produto:
+    retornar Produto("caneta", 1.5)
+
+func segredo() -> Interno:
+    retornar Interno(7)
+
+func abrir(x: Interno) -> inteiro:
+    retornar x.n
+
+func receber(x: Produto) -> booleano:
+    retornar x == novo()

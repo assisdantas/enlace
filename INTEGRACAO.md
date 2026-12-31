@@ -117,6 +117,8 @@ Toda função que devolve `int` responde com um destes códigos. Se não for `EN
 - **Se carregar falhar**, a instância terminou. Todos os erros de tipo vêm em uma mensagem só, um por linha.
 - **Os argumentos são conferidos** antes de executar, inclusive o que há dentro de listas e tipos. A regra nunca recebe um texto onde espera um número.
 - **Um erro esperado** fica melhor como valor: uma regra que devolve `Resultado<T, texto>` responde `Ok` ou `Erro`, e os dois são `ENLACE_OK`.
+- **`enlace_endereco`** tem três respostas só dela, mostradas em [Tipos de módulos](#tipos-de-módulos).
+- **Trate um código que você não conhece como erro.** Versões seguintes podem acrescentar outros; os que existem não mudam de número.
 - **`enlace_encerrada`** diz se a instância ainda aceita chamadas.
 
 ## Valores
@@ -145,6 +147,40 @@ Um valor pertence à instância que o criou, e só serve nela.
 - **Um valor recebido pode voltar em outra chamada**, sem cópia. É assim que um sistema guarda o estado das regras entre as chamadas.
 - **Uma lista é a mesma dos dois lados:** se a regra a altera, `enlace_tamanho` mostra a mudança. Depois de usada, só o programa em Enlace pode alterá-la.
 - **Funções e tarefas** devolvidas por uma regra só servem para ser passadas a outra chamada. As tarefas ainda em andamento no fim de uma chamada são canceladas.
+
+## Tipos de módulos
+
+Se o programa carregado importa outros, o que eles declaram é alcançado pelos apelidos, um depois do outro:
+
+```text
+enlace_chamar(regras, "vendas.p.novo", NULL, 0, &produto);
+enlace_novo_tipo(regras, "vendas.p.Produto", campos, 2);
+```
+
+`vendas` é um apelido no programa, e `p`, um apelido dentro do módulo `vendas`. O que é `privado` em um módulo não é alcançado.
+
+Para criar outro valor do mesmo `tipo` de um que você recebeu, `enlace_nome` não basta: ele devolve `Produto`, sem os apelidos. Peça o endereço:
+
+```text
+const char *endereco;
+if (enlace_endereco(produto, &endereco) == ENLACE_OK)
+    outro = enlace_novo_tipo(regras, endereco, campos, 2);
+```
+
+| Resposta | Significa |
+|---|---|
+| `ENLACE_OK` | `endereco` serve para `enlace_novo_tipo`, na mesma instância |
+| `ENLACE_SEM_ENDERECO` | O valor não é de um `tipo` declarado no programa: é um número, uma lista, um `Algo`... |
+| `ENLACE_PRIVADO` | O `tipo` é `privado` em um módulo. O valor pode ser lido e passado de volta, mas não criado de fora |
+| `ENLACE_SEM_MEMORIA` | Faltou memória, e a instância terminou |
+| `ENLACE_LIMITE` | Passou do limite de memória, e a instância terminou |
+| `ENLACE_ENCERRADA` | A instância já tinha terminado |
+| `ENLACE_USO` | Um dos dois argumentos é `NULL` |
+
+- **Fora de `ENLACE_OK`**, `endereco` recebe `NULL`. O texto é da biblioteca e vale até o valor ser solto.
+- **Se houver mais de um caminho**, vem o que tem menos apelidos e, entre esses, o primeiro em ordem alfabética, byte a byte. A ordem das importações não importa.
+- **Não guarde o endereço** em arquivo ou banco de dados: ele muda se alguém trocar um apelido no programa.
+- **Em Python**, é `valor.endereco`, e uma cópia que `chamar()` devolveu já volta para o tipo certo. **Em Lazarus**, é `Valor.Endereco`.
 
 ## Limites e permissões
 
@@ -183,7 +219,7 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);
 | `enlace_autorizar(instancia, pasta, acesso)` | Deixa ler ou gravar em uma pasta |
 | `enlace_carregar_arquivo(instancia, caminho)` | Lê e confere um programa |
 | `enlace_carregar_texto(instancia, nome, programa)` | O mesmo, com o programa em um texto |
-| `enlace_chamar(instancia, funcao, argumentos, quantos, resultado)` | Executa uma função; a de um módulo é `"apelido.nome"`. O resultado pode ser `NULL` |
+| `enlace_chamar(instancia, funcao, argumentos, quantos, resultado)` | Executa uma função; a de um módulo é `"apelido.nome"`, com quantos apelidos forem precisos. O resultado pode ser `NULL` |
 | `enlace_erro(instancia)` | O motivo da última falha |
 | `enlace_saida(instancia)` | O que a última chamada escreveu com `imprimir` |
 | `enlace_encerrada(instancia)` | `1` se a instância não aceita mais chamadas |
@@ -194,13 +230,14 @@ enlace_autorizar(regras, "saida", ENLACE_LER | ENLACE_GRAVAR);
 | `enlace_novo_texto(instancia, valor)` | |
 | `enlace_novo_lista(instancia)` | Uma lista vazia |
 | `enlace_adicionar(lista, item)` | Põe um item no fim, até a lista ser usada |
-| `enlace_novo_tipo(instancia, nome, campos, quantos)` | Um valor de um `tipo` do programa |
+| `enlace_novo_tipo(instancia, nome, campos, quantos)` | Um valor de um `tipo` do programa; o de um módulo é `"apelido.Nome"` |
 | `enlace_novo_caso(instancia, caso, conteudo)` | `Algo`, `Ok` ou `Erro`; ou `Nada`, com `NULL` |
 | `enlace_tipo(valor)` | `ENLACE_INTEIRO`, `ENLACE_TEXTO`, `ENLACE_LISTA` e os outros |
 | `enlace_inteiro(valor)` | `0` se não for inteiro |
 | `enlace_booleano(valor)` | `0` se não for booleano |
 | `enlace_texto(valor)` | Qualquer valor, como texto |
-| `enlace_nome(valor)` | O nome do `tipo` ou do caso |
+| `enlace_nome(valor)` | O nome do `tipo`, sem apelido, ou do caso |
+| `enlace_endereco(valor, &endereco)` | O nome com os apelidos, que `enlace_novo_tipo` aceita |
 | `enlace_tamanho(valor)` | Quantos itens ou campos |
 | `enlace_nome_do_campo(valor, posicao)` | A partir de 0 |
 | `enlace_item(lista, posicao)` | A partir de 0, ou `NULL` se não existir |

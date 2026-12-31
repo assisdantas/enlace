@@ -81,8 +81,8 @@ anteriores foram reunidas nessa data. Os códigos D1 a D7 em `ferramentas/` são
 | D67 | Suporte ao Delphi adiado, sem versão marcada | Em vigor |
 | D68 | A primeira aplicação real passa da v0.12 para a v1.0 | Em vigor |
 | D69 | Últimas mudanças da linguagem antes de congelar, com uma v0.13 no caminho | Proposta |
-| D70 | Módulos: uma identidade por arquivo (revê a D63) | Aprovada; ainda não implementada |
-| D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Aprovada; ainda não implementada |
+| D70 | Módulos: uma identidade por arquivo (revê a D63) | Em vigor |
+| D71 | API em C na v1.0: caminhos, nome simples e `enlace_endereco` | Em vigor |
 | D72 | Abertura segura de arquivos (revê a D65) | Em vigor |
 
 ## D01 — Interpretada, sem compilação nativa
@@ -821,7 +821,7 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 ## D70 — Módulos: uma identidade por arquivo
 
 - **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Revê a D63, da qual só o item "O que não mudou" deixa de valer.
-- **Situação:** aprovada. Vale para o interpretador quando as etapas 2 a 5 do [Plano da v1.0](V1_0.md) estiverem prontas.
+- **Situação:** em vigor, na próxima versão. Conferida por `testes/modulos.sh` e pelos casos `modulo_unico`.
 - **Isolamento:** um nome simples vale só no arquivo que o declara; `apelido.nome`, só no arquivo que faz o `importar`. As embutidas valem em todos.
 - **`privado`** vale para funções, tipos, interfaces e métodos. Um método privado não cumpre interface. Se o tipo do valor não é conhecido antes, a
   recusa é um erro capturável na execução.
@@ -857,7 +857,8 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 
 ## D71 — API em C na v1.0: caminhos, nome simples e `enlace_endereco`
 
-- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Completa a D66. Entra na etapa 5 do [Plano da v1.0](V1_0.md); até lá, nada muda na biblioteca.
+- **Quem decidiu:** Mantenedor, em 31 de dezembro de 2026. Completa a D66. Em vigor, na próxima versão, e conferida por `testes/api.sh`
+  e `testes/integracao.sh`.
 - **Caminhos:** `enlace_chamar` e `enlace_novo_tipo` aceitam `apelido.nome` e `apelido.apelido.nome`, em qualquer profundidade. Cada apelido é procurado no
   arquivo em que foi escrito, e por isso não há ambiguidade. O que é `privado` em um módulo é recusado.
 - **`enlace_nome` muda:** devolve o nome simples, `Produto`, e não mais `p.Produto`. **Quem usava esse texto para devolver o valor ao Enlace, com

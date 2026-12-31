@@ -17,11 +17,13 @@ from datetime import date
 from decimal import Decimal
 
 LER, GRAVAR = 1, 2
+PRIVADO = 6
 NULO, INTEIRO, DECIMAL, BOOLEANO, DATA, TEXTO, LISTA, TIPO, CASO, OUTRO = range(10)
 
 
 class ErroDeRegra(Exception):
-    """codigo: 1 erro no programa, 2 pedido inválido, 3 passou de um limite, 4 a instância terminou."""
+    """codigo: 1 erro no programa, 2 pedido inválido, 3 passou de um limite, 4 a instância terminou, 5 o valor não tem endereço,
+    6 o tipo é privado, 7 faltou memória."""
 
     def __init__(self, codigo, mensagem):
         super().__init__(mensagem)
@@ -29,11 +31,12 @@ class ErroDeRegra(Exception):
 
 
 class Tipo:
-    """Um valor de um 'tipo' do programa, com os campos como atributos."""
+    """Um valor de um 'tipo' do programa, com os campos como atributos. _endereco: o que novo() aceita, ou None se o tipo é privado."""
 
-    def __init__(self, nome, campos):
+    def __init__(self, endereco, campos, nome=None):
         self.__dict__.update(campos)
-        self._nome, self._campos = nome, campos
+        self._endereco, self._campos = endereco, campos
+        self._nome = nome or endereco.rpartition(".")[2]
 
     def __repr__(self):
         return f"{self._nome}({', '.join(f'{k}={v!r}' for k, v in self._campos.items())})"
@@ -67,8 +70,13 @@ class Valor:
 
     @property
     def nome(self):
-        """O nome do 'tipo', ou Algo, Nada, Ok e Erro."""
+        """O nome do 'tipo', sem apelido, ou Algo, Nada, Ok e Erro."""
         return _b.enlace_nome(self._regras._minha(self)).decode()
+
+    @property
+    def endereco(self):
+        """O que novo() aceita para criar outro valor do mesmo 'tipo', como "vendas.p.Produto". Se não houver, ErroDeRegra diz por quê."""
+        return self._regras._endereco(self._regras._minha(self))
 
     def __del__(self):   # o Python pode chegar aqui em outra thread: quem solta é a próxima chamada
         self._regras._soltos.append(self._alca)
@@ -89,7 +97,7 @@ def _abrir_biblioteca():
         "novo_texto": (c_void_p, c_void_p, c_char_p), "novo_lista": (c_void_p, c_void_p), "adicionar": (c_int, c_void_p, c_void_p),
         "novo_tipo": (c_void_p, c_void_p, c_char_p, POINTER(c_void_p), c_int), "novo_caso": (c_void_p, c_void_p, c_char_p, c_void_p),
         "tipo": (c_int, c_void_p), "inteiro": (c_int64, c_void_p), "booleano": (c_int, c_void_p), "texto": (c_char_p, c_void_p),
-        "nome": (c_char_p, c_void_p), "tamanho": (c_int, c_void_p), "nome_do_campo": (c_char_p, c_void_p, c_int),
+        "nome": (c_char_p, c_void_p), "endereco": (c_int, c_void_p, POINTER(c_char_p)), "tamanho": (c_int, c_void_p), "nome_do_campo": (c_char_p, c_void_p, c_int),
         "item": (c_void_p, c_void_p, c_int), "campo": (c_void_p, c_void_p, c_char_p), "conteudo": (c_void_p, c_void_p),
         "soltar": (None, c_void_p),
     }
@@ -132,7 +140,8 @@ class Enlace:
         _b.enlace_destruir(i)
 
     def novo(self, nome, *campos):
-        """Um valor de um 'tipo' do programa, com os campos na ordem da declaração, para ser passado a chamar()."""
+        """Um valor de um 'tipo' do programa, com os campos na ordem da declaração, para ser passado a chamar(). O de um módulo é
+        "apelido.Nome", com quantos apelidos forem precisos."""
         return Tipo(nome, dict(enumerate(campos)))   # só a ordem importa: os nomes são do programa
 
     def chamar(self, funcao, *argumentos):
@@ -173,6 +182,11 @@ class Enlace:
     def _conferir(self, codigo):
         if codigo:
             raise ErroDeRegra(codigo, _b.enlace_erro(self._i).decode())
+
+    def _endereco(self, v):
+        texto = c_char_p()
+        self._conferir(_b.enlace_endereco(v, ctypes.byref(texto)))
+        return texto.value.decode()
 
     def _novo(self, valor):
         if not valor:
@@ -216,7 +230,9 @@ class Enlace:
                     feitos.append(self._para_enlace(d))
                 if isinstance(x, Caso):
                     return self._novo(_b.enlace_novo_caso(i, x.nome.encode(), feitos[0] if feitos else None))
-                return self._novo(_b.enlace_novo_tipo(i, x._nome.encode(), (c_void_p * len(feitos))(*feitos), len(feitos)))
+                if x._endereco is None:
+                    raise ErroDeRegra(PRIVADO, f"o tipo '{x._nome}' é privado: use guardar() para devolver o próprio valor")
+                return self._novo(_b.enlace_novo_tipo(i, x._endereco.encode(), (c_void_p * len(feitos))(*feitos), len(feitos)))
             finally:
                 for v in feitos:
                     _b.enlace_soltar(v)
@@ -239,7 +255,13 @@ class Enlace:
             return [self._de_dentro(_b.enlace_item(v, k)) for k in range(_b.enlace_tamanho(v))]
         if tipo == TIPO:
             nomes = [_b.enlace_nome_do_campo(v, k) for k in range(_b.enlace_tamanho(v))]
-            return Tipo(_b.enlace_nome(v).decode(), {n.decode(): self._de_dentro(_b.enlace_campo(v, n)) for n in nomes})
+            try:
+                endereco = self._endereco(v)
+            except ErroDeRegra as erro:
+                if erro.codigo != PRIVADO:
+                    raise
+                endereco = None   # pode ser lido, mas não criado de novo
+            return Tipo(endereco, {n.decode(): self._de_dentro(_b.enlace_campo(v, n)) for n in nomes}, _b.enlace_nome(v).decode())
         if tipo == CASO:
             nome = _b.enlace_nome(v).decode()
             return Caso(nome) if nome == "Nada" else Caso(nome, self._de_dentro(_b.enlace_conteudo(v)))

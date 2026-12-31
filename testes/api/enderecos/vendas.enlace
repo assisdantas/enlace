@@ -1,0 +1,6 @@
+importar "comum/produto.enlace" como p
+
+tipo Venda(produto: p.Produto, quantidade: inteiro)
+
+func criar() -> Venda:
+    retornar Venda(p.novo(), 3)

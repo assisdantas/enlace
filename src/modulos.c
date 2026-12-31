@@ -216,6 +216,33 @@ const char *nome_por_caminho(Enlace *en, const char *caminho) {
     }
     return nome_publico(en, arquivo, caminho);
 }
+/* O contrário: os apelidos que levam do programa ao módulo 'destino', como "vendas.p". De todos os caminhos, o que tem menos apelidos e,
+   entre esses, o primeiro na ordem dos bytes. Como '.' vem antes de tudo que um apelido pode ter, o melhor caminho até um arquivo é
+   sempre a continuação do melhor até quem o importa. */
+const char *caminho_ate(Enlace *en, int destino) {
+    char **achados = &en->arquivos[destino].endereco;
+    if (*achados || !destino) return *achados;
+    size_t tam = (size_t)en->n_arquivos;
+    char **melhor = xmalloc(en, tam * sizeof *melhor);
+    int *nivel = xmalloc(en, tam * sizeof *nivel);
+    for (int i = 0; i < en->n_arquivos; i++) { melhor[i] = NULL; nivel[i] = i ? en->n_arquivos : 0; }
+    for (int n = 1; n < en->n_arquivos && !melhor[destino]; n++)
+        for (int i = 0; i < en->n_arquivos; i++)
+            for (int k = 0; nivel[i] == n - 1 && k < en->arquivos[i].n_apelidos; k++) {
+                const Apelido *a = &en->arquivos[i].apelidos[k];
+                if (a->modulo < 0 || nivel[a->modulo] < n) continue;
+                char *este = juntar_nomes(en, melhor[i] ? melhor[i] : "", melhor[i] ? "." : "", a->nome), **ate = &melhor[a->modulo];
+                nivel[a->modulo] = n;
+                if (*ate && strcmp(*ate, este) <= 0) { xfree(en, este); continue; }
+                xfree(en, *ate);
+                *ate = este;
+            }
+    *achados = melhor[destino];
+    for (int i = 0; i < en->n_arquivos; i++) if (i != destino) xfree(en, melhor[i]);
+    xfree(en, melhor); xfree(en, nivel);
+    return *achados;
+}
+
 /* O arquivo que declara o tipo, se o programa tiver outro com o mesmo nome; senão, NULL. 'nome' é o interno. */
 const char *arquivo_do_tipo(Enlace *en, const char *nome) {
     const char *simples = nome_simples(nome);

@@ -1,4 +1,4 @@
-Ok([est.Necessidade(2, 6)])
+Ok([Necessidade(2, 6)])
 --- erros
 
 --- codigo 0

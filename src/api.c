@@ -13,7 +13,7 @@
 #include <fenv.h>
 #endif
 
-struct EnlaceValor { EnlaceInstancia *dona; Value v; char *texto; int montando; };   /* 'montando': uma lista que ainda não foi usada */
+struct EnlaceValor { EnlaceInstancia *dona; Value v; char *texto, *endereco; int montando; };   /* 'montando': uma lista que ainda não foi usada */
 
 struct EnlaceInstancia {
     Enlace *en;             /* NULL até carregar */
@@ -407,6 +407,29 @@ int enlace_tipo(const EnlaceValor *v) {
 int64_t enlace_inteiro(const EnlaceValor *v) { return v && v->v.tipo == V_INT ? v->v.ival : 0; }
 int enlace_booleano(const EnlaceValor *v) { return v && v->v.tipo == V_BOOL && v->v.bval; }
 const char *enlace_nome(const EnlaceValor *v) { return v && (v->v.tipo == V_TAGGED || v->v.tipo == V_STRUCT) ? nome_simples(v->v.str) : ""; }
+static int montar_endereco(EnlaceValor *v, const Node *tipo) {
+    SE_FALTAR_MEMORIA(v->dona, 0);
+    Enlace *en = v->dona->en;
+    const char *caminho = caminho_ate(en, tipo->arquivo), *nome = nome_simples(tipo->str);
+    size_t tam = (caminho ? strlen(caminho) + 1 : 0) + strlen(nome) + 1;
+    char *texto = xmalloc(en, tam);
+    snprintf(texto, tam, "%s%s%s", caminho ? caminho : "", caminho ? "." : "", nome);
+    v->endereco = texto;
+    return 1;
+}
+int enlace_endereco(EnlaceValor *v, const char **endereco) {
+    if (endereco) *endereco = NULL;
+    if (!v) return ENLACE_USO;
+    EnlaceInstancia *i = v->dona;
+    if (!endereco) return i->acabou ? ENLACE_USO : recusar(i, "falta onde pôr o endereço");
+    if (i->acabou) return ENLACE_ENCERRADA;
+    if (v->v.tipo != V_STRUCT) { recusar(i, "o valor é %s, e só o de um 'tipo' do programa tem endereço", nome_do_valor(i->en, v->v)); return ENLACE_SEM_ENDERECO; }
+    const Node *tipo = v->v.func_decl;
+    if (tipo->arquivo && tipo->bval) { recusar(i, "o tipo '%s' é privado, e não pode ser criado de fora do módulo", nome_mostrado(i->en, tipo->str)); return ENLACE_PRIVADO; }
+    if (!v->endereco && !montar_endereco(v, tipo)) return i->en->codigo == CODIGO_LIMITE ? ENLACE_LIMITE : ENLACE_SEM_MEMORIA;
+    *endereco = v->endereco;
+    return ENLACE_OK;
+}
 int enlace_tamanho(const EnlaceValor *v) { return v && (v->v.tipo == V_LIST || v->v.tipo == V_STRUCT) && v->v.list ? v->v.list->len : 0; }
 const char *enlace_nome_do_campo(const EnlaceValor *v, int posicao) {
     return v && v->v.tipo == V_STRUCT && posicao >= 0 && posicao < enlace_tamanho(v) ? v->v.field_names[posicao] : "";
@@ -452,5 +475,6 @@ void enlace_soltar(EnlaceValor *v) {
     Enlace *en = v->dona->en;
     value_release(en, v->v);
     xfree(en, v->texto);
+    xfree(en, v->endereco);
     xfree(en, v);
 }

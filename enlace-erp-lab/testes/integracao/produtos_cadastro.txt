@@ -1,4 +1,4 @@
-Ok(b.sis.pro.Produto(1, Café, KG, 125.9, 0, 5, verdadeiro))
+Ok(Produto(1, Café, KG, 125.9, 0, 5, verdadeiro))
 Erro(PRO-006: já existe produto com o código 1)
 Erro(PRO-001: o código do produto precisa ser positivo)
 Erro(PRO-002: descrição obrigatória)
