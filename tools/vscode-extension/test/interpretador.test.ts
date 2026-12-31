@@ -21,7 +21,7 @@ test('ausente: sem configuração e sem nada no PATH', async () => {
 test('0.7 a 0.13: reconhecidos, e só a 0.7 fica sem erros durante a digitação', async () => {
   const s = await examinar(REAL);
   assert.equal(s.tipo, 'testado', s.mensagem);
-  assert.match(s.mensagem, /^Enlace 0\.12\.\d+\S*$/);
+  assert.match(s.mensagem, /^Enlace 0\.13\.\d+\S*$/);
   assert.match(classificar('/x/enlace', 'Enlace 0.7.0\n').mensagem, /use a versão 0\.8/);
   assert.equal(classificar('/x/enlace', 'Enlace 0.7.0\n').tipo, 'testado');
 });
