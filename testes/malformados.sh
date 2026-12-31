@@ -17,7 +17,7 @@ trap 'kill "${processos[@]}" 2>/dev/null; rm -rf "$temp"' EXIT
 "${CC:-gcc}" -std=c11 -Wall -Wextra -Werror -O2 -o "$temp/malformados.exe" testes/malformados.c "$@" || exit 2
 # os que gravam arquivos ficam de fora: um deles, estragado, poderia gravar em qualquer lugar
 programas="$(grep -L escrever_arquivo_texto examples/[0-9]*.enlace testes/casos/*.enlace)"
-# um processo por núcleo, até 4: cada um interrompe uma parte dos programas em cada ponto, e depois sorteia programas só dele
+# um processo por núcleo, até 4: cada um interrompe os programas em uma parte dos pontos, e depois sorteia programas só dele
 partes=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1); [ "$partes" -gt 4 ] && partes=4
 for ((i = 0; i < partes; i++)); do
     mkdir "$temp/$i"; cp $programas examples/lib_*.enlace "$temp/$i/"; cp -R testes/casos/modulos "$temp/$i/"

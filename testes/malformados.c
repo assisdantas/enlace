@@ -153,12 +153,16 @@ static uint64_t acaso(uint64_t n) {   /* SplitMix64, de Sebastiano Vigna (domín
     return (z ^ (z >> 31)) % n;
 }
 #define PONTOS_POR_PROGRAMA 1500
+/* malformados.sh divide o trabalho entre processos: cada um interrompe todos os programas, em uma parte dos pontos, e
+   depois sorteia outros. Dividir os programas deixaria um processo só com os mais demorados. */
+static int parte, partes;
 
 static long faltar_memoria(const char *arquivo) {
     recusar_pedido = 0;
     rodar_programa(arquivo, EXECUTAR);
-    long total = pedidos < LIMITE_PEDIDOS ? pedidos : LIMITE_PEDIDOS, passo = total / PONTOS_POR_PROGRAMA + 1, feitos = 0;
+    long total = pedidos < LIMITE_PEDIDOS ? pedidos : LIMITE_PEDIDOS, passo = total / PONTOS_POR_PROGRAMA + 1, feitos = 0, vez = 0;
     for (long k = 1 + (passo > 1 ? (long)acaso((uint64_t)passo) : 0); k <= total; k += passo) {
+        if (vez++ % partes != parte) continue;
         recusar_pedido = k;
         recusar_seguintes = k & 1;
         int codigo = rodar_programa(arquivo, EXECUTAR);
@@ -176,9 +180,10 @@ static long faltar_memoria(const char *arquivo) {
 static long faltar_tempo(const char *arquivo, long *na_carga) {
     limites.segundos = 1;   /* acabar_na = 0: só para contar */
     rodar_programa(arquivo, EXECUTAR);
-    long total = olhadas < LIMITE_PASSOS ? olhadas : LIMITE_PASSOS, passo = total / PONTOS_POR_PROGRAMA + 1, feitos = 0;
+    long total = olhadas < LIMITE_PASSOS ? olhadas : LIMITE_PASSOS, passo = total / PONTOS_POR_PROGRAMA + 1, feitos = 0, vez = 0;
     /* a primeira olhada é a que marca o começo */
     for (long k = 1 + (passo > 1 ? (long)acaso((uint64_t)passo) : 0); k < total; k += passo) {
+        if (vez++ % partes != parte) continue;
         acabar_na = k;
         int codigo = rodar_programa(arquivo, EXECUTAR);
         const char *erro = strstr(texto_erros, "o programa passou do limite de 1 segundo");
@@ -291,8 +296,7 @@ int main(int argc, char **argv) {
     if (argc < 6) return 2;
     long segundos = atol(argv[1]);
     uint64_t semente = strtoull(argv[2], NULL, 10);
-    /* malformados.sh divide o trabalho entre processos: cada um interrompe os programas da sua parte, e sorteia outros */
-    int parte = atoi(argv[3]), partes = atoi(argv[4]);
+    parte = atoi(argv[3]); partes = atoi(argv[4]);
     if (partes < 1 || parte < 0 || parte >= partes) return 2;
     argv += 5; argc -= 5;
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -303,17 +307,15 @@ int main(int argc, char **argv) {
     corpus = malloc((size_t)n_corpus * sizeof *corpus);
 
     long pontos = 0, paradas = 0, na_carga = 0;
-    int desta_parte = 0;
+    time_t inicio = time(NULL);
     for (int i = 0; i < n_corpus; i++) {
         corpus[i] = cortar(ler_programa(argv[i]));
-        if (i % partes != parte) continue;
-        desta_parte++;
         estado = semente + (uint64_t)i;
         pontos += faltar_memoria(argv[i]);
         paradas += faltar_tempo(argv[i], &na_carga);
     }
-    printf("falta de memória: %ld pontos em %d programas, %ld falha(s)\n", pontos, desta_parte, falhas);
-    printf("falta de tempo: %ld pontos, %ld na carga\n", paradas, na_carga);
+    printf("falta de memória: %ld pontos em %d programas, %ld falha(s)\n", pontos, n_corpus, falhas);
+    printf("falta de tempo: %ld pontos, %ld na carga; as duas em %ld s\n", paradas, na_carga, (long)(time(NULL) - inicio));
     if (na_carga < paradas / 10) { printf("quase nada parou na carga: o teste não testou\n"); return 1; }
 
     time_t fim = time(NULL) + segundos;
