@@ -68,6 +68,10 @@ jobs:
         run: testes/api.sh -t 20 -- ${{ matrix.flags }}
         env:
           CC: ${{ matrix.cc || 'gcc' }}
+      - name: Trocar e mover pastas durante a abertura de arquivos
+        run: testes/trocas.sh -t 24 -- ${{ matrix.flags }}
+        env:
+          CC: ${{ matrix.cc || 'gcc' }}
       # Sem pacote, mas um programa de 32 bits precisa da biblioteca de 32 bits. A suíte inteira não cabe: cada tarefa reserva 8 MB de endereços.
       - name: Testar em 32 bits
         if: matrix.nome == 'linux-pthread'
@@ -76,6 +80,7 @@ jobs:
           gcc -std=c11 -Wall -Wextra -Werror -O2 -o enlace32 src/*.c -m32 ${{ matrix.flags }}
           testes/comando.sh ./enlace32
           testes/api.sh -t 15 -- -m32 ${{ matrix.flags }}
+          testes/trocas.sh -t 12 -- -m32 ${{ matrix.flags }}
           testes/integracao.sh -m32 ${{ matrix.flags }}
       - name: Instalar o Free Pascal (Linux)
         if: matrix.nome == 'linux-x64'

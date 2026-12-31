@@ -207,6 +207,15 @@ conferir importar_da_pasta_do_programa 0 "sem permissão" em perm/projeto "$abs"
 conferir pasta_que_nao_existe 2 "erro: não foi possível encontrar a pasta autorizada 'nada'" em perm "$abs" --ler nada $p
 conferir pasta_faltando 2 "erro: --gravar espera uma pasta" "$bin" --gravar
 conferir pasta_vazia 2 "erro: --ler espera uma pasta" "$bin" --ler "" examples/01_ola.enlace
+printf 'func principal():\n    imprimir(ler_arquivo_texto("livre/a.txt"))\n    escrever_arquivo_texto("livre/a.txt", "x")\n    imprimir(ler_arquivo_texto("livre/a.txt"))\n' >"$temp/perm/um.enlace"
+conferir um_arquivo_autorizado 0 $'publico\nx' em perm "$abs" --ler livre/a.txt --gravar livre/a.txt um.enlace
+if [ "${OS:-}" != Windows_NT ]; then   # uma pasta em que se passa, mas que não se lista
+    mkdir -p "$temp/perm/livre/passagem/dentro"; echo -n achado >"$temp/perm/livre/passagem/dentro/b.txt"
+    printf 'func principal():\n    imprimir(ler_arquivo_texto("livre/passagem/dentro/b.txt"))\n' >"$temp/perm/passa.enlace"
+    [ "$(uname)" = Linux ] && chmod 311 "$temp/perm/livre/passagem"
+    conferir pasta_de_passagem 0 achado em perm "$abs" --ler livre passa.enlace
+    chmod 755 "$temp/perm/livre/passagem"
+fi
 conferir opcao_desconhecida 2 "uso:" "$bin" --nada examples/01_ola.enlace
 
 if [ "$(uname)" = Linux ]; then
