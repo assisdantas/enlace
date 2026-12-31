@@ -172,7 +172,7 @@ conferir limite_sem_valor 2 "--tempo espera um número inteiro de segundos" "$bi
 printf 'func principal():\n    imprimir(argumentos())\n    imprimir(ler_linha())\n' >"$temp/args.enlace"
 conferir argumentos_com_nome_de_opcao 0 $'[--tempo, 1, --versao]\nNada' "$bin" --memoria 64 "$temp/args.enlace" --tempo 1 --versao </dev/null
 conferir ler_linha_restrito 0 $'[]\nAlgo(olá)' "$bin" --restrito "$temp/args.enlace" <<<"olá"
-conferir ler_linha_sem_entrada 1 "linha 3: ler_linha(): falha ao ler a entrada" "$bin" "$temp/args.enlace" <&-
+conferir ler_linha_sem_entrada 1 "linha 3: ler_linha(): falha ao ler a entrada" bash -c '"$0" "$1" <&-' "$bin" "$temp/args.enlace"
 conferir ler_linha_memoria 3 "passou do limite de 2 MB" "$bin" --memoria 2 "$temp/args.enlace" < <(head -c 9000000 /dev/zero | tr '\0' a)
 conferir ler_linha_tempo 3 "linha 3: o programa passou do limite de 1 segundo" "$bin" --tempo 1 "$temp/args.enlace" < <(sleep 2; echo tarde)
 # --formatar vale para '*', que no Linux e no macOS é trocado antes de chegar aqui
