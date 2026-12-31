@@ -1,8 +1,7 @@
-// 'escopo' é um nome comum (D75): módulo, tipo, campo, função, método, parâmetro, variável e padrão
+// 'escopo' é um nome comum (D75): módulo, tipo, campo, função, método, parâmetro, variável e padrão. Parâmetro de tipo: palavra_escopo_parametro
 importar "modulos/palavras.enlace" como escopo
 
 tipo Projeto(escopo: texto, prazo: inteiro)
-tipo Meta<escopo>(valor: escopo)
 interface ComEscopo:
     func escopo(escopo: inteiro) -> texto
 tipo Obra(nome: texto)
@@ -32,7 +31,7 @@ func variaveis():
 func principal():
     var p := Projeto(escopo: "casa", prazo: 3)
     p.escopo = p.escopo + "!"
-    imprimir(p.escopo, p, Meta(4).valor)
+    imprimir(p.escopo, p)
     imprimir(mostrar(Obra("ponte")), dobrar(escopo: 3))
     imprimir(escopo.fixo())
     variaveis()

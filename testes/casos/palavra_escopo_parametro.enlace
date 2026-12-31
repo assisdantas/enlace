@@ -1,0 +1,6 @@
+// 'escopo' como parâmetro de tipo (D75)
+tipo Meta<escopo>(valor: escopo)
+func primeiro<escopo>(l: Lista<escopo>) -> escopo:
+    retornar l[0]
+func principal():
+    imprimir(Meta(4), primeiro(["a", "b"]))
