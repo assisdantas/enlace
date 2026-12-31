@@ -17,7 +17,7 @@ PY="$(command -v python3 || command -v python)"
 "$CC" -std=c11 -Wall -Wextra -Werror ${OPCOES:--O2} -DENLACE_BIBLIOTECA -Isrc -o "$temp/caixa.exe" enlace-erp-lab/integracao/caixa.c src/*.c $bibliotecas || exit 2
 mkdir "$temp/praça" && cp enlace-erp-lab/dados/exemplo/*.txt "$temp/praça" || exit 2
 "$temp/caixa.exe" enlace-erp-lab/app/servico.enlace "$temp/praça" | tr -d '\r' >"$temp/caixa.txt"
-if [ "${PIPESTATUS[0]}" = 0 ] && diff enlace-erp-lab/integracao/caixa.txt "$temp/caixa.txt"; then echo "Caixa em C certo."; else echo "FALHOU: integracao/caixa.c"; exit 1; fi
+if [ "${PIPESTATUS[0]}" = 0 ] && diff <(tr -d '\r' <enlace-erp-lab/integracao/caixa.txt) "$temp/caixa.txt"; then echo "Caixa em C certo."; else echo "FALHOU: integracao/caixa.c"; exit 1; fi
 case "${OPCOES:-}" in
     *fsanitize=address*) echo "Biblioteca: pulada, porque o AddressSanitizer não funciona dentro do Python" ;;
     *)
