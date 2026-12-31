@@ -112,11 +112,11 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E39 | Esperar, receber o resultado, cancelar e tratar o erro de uma tarefa (B4, B5) | Núcleo | Concluída (D62) | Os 25 testes pedidos, a suíte, os testes de memória e os cenários de falha; semântica na referência |
 | E40 | Módulos isolados (L14, L15, D63) | Núcleo | Concluída | Nomes de quem importa recusados em função, tipo, interface, método e módulo no meio do caminho; ERP Lab sem mudança; mesma velocidade |
 | E41 | Lançar a v0.11 com a extensão 0.4.0 | Núcleo | Concluída em 30 de dezembro de 2026 | Candidato aprovado no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_11.md)); pacotes de Windows e Linux baixados e executados; novidades no site |
-| E42 | Permissões de leitura e escrita por pasta (B6, D65) | Núcleo | Concluída no ramo `v0.12-integracao` | Nenhum caminho sorteado sai das pastas autorizadas em Windows, Linux e macOS; programas sem as opções rodam como antes |
-| E43 | API em C para usar o Enlace dentro de outros programas | Núcleo | Concluída no ramo `v0.12-integracao` (D66) | Um programa em C executa uma regra, passa e recebe valores e trata o erro sem cair |
-| E44 | Exemplos em Python e Lazarus sobre a API | Núcleo | Concluída no ramo `v0.12-integracao`, sem o de Delphi, adiado (D67) | Cada exemplo executa uma regra e trata o erro dela |
-| E45 | Adaptar o ERP Lab aos recursos da v0.12 | Validação | Concluída no ramo `v0.12-integracao` | Uma loja em Python usa o ERP pela biblioteca, com os mesmos resultados do interpretador; a suíte roda igual só com as permissões necessárias |
-| E46 | Lançar a v0.12 com a extensão 0.4.1 | Núcleo | Pronta para publicar | Candidato aprovado no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_12.md)); pacotes baixados e executados, e novidades no site |
+| E42 | Permissões de leitura e escrita por pasta (B6, D65) | Núcleo | Concluída | Nenhum caminho sorteado sai das pastas autorizadas em Windows, Linux e macOS; programas sem as opções rodam como antes |
+| E43 | API em C para usar o Enlace dentro de outros programas | Núcleo | Concluída (D66) | Um programa em C executa uma regra, passa e recebe valores e trata o erro sem cair |
+| E44 | Exemplos em Python e Lazarus sobre a API | Núcleo | Concluída, sem o de Delphi, adiado (D67) | Cada exemplo executa uma regra e trata o erro dela |
+| E45 | Adaptar o ERP Lab aos recursos da v0.12 | Validação | Concluída | Uma loja em Python usa o ERP pela biblioteca, com os mesmos resultados do interpretador; a suíte roda igual só com as permissões necessárias |
+| E46 | Lançar a v0.12 com a extensão 0.4.1 | Núcleo | Concluída em 30 de dezembro de 2026 | Candidato aprovado no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_12.md)); pacotes baixados e executados, e novidades no site |
 
 ## Riscos acompanhados
 
