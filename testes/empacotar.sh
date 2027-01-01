@@ -12,7 +12,7 @@ for pasta in "$binarios"/enlace-*/; do
     cp "$pasta"/* "$temp/$pacote/"
     chmod +x "$temp/$pacote"/enlace*
     cp src/enlace_api.h "$temp/$pacote/"
-    cp -R examples LICENSE README.md LINGUAGEM.md INTEGRACAO.md ROADMAP.md HISTORICO.md projeto "$temp/$pacote/"
+    cp -R examples LICENSE README.md LINGUAGEM.md MUDANCAS.md INTEGRACAO.md ROADMAP.md HISTORICO.md projeto "$temp/$pacote/"
     if [[ "$nome" == *windows* ]]; then (cd "$temp" && zip -qr "$saida/$pacote.zip" "$pacote")
     else tar -czf "$saida/$pacote.tar.gz" -C "$temp" "$pacote"; fi
 done
