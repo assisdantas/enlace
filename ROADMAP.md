@@ -122,7 +122,7 @@ que uma falha na regra derrube o sistema.
 - [x] O limite de tempo vale também enquanto o programa é lido e conferido
 - [x] Pastas autorizadas à prova de outro processo que as troque durante a abertura
 - [x] ERP Lab adaptado, com um balcão de atendimento pelo teclado
-- [ ] Candidato aprovado no ERP Lab
+- [x] Candidato aprovado no ERP Lab
 
 **Pronta quando:** cada regra nova tiver testes nos três sistemas, e o ERP Lab for aprovado sem os contornos que as versões anteriores exigiam.
 

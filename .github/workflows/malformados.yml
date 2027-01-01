@@ -29,7 +29,7 @@ jobs:
     if: ${{ !github.event.repository.private }}
     name: malformados ${{ matrix.nome }}
     runs-on: ${{ matrix.sistema }}
-    timeout-minutes: 90
+    timeout-minutes: 120   # com o detector de erros de memória, a hora leva uns 85
     strategy:
       fail-fast: false
       matrix:

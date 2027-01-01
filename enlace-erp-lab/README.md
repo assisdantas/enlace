@@ -12,7 +12,8 @@ da v0.8 também foi [aprovado com ressalvas](RESULTADOS_V0_8.md). O da v0.9 tamb
 [aprovado com ressalvas](RESULTADOS_V0_9.md). O da v0.10 também foi
 [aprovado com ressalvas](RESULTADOS_V0_10.md). O da v0.11 também foi
 [aprovado com ressalvas](RESULTADOS_V0_11.md). O da v0.12 também foi
-[aprovado com ressalvas](RESULTADOS_V0_12.md).
+[aprovado com ressalvas](RESULTADOS_V0_12.md). O da v0.13 também foi
+[aprovado com ressalvas](RESULTADOS_V0_13.md).
 
 Para executar, veja [EXECUCAO.md](EXECUCAO.md). O plano, os achados e o andamento estão em [PLANO.md](PLANO.md); as medidas
 de tempo e memória, em [DESEMPENHO.md](DESEMPENHO.md).
