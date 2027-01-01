@@ -125,7 +125,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E52 | `argumentos()` e `ler_linha()` (D76) | Núcleo | Feito em 31 de dezembro de 2026 | Acentos certos no console do Windows e em terminais do Linux e do macOS |
 | E53 | Sugestão para enganos de digitação (D77) | Núcleo | Feito em 31 de dezembro de 2026 | `imprimr` sugere `imprimir`; nenhuma sugestão errada nos programas do repositório |
 | E54 | Adaptar o ERP Lab aos recursos da v0.13 | Validação | Concluída | Balcão pelo teclado e nenhum contorno para tipos de módulos; dez testes novos |
-| E55 | Lançar a v0.13 com a extensão 0.5.0 | Núcleo | Candidata pronta, aguarda a revisão do mantenedor | Candidata aprovada no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_13.md)) e pelo mantenedor, pacotes baixados e executados, e novidades no site |
+| E55 | Lançar a v0.13 com a extensão 0.5.0 | Núcleo | Concluída em 31 de dezembro de 2026 | Candidata aprovada no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_13.md)) e pelo mantenedor, pacotes baixados e executados, e novidades no site |
 | E56 | Variação de tempo no Windows conforme a posição dos dados na memória (uns 37% em `D10_muitos_itens`, nas v0.12 e v0.13) | Núcleo | Na fila | Causa isolada, e o tempo igual em 128 posições |
 
 ## Riscos acompanhados
