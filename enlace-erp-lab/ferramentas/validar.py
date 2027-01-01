@@ -159,16 +159,26 @@ def testar(arq, raiz, binario, repeticoes):
             if not marca:
                 return fim("reprovado", "teste de memória sem // VOLTAS")
             maior = pasta / "maior.enlace"
-            copia = fonte[:marca.start()] + str(8 * int(marca[1])) + fonte[marca.end(1):]
-            # a cópia fica em outra pasta, e 'importar' parte da pasta do arquivo
-            copia = re.sub(r'^importar "([^"]+)"', lambda m: f'importar "{(arq.parent / m[1]).resolve().as_posix()}"', copia, flags=re.M)
-            maior.write_text(copia, encoding="utf-8")
-            codigo, _, e, _, pico8 = executar([binario, *opcoes, maior.as_posix()], pasta, limite * 8, ambiente, True)
+
+            def com_voltas(vezes):
+                copia = fonte[:marca.start()] + str(vezes * int(marca[1])) + fonte[marca.end(1):]
+                # a cópia fica em outra pasta, e 'importar' parte da pasta do arquivo
+                copia = re.sub(r'^importar "([^"]+)"', lambda m: f'importar "{(arq.parent / m[1]).resolve().as_posix()}"', copia, flags=re.M)
+                maior.write_text(copia, encoding="utf-8")
+                codigo, _, e, _, pico = executar([binario, *opcoes, maior.as_posix()], pasta, limite * vezes, ambiente, True)
+                return codigo, e, pico
+            codigo, e, pico8 = com_voltas(8)
             cresceu = pico8 - r["pico_mb"]
             r["pico_8n_mb"] = pico8
             # o AddressSanitizer guarda cerca de 200 bytes por tarefa criada e reservas que crescem até uns 4 MB e param
             folga = 0 if "limitacao" in h else float(os.environ.get("ERPLAB_FOLGA_MB", 0))
-            if codigo != 0 or cresceu > float(h["memoria"]) + folga:
+            permitido = float(h["memoria"]) + folga
+            if codigo == 0 and cresceu > permitido and "limitacao" not in h:
+                # o sistema às vezes reserva um pouco mais, uma vez só. Um vazamento cresce de novo, e mais, de 8N para 16N
+                codigo, e, pico16 = com_voltas(16)
+                if codigo == 0 and pico16 - pico8 <= permitido:
+                    cresceu = 0
+            if codigo != 0 or cresceu > permitido:
                 return fim("limitação conhecida" if "limitacao" in h and codigo == 0 else "reprovado",
                            f"memória cresceu {cresceu:.1f} MB de N para 8N (código {codigo}{" " + texto(e, raiz) if e else ""})")
             if "limitacao" in h:

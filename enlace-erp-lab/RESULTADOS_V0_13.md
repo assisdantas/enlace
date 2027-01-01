@@ -109,6 +109,7 @@ o menor tempo entre parênteses.
 |---|---|---|
 | Laços com `parar` no lugar de `continuar` não eram percebidos pelos testes de contas | Testes do ERP | Corrigido, com um teste novo |
 | A hora de programas malformados não cabia no limite do GitHub, por má divisão do trabalho | Testes do projeto | Corrigido: mesmos pontos, divididos por igual |
+| Depois da publicação, `ciclo_de_funcoes` reprovou uma vez no macOS x64: 1,1 MB a mais, com 1 MB permitido. Não é vazamento: 64 vezes mais voltas cabem em `--memoria 1` no Windows e no Linux | Medição de memória do ERP Lab | Corrigido: um crescimento é confirmado com o dobro das voltas |
 
 Não resta nenhum defeito conhecido em aberto na [auditoria](../projeto/AUDITORIA.md).
 

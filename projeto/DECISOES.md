@@ -989,5 +989,4 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.
-- **Argumentos para o programa:** hoje um programa não recebe nada da linha de comando.
 - **Comentários de documentação:** que forma teriam, para aparecer nos editores.

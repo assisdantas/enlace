@@ -138,7 +138,7 @@ parte. A saída do interpretador nunca é gravada como esperada. Quando os dois 
 | 11.7 Módulos | 28 | Privados, nomes iguais, ciclos, acentos, pastas, tipos de importações diferentes |
 | 11.8 Biblioteca | 62 | Um teste de uso e limites e um de recusa para cada uma das 31 funções |
 | 11.9 Números | 28 | Os dois limites, estouro em cada operação, divisão e resto por zero, comparação exata |
-| 11.10 Memória | 28 | Cada caso roda com N e 8N repetições; a memória máxima não pode acompanhar N |
+| 11.10 Memória | 28 | Cada caso roda com N e 8N repetições; a memória máxima não pode acompanhar N. Se crescer, roda também com 16N: um vazamento cresce de novo, e uma reserva única do sistema, não |
 | Combinatórios | 60 | Seção 4.3 |
 | Negativos escritos à mão | 45 | Seção 4.4 |
 | Regressão da auditoria | 50 | Seção 4.2 |
