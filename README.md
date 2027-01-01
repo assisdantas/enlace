@@ -2,7 +2,7 @@
 
 **Uma linguagem em português para regras de negócio, automação e aplicações profissionais.**
 
-[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Versões](https://assisdantas.github.io/enlace/versoes/) · [Referência da linguagem](https://assisdantas.github.io/enlace/referencia/)
+[Site](https://assisdantas.github.io/enlace/) · [Exemplos](#a-linguagem-em-exemplos) · [Começar](#começar) · [O que já funciona](#o-que-já-funciona) · [Versões](https://assisdantas.github.io/enlace/versoes/) · [Referência da linguagem](https://assisdantas.github.io/enlace/referencia/) · [O que mudou](https://assisdantas.github.io/enlace/mudancas/)
 
 ```enlace
 func principal():
@@ -306,6 +306,7 @@ O detalhe de cada versão e a visão para a 2.0 e a 3.0 estão em
 - [`src/`](src) — o interpretador: lexador, parser, checador de tipos, avaliador, funções embutidas e tarefas
   ([mapa](projeto/ARQUITETURA.md#componentes)).
 - [`LINGUAGEM.md`](LINGUAGEM.md) — referência do que o interpretador faz hoje, publicada [no site](https://assisdantas.github.io/enlace/referencia/).
+- [`MUDANCAS.md`](MUDANCAS.md) — o que cada versão mudou na linguagem, e o que exige ajuste, publicado [no site](https://assisdantas.github.io/enlace/mudancas/).
 - [`INTEGRACAO.md`](INTEGRACAO.md) — como usar o Enlace dentro de outro programa, publicado [no site](https://assisdantas.github.io/enlace/integracao/).
 - [`ROADMAP.md`](ROADMAP.md) — versões planejadas, publicadas [no site](https://assisdantas.github.io/enlace/versoes/).
 - [`projeto/`](projeto) — documentos do projeto: [escopo](projeto/ESCOPO.md),

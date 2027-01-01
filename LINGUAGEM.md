@@ -3,8 +3,8 @@
 Tudo o que a linguagem faz hoje. Os exemplos desta página são executados a cada alteração do projeto, e a
 saída mostrada é a do interpretador.
 
-O Enlace ainda é um protótipo: a sintaxe pode mudar até a versão 1.0. O que ainda não existe está em
-[Limitações](#limitações).
+O Enlace ainda é um protótipo: a sintaxe pode mudar até a versão 1.0. O que cada versão mudou, e o que
+exige ajuste, está em [O que mudou na linguagem](MUDANCAS.md). O que ainda não existe, em [Limitações](#limitações).
 
 ## Primeiro programa
 

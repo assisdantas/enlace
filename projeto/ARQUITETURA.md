@@ -236,7 +236,7 @@ segundo.
 - **Em todos os casos,** o interpretador não pode cair, precisa devolver toda a memória, e o que `--verificar` aceita não pode ser
   recusado por erro de tipo na execução.
 
-Os programas são divididos entre até quatro processos, um por núcleo: cada um interrompe os da sua parte em todos os pontos, e depois sorteia programas só dele.
+Os programas são divididos entre até quatro processos, um por núcleo: cada um interrompe todos os programas em uma parte dos pontos, e depois sorteia programas só dele.
 Em um processo só, com os detectores de memória, essa parte fixa levaria mais de meia hora.
 
 No GitHub ([`malformados.yml`](../.github/workflows/malformados.yml)), roda dois minutos a cada mudança e uma hora por semana, com
@@ -247,14 +247,17 @@ detectores de erro de memória.
 | Documento, que é a única fonte | Página |
 |---|---|
 | `LINGUAGEM.md` | `docs/referencia/` |
+| `MUDANCAS.md` | `docs/mudancas/` |
+| `INTEGRACAO.md` | `docs/integracao/` |
 | `ROADMAP.md` | `docs/versoes/` |
 | `projeto/AUDITORIA.md` | `docs/auditoria/` |
 
-`testes/paginas.py` gera as três com o modelo `testes/pagina.modelo.html`. Ele também confere:
+`testes/paginas.py` gera todas com o modelo `testes/pagina.modelo.html`. Ele também confere:
 
-- os exemplos da referência, do README e da página inicial produzem a saída mostrada;
+- os exemplos da referência, das mudanças, do README e da página inicial produzem a saída mostrada;
 - toda palavra reservada e função embutida do interpretador está documentada;
 - a lista de versões da página inicial é igual à tabela de `ROADMAP.md`;
+- `MUDANCAS.md` tem uma seção para cada versão, inclusive a atual;
 - a contagem de defeitos da auditoria é a das tabelas;
 - os links entre documentos existem, e as páginas estão em dia;
 - que o site e o README citam a versão atual do Enlace e da extensão do VS Code.

@@ -38,6 +38,7 @@ não alteram. Só a coordenação integra na `main`.
 | Mudou | Atualize |
 |---|---|
 | Comportamento da linguagem | [LINGUAGEM.md](../LINGUAGEM.md), a página do site gerada dela e [HISTORICO.md](../HISTORICO.md) |
+| Algo que exige ajuste em programas, ou um recurso novo da linguagem | [MUDANCAS.md](../MUDANCAS.md), na seção da versão, com a página do site |
 | O que o visitante precisa saber: versão, instalação, recursos, planos | [Site](../docs/index.html) e [README](../README.md) |
 | Estrutura interna ou contrato | [ARQUITETURA.md](ARQUITETURA.md) |
 | Uma escolha entre alternativas | [DECISOES.md](DECISOES.md) |
@@ -47,10 +48,11 @@ não alteram. Só a coordenação integra na `main`.
 
 ### Site
 
-A referência, as versões e a auditoria do site são geradas dos documentos. Toda correção, mudança perceptível ou nova
+A referência, as mudanças, a integração, as versões e a auditoria do site são geradas dos documentos. Toda correção, mudança perceptível ou nova
 versão atualiza na mesma entrega:
 
 - `LINGUAGEM.md`, se muda o que alguém percebe ao usar a linguagem;
+- `MUDANCAS.md`, se um programa precisa de ajuste ou ganha um recurso: a conferência reprova uma versão sem a sua seção;
 - `ROADMAP.md`, se um item fica pronto, entra, sai ou muda de versão;
 - `projeto/AUDITORIA.md`, se um defeito é encontrado ou corrigido;
 - a página inicial, se muda a versão, a instalação ou o resumo.
@@ -127,6 +129,7 @@ Situações: na fila, em andamento, em revisão, bloqueada, concluída. "Conclu�
 | E54 | Adaptar o ERP Lab aos recursos da v0.13 | Validação | Concluída | Balcão pelo teclado e nenhum contorno para tipos de módulos; dez testes novos |
 | E55 | Lançar a v0.13 com a extensão 0.5.0 | Núcleo | Concluída em 31 de dezembro de 2026 | Candidata aprovada no ERP Lab ([parecer](../enlace-erp-lab/RESULTADOS_V0_13.md)) e pelo mantenedor, pacotes baixados e executados, e novidades no site |
 | E56 | Variação de tempo no Windows conforme a posição dos dados na memória (uns 37% em `D10_muitos_itens`, nas v0.12 e v0.13) | Núcleo | Na fila | Causa isolada, e o tempo igual em 128 posições |
+| E57 | Página do site com o que mudou na linguagem em cada versão (D79) | Núcleo | Concluída | Uma seção por versão, com exemplos executados, e nenhuma versão sai sem a sua |
 
 ## Riscos acompanhados
 

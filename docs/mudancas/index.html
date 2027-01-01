@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<!-- Página gerada por testes/paginas.py a partir de MUDANCAS.md. Não edite aqui. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que mudou na linguagem | Enlace</title>
+<meta name="description" content="O que cada versão da linguagem Enlace mudou para quem escreve programas: recursos novos, ajustes necessários e exemplos de antes e depois.">
+<link rel="canonical" href="https://assisdantas.github.io/enlace/mudancas/">
+<meta property="og:title" content="O que mudou na linguagem | Enlace">
+<meta property="og:description" content="O que cada versão da linguagem Enlace mudou para quem escreve programas: recursos novos, ajustes necessários e exemplos de antes e depois.">
+<meta property="og:url" content="https://assisdantas.github.io/enlace/mudancas/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1b45c2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231b45c2' d='M0 0h100v100H0z'/%3E%3Cg fill='none' stroke-width='26'%3E%3Cpath stroke='%23ffc53d' d='M50 0A50 50 0 0 1 0 50'/%3E%3Cpath stroke='%23fff' d='M100 50A50 50 0 0 0 50 100'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&family=Red+Hat+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --azulejo: #1b45c2;
+  --anil: #0f1f5c;
+  --elo: #ffc53d;
+  --nevoa: #e9effc;
+  --tinta: #121a38;
+  --texto: Gabarito, "Trebuchet MS", sans-serif;
+  --codigo: "Red Hat Mono", Consolas, Menlo, monospace;
+  --margem: clamp(1.25rem, 5vw, 5rem);
+  color-scheme: light;
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.6 var(--texto); color: var(--tinta); background: #fff; }
+a { color: var(--azulejo); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--elo); outline-offset: 3px; box-shadow: 0 0 0 3px var(--anil); }
+.pular { position: absolute; left: -99rem; }
+.pular:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 2; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.cabeca { background: var(--azulejo); color: #fff; padding: 1.75rem var(--margem) 2.75rem; }
+.topo { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; }
+.topo a { color: #fff; font-size: 1rem; text-decoration: none; padding: .35rem 0; }
+.topo a[aria-current] { font-weight: 700; border-bottom: 3px solid var(--elo); }
+.topo a:hover { text-decoration: underline; }
+.topo .marca { font-size: 1.6rem; font-weight: 800; margin-right: auto; }
+h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin-top: 3rem; text-wrap: balance; }
+.versao { margin-top: .9rem; }
+
+.corpo { display: grid; grid-template-columns: 15rem minmax(0, 46rem); gap: clamp(2rem, 6vw, 6rem); padding: 0 var(--margem); }
+.menu { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 3rem 0 2rem; }
+.menu ul { list-style: none; padding: 0; }
+.menu a { display: block; padding: .35rem .8rem; font-size: 1rem; line-height: 1.35; color: var(--tinta); text-decoration: none; border-left: 4px solid var(--nevoa); }
+.menu a:hover { background: var(--nevoa); }
+.menu a[aria-current] { border-color: var(--elo); font-weight: 700; color: var(--azulejo); }
+main { padding: 3rem 0 5rem; }
+main > * + * { margin-top: 1.1rem; }
+h2, h3 { line-height: 1.12; text-wrap: balance; color: var(--anil); }
+main > h2 { font-size: clamp(1.75rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -.015em; margin-top: 4.5rem; }
+main > h3 { font-size: 1.35rem; font-weight: 700; margin-top: 2.5rem; }
+.elo { margin-left: .4em; font-weight: 400; text-decoration: none; opacity: 0; }
+:is(h2, h3):hover .elo, .elo:focus-visible { opacity: 1; }
+main ul { padding-left: 1.3rem; }
+main li + li { margin-top: .5rem; }
+main li::marker { color: var(--azulejo); }
+main ul.tarefas { list-style: none; padding: 0; }
+.tarefas li { position: relative; padding-left: 2.1rem; }
+.tarefas li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.2rem; height: 1.2rem; border: .22rem solid #9fb2e0; border-radius: 50%; }
+.tarefas .feito::before { border-color: var(--azulejo); background: var(--azulejo); }
+.tarefas .feito::after { content: ""; position: absolute; left: .42rem; top: .5em; width: .36rem; height: .62rem; border: solid #fff; border-width: 0 .16rem .16rem 0; transform: rotate(45deg); }
+code { font-family: var(--codigo); font-size: .9em; background: var(--nevoa); padding: .1em .3em; border-radius: .2em; overflow-wrap: break-word; }
+:is(h2, h3, .menu) code { background: none; padding: 0; }
+pre { font: 400 .95rem/1.65 var(--codigo); overflow-x: auto; tab-size: 4; background: var(--nevoa); padding: 1.3rem 1.5rem; border-radius: .35rem; }
+main > pre.enlace:has(+ .saida) { border-radius: .35rem .35rem 0 0; }
+main > pre.saida { margin-top: 0; background: #d3dff9; font-weight: 600; white-space: pre-wrap; border-radius: 0 0 .35rem .35rem; }
+.p { color: #1b45c2; font-weight: 600; } .t { color: #7a4300; } .c { color: #55607f; }
+.tabela { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid #c3d0ee; }
+th { border-bottom: 2px solid var(--anil); font-weight: 700; }
+
+footer { background: var(--azulejo); color: #fff; padding: 3rem var(--margem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+footer p { margin-right: auto; }
+footer a { color: #fff; }
+
+@media (max-width: 860px) {
+  .corpo { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .menu { position: static; max-height: none; padding: 2rem 0 0; }
+  .menu ul { columns: 2; column-gap: 1rem; }
+  .menu li { break-inside: avoid; }
+  .menu a[aria-current] { border-color: var(--nevoa); font-weight: 400; color: var(--tinta); }
+  main { padding-top: 2rem; }
+  pre { font-size: .875rem; padding: 1.1rem; }
+  table { table-layout: fixed; font-size: 1rem; }
+  th, td { padding-right: .6rem; }
+  th:first-child { width: 38%; }
+  :is(.versoes, .auditoria) td, :is(.versoes, .auditoria) th { font-size: .95rem; overflow-wrap: break-word; hyphens: auto; }
+  .versoes th:first-child { width: 4rem; } .versoes th:nth-child(2) { width: 6.6rem; }
+  .mudancas th:first-child { width: 31%; } .mudancas .tabela:first-of-type th:first-child { width: 4.5rem; } .mudancas :is(th, td) { font-size: .95rem; overflow-wrap: break-word; hyphens: auto; }
+  .auditoria table:has(th:nth-child(4)) :is(th:first-child, th:nth-child(4)) { width: 2.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(2) { width: 4.7rem; }
+  .auditoria table:has(th:nth-child(4)) th:nth-child(4) { width: 5.4rem; }
+  td { overflow-wrap: anywhere; }
+  td code { font-size: .82em; background: none; padding: 0; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .topo, .menu, footer, .elo { display: none; } .corpo { display: block; } }
+</style>
+</head>
+<body class="mudancas">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="cabeca">
+  <nav class="topo" aria-label="Principal">
+    <a class="marca" href="../">Enlace</a>
+    <a href="../#instalar">Instalar</a>
+    <a href="../referencia/">Referência</a>
+    <a href="../mudancas/" aria-current="page">Mudanças</a>
+    <a href="../integracao/">Integração</a>
+    <a href="../versoes/">Versões</a>
+    <a href="https://github.com/assisdantas/enlace">GitHub</a>
+  </nav>
+  <h1>O que mudou na linguagem</h1>
+  <p class="versao">O que é novo e o que exige ajuste, em cada versão</p>
+</header>
+<div class="corpo">
+<nav class="menu" aria-label="Seções da página">
+<ul>
+<li><a href="#versão-013">Versão 0.13</a></li>
+<li><a href="#versão-012">Versão 0.12</a></li>
+<li><a href="#versão-011">Versão 0.11</a></li>
+<li><a href="#versão-010">Versão 0.10</a></li>
+<li><a href="#versão-09">Versão 0.9</a></li>
+<li><a href="#versão-08">Versão 0.8</a></li>
+<li><a href="#versão-07">Versão 0.7</a></li>
+</ul>
+</nav>
+<main id="conteudo">
+<p>O que cada versão mudou para quem escreve programas, da mais nova para a mais antiga. Cada uma começa pelo que pode exigir ajuste no seu código e depois mostra o que é novo. Os exemplos são executados pela versão atual a cada alteração do projeto.</p>
+<p>Até a 1.0, uma versão pode mudar o que já existia, e a mudança aparece aqui. Um programa escrito para a 1.0 vai continuar rodando em toda a série 1. O que vem a seguir está em <a href="../versoes/">Versões</a>.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Versão</th><th scope="col">O que é novo</th><th scope="col">Exige ajuste?</th></tr></thead>
+<tbody>
+<tr><td><a href="#versão-013">0.13</a></td><td><code>parar</code> e <code>continuar</code>, argumentos, teclado, módulos que trocam valores</td><td>Sim, em alguns programas</td></tr>
+<tr><td><a href="#versão-012">0.12</a></td><td>Permissões por pasta, uso dentro de outros programas</td><td>Não</td></tr>
+<tr><td><a href="#versão-011">0.11</a></td><td>Tarefas com resultado, módulos isolados, limites de uso</td><td>Sim, em programas com módulos ou tarefas</td></tr>
+<tr><td><a href="#versão-010">0.10</a></td><td>Tipos com parâmetro, interfaces, valores fixos, <code>copiar</code></td><td>Só se misturava tipos</td></tr>
+<tr><td><a href="#versão-09">0.9</a></td><td><code>decimal</code> exato, datas, conversão de texto em número</td><td>Sim, em contas e na forma de mostrar valores</td></tr>
+<tr><td><a href="#versão-08">0.8</a></td><td>Parâmetros agrupados, formatador, conferir sem executar</td><td>Sim, em alguns nomes</td></tr>
+<tr><td><a href="#versão-07">0.7</a></td><td>Primeira versão pública</td><td></td></tr>
+</tbody></table></div>
+<p>Para saber de antemão o que precisa de ajuste, use <code>./enlace --verificar programa.enlace</code>: ele aponta os erros sem executar. Os que só aparecem com o programa rodando estão marcados aqui.</p>
+<h2 id="versão-013">Versão 0.13<a class="elo" href="#versão-013" aria-label="Link para esta seção">#</a></h2>
+<h3 id="ajustes-para-a-013">Ajustes para a 0.13<a class="elo" href="#ajustes-para-a-013" aria-label="Link para esta seção">#</a></h3>
+<p><strong>Remover itens da lista que o laço percorre é erro.</strong> Antes, <code>para cada</code> pulava itens em silêncio. Vale também para <code>ordenar</code> e <code>inverter</code>. Este erro só aparece com o programa rodando.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> numeros := [1, 2, 2, 3]
+    <span class="p">para</span> <span class="p">cada</span> n <span class="p">em</span> numeros:
+        <span class="p">se</span> n == 2: remover(numeros, 1)
+    imprimir(numeros)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">erro: linha 3: a lista percorrida por 'para cada' perdeu itens ou mudou de ordem durante o laço; percorra uma cópia dela, ou saia com 'parar'</pre>
+<p>Monte outra lista, como abaixo, percorra <code>copiar(numeros)</code>, ou saia com <code>parar</code> logo depois de remover. Acrescentar e trocar itens continua permitido.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> numeros := [1, 2, 2, 3]
+    <span class="p">var</span> ficam: Lista&lt;inteiro&gt; = []
+    <span class="p">para</span> <span class="p">cada</span> n <span class="p">em</span> numeros:
+        <span class="p">se</span> n == 2: <span class="p">continuar</span>
+        adicionar(ficam, n)
+    imprimir(ficam)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">[1, 3]</pre>
+<p><strong>As opções do Enlace vêm antes do arquivo.</strong> O que vem depois agora é entregue ao programa.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Comando</th><th scope="col">O que acontece na 0.13</th></tr></thead>
+<tbody>
+<tr><td><code>enlace --restrito programa.enlace</code></td><td>O programa roda sem acesso a arquivos</td></tr>
+<tr><td><code>enlace programa.enlace --restrito</code></td><td>O programa roda <strong>sem a restrição</strong>, e recebe <code>--restrito</code> como argumento</td></tr>
+</tbody></table></div>
+<p><strong>Outros ajustes:</strong></p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">O que fazer</th></tr></thead>
+<tbody>
+<tr><td><code>imprimir</code> mostrava <code>p.Produto(1)</code></td><td>Mostra <code>Produto(1)</code>, sem o apelido do módulo</td><td>Ajustar quem compara esse texto</td></tr>
+<tr><td><code>==</code> entre valores iguais, obtidos por dois módulos que importam o mesmo arquivo, dava <code>falso</code></td><td>Dá <code>verdadeiro</code></td><td>Rever condições que dependiam disso</td></tr>
+<tr><td><code>tipo escopo Nome(...)</code></td><td>É erro: a palavra não tinha efeito</td><td>Escrever <code>tipo Nome(...)</code></td></tr>
+<tr><td>Um módulo aberto por um atalho do sistema importava a partir da pasta do atalho</td><td>Importa a partir da pasta em que ele realmente está</td><td>Conferir os caminhos, se usar atalhos</td></tr>
+</tbody></table></div>
+<h3 id="novo-na-013">Novo na 0.13<a class="elo" href="#novo-na-013" aria-label="Link para esta seção">#</a></h3>
+<p><strong>Sair do laço e pular um item,</strong> com <a href="../referencia/#sair-do-laço-e-pular-um-item"><code>parar</code> e <code>continuar</code></a>, e <strong>receber dados de quem executa</strong>, com <a href="../referencia/#argumentos-e-teclado"><code>argumentos</code> e <code>ler_linha</code></a>. Nenhum desses nomes é reservado: quem já os usa não muda nada.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> total := 0.0
+    <span class="p">enquanto</span> <span class="p">verdadeiro</span>:
+        <span class="p">combinar</span> ler_linha():
+            <span class="p">caso</span> Nada: <span class="p">parar</span>
+            <span class="p">caso</span> Algo(linha):
+                <span class="p">se</span> linha == <span class="t">""</span>: <span class="p">continuar</span>
+                <span class="p">combinar</span> decimal_de_texto(linha):
+                    <span class="p">caso</span> Ok(valor): total = total + valor
+                    <span class="p">caso</span> Erro(_): imprimir(<span class="t">"Não é um número:"</span>, linha)
+    imprimir(<span class="t">"Caixa de"</span>, argumentos()[0], <span class="t">"com"</span>, formatar(total, 2))</pre>
+<pre class="text" tabindex="0" role="region" aria-label="Texto">./enlace programa.enlace Conceição
+12.50
+doze
+7.50</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Não é um número: doze
+Caixa de Conceição com 20,00</pre>
+<p><strong>Módulos que trocam valores.</strong> Um arquivo importado por vários <a href="../referencia/#módulos">módulos</a> tem os mesmos tipos em todos eles. Antes, o <code>Produto</code> criado em <code>estoque</code> não servia em <code>vendas</code>.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: produto.enlace</span>
+<span class="p">tipo</span> Produto(nome: texto, preco: decimal)</pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: estoque.enlace</span>
+<span class="p">importar</span> <span class="t">"produto.enlace"</span> <span class="p">como</span> p
+<span class="p">func</span> achar() -&gt; p.Produto:
+    <span class="p">retornar</span> p.Produto(<span class="t">"Café"</span>, 18.90)</pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: vendas.enlace</span>
+<span class="p">importar</span> <span class="t">"produto.enlace"</span> <span class="p">como</span> prod
+<span class="p">func</span> vender(item: prod.Produto) -&gt; texto:
+    <span class="p">retornar</span> <span class="t">"Vendido: {item.nome}"</span></pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">importar</span> <span class="t">"estoque.enlace"</span> <span class="p">como</span> estoque
+<span class="p">importar</span> <span class="t">"vendas.enlace"</span> <span class="p">como</span> vendas
+<span class="p">func</span> principal():
+    imprimir(vendas.vender(estoque.achar()))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Vendido: Café</pre>
+<p><strong>"Você quis dizer...?"</strong> para qualquer engano de digitação, em nomes e nas palavras da linguagem.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    <span class="p">var</span> saldo := 10
+    imprimr(sald)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">2 erro(s) de tipo -- o programa não foi executado:
+  linha 3: variável não definida: 'sald'. Você quis dizer 'saldo'?
+  linha 3: função ou variável não definida: 'imprimr'. Você quis dizer 'imprimir'?</pre>
+<h2 id="versão-012">Versão 0.12<a class="elo" href="#versão-012" aria-label="Link para esta seção">#</a></h2>
+<p>Nenhum ajuste: a linguagem não mudou, e sem as opções novas os programas rodam como antes.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Novo</th><th scope="col">Como usar</th></tr></thead>
+<tbody>
+<tr><td><a href="../referencia/#limitar-o-acesso-a-arquivos">Permissões por pasta</a></td><td><code>./enlace --ler dados --gravar relatorios programa.enlace</code></td></tr>
+<tr><td>Nenhum acesso a arquivos</td><td><code>./enlace --restrito programa.enlace</code></td></tr>
+<tr><td><a href="../integracao/">Regras em Enlace dentro de outro programa</a></td><td>Biblioteca em C, com exemplos em Python e Lazarus</td></tr>
+</tbody></table></div>
+<h2 id="versão-011">Versão 0.11<a class="elo" href="#versão-011" aria-label="Link para esta seção">#</a></h2>
+<h3 id="ajustes-para-a-011">Ajustes para a 0.11<a class="elo" href="#ajustes-para-a-011" aria-label="Link para esta seção">#</a></h3>
+<p><strong>Um módulo só enxerga o que declara e o que importa.</strong> Antes, um nome que faltava nele funcionava por acaso, se existisse no programa que o importava.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: frete.enlace</span>
+<span class="p">func</span> frete(peso: decimal) -&gt; decimal:
+    <span class="p">retornar</span> peso * taxa()</pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">importar</span> <span class="t">"frete.enlace"</span> <span class="p">como</span> f
+<span class="p">func</span> taxa() -&gt; decimal:
+    <span class="p">retornar</span> 2.5
+<span class="p">func</span> principal():
+    imprimir(f.frete(10.0))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1 erro(s) de tipo -- o programa não foi executado:
+  frete.enlace, linha 3: função ou variável não definida: 'taxa'</pre>
+<p>Declare no módulo o que ele usa, importe ou receba por argumento:</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="c">// arquivo: frete_certo.enlace</span>
+<span class="p">func</span> frete(peso, taxa: decimal) -&gt; decimal:
+    <span class="p">retornar</span> peso * taxa</pre>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">importar</span> <span class="t">"frete_certo.enlace"</span> <span class="p">como</span> f
+<span class="p">func</span> principal():
+    imprimir(f.frete(10.0, 2.5))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">25</pre>
+<p><strong>Outros ajustes:</strong></p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">O que fazer</th></tr></thead>
+<tbody>
+<tr><td><code>privado</code> não tinha efeito em métodos</td><td>Um método privado só é chamado no próprio arquivo</td><td>Tirar o <code>privado</code>, ou usar outro método</td></tr>
+<tr><td>O mesmo apelido em dois <code>importar</code> misturava os módulos</td><td>É erro</td><td>Dar um apelido a cada um</td></tr>
+<tr><td>Um erro em uma tarefa parava o programa na hora</td><td>O programa segue até o fim, e termina com código 1 se ninguém recebeu o erro</td><td>Usar <code>esperar</code> para receber o erro</td></tr>
+</tbody></table></div>
+<h3 id="novo-na-011">Novo na 0.11<a class="elo" href="#novo-na-011" aria-label="Link para esta seção">#</a></h3>
+<p><strong><a href="../referencia/#receber-o-resultado">Tarefas com resultado</a>:</strong> <code>esperar</code> dá o que a tarefa devolveu, e <code>cancelar</code> impede que ela continue.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> soma(ate: inteiro) -&gt; inteiro:
+    <span class="p">var</span> total := 0
+    <span class="p">var</span> i := 1
+    <span class="p">enquanto</span> i &lt;= ate:
+        total = total + i
+        i = i + 1
+    <span class="p">retornar</span> total
+<span class="p">func</span> principal():
+    <span class="p">var</span> t := <span class="p">tarefa</span> soma(100)
+    imprimir(<span class="t">"Calculando..."</span>)
+    imprimir(esperar(t))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Calculando...
+5050</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Novo</th><th scope="col">Como usar</th></tr></thead>
+<tbody>
+<tr><td><a href="../referencia/#limitar-memória-e-tempo">Limites de memória e de tempo</a></td><td><code>./enlace --memoria 256 --tempo 10 programa.enlace</code></td></tr>
+<tr><td>Comparar e imprimir estruturas com qualquer número de níveis</td><td>Nada a fazer: antes, o programa era encerrado</td></tr>
+<tr><td>Valores que se referem em círculo são liberados durante a execução</td><td>Nada a fazer: antes, ocupavam memória até o fim</td></tr>
+</tbody></table></div>
+<h2 id="versão-010">Versão 0.10<a class="elo" href="#versão-010" aria-label="Link para esta seção">#</a></h2>
+<h3 id="ajustes-para-a-010">Ajustes para a 0.10<a class="elo" href="#ajustes-para-a-010" aria-label="Link para esta seção">#</a></h3>
+<p><strong>Misturar tipos em um <code>tipo</code> com parâmetro é erro.</strong> Antes, passava sem aviso.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Pilha&lt;T&gt;(itens: Lista&lt;T&gt;)
+<span class="p">func</span> guardar(self: Pilha&lt;T&gt;, item: T) <span class="p">em</span> Pilha:
+    adicionar(self.itens, item)
+<span class="p">func</span> principal():
+    <span class="p">var</span> nomes: Pilha&lt;texto&gt; = Pilha([])
+    nomes.guardar(<span class="t">"Ana"</span>)
+    nomes.guardar(42)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">1 erro(s) de tipo -- o programa não foi executado:
+  linha 7: 'item' de 'guardar' espera texto, recebeu inteiro</pre>
+<p>Se o seu programa já tem uma função chamada <code>copiar</code>, a sua continua valendo. <code>fixo</code> e <code>interface</code> também continuam servindo de nome.</p>
+<h3 id="novo-na-010">Novo na 0.10<a class="elo" href="#novo-na-010" aria-label="Link para esta seção">#</a></h3>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">interface</span> Forma:
+    <span class="p">func</span> area() -&gt; decimal
+<span class="p">tipo</span> Quadrado(lado: decimal)
+<span class="p">func</span> area(self: Quadrado) -&gt; decimal <span class="p">em</span> Quadrado:
+    <span class="p">retornar</span> self.lado * self.lado
+<span class="p">func</span> maior&lt;T: Forma&gt;(a, b: T) -&gt; T:
+    <span class="p">se</span> a.area() &gt; b.area(): <span class="p">retornar</span> a
+    <span class="p">retornar</span> b
+<span class="p">func</span> principal():
+    <span class="p">fixo</span> limite := 2.0
+    <span class="p">var</span> a, b: inteiro = 0
+    a = 5
+    <span class="p">var</span> dobro: <span class="p">func</span>(inteiro) -&gt; inteiro = <span class="p">func</span>(x: inteiro) -&gt; inteiro: x * 2
+    <span class="p">var</span> notas := [7, 8]
+    <span class="p">var</span> outras := copiar(notas)
+    adicionar(outras, 9)
+    imprimir(maior(Quadrado(limite), Quadrado(3.0)))
+    imprimir(a, b, dobro(21), notas, outras)</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">Quadrado(3)
+5 0 42 [7, 8] [7, 8, 9]</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Novo</th><th scope="col">Na referência</th></tr></thead>
+<tbody>
+<tr><td><code>interface Forma:</code> lista os métodos que um tipo precisa ter</td><td><a href="../referencia/#interfaces">Interfaces</a></td></tr>
+<tr><td><code>func maior&lt;T&gt;(a, b: T) -&gt; T</code> serve para vários tipos</td><td><a href="../referencia/#funções-com-parâmetro-de-tipo">Funções com parâmetro de tipo</a></td></tr>
+<tr><td><code>func(inteiro) -&gt; inteiro</code> confere a função recebida</td><td><a href="../referencia/#funções-como-valores">Funções como valores</a></td></tr>
+<tr><td><code>fixo</code> declara um valor que não muda, nem por dentro</td><td><a href="../referencia/#valores-fixos">Valores fixos</a></td></tr>
+<tr><td><code>var a, b: inteiro = 0</code> dá o mesmo valor inicial a várias variáveis</td><td><a href="../referencia/#várias-variáveis-com-o-mesmo-valor">Várias variáveis com o mesmo valor</a></td></tr>
+<tr><td><code>copiar</code> copia uma lista ou um <code>tipo</code> com tudo o que há dentro</td><td><a href="../referencia/#funções-de-lista">Funções de lista</a></td></tr>
+</tbody></table></div>
+<h2 id="versão-09">Versão 0.9<a class="elo" href="#versão-09" aria-label="Link para esta seção">#</a></h2>
+<h3 id="ajustes-para-a-09">Ajustes para a 0.9<a class="elo" href="#ajustes-para-a-09" aria-label="Link para esta seção">#</a></h3>
+<p>Estas mudanças só aparecem com o programa rodando.</p>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">O que fazer</th></tr></thead>
+<tbody>
+<tr><td><code>1.0 / 3.0</code> mostrava 15 casas</td><td>Mostra todas as que o <code>decimal</code> guarda, até 38 dígitos</td><td>Usar <code>arredondar</code> ou <code>formatar</code></td></tr>
+<tr><td><code>decimal(10, 2)</code> e <code>inteiro32</code> aceitavam qualquer valor</td><td>Arredondam ao guardar, e recusam o que não cabe</td><td>Conferir os limites declarados</td></tr>
+<tr><td><code>raiz(-1)</code> e <code>log(0)</code> davam <code>nan</code> e <code>inf</code></td><td>São erros, que <code>tentar</code> captura</td><td>Conferir o valor antes, ou usar <code>tentar</code></td></tr>
+<tr><td>Um número com mais de 38 dígitos no código era aceito</td><td>É erro</td><td>Escrever menos dígitos</td></tr>
+</tbody></table></div>
+<h3 id="novo-na-09">Novo na 0.9<a class="elo" href="#novo-na-09" aria-label="Link para esta seção">#</a></h3>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">func</span> principal():
+    imprimir(0.1 + 0.2 == 0.3)
+    <span class="p">var</span> preco: decimal(10, 2) = 19.999
+    imprimir(preco, arredondar(2.345, 2), teto(2.341, 2), truncar(2.349, 2))
+    <span class="p">combinar</span> data_de_texto(<span class="t">"2027-01-31"</span>):
+        <span class="p">caso</span> Ok(vence): imprimir(formatar_data(somar_meses(vence, 1), <span class="t">"dd/mm/aaaa"</span>))
+        <span class="p">caso</span> Erro(motivo): imprimir(motivo)
+    imprimir(inteiro_de_texto(<span class="t">"42"</span>), formatar(1234.5, 2))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">verdadeiro
+20 2.35 2.35 2.34
+28/02/2027
+Ok(42) 1.234,50</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Novo</th><th scope="col">Na referência</th></tr></thead>
+<tbody>
+<tr><td><code>decimal</code> exato, com até 38 dígitos</td><td><a href="../referencia/#decimal">Decimal</a></td></tr>
+<tr><td>Limites que valem de verdade</td><td><a href="../referencia/#limite-escrito-no-tipo">Limite escrito no tipo</a></td></tr>
+<tr><td>Arredondamento à escolha, com a quantidade de casas</td><td><a href="../referencia/#funções-de-números">Funções de números</a></td></tr>
+<tr><td>Tipo <code>data</code> e as funções dele</td><td><a href="../referencia/#data">Data</a></td></tr>
+<tr><td>Converter texto em número, e escrever <code>1.234,50</code></td><td><a href="../referencia/#texto-e-número">Texto e número</a></td></tr>
+</tbody></table></div>
+<h2 id="versão-08">Versão 0.8<a class="elo" href="#versão-08" aria-label="Link para esta seção">#</a></h2>
+<h3 id="ajustes-para-a-08">Ajustes para a 0.8<a class="elo" href="#ajustes-para-a-08" aria-label="Link para esta seção">#</a></h3>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">O que fazer</th></tr></thead>
+<tbody>
+<tr><td>Uma variável podia ter o nome de um <code>tipo</code>, ou de <code>Algo</code>, <code>Nada</code>, <code>Ok</code> e <code>Erro</code></td><td>É erro</td><td>Trocar o nome</td></tr>
+<tr><td><code>para cada</code> sobre algo que não é lista só falhava na execução</td><td>É erro antes de executar</td><td>Percorrer uma lista</td></tr>
+<tr><td>Um arquivo fora de UTF-8 rodava com os textos estragados</td><td>É recusado, com a linha</td><td>Salvar em UTF-8</td></tr>
+<tr><td>O texto de alguns erros capturados por <code>tentar</code> não dizia a linha</td><td>Começa com <code>linha N:</code></td><td>Ajustar quem compara esse texto</td></tr>
+</tbody></table></div>
+<h3 id="novo-na-08">Novo na 0.8<a class="elo" href="#novo-na-08" aria-label="Link para esta seção">#</a></h3>
+<p>Parâmetros e campos do mesmo tipo podem ser agrupados, e <code>caso</code> aceita número negativo.</p>
+<pre class="enlace" tabindex="0" role="region" aria-label="Exemplo de código"><span class="p">tipo</span> Ponto(x, y: inteiro)
+<span class="p">func</span> lado(p: Ponto) -&gt; texto:
+    <span class="p">combinar</span> p.x:
+        <span class="p">caso</span> -1: <span class="p">retornar</span> <span class="t">"esquerda"</span>
+        <span class="p">caso</span> _: <span class="p">retornar</span> <span class="t">"outro"</span>
+<span class="p">func</span> principal():
+    imprimir(lado(Ponto(-1, 0)))</pre>
+<pre class="saida" tabindex="0" role="region" aria-label="Saída do programa">esquerda</pre>
+<div class="tabela" tabindex="0" role="region" aria-label="Tabela"><table>
+<thead><tr><th scope="col">Novo</th><th scope="col">Como usar</th></tr></thead>
+<tbody>
+<tr><td><a href="../referencia/#conferir-sem-executar">Conferir sem executar</a></td><td><code>./enlace --verificar programa.enlace</code></td></tr>
+<tr><td><a href="../referencia/#arrumar-o-código">Arrumar o código</a></td><td><code>./enlace --formatar programa.enlace</code></td></tr>
+<tr><td>Vários erros de escrita de uma vez</td><td>Nada a fazer: antes, aparecia só o primeiro</td></tr>
+</tbody></table></div>
+<h2 id="versão-07">Versão 0.7<a class="elo" href="#versão-07" aria-label="Link para esta seção">#</a></h2>
+<p>Primeira versão pública: tipos conferidos antes de executar, funções como valores, métodos, módulos, <code>Opcional</code> e <code>Resultado</code>, tratamento de erros e tarefas.</p>
+</main>
+</div>
+<footer>
+  <p>Enlace é software livre, sob a <a href="https://github.com/assisdantas/enlace/blob/main/LICENSE">Mozilla Public License 2.0</a>. Fontes <a href="https://github.com/naipefoundry/gabarito">Gabarito</a> e <a href="https://github.com/RedHatOfficial/RedHatFont">Red Hat Mono</a>, sob a <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.</p>
+  <a href="https://github.com/assisdantas/enlace/issues">Relatar um erro nesta página</a>
+</footer>
+<script>
+// Destaca no menu a seção que está sendo lida
+const elos = [...document.querySelectorAll('.menu a')];
+const secoes = elos.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+let atual = -1;
+const marcar = () => {
+  let n = 0;
+  secoes.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .3) n = i; });
+  if (scrollY && innerHeight + scrollY >= document.body.scrollHeight - 4) n = secoes.length - 1;
+  if (n === atual) return;
+  elos[atual]?.removeAttribute('aria-current');
+  elos[atual = n].setAttribute('aria-current', 'true');
+  const menu = document.querySelector('.menu');
+  if (menu.scrollHeight > menu.clientHeight) menu.scrollTop = elos[n].offsetTop - menu.clientHeight / 2;
+};
+addEventListener('scroll', marcar, { passive: true });
+marcar();
+</script>
+</body>
+</html>

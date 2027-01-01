@@ -986,6 +986,14 @@ Concluída, Falhou e Cancelada são finais. Só uma tarefa está em Rodando por 
 - **Exemplo da página inicial:** passa a ser um programa que lê o teclado. `testes/paginas.py` o executa. O exemplo em Python continua no guia de integração, conferido por
   `testes/integracao.sh`.
 
+## D79 — Uma página para o que mudou na linguagem
+
+- **Quem decidiu:** o mantenedor pediu a seção; a forma é da coordenação técnica.
+- **Motivo:** as mudanças estavam nas notas de cada versão, no GitHub, e no histórico, misturadas a assuntos internos. Quem atualizava não tinha um lugar único para consultar.
+- **Forma:** `MUDANCAS.md` gera `docs/mudancas/`. Uma seção por versão, a mais nova primeiro, com o que exige ajuste antes do que é novo. Os exemplos são executados pela versão atual.
+- **Fica de fora** o que não muda um programa: velocidade, extensão e correções internas, que continuam nas notas e no histórico.
+- **Garantia:** `testes/paginas.py` reprova uma versão sem a sua seção.
+
 ## Em aberto
 
 - **Paralelismo:** trava global ou instâncias isoladas. Depende de medições, depois da v0.8.

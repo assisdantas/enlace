@@ -17,6 +17,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = {
     'LINGUAGEM.md': ('referencia', 'Referência da linguagem', 'Enlace {versao}',
                      'Tudo o que a linguagem Enlace faz hoje: sintaxe, tipos, funções embutidas, erros, módulos e tarefas, com exemplos executados.'),
+    'MUDANCAS.md': ('mudancas', 'O que mudou na linguagem', 'O que é novo e o que exige ajuste, em cada versão',
+                    'O que cada versão da linguagem Enlace mudou para quem escreve programas: recursos novos, ajustes necessários e exemplos de antes e depois.'),
     'INTEGRACAO.md': ('integracao', 'Enlace dentro de outro programa', 'A biblioteca em C, com exemplos em C, Python e Lazarus',
                       'Como executar regras escritas em Enlace dentro de um sistema em C, Python ou Lazarus: valores, erros, limites e permissões.'),
     'ROADMAP.md': ('versoes', 'Versões', 'O que está pronto e o que vem a seguir',
@@ -69,24 +71,25 @@ def conferir_exemplos(enlace):
     total = 0
     with tempfile.TemporaryDirectory() as temp:
         temp = Path(temp)
-        doc = ler('LINGUAGEM.md')
-        blocos = blocos_de(doc)
-        for i, (tipo, texto, linha) in enumerate(blocos):
-            if tipo != 'enlace':
-                continue
-            onde = f'LINGUAGEM.md:{linha}'
-            modulo = re.match(r'// arquivo: (\S+)\n', texto)
-            if modulo:
-                (temp / modulo[1]).write_text(texto, encoding='utf-8', newline='\n')
-            elif i + 1 < len(blocos) and blocos[i + 1][0] == 'saida':
-                executar(enlace, temp, onde, texto, blocos[i + 1][1])
-                total += 1
-            elif i + 2 < len(blocos) and blocos[i + 1][1].startswith('./enlace programa.enlace ') and blocos[i + 2][0] == 'saida':
-                comando, _, digitado = blocos[i + 1][1].partition('\n')   # e, nas linhas seguintes, o que é digitado
-                executar(enlace, temp, onde, texto, blocos[i + 2][1], shlex.split(comando)[2:], digitado)
-                total += 1
-            else:
-                falhas.append(f'{onde}: exemplo sem bloco "saida" logo depois')
+        for origem in ('MUDANCAS.md', 'LINGUAGEM.md'):
+            doc = ler(origem)
+            blocos = blocos_de(doc)
+            for i, (tipo, texto, linha) in enumerate(blocos):
+                if tipo != 'enlace':
+                    continue
+                onde = f'{origem}:{linha}'
+                modulo = re.match(r'// arquivo: (\S+)\n', texto)
+                if modulo:
+                    (temp / modulo[1]).write_text(texto, encoding='utf-8', newline='\n')
+                elif i + 1 < len(blocos) and blocos[i + 1][0] == 'saida':
+                    executar(enlace, temp, onde, texto, blocos[i + 1][1])
+                    total += 1
+                elif i + 2 < len(blocos) and blocos[i + 1][1].startswith('./enlace programa.enlace ') and blocos[i + 2][0] == 'saida':
+                    comando, _, digitado = blocos[i + 1][1].partition('\n')   # e, nas linhas seguintes, o que é digitado
+                    executar(enlace, temp, onde, texto, blocos[i + 2][1], shlex.split(comando)[2:], digitado)
+                    total += 1
+                else:
+                    falhas.append(f'{onde}: exemplo sem bloco "saida" logo depois')
 
         # no README, a saída é o bloco "text" logo depois do programa
         leia = blocos_de(ler('README.md'))
@@ -133,6 +136,18 @@ def conferir_versoes():
     inicio = re.findall(r'<li(?: class="atual")?><strong>([\d.]+)</strong><span>(.*?)</span><span>(.*?)</span></li>', lista)
     if inicio != tabela[:len(inicio)] or len(inicio) != lista.count('<li') or inicio[-1][0] != '1.0':
         falhas.append(f'docs/index.html: a lista de versões não bate com a tabela de ROADMAP.md\n--- site\n{inicio}\n--- ROADMAP.md\n{tabela}')
+
+
+def conferir_mudancas():
+    """MUDANCAS.md tem uma seção e uma linha da tabela para cada versão, da atual até a 0.7. Uma versão nova não sai sem a sua."""
+    texto = ler('MUDANCAS.md')
+    ordem = [v for v, _ in re.findall(r'^## v([\d.]+): (.+)$', ler('ROADMAP.md'), re.M)]
+    atual = re.match(r'\d+\.\d+', VERSAO)[0]
+    certas = ordem[:ordem.index(atual) + 1][::-1]
+    secoes = re.findall(r'^## Versão ([\d.]+)$', texto, re.M)
+    tabela = re.findall(r'^\| \[([\d.]+)\]\(#', texto, re.M)
+    if secoes != certas or tabela != certas:
+        falhas.append(f'MUDANCAS.md: as seções e a tabela deveriam ter as versões {", ".join(certas)}')
 
 
 def conferir_extensao():
@@ -214,11 +229,14 @@ def em_linha(texto, origem):
             if destino[1:] not in ancoras[origem]:
                 falhas.append(f'{origem}: o link {destino} não leva a nenhuma seção')
         elif '://' not in destino:
+            destino, _, secao = destino.partition('#')
             alvo = os.path.normpath((RAIZ / origem).parent / destino)
             relativo = Path(alvo).relative_to(RAIZ).as_posix()
             if not os.path.exists(alvo):
                 falhas.append(f'{origem}: o arquivo {destino} não existe')
-            destino = f'../{PAGINAS[relativo][0]}/' if relativo in PAGINAS else REPO + relativo
+            if secao and relativo in ancoras and secao not in ancoras[relativo]:
+                falhas.append(f'{origem}: o link {destino}#{secao} não leva a nenhuma seção')
+            destino = (f'../{PAGINAS[relativo][0]}/' if relativo in PAGINAS else REPO + relativo) + (f'#{secao}' if secao else '')
         return f'<a href="{destino}">{m[1]}</a>'
     s = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, s)
     return re.sub('\0(\\d+)\0', lambda m: codigos[int(m[1])], s)
@@ -293,6 +311,7 @@ if os.name == 'nt' and enlace.suffix != '.exe':
 total = conferir_exemplos(str(enlace.resolve()))
 
 conferir_versoes()
+conferir_mudancas()
 conferir_extensao()
 conferir_auditoria()
 
